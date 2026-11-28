@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,14 @@ export function MusicList({
   const [busy, setBusy] = useState("");
   const request = useRef(0);
   const timer = useRef<number | null>(null);
+  const activeChip = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const chip = activeChip.current;
+    if (!chip) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    chip.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [moment]);
 
   function look(next: string) {
     setAsked(next.trim().length >= 2);
@@ -112,6 +120,7 @@ export function MusicList({
               <button
                 key={value}
                 type="button"
+                ref={value === moment ? activeChip : undefined}
                 className={value === moment ? "auth-chip auth-chip-on shrink-0" : "auth-chip shrink-0"}
                 onClick={() => setMoment(value)}
               >

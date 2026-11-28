@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// If a Content-Security-Policy is added later, iTunes artwork and 30s previews
+// need img-src https://*.mzstatic.com and media-src https://*.itunes.apple.com
+// https://audio-ssl.itunes.apple.com. No CSP is set today.
 const nextConfig: NextConfig = {
   // Per-user wedding data is request-specific. Cache Components would force
   // every Supabase read behind a Suspense boundary without making it cacheable.
