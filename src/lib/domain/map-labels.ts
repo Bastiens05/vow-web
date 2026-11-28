@@ -133,6 +133,16 @@ function ring(radius: number): { x: number; y: number }[] {
 
 export type ProjectedMoment = { x: number; y: number; label: string };
 
+/** Pins outside the visible map are dropped. Folding them onto the edge stacks their labels. */
+export function momentsInView(
+  items: ProjectedMoment[],
+  view: { width: number; height: number },
+): ProjectedMoment[] {
+  return items.filter(
+    (item) => item.x >= 0 && item.y >= 0 && item.x <= view.width && item.y <= view.height,
+  );
+}
+
 export type MomentCluster = { x: number; y: number; labels: string[] };
 
 /** Moments whose pins sit on top of each other become one cluster. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeSize, clusterMoments, separateLabels, type LabelBox } from "./map-labels";
+import { badgeSize, clusterMoments, momentsInView, separateLabels, type LabelBox } from "./map-labels";
 
 function covers(a: LabelBox, b: LabelBox): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -61,6 +61,29 @@ describe("map labels", () => {
       expect(box.x + box.w).toBeLessThanOrEqual(314);
       expect(box.y + box.h).toBeLessThanOrEqual(288 - 36);
     }
+  });
+
+  it("hides moments that have left the map and keeps the ones still in view", () => {
+    const view = { width: 390, height: 288 };
+    const visible = momentsInView(
+      [
+        { x: 40, y: 80, label: "Cérémonie" },
+        { x: -120, y: -40, label: "Réception" },
+        { x: 30, y: 400, label: "Dessert" },
+        { x: 200, y: 120, label: "Vin d'honneur" },
+      ],
+      view,
+    );
+    expect(visible.map((item) => item.label)).toEqual(["Cérémonie", "Vin d'honneur"]);
+    const fitted = momentsInView(
+      [
+        { x: 48, y: 56, label: "Cérémonie" },
+        { x: 180, y: 90, label: "Réception" },
+        { x: 300, y: 200, label: "Dessert" },
+      ],
+      view,
+    );
+    expect(fitted).toHaveLength(3);
   });
 
   it("groups moments that share a pin, and splits them once the map is zoomed", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AddressSuggestion } from "@/lib/domain/address";
-import { badgeSize, clusterMoments, separateLabels } from "@/lib/domain/map-labels";
+import { badgeSize, clusterMoments, momentsInView, separateLabels } from "@/lib/domain/map-labels";
 import { appleDirectionsTo, appleDirectionsUrl, googleDirectionsTo, googleDirectionsUrl } from "@/lib/domain/maps";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -90,10 +90,15 @@ export function DayMap({ places }: { places: MapPlace[] }) {
         const attributionHeight = attribution?.getBoundingClientRect().height ?? 24;
         const bottomInset = Math.ceil(attributionHeight + 16);
         const labelFrame = { width, height, bottomInset, edge: 8 };
-        const groups = clusterMoments(points.map((point) => {
-          const projected = created.project([point.longitude, point.latitude]);
-          return { x: projected.x, y: projected.y, label: point.label };
-        }));
+        const groups = clusterMoments(
+          momentsInView(
+            points.map((point) => {
+              const projected = created.project([point.longitude, point.latitude]);
+              return { x: projected.x, y: projected.y, label: point.label };
+            }),
+            { width, height },
+          ),
+        );
         const boxes = groups.map((group) => {
           const text = group.labels.length > 1 ? `${group.labels.length} moments` : (group.labels[0] ?? "");
           const size = badgeSize(text, labelFrame);
