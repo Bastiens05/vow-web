@@ -1,4 +1,4 @@
--- Replayable. Not applied yet.
+-- Applied.
 -- The couple's retroplanning. Vendors cannot read it.
 
 create table if not exists public.wedding_tasks (
@@ -22,7 +22,8 @@ create index if not exists wedding_tasks_wedding_idx
   on public.wedding_tasks (wedding_id, due_on);
 
 alter table public.wedding_tasks enable row level security;
-grant select, insert, update, delete on public.wedding_tasks to authenticated;
+revoke all on table public.wedding_tasks from public, anon;
+grant select, insert, update, delete on table public.wedding_tasks to authenticated;
 
 drop policy if exists wedding_tasks_select on public.wedding_tasks;
 create policy wedding_tasks_select on public.wedding_tasks
