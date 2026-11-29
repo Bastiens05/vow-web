@@ -484,6 +484,26 @@ export type Database = {
         },
         { full_name?: string; table_label?: string; dietary?: string; notes?: string; sort_order?: number }
       >;
+      guest_diets: Table<
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet: string;
+          allergens: string[];
+          note: string;
+          updated_at: string;
+        },
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet?: string;
+          allergens?: string[];
+          note?: string;
+        },
+        { diet?: string; allergens?: string[]; note?: string }
+      >;
       wedding_notifications: Table<
         {
           id: string;
@@ -1033,6 +1053,46 @@ export type Database = {
           vendor_user_id?: string | null;
         },
         { label?: string; amount_cents?: number; paid?: boolean; vendor_user_id?: string | null }
+      >;
+      budget_posts: Table<
+        {
+          id: string;
+          wedding_id: string;
+          category: string;
+          label: string;
+          planned_cents: number;
+          actual_cents: number;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          wedding_id: string;
+          category?: string;
+          label: string;
+          planned_cents?: number;
+          actual_cents?: number;
+          sort_order?: number;
+        },
+        { label?: string; planned_cents?: number; actual_cents?: number; sort_order?: number }
+      >;
+      budget_deposits: Table<
+        {
+          id: string;
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on: string | null;
+          paid_on: string | null;
+          created_at: string;
+        },
+        {
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on?: string | null;
+          paid_on?: string | null;
+        },
+        { amount_cents?: number; due_on?: string | null; paid_on?: string | null }
       >;
       wedding_sites: Table<
         { wedding_id: string; slug: string; published: boolean; place: string; programme: string; note: string },

@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
 import { ReceivedVault } from "@/components/wedding/shared-vault";
 import { LineIcon, SettingsGroup, SettingsLink } from "@/components/wedding/settings-list";
-import { canDeliver } from "@/lib/domain/trades";
+import { canDeliver, canSeeDiets } from "@/lib/domain/trades";
 import { countLabel, moneyStatus, questionStatus, sheetStatus } from "@/lib/domain/overview";
 import { reminderKindLabel } from "@/lib/domain/reminders";
 import { createClient } from "@/lib/supabase/server";
@@ -169,6 +169,14 @@ export default async function WeddingOverviewPage({
         </div>
         )}
         <SettingsGroup title="Préparer">
+          {canSeeDiets(space.role === "couple" || space.actingAsCouple ? "couple" : "vendor", space.actingAsCouple ? null : space.session.vendor?.category ?? null) ? (
+            <SettingsLink
+              href={`/mariage/${id}/regimes`}
+              label="Régimes et allergies"
+              status={space.role === "couple" || space.actingAsCouple ? "Cuisine" : "Lecture seule"}
+              icon={<PeopleIcon />}
+            />
+          ) : null}
           {(questions.data ?? []).length === 0 && (space.role === "couple" || space.actingAsCouple) ? null : (
           <SettingsLink href={`/mariage/${id}/questions`} label="Questions" status={questionStatus(answers)} icon={<QuestionIcon />} />
           )}

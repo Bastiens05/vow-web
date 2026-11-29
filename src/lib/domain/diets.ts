@@ -1,0 +1,135 @@
+/** Régimes et les 14 allergènes du règlement UE 1169/2011. Pas de contact. */
+
+export const DIETS = ["none", "vegetarian", "vegan", "no_pork", "halal", "kosher", "child"] as const;
+
+export const ALLERGENS = [
+  "gluten",
+  "crustaceans",
+  "eggs",
+  "fish",
+  "peanuts",
+  "soy",
+  "milk",
+  "nuts",
+  "celery",
+  "mustard",
+  "sesame",
+  "sulphites",
+  "lupin",
+  "molluscs",
+] as const;
+
+export type Diet = (typeof DIETS)[number];
+export type Allergen = (typeof ALLERGENS)[number];
+
+const DIET_LABELS: Record<Diet, string> = {
+  none: "Aucun",
+  vegetarian: "Végétarien",
+  vegan: "Végan",
+  no_pork: "Sans porc",
+  halal: "Halal",
+  kosher: "Casher",
+  child: "Enfant",
+};
+
+const ALLERGEN_LABELS: Record<Allergen, string> = {
+  gluten: "Gluten",
+  crustaceans: "Crustacés",
+  eggs: "Œufs",
+  fish: "Poissons",
+  peanuts: "Arachides",
+  soy: "Soja",
+  milk: "Lait",
+  nuts: "Fruits à coque",
+  celery: "Céleri",
+  mustard: "Moutarde",
+  sesame: "Sésame",
+  sulphites: "Sulfites",
+  lupin: "Lupin",
+  molluscs: "Mollusques",
+};
+
+const EMAIL = /@/;
+const PHONE = /(?:(?:\+|00)33[\s.-]?|0)[1-9](?:[\s.-]?\d{2}){4}/;
+
+export type DietGuest = {
+  guestId: string;
+  fullName: string;
+  diet: Diet;
+  allergens: Allergen[];
+  note: string;
+  recorded: boolean;
+};
+
+export function isDiet(value: string): value is Diet {
+  return (DIETS as readonly string[]).includes(value);
+}
+
+export function isAllergen(value: string): value is Allergen {
+  return (ALLERGENS as readonly string[]).includes(value);
+}
+
+export function dietLabel(diet: Diet): string {
+  return DIET_LABELS[diet];
+}
+
+export function allergenLabel(allergen: Allergen): string {
+  return ALLERGEN_LABELS[allergen];
+}
+
+export function parseAllergens(values: readonly string[]): Allergen[] | null {
+  const unique: Allergen[] = [];
+  for (const value of values) {
+    if (!isAllergen(value)) return null;
+    if (!unique.includes(value)) unique.push(value);
+  }
+  return ALLERGENS.filter((code) => unique.includes(code));
+}
+
+/** La précision décrit l'allergie. Elle ne porte ni adresse, ni téléphone. */
+export function dietNoteIssue(note: string): string | null {
+  const clean = note.trim();
+  if (clean.length > 400) return "La précision est trop longue.";
+  if (EMAIL.test(clean)) return "N'indiquez pas d'e-mail dans la précision.";
+  if (PHONE.test(clean)) return "N'indiquez pas de téléphone dans la précision.";
+  return null;
+}
+
+export function dietTotals(rows: readonly { diet: Diet }[]): { diet: Diet; label: string; count: number }[] {
+  return DIETS.map((diet) => ({
+    diet,
+    label: dietLabel(diet),
+    count: rows.filter((row) => row.diet === diet).length,
+  })).filter((row) => row.count > 0);
+}
+
+export function allergenTotals(rows: readonly { allergens: readonly Allergen[] }[]): { allergen: Allergen; label: string; count: number }[] {
+  return ALLERGENS.map((allergen) => ({
+    allergen,
+    label: allergenLabel(allergen),
+    count: rows.filter((row) => row.allergens.includes(allergen)).length,
+  })).filter((row) => row.count > 0);
+}
+
+function csvCell(value: string): string {
+  if (/[;"\n\r]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
+  return value;
+}
+
+/** CSV français, colonnes nom / régime / allergènes / précision. Pas de contact. */
+export function dietsCsv(rows: readonly DietGuest[]): string {
+  const header = ["Nom", "Régime", "Allergènes", "Précision"];
+  const lines = [...rows]
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, "fr"))
+    .map((row) =>
+      [
+        row.fullName,
+        row.recorded ? dietLabel(row.diet) : "Non renseigné",
+        row.allergens.map(allergenLabel).join(", "),
+        row.note,
+      ]
+        .map(csvCell)
+        .join(";"),
+    );
+  return `\uFEFF${header.join(";")}\n${lines.join("\n")}${lines.length > 0 ? "\n" : ""}`;
+}

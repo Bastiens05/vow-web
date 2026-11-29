@@ -115,6 +115,9 @@ describe("migration", () => {
       "storage_relocations",
       "wedding_songs",
       "wedding_places",
+      "guest_diets",
+      "budget_posts",
+      "budget_deposits",
       "wedding_tasks",
     ]);
     for (const table of tables) {
@@ -187,6 +190,35 @@ describe("migration", () => {
     expect(sql).toContain("function public.couple_invitation_cards(p_wedding uuid)");
     expect(sql).toContain("when i.invite_source = 'search' then null");
     expect(sql).toContain("invite_source = 'search'");
+  });
+
+  it("lets the couple write diets and only the caterer and the pastry chef read them", () => {
+    const start = sql.indexOf("create or replace function public.can_read_guest_diets");
+    const dietSql = sql.slice(start, sql.indexOf("create or replace function public.guest_diets_lock", start));
+    expect(start).toBeGreaterThan(0);
+    expect(sql).toContain("policy guest_diets_select");
+    expect(sql).toContain("policy guest_diets_insert");
+    expect(sql).toContain("policy guest_diets_update");
+    expect(sql).toContain("policy guest_diets_delete");
+    expect(sql).toContain("v.category::text in ('caterer', 'cake')");
+    expect(sql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(dietSql).not.toContain("'dj'");
+    expect(dietSql).not.toContain("'photographer'");
+    expect(dietSql).not.toMatch(/\bemail\b/i);
+    expect(dietSql).not.toMatch(/\bphone\b/i);
+    expect(sql).toContain("alter table public.guest_diets enable row level security");
+  });
+
+  it("keeps the couple budget posts private", () => {
+    const start = sql.lastIndexOf("create table if not exists public.budget_posts");
+    const budgetSql = sql.slice(start);
+    expect(start).toBeGreaterThan(0);
+    expect(budgetSql).toContain("policy budget_posts_couple");
+    expect(budgetSql).toContain("policy budget_deposits_couple");
+    expect(budgetSql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(budgetSql).not.toContain("is_wedding_vendor");
+    expect(budgetSql).toContain("alter table public.budget_posts enable row level security");
+    expect(budgetSql).toContain("alter table public.budget_deposits enable row level security");
   });
 
   it("lets the couple write songs and the DJ read them", () => {
