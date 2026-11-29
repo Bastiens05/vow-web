@@ -12,6 +12,8 @@ import { parseTemplateSlots } from "@/lib/domain/timeline-templates";
 import { createClient } from "@/lib/supabase/server";
 import { coupleSessionSlot, photoNames } from "@/lib/domain/photo-plan";
 import { goldenHour } from "@/lib/domain/solar";
+import { listPersonalMinutes } from "@/server/actions/day";
+import { listWeddingPlaces } from "@/server/actions/places";
 import { getWeddingSpace, listTimeline, type SlotView } from "@/server/data";
 import { geocodeAddress } from "@/server/geocode";
 
@@ -44,7 +46,12 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
     ready: false,
   }));
   const couple = space.role === "couple" || space.actingAsCouple;
+  const planner = space.session.vendor?.category === "planner";
   const photographer = space.session.vendor?.category === "photographer";
+  const [placeList, personalMinutes] = await Promise.all([
+    listWeddingPlaces(id),
+    listPersonalMinutes(space.session.userId),
+  ]);
   const [{ data: weather }, { data: practical }, guestNames, proposals] = await Promise.all([
     supabase.from("weather_settings").select("latitude, longitude").eq("wedding_id", id).maybeSingle(),
     supabase.from("wedding_practical").select("ceremony_address").eq("wedding_id", id).maybeSingle(),
@@ -86,9 +93,9 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-6 lg:max-w-none">
       <p className="text-sm leading-6 text-muted">
-        {couple
-          ? "Le programme de votre journée, partagé en direct avec vos prestataires."
-          : "Le programme du jour, tenu par les mariés. Vous suivez la version active."}
+        {couple || planner
+          ? "Le déroulé de la journée, partagé en direct avec les prestataires."
+          : "Le déroulé complet. Vos créneaux sont mis en avant."}
       </p>
       {featureEnabled("vocal_briefing") ? (
         <Link href={`/mariage/${id}/briefing`} className="mt-4 inline-flex rounded-2xl bg-ink px-4 py-3 text-sm text-paper">
@@ -103,9 +110,21 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
         <DayBoard
           weddingId={id}
           slots={couple ? slots : vendorSlots}
-          canControl={space.actingAsCouple}
+          canControl={Boolean(space.actingAsCouple || planner)}
           userId={space.session.userId}
           vendors={vendors}
+          places={placeList.places.map((place) => ({
+            label: place.label,
+            kind: place.kind,
+            latitude: place.latitude,
+            longitude: place.longitude,
+          }))}
+          personalMinutes={personalMinutes}
+          viewerTrade={
+            space.session.vendor && isVendorCategory(space.session.vendor.category)
+              ? categoryLabel(space.session.vendor.category)
+              : null
+          }
           weddingDay={space.wedding.wedding_date === todayIso()}
           nowMinutes={parisClockMinutes()}
           rainSlots={couple ? rainSlots : []}

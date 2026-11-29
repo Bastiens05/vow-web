@@ -331,6 +331,11 @@ export type Database = {
         },
         { title?: string; starts_at?: string; place?: string; notes?: string; sort_order?: number }
       >;
+      timeline_personal_shifts: Table<
+        { slot_id: string; user_id: string; minutes: number; updated_at: string },
+        { slot_id: string; user_id: string; minutes: number },
+        { minutes?: number }
+      >;
       timeline_comments: Table<
         { id: string; slot_id: string; author_id: string; body: string; created_at: string },
         { id?: string; slot_id: string; author_id: string; body: string },
@@ -1703,6 +1708,10 @@ export type Database = {
       shift_timeline_slot: {
         Args: { p_slot_id: string; p_new_time: string; p_cascade: boolean };
         Returns: Json;
+      };
+      post_shift_note: {
+        Args: { p_wedding: string; p_body: string };
+        Returns: string;
       };
       post_wedding_alert: {
         Args: { p_wedding_id: string; p_message: string };

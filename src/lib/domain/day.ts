@@ -97,6 +97,32 @@ export function minutesBetween(from: string, to: string): number {
   return Number(end[1]) * 60 + Number(end[2]) - (Number(start[1]) * 60 + Number(start[2]));
 }
 
+export function countdownLabel(nowMinutes: number, target: string): string {
+  const delta = weddingDayMinutes(target) - nowMinutes;
+  if (delta <= 0) return "C'est l'heure";
+  const hours = Math.floor(delta / 60);
+  const minutes = delta % 60;
+  if (hours <= 0) return `${minutes} min`;
+  return `${hours} h ${String(minutes).padStart(2, "0")}`;
+}
+
+export function currentAndNext<T extends { startsAt: string }>(
+  slots: readonly T[],
+  nowMinutes: number,
+  onWeddingDay: boolean,
+): { current: T | null; next: T | null } {
+  const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
+  if (ordered.length === 0) return { current: null, next: null };
+  if (!onWeddingDay) return { current: null, next: ordered[0] ?? null };
+  const phases = stepPhases(ordered.map((slot) => slot.startsAt), nowMinutes, true);
+  const currentIndex = phases.findIndex((phase) => phase === "current");
+  if (currentIndex === -1) {
+    const upcoming = phases.findIndex((phase) => phase === "upcoming");
+    return { current: null, next: upcoming === -1 ? null : (ordered[upcoming] ?? null) };
+  }
+  return { current: ordered[currentIndex] ?? null, next: ordered[currentIndex + 1] ?? null };
+}
+
 export function describeShift(author: string, title: string, deltaMinutes: number, newTime: string): string {
   const amount = Math.abs(deltaMinutes);
   const verb = deltaMinutes >= 0 ? "décalé" : "avancé";
