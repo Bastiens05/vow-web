@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeApps, nextHomeAction, weatherLine } from "./home-apps";
+import { ACTION_TOUCHES, homeApps, nextHomeAction, nextMoment, weatherLine } from "./home-apps";
 
 const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
 
@@ -85,6 +85,34 @@ describe("nextHomeAction", () => {
       pendingSign: false,
     });
     expect(action?.label).toBe("Ouvrir le Jour J");
+  });
+});
+
+describe("actions courantes", () => {
+  it("reste à deux touchers au plus depuis l'accueil", () => {
+    for (const touches of Object.values(ACTION_TOUCHES)) {
+      expect(touches).toBeLessThanOrEqual(2);
+    }
+    expect(ACTION_TOUCHES["voir le prochain moment"]).toBe(0);
+    expect(ACTION_TOUCHES["cocher une prise"]).toBe(1);
+    expect(ACTION_TOUCHES["ajouter un invité"]).toBe(1);
+    expect(ACTION_TOUCHES["ouvrir un document"]).toBe(1);
+    expect(ACTION_TOUCHES["répondre à un message"]).toBe(2);
+    expect(ACTION_TOUCHES["placer un invité"]).toBe(2);
+  });
+});
+
+describe("nextMoment", () => {
+  it("prend le premier moment encore à venir", () => {
+    expect(
+      nextMoment(
+        [
+          { title: "Cérémonie", startsAt: "15:00" },
+          { title: "Cocktail", startsAt: "16:30" },
+        ],
+        15 * 60 + 10,
+      ),
+    ).toEqual({ title: "Cocktail", time: "16h30" });
   });
 });
 

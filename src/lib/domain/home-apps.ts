@@ -1,4 +1,6 @@
 import type { VendorCategory } from "@/lib/domain/categories";
+import { compareWeddingTimes, weddingDayMinutes } from "@/lib/domain/day";
+import { formatSlotTime } from "@/lib/domain/format";
 import { canSeeBeauty, canSeeDiets, canSeeMusicPlaylist, canSeeSeating, canSeeShots } from "@/lib/domain/trades";
 
 export type HomeAppId =
@@ -123,6 +125,36 @@ function pathFor(id: HomeAppId, role: "couple" | "vendor"): string {
     case "vendors":
       return "/equipe";
   }
+}
+
+export type CommonAction =
+  | "voir le prochain moment"
+  | "cocher une prise"
+  | "ajouter un invité"
+  | "ouvrir un document"
+  | "répondre à un message"
+  | "placer un invité";
+
+/** Touches from the home screen. Seeing the next moment is already on the widget. */
+export const ACTION_TOUCHES: Record<CommonAction, number> = {
+  "voir le prochain moment": 0,
+  "cocher une prise": 1,
+  "ajouter un invité": 1,
+  "ouvrir un document": 1,
+  "répondre à un message": 2,
+  "placer un invité": 2,
+};
+
+export function nextMoment(
+  slots: readonly { title: string; startsAt: string }[],
+  nowMinutes: number,
+): { title: string; time: string } | null {
+  if (slots.length === 0) return null;
+  const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
+  const upcoming = ordered.find((slot) => weddingDayMinutes(slot.startsAt) >= nowMinutes);
+  const chosen = upcoming ?? ordered[ordered.length - 1];
+  if (!chosen) return null;
+  return { title: chosen.title, time: formatSlotTime(chosen.startsAt).replace(":", "h") };
 }
 
 export function nextHomeAction(input: {

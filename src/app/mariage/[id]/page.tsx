@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { AppHome } from "@/components/home/app-home";
+import { Suspense } from "react";
+import { AppHome, AppHomeSkeleton } from "@/components/home/app-home";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
 import { homeApps, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
+import { canSeeShots } from "@/lib/domain/trades";
+import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { siteUrl } from "@/lib/env";
@@ -13,7 +16,18 @@ import { getWeddingSpace } from "@/server/data";
 
 export const metadata: Metadata = { title: "Mariage" };
 
-export default async function WeddingOverviewPage({
+export default function WeddingPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ reco?: string }>;
+}) {
+  return (
+    <Suspense fallback={<AppHomeSkeleton />}>
+      <WeddingOverviewPage {...props} />
+    </Suspense>
+  );
+}
+
+async function WeddingOverviewPage({
   params,
   searchParams,
 }: {
@@ -48,11 +62,20 @@ export default async function WeddingOverviewPage({
     days !== null && days >= 0 && days <= 14
       ? await supabase.from("weather_checks").select("wedding_id", { count: "exact", head: true }).eq("wedding_id", id)
       : { count: 0 };
+  const category = space.actingAsCouple ? null : space.session.vendor?.category ?? null;
   const apps = homeApps({
     role: viewerRole,
-    category: space.actingAsCouple ? null : space.session.vendor?.category ?? null,
+    category,
     weddingId: id,
     badges: { documents: documentsDue, questions: unanswered },
+  });
+  const quick = await loadHomeQuick({
+    weddingId: id,
+    userId: space.session.userId,
+    role: viewerRole,
+    canAddGuest: apps.some((app) => app.id === "guests"),
+    canSeat: viewerRole === "couple",
+    canToggleShot: canSeeShots(viewerRole, category),
   });
   return (
     <div className="grid min-w-0 gap-10">
@@ -68,6 +91,8 @@ export default async function WeddingOverviewPage({
         })}
         weather={weatherLine(days, (weatherChecks ?? 0) > 0)}
         apps={apps}
+        quick={quick}
+        weddingId={id}
       />
       {space.actingAsCouple ? (
         <ReviewForm weddingId={id} vendors={(vendors.data ?? []).map((vendor) => ({ id: vendor.id, name: vendor.business_name }))} />

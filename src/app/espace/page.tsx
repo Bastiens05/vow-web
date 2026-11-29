@@ -12,6 +12,8 @@ import { homeApps, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { coupleNextActions, daysUntil } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
 import { firstRunSteps } from "@/lib/domain/checklist";
+import { canSeeShots } from "@/lib/domain/trades";
+import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { formatEuros } from "@/lib/domain/money";
@@ -66,6 +68,16 @@ export default async function DashboardPage() {
     date: wedding.wedding_date,
   }));
   const devisTarget = quoteTarget(quoteWeddings);
+  const quick = primary
+    ? await loadHomeQuick({
+        weddingId: primary.id,
+        userId: session.userId,
+        role: isVendor ? "vendor" : "couple",
+        canAddGuest: !isVendor || ["caterer", "venue", "planner"].includes(session.vendor?.category ?? ""),
+        canSeat: !isVendor,
+        canToggleShot: canSeeShots(isVendor ? "vendor" : "couple", isVendor ? session.vendor?.category ?? null : null),
+      })
+    : null;
   const actionClass =
     "w-full max-sm:h-auto max-sm:min-h-[3.35rem] max-sm:flex-col max-sm:whitespace-normal max-sm:px-2.5 max-sm:py-2 max-sm:text-center max-sm:text-sm max-sm:leading-snug";
   const supabase = await createClient();
@@ -144,6 +156,8 @@ export default async function DashboardPage() {
           }
           weather={weatherLine(countdown, false)}
           apps={homeApps({ role: "couple", category: null, weddingId: primary.id })}
+          quick={quick ?? undefined}
+          weddingId={primary.id}
         />
       ) : null}
       {isVendor && primary && session.vendor ? (
@@ -167,6 +181,8 @@ export default async function DashboardPage() {
               category: session.vendor.category,
               weddingId: primary.id,
             })}
+            quick={quick ?? undefined}
+            weddingId={primary.id}
           />
         </div>
       ) : null}
