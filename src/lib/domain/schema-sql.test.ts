@@ -116,6 +116,8 @@ describe("migration", () => {
       "wedding_songs",
       "guest_diets",
       "wedding_places",
+      "budget_posts",
+      "budget_deposits",
       "wedding_tasks",
     ]);
     for (const table of tables) {
@@ -205,6 +207,18 @@ describe("migration", () => {
     expect(dietSql).not.toMatch(/\bemail\b/i);
     expect(dietSql).not.toMatch(/\bphone\b/i);
     expect(sql).toContain("alter table public.guest_diets enable row level security");
+  });
+
+  it("keeps the couple budget posts private", () => {
+    const start = sql.lastIndexOf("create table if not exists public.budget_posts");
+    const budgetSql = sql.slice(start);
+    expect(start).toBeGreaterThan(0);
+    expect(budgetSql).toContain("policy budget_posts_couple");
+    expect(budgetSql).toContain("policy budget_deposits_couple");
+    expect(budgetSql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(budgetSql).not.toContain("is_wedding_vendor");
+    expect(budgetSql).toContain("alter table public.budget_posts enable row level security");
+    expect(budgetSql).toContain("alter table public.budget_deposits enable row level security");
   });
 
   it("lets the couple write songs and the DJ read them", () => {

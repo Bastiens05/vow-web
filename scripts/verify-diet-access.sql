@@ -300,4 +300,90 @@ exception
 end $$;
 
 reset role;
+
+-- Budget du couple : aucun prestataire, pas même le traiteur.
+\ir ../supabase/migrations/20261129140000_couple_budget_posts.sql
+
+insert into public.budget_posts (id, wedding_id, category, label, planned_cents, actual_cents, sort_order)
+values (
+  '40000000-0000-4000-8000-000000000001',
+  '11111111-1111-4111-8111-111111111111',
+  'caterer',
+  'Traiteur',
+  100000,
+  80000,
+  1
+);
+
+insert into public.budget_deposits (post_id, wedding_id, amount_cents, due_on, paid_on)
+values (
+  '40000000-0000-4000-8000-000000000001',
+  '11111111-1111-4111-8111-111111111111',
+  30000,
+  '2026-06-01',
+  null
+);
+
+set role authenticated;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.budget_posts;
+  if n <> 0 then raise exception 'Le DJ lit % poste(s) de budget', n; end if;
+  select count(*) into n from public.budget_deposits;
+  if n <> 0 then raise exception 'Le DJ lit % acompte(s)', n; end if;
+  raise notice 'OK DJ budget : 0';
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000005', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.budget_posts;
+  if n <> 0 then raise exception 'Le photographe lit % poste(s) de budget', n; end if;
+  select count(*) into n from public.budget_deposits;
+  if n <> 0 then raise exception 'Le photographe lit % acompte(s)', n; end if;
+  raise notice 'OK photographe budget : 0';
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.budget_posts;
+  if n <> 0 then raise exception 'Le traiteur lit % poste(s) de budget', n; end if;
+  select count(*) into n from public.budget_deposits;
+  if n <> 0 then raise exception 'Le traiteur lit % acompte(s)', n; end if;
+  update public.budget_posts set planned_cents = 1 where id = '40000000-0000-4000-8000-000000000001';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'Le traiteur a modifié le budget'; end if;
+  raise notice 'OK traiteur budget : 0';
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.budget_posts;
+  if n <> 0 then raise exception 'Le pâtissier lit % poste(s) de budget', n; end if;
+  raise notice 'OK pâtissier budget : 0';
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.budget_posts;
+  if n <> 1 then raise exception 'Le couple voit % poste(s), 1 attendu', n; end if;
+  select count(*) into n from public.budget_deposits;
+  if n <> 1 then raise exception 'Le couple voit % acompte(s), 1 attendu', n; end if;
+  update public.budget_posts set planned_cents = 120000 where id = '40000000-0000-4000-8000-000000000001';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'Le couple n''a pas pu modifier son budget'; end if;
+  raise notice 'OK couple budget : lecture et écriture';
+end $$;
+
+reset role;
 rollback;

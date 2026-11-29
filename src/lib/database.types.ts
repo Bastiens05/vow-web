@@ -1054,6 +1054,46 @@ export type Database = {
         },
         { label?: string; amount_cents?: number; paid?: boolean; vendor_user_id?: string | null }
       >;
+      budget_posts: Table<
+        {
+          id: string;
+          wedding_id: string;
+          category: string;
+          label: string;
+          planned_cents: number;
+          actual_cents: number;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          wedding_id: string;
+          category?: string;
+          label: string;
+          planned_cents?: number;
+          actual_cents?: number;
+          sort_order?: number;
+        },
+        { label?: string; planned_cents?: number; actual_cents?: number; sort_order?: number }
+      >;
+      budget_deposits: Table<
+        {
+          id: string;
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on: string | null;
+          paid_on: string | null;
+          created_at: string;
+        },
+        {
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on?: string | null;
+          paid_on?: string | null;
+        },
+        { amount_cents?: number; due_on?: string | null; paid_on?: string | null }
+      >;
       wedding_sites: Table<
         { wedding_id: string; slug: string; published: boolean; place: string; programme: string; note: string },
         { wedding_id: string; slug: string; published?: boolean; place?: string; programme?: string; note?: string },

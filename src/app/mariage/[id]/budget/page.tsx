@@ -1,9 +1,12 @@
 import { BudgetBoard, type BudgetRow } from "@/components/wedding/budget-board";
+import { BudgetPlanBoard } from "@/components/wedding/budget-plan";
+import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { committedCents, paidCents } from "@/lib/domain/budget-commit";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
+import { loadBudgetPlan } from "@/server/actions/budget-posts";
 
 export default async function BudgetPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,18 +16,19 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     return (
       <Card>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">Budget</h1>
-        <p className="mt-2 text-sm text-muted">Le budget reste chez les mariés. Les prestataires ne le voient pas.</p>
+        <p className="mt-2 text-sm text-muted">Le budget reste chez les mariés. Aucun prestataire ne le lit.</p>
       </Card>
     );
   }
   const supabase = await createClient();
-  const [{ data: budget }, { data: lines }, { data: directory }, { data: quotes }, { data: invoices }, { data: payments }] = await Promise.all([
+  const [{ data: budget }, { data: lines }, { data: directory }, { data: quotes }, { data: invoices }, { data: payments }, plan] = await Promise.all([
     supabase.from("wedding_budgets").select("total_cents").eq("wedding_id", id).maybeSingle(),
     supabase.from("budget_lines").select("id, label, amount_cents, paid, vendor_user_id, sort_order").eq("wedding_id", id).order("sort_order"),
     supabase.rpc("wedding_directory", { p_wedding_id: id }),
     supabase.from("quotes").select("vendor_id, amount_cents, status").eq("wedding_id", id).in("status", ["accepted", "invoiced"]),
     supabase.from("invoices").select("id, vendor_id, amount_cents, status").eq("wedding_id", id),
     supabase.from("invoice_payments").select("vendor_id, amount_cents").eq("wedding_id", id),
+    loadBudgetPlan(id),
   ]);
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
   const mapped = await supabase.rpc("wedding_invoice_vendors", { p_wedding: id });
@@ -111,12 +115,21 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     });
   }
   return (
-    <div className="grid min-w-0 max-w-full gap-3 overflow-x-hidden">
+    <div className="grid min-w-0 max-w-full gap-8 overflow-x-hidden">
       <header>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Budget</h1>
-        <p className="mt-1 text-sm text-muted">Visible seulement par vous.</p>
+        <p className="mt-1 text-sm text-muted">Visible seulement par vous. Aucun prestataire ne lit ces montants.</p>
       </header>
-      <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={rows} />
+      {plan.pending ? (
+        <Alert tone="info">Les postes par métier seront enregistrés dès que la base aura été mise à jour.</Alert>
+      ) : (
+        <BudgetPlanBoard weddingId={id} posts={plan.posts} suggestions={plan.suggestions} />
+      )}
+      <section className="grid min-w-0 gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Factures des prestataires</h2>
+        <p className="text-sm text-muted">Devis acceptés et factures. Toujours privé.</p>
+        <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={rows} />
+      </section>
     </div>
   );
 }
