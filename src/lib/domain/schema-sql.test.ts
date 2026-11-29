@@ -121,10 +121,10 @@ describe("migration", () => {
       "wedding_tasks",
       "questionnaire_drafts",
       "shot_items",
-      "beauty_plans",
-      "beauty_slots",
       "guest_families",
       "guest_family_members",
+      "beauty_plans",
+      "beauty_slots",
       "bubble_documents",
     ]);
     for (const table of tables) {
