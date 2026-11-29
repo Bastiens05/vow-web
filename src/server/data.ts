@@ -341,10 +341,10 @@ export async function listInvitations(weddingId: string) {
   }
   const { data } = await supabase
     .from("invitations")
-    .select("*")
+    .select("id, wedding_id, email, invited_role, invited_by, expires_at, accepted_at, accepted_by, invitee_name, invitee_trade, invite_source, created_at")
     .eq("wedding_id", weddingId)
     .order("created_at", { ascending: false });
-  return data ?? [];
+  return (data ?? []).map((row) => ({ ...row, token: "" }));
 }
 
 export async function getVendorEditor(userId: string) {

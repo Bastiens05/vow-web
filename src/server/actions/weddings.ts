@@ -163,7 +163,12 @@ export async function resendInvitation(formData: FormData) {
       return;
     }
   }
-  const { data } = await supabase.from("invitations").select("*").eq("id", id).eq("wedding_id", weddingId).maybeSingle();
+  const { data } = await supabase
+    .from("invitations")
+    .select("id, email, invited_role, invitee_name, invitee_trade, accepted_at")
+    .eq("id", id)
+    .eq("wedding_id", weddingId)
+    .maybeSingle();
   if (!data || data.accepted_at) return;
   const next = new FormData();
   next.set("wedding_id", weddingId);

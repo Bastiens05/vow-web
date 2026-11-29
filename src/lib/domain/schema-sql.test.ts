@@ -113,6 +113,7 @@ describe("migration", () => {
       "vendor_invoice_counters",
       "invoice_payments",
       "storage_relocations",
+      "wedding_songs",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -169,11 +170,33 @@ describe("migration", () => {
     expect(sql).not.toContain("policy invoices_delete");
   });
 
+  it("lets a vendor read only the invitation addressed to them", () => {
+    expect(sql).toContain("revoke select (token) on table public.invitations from public, anon, authenticated");
+    expect(sql).toContain("revoke select on table public.invitations from public, anon, authenticated");
+    expect(sql).toContain("grant select (\n  id,\n  wedding_id,\n  email,\n  invited_role,\n  invited_by,\n  expires_at,\n  accepted_at,\n  accepted_by,\n  invitee_name,\n  invitee_trade,\n  invite_source,\n  created_at\n) on table public.invitations to authenticated");
+    expect(sql).toContain("revoke insert, update, delete on table public.invitations from public, anon");
+    expect(sql).toContain("or accepted_by = auth.uid()");
+    expect(sql).toContain("and invited_by = auth.uid()");
+    expect(sql).toContain("auth.jwt() ->> 'email' does not match invitations.email");
+  });
+
   it("keeps a search invitation address off the couple select", () => {
     expect(sql).toContain("invite_source <> 'search'");
     expect(sql).toContain("function public.couple_invitation_cards(p_wedding uuid)");
     expect(sql).toContain("when i.invite_source = 'search' then null");
     expect(sql).toContain("invite_source = 'search'");
+  });
+
+  it("lets the couple write songs and the DJ read them", () => {
+    expect(sql).toContain("create table if not exists public.wedding_songs");
+    expect(sql).toContain("policy wedding_songs_select");
+    expect(sql).toContain("policy wedding_songs_insert");
+    expect(sql).toContain("policy wedding_songs_delete");
+    expect(sql).toContain("category = 'dj'");
+    expect(sql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(sql).toContain("policy wedding_songs_update");
+    expect(sql).toContain("revoke update on table public.wedding_songs from public, anon, authenticated");
+    expect(sql).toContain("grant update (moment) on table public.wedding_songs to authenticated");
   });
 
   it("lets a couple resolve a vendor on their own wedding", () => {
