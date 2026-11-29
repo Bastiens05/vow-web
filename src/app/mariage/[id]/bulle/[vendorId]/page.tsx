@@ -10,6 +10,8 @@ import { stripeEnabled } from "@/server/stripe";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace } from "@/server/data";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
+import { BubbleFiles, type BubbleFile } from "@/components/wedding/bubble-files";
+import { isBubbleStatus } from "@/lib/domain/bubble";
 
 export const metadata: Metadata = { title: "Prestataire" };
 
@@ -32,6 +34,28 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
     ? await supabase.from("deposits").select("id, amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", profile.id)
     : { data: [] };
   const { data: signatures } = await supabase.from("signature_requests").select("*").eq("wedding_id", id).eq("requested_by", vendorId);
+  const bubble = await supabase
+    .from("bubble_documents")
+    .select("id, title, file_name, storage_path, status, amount_cents")
+    .eq("wedding_id", id)
+    .eq("vendor_user_id", vendorId)
+    .order("created_at", { ascending: false });
+  const files: BubbleFile[] = [];
+  for (const row of bubble.data ?? []) {
+    if (!isBubbleStatus(row.status)) continue;
+    const signed = row.storage_path
+      ? await supabase.storage.from("vendor-bubbles").createSignedUrl(row.storage_path, 60 * 30)
+      : { data: null };
+    files.push({
+      id: row.id,
+      title: row.title,
+      fileName: row.file_name,
+      storagePath: row.storage_path,
+      status: row.status,
+      amountCents: row.amount_cents,
+      url: signed.data?.signedUrl ?? null,
+    });
+  }
 
   return (
     <div className="grid gap-4">
@@ -42,6 +66,11 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
           <p className="mt-2 text-sm text-muted">{[person?.phone, person?.email].filter(Boolean).join(" · ")}</p>
         ) : null}
       </header>
+      <Card>
+        <h3 className="text-lg font-semibold tracking-tight">Coffre</h3>
+        <p className="mt-1 mb-4 text-sm leading-6 text-muted">Devis, contrats, factures. Le statut se note à la main. Seuls vous et ce métier voyez ces fichiers.</p>
+        <BubbleFiles weddingId={id} vendorUserId={vendorId} files={files} />
+      </Card>
       <Card>
         <DocumentRequests
           weddingId={id}

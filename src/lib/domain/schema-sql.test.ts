@@ -125,6 +125,7 @@ describe("migration", () => {
       "guest_family_members",
       "beauty_plans",
       "beauty_slots",
+      "bubble_documents",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
