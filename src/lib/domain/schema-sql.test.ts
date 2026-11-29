@@ -170,6 +170,13 @@ describe("migration", () => {
     expect(sql).not.toContain("policy invoices_delete");
   });
 
+  it("lets a vendor read only the invitation addressed to them", () => {
+    expect(sql).toContain("revoke select (token) on table public.invitations from public, anon, authenticated");
+    expect(sql).toContain("or accepted_by = auth.uid()");
+    expect(sql).toContain("and invited_by = auth.uid()");
+    expect(sql).toContain("auth.jwt() ->> 'email' does not match invitations.email");
+  });
+
   it("keeps a search invitation address off the couple select", () => {
     expect(sql).toContain("invite_source <> 'search'");
     expect(sql).toContain("function public.couple_invitation_cards(p_wedding uuid)");
