@@ -51,6 +51,20 @@ export function canSeeShots(role: "vendor" | "couple", category: VendorCategory 
   return category !== null && SHOT_TRADES.includes(category);
 }
 
+const BEAUTY_READ: readonly VendorCategory[] = ["hair", "makeup", "beauty", "photographer"];
+const BEAUTY_EDIT: readonly VendorCategory[] = ["hair", "makeup", "beauty"];
+
+/** Beauty schedule: couple, hair, makeup, and the photographer reads it. */
+export function canSeeBeauty(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  if (role === "couple") return true;
+  return category !== null && BEAUTY_READ.includes(category);
+}
+
+export function canEditBeauty(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  if (role === "couple") return true;
+  return category !== null && BEAUTY_EDIT.includes(category);
+}
+
 export function canDeliver(role: "vendor" | "couple", category: VendorCategory | null): boolean {
   if (role === "couple") return true;
   return category === "photographer" || category === "videographer";

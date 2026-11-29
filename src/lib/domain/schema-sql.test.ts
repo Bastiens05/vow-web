@@ -123,6 +123,8 @@ describe("migration", () => {
       "shot_items",
       "guest_families",
       "guest_family_members",
+      "beauty_plans",
+      "beauty_slots",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -131,7 +133,8 @@ describe("migration", () => {
 
   it("keeps the shot list to the couple, the photographer and the videographer", () => {
     const start = sql.lastIndexOf("create table if not exists public.shot_items");
-    const shotSql = sql.slice(start);
+    const end = sql.indexOf("create table if not exists public.beauty_plans", start);
+    const shotSql = sql.slice(start, end);
     expect(start).toBeGreaterThan(0);
     expect(shotSql).toContain("v.category::text in ('photographer', 'videographer')");
     expect(shotSql).toContain("policy shot_items_all");

@@ -947,6 +947,35 @@ export type Database = {
         { guest_id: string; family_id: string; wedding_id: string },
         Record<string, never>
       >;
+      beauty_plans: Table<
+        { wedding_id: string; depart_at: string },
+        { wedding_id: string; depart_at: string },
+        { depart_at?: string }
+      >;
+      beauty_slots: Table<
+        {
+          id: string;
+          wedding_id: string;
+          person: string;
+          service: string;
+          starts_at: string | null;
+          duration_min: number;
+          stylist: string;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          person: string;
+          service: string;
+          starts_at?: string | null;
+          duration_min: number;
+          stylist?: string;
+          sort_order?: number;
+        },
+        { person?: string; service?: string; starts_at?: string | null; duration_min?: number; stylist?: string; sort_order?: number }
+      >;
       wedding_stops: Table<
         {
           id: string;
