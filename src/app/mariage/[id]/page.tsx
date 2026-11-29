@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
 import { ReceivedVault } from "@/components/wedding/shared-vault";
 import { LineIcon, SettingsGroup, SettingsLink } from "@/components/wedding/settings-list";
-import { canDeliver, canSeeDiets } from "@/lib/domain/trades";
+import { canDeliver, canSeeDiets, canSeeSeating } from "@/lib/domain/trades";
 import { countLabel, moneyStatus, questionStatus, sheetStatus } from "@/lib/domain/overview";
 import { reminderKindLabel } from "@/lib/domain/reminders";
 import { createClient } from "@/lib/supabase/server";
@@ -174,6 +174,14 @@ export default async function WeddingOverviewPage({
               href={`/mariage/${id}/regimes`}
               label="Régimes et allergies"
               status={space.role === "couple" || space.actingAsCouple ? "Cuisine" : "Lecture seule"}
+              icon={<PeopleIcon />}
+            />
+          ) : null}
+          {space.role === "vendor" && !space.actingAsCouple && canSeeSeating("vendor", space.session.vendor?.category ?? null) ? (
+            <SettingsLink
+              href={`/mariage/${id}/tables`}
+              label="Plan de table"
+              status={space.session.vendor?.category === "caterer" ? "Tables et régimes" : "Tables"}
               icon={<PeopleIcon />}
             />
           ) : null}

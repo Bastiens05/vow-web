@@ -1020,9 +1020,9 @@ export type Database = {
         { diet?: string }
       >;
       seating_tables: Table<
-        { id: string; wedding_id: string; name: string; capacity: number; sort_order: number },
-        { wedding_id: string; name: string; capacity?: number; sort_order?: number },
-        { name?: string; capacity?: number }
+        { id: string; wedding_id: string; name: string; capacity: number; sort_order: number; shape: string },
+        { wedding_id: string; name: string; capacity?: number; sort_order?: number; shape?: string },
+        { name?: string; capacity?: number; shape?: string }
       >;
       seating_assignments: Table<
         { guest_id: string; table_id: string },

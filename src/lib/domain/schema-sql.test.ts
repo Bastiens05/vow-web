@@ -209,6 +209,21 @@ describe("migration", () => {
     expect(sql).toContain("alter table public.guest_diets enable row level security");
   });
 
+  it("opens the seating plan to the couple, the caterer, the venue and the planner", () => {
+    const start = sql.lastIndexOf("-- Plan de table : forme ronde ou rectangulaire.");
+    const seatingSql = sql.slice(start);
+    expect(start).toBeGreaterThan(0);
+    expect(seatingSql).toContain("v.category::text in ('caterer', 'venue', 'planner')");
+    expect(seatingSql).toContain("policy seating_tables_read");
+    expect(seatingSql).toContain("policy seating_assignments_read");
+    expect(seatingSql).toContain("public.can_read_seating(wedding_id)");
+    expect(seatingSql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(seatingSql).toContain("shape in ('round', 'rect')");
+    expect(seatingSql).not.toContain("'dj'");
+    expect(seatingSql).not.toContain("'photographer'");
+    expect(seatingSql).not.toContain("'cake'");
+  });
+
   it("keeps the couple budget posts private", () => {
     const start = sql.lastIndexOf("create table if not exists public.budget_posts");
     const budgetSql = sql.slice(start);

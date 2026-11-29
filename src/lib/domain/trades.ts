@@ -31,6 +31,18 @@ export function canSeeDiets(role: "vendor" | "couple", category: VendorCategory 
   return category !== null && DIET_TRADES.includes(category);
 }
 
+const SEATING_TRADES: readonly VendorCategory[] = ["caterer", "venue", "planner"];
+
+/** Seating plan: the couple, the caterer, the venue and the planner. Diets stay with the couple and the caterer. */
+export function canSeeSeating(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  if (role === "couple") return true;
+  return category !== null && SEATING_TRADES.includes(category);
+}
+
+export function canSeeSeatingDiets(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  return role === "couple" || category === "caterer";
+}
+
 export function canDeliver(role: "vendor" | "couple", category: VendorCategory | null): boolean {
   if (role === "couple") return true;
   return category === "photographer" || category === "videographer";

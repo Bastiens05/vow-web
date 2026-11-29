@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDeliver, canSeeDiets, canSeeMusicPlaylist, canSeeSheet, offerExample, pratiqueLabel, sheetsFor } from "./trades";
+import { canDeliver, canSeeDiets, canSeeMusicPlaylist, canSeeSeating, canSeeSeatingDiets, canSeeSheet, offerExample, pratiqueLabel, sheetsFor } from "./trades";
 
 describe("sheetsFor", () => {
   it("gives the couple every sheet", () => {
@@ -42,6 +42,20 @@ describe("sheetsFor", () => {
     expect(canSeeDiets("vendor", "dj")).toBe(false);
     expect(canSeeDiets("vendor", "photographer")).toBe(false);
     expect(canSeeDiets("vendor", "florist")).toBe(false);
+  });
+
+  it("keeps the seating plan to the couple, the caterer, the venue and the planner", () => {
+    expect(canSeeSeating("couple", null)).toBe(true);
+    expect(canSeeSeating("vendor", "caterer")).toBe(true);
+    expect(canSeeSeating("vendor", "venue")).toBe(true);
+    expect(canSeeSeating("vendor", "planner")).toBe(true);
+    expect(canSeeSeating("vendor", "cake")).toBe(false);
+    expect(canSeeSeating("vendor", "dj")).toBe(false);
+    expect(canSeeSeating("vendor", "photographer")).toBe(false);
+    expect(canSeeSeatingDiets("couple", null)).toBe(true);
+    expect(canSeeSeatingDiets("vendor", "caterer")).toBe(true);
+    expect(canSeeSeatingDiets("vendor", "venue")).toBe(false);
+    expect(canSeeSeatingDiets("vendor", "planner")).toBe(false);
   });
 
   it("keeps the song list to the couple and the DJ", () => {
