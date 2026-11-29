@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { RetroBoard } from "@/components/wedding/retro-board";
 import { Card } from "@/components/ui/card";
 import { todayIso } from "@/lib/domain/format";
+import { tradesFromDirectory } from "@/lib/domain/retro";
 import { createClient } from "@/lib/supabase/server";
-import { loadRetroplanning, tradesFromDirectory } from "@/server/actions/retro";
+import { loadRetroplanning } from "@/server/actions/retro";
 import { getWeddingSpace } from "@/server/data";
 
 export const metadata: Metadata = { title: "Rétroplanning" };

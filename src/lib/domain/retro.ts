@@ -81,3 +81,13 @@ export function retroPeriod(dueOn: string, done: boolean, today: string): RetroP
 export function retroProgress(tasks: readonly { done: boolean }[]): { done: number; total: number } {
   return { done: tasks.filter((task) => task.done).length, total: tasks.length };
 }
+
+export function tradesFromDirectory(rows: readonly { member_role: string; category: string | null }[]): string[] {
+  return [
+    ...new Set(
+      rows
+        .filter((row) => row.member_role === "vendor" && row.category && isVendorCategory(row.category))
+        .map((row) => row.category as string),
+    ),
+  ];
+}

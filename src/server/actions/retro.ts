@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isVendorCategory } from "@/lib/domain/categories";
 import { retroDrafts } from "@/lib/domain/retro";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -146,8 +145,4 @@ export async function removeRetroTask(formData: FormData): Promise<void> {
     await supabase.from("wedding_tasks").delete().eq("id", id).eq("wedding_id", weddingId);
   }
   revalidatePath(path(weddingId));
-}
-
-export function tradesFromDirectory(rows: readonly { member_role: string; category: string | null }[]): string[] {
-  return [...new Set(rows.filter((row) => row.member_role === "vendor" && row.category && isVendorCategory(row.category)).map((row) => row.category as string))];
 }
