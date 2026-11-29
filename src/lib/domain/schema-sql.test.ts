@@ -114,6 +114,7 @@ describe("migration", () => {
       "invoice_payments",
       "storage_relocations",
       "wedding_songs",
+      "wedding_places",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -197,6 +198,14 @@ describe("migration", () => {
     expect(sql).toContain("policy wedding_songs_update");
     expect(sql).toContain("revoke update on table public.wedding_songs from public, anon, authenticated");
     expect(sql).toContain("grant update (moment) on table public.wedding_songs to authenticated");
+  });
+
+  it("lets the couple write places and the vendors read them", () => {
+    expect(sql).toContain("create table if not exists public.wedding_places");
+    expect(sql).toContain("policy wedding_places_select");
+    expect(sql).toContain("policy wedding_places_insert");
+    expect(sql).toContain("using (public.is_wedding_member(wedding_id))");
+    expect(sql).toContain("with check (public.is_wedding_couple(wedding_id))");
   });
 
   it("lets a couple resolve a vendor on their own wedding", () => {

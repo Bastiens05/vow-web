@@ -18,14 +18,16 @@ export function googleDirectionsUrl(origin: string, destination: string): string
 }
 
 /** Directions to one place. The maps app starts from the current position. */
-export function googleDirectionsTo(destination: string): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+export function googleDirectionsTo(destination: string, point?: MapPoint | null): string {
+  const target = point ? `${point.latitude},${point.longitude}` : destination;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`;
 }
 
 export function appleDirectionsUrl(origin: string, destination: string): string {
   return `https://maps.apple.com/?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(destination)}`;
 }
 
-export function appleDirectionsTo(destination: string): string {
-  return `https://maps.apple.com/?daddr=${encodeURIComponent(destination)}`;
+export function appleDirectionsTo(destination: string, point?: MapPoint | null): string {
+  if (!point) return `https://maps.apple.com/?daddr=${encodeURIComponent(destination)}`;
+  return `https://maps.apple.com/?daddr=${point.latitude},${point.longitude}&q=${encodeURIComponent(destination)}`;
 }

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
-import { DayMap } from "@/components/wedding/day-map";
+import { DayMap, type MapPlace } from "@/components/wedding/day-map";
 import { RemoveStopButton } from "@/components/wedding/remove-stop";
 import { StopForm } from "@/components/wedding/stop-form";
+import { WeddingPlaces } from "@/components/wedding/wedding-places";
 import { factsFromJson } from "@/lib/domain/profile";
 import { mapPlaces, pratiquePlaceLabels } from "@/lib/domain/map-places";
+import { placeKindLabel } from "@/lib/domain/places";
 import { createClient } from "@/lib/supabase/server";
+import { listWeddingPlaces } from "@/server/actions/places";
 import { getWeddingSpace } from "@/server/data";
 
 export const metadata: Metadata = { title: "Carte" };
@@ -30,13 +33,15 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const facts = factsFromJson(slice);
   const ceremony = facts.ceremony_address || practical?.ceremony_address || "";
   const reception = facts.reception_address || practical?.reception_address || "";
-  const places = mapPlaces({
+  const stored = await listWeddingPlaces(id);
+  const textPlaces = mapPlaces({
     ceremony,
     ceremonyTime: facts.ceremony_time || null,
     reception,
     receptionTime: facts.dinner_time || null,
     stops: stops.map((stop) => ({ label: stop.label, address: stop.address, time: stop.starts_at })),
   });
+  const places = mergeStoredPlaces(stored.places, textPlaces);
   const hiddenKinds = pratiquePlaceLabels(ceremony, reception);
   return (
     <div className="grid gap-4">
@@ -49,6 +54,9 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
         </p>
         <div className="mt-4">
           <DayMap places={places} />
+        </div>
+        <div className="mt-6">
+          <WeddingPlaces weddingId={id} places={stored.places} canEdit={space.role === "couple"} pending={stored.pending} />
         </div>
       </Card>
       {stops.map((stop) => {
@@ -66,4 +74,30 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
       {space.actingAsCouple ? <StopForm weddingId={id} /> : null}
     </div>
   );
+}
+
+function mergeStoredPlaces(
+  stored: { kind: "ceremony" | "reception" | "lodging" | "preparation"; label: string; latitude: number; longitude: number }[],
+  textPlaces: MapPlace[],
+): MapPlace[] {
+  const counts = new Map<string, number>();
+  const pinned: MapPlace[] = stored.map((place) => {
+    const seen = (counts.get(place.kind) ?? 0) + 1;
+    counts.set(place.kind, seen);
+    const base = placeKindLabel(place.kind);
+    return {
+      label: seen > 1 ? `${base} ${seen}` : base,
+      address: place.label,
+      latitude: place.latitude,
+      longitude: place.longitude,
+    };
+  });
+  const kinds = new Set(stored.map((place) => place.kind));
+  const covered = new Set(stored.map((place) => place.label.trim().toLowerCase()));
+  const rest = textPlaces.filter((place) => {
+    if (kinds.has("ceremony") && place.label === "Cérémonie") return false;
+    if (kinds.has("reception") && place.label === "Réception") return false;
+    return !covered.has(place.address.trim().toLowerCase());
+  });
+  return [...pinned, ...rest];
 }

@@ -6,7 +6,12 @@ import { badgeSize, clusterMoments, momentsInView, separateLabels } from "@/lib/
 import { appleDirectionsTo, appleDirectionsUrl, googleDirectionsTo, googleDirectionsUrl } from "@/lib/domain/maps";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-export type MapPlace = { label: string; address: string };
+export type MapPlace = {
+  label: string;
+  address: string;
+  latitude?: number | null;
+  longitude?: number | null;
+};
 
 type Point = { label: string; longitude: number; latitude: number };
 type Leg = { from: string; to: string; minutes: number };
@@ -28,6 +33,15 @@ export function DayMap({ places }: { places: MapPlace[] }) {
       const resolved: Point[] = [];
       for (const place of places) {
         const address = place.address.trim();
+        if (
+          typeof place.latitude === "number" &&
+          typeof place.longitude === "number" &&
+          Number.isFinite(place.latitude) &&
+          Number.isFinite(place.longitude)
+        ) {
+          resolved.push({ label: place.label, longitude: place.longitude, latitude: place.latitude });
+          continue;
+        }
         if (address.length < 3) continue;
         const response = await fetch(`/api/address?q=${encodeURIComponent(address)}`);
         if (!response.ok) continue;
@@ -179,15 +193,31 @@ export function DayMap({ places }: { places: MapPlace[] }) {
       ) : null}
       {ready && points.length === 0 ? <p className="text-sm text-muted">Ces adresses n&apos;ont pas été trouvées.</p> : null}
       <ul className="grid gap-2">
-        {places.filter((place) => place.address.trim().length > 2).map((place, index, list) => {
+        {places.filter((place) => place.address.trim().length > 2 || typeof place.latitude === "number").map((place, index, list) => {
+          const point =
+            typeof place.latitude === "number" && typeof place.longitude === "number"
+              ? { latitude: place.latitude, longitude: place.longitude }
+              : null;
           const previous = list[index - 1];
-          const google = previous ? googleDirectionsUrl(previous.address, place.address) : googleDirectionsTo(place.address);
-          const plans = previous ? appleDirectionsUrl(previous.address, place.address) : appleDirectionsTo(place.address);
+          const previousPoint =
+            previous && typeof previous.latitude === "number" && typeof previous.longitude === "number"
+              ? { latitude: previous.latitude, longitude: previous.longitude }
+              : null;
+          const google = previous
+            ? googleDirectionsUrl(previousPoint ? `${previousPoint.latitude},${previousPoint.longitude}` : previous.address, point ? `${point.latitude},${point.longitude}` : place.address)
+            : googleDirectionsTo(place.address, point);
+          const plans = previous
+            ? appleDirectionsUrl(previousPoint ? `${previousPoint.latitude},${previousPoint.longitude}` : previous.address, point ? `${point.latitude},${point.longitude}` : place.address)
+            : appleDirectionsTo(place.address, point);
           return (
-            <li key={`${place.label}-${place.address}`} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-medium">{place.label}</span>
-              <a className="underline" href={google} target="_blank" rel="noreferrer">Itinéraire · Google Maps</a>
-              <a className="underline" href={plans} target="_blank" rel="noreferrer">Itinéraire · Plans</a>
+            <li key={`${place.label}-${place.address}`} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+              <span className="min-w-0 font-medium">{place.label}</span>
+              <a className="inline-flex min-h-11 items-center rounded-full border border-line px-3" href={plans} target="_blank" rel="noreferrer">
+                Itinéraire
+              </a>
+              <a className="inline-flex min-h-11 items-center text-muted underline" href={google} target="_blank" rel="noreferrer">
+                Google Maps
+              </a>
             </li>
           );
         })}
