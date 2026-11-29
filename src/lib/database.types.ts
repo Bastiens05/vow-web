@@ -371,6 +371,28 @@ export type Database = {
         },
         { moment?: string; sort_order?: number }
       >;
+      wedding_places: Table<
+        {
+          id: string;
+          wedding_id: string;
+          kind: string;
+          label: string;
+          latitude: number;
+          longitude: number;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          kind: string;
+          label: string;
+          latitude: number;
+          longitude: number;
+          sort_order?: number;
+        },
+        { kind?: string; label?: string; latitude?: number; longitude?: number; sort_order?: number }
+      >;
       wedding_practical: Table<
         {
           wedding_id: string;

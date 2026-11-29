@@ -16,6 +16,7 @@ export function AddressInput({
   disabled,
   mode = "address",
   weddingId,
+  onPick,
   className,
 }: {
   name: string;
@@ -27,6 +28,7 @@ export function AddressInput({
   disabled?: boolean;
   mode?: "address" | "city";
   weddingId?: string;
+  onPick?: (item: AddressSuggestion) => void;
   className?: string;
 }) {
   const listId = useId();
@@ -38,6 +40,7 @@ export function AddressInput({
   const picked = useRef(false);
   const touched = useRef(false);
   const root = useRef<HTMLDivElement>(null);
+  const request = useRef(0);
 
   useEffect(() => {
     if (!touched.current || picked.current) {
@@ -45,21 +48,28 @@ export function AddressInput({
       return;
     }
     const query = text.trim();
-    if (query.length < 3 || disabled) return;
+    if (query.length < 3 || disabled) {
+      request.current += 1;
+      return;
+    }
     const handle = window.setTimeout(() => {
+      const id = request.current + 1;
+      request.current = id;
       void fetch(`/api/address?q=${encodeURIComponent(query)}`)
         .then((response) => (response.ok ? response.json() : { suggestions: [] }))
         .then((body: { suggestions?: AddressSuggestion[] }) => {
+          if (id !== request.current) return;
           const next = body.suggestions ?? [];
           setItems(next);
           setOpen(next.length > 0);
           setActive(0);
         })
         .catch(() => {
+          if (id !== request.current) return;
           setItems([]);
           setOpen(false);
         });
-    }, 280);
+    }, 200);
     return () => window.clearTimeout(handle);
   }, [text, disabled]);
 
@@ -86,6 +96,7 @@ export function AddressInput({
     commit(mode === "city" ? item.city || item.label : item.label);
     setOpen(false);
     setItems([]);
+    onPick?.(item);
     if (weddingId) void rememberVenuePoint(weddingId, item.latitude, item.longitude);
   }
 
