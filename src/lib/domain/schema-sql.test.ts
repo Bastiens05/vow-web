@@ -115,11 +115,11 @@ describe("migration", () => {
       "storage_relocations",
       "wedding_songs",
       "wedding_places",
-      "questionnaire_drafts",
       "guest_diets",
       "budget_posts",
       "budget_deposits",
       "wedding_tasks",
+      "questionnaire_drafts",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
