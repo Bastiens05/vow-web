@@ -1,5 +1,5 @@
 import type { VendorCategory } from "@/lib/domain/categories";
-import { canSeeDiets, canSeeSeating, pratiqueLabel } from "@/lib/domain/trades";
+import { canSeeDiets, canSeeSeating, canSeeShots, pratiqueLabel } from "@/lib/domain/trades";
 import type { IconName } from "@/components/ui/line-icon";
 
 export type NavItem = { href: string; label: string; icon: IconName };
@@ -43,6 +43,7 @@ export function navigationItems(
       { href: base ? `${base}/equipe` : "/espace", label: "Prestataires", icon: "people" },
       { href: base ? `${base}/retroplanning` : "/espace", label: "Planning", icon: "list" },
       { href: base ? `${base}/questions` : "/espace", label: "Questions", icon: "file" },
+      { href: base ? `${base}/prises` : "/espace", label: "Prises", icon: "camera" },
       { href: base ? `${base}/regimes` : "/espace", label: "Régimes", icon: "list" },
       { href: base ? `${base}/budget` : "/espace", label: "Budget", icon: "wallet" },
       { href: "/reglages", label: "Réglages", icon: "gear" },
@@ -68,6 +69,7 @@ export function navigationItems(
       if (canSeeDiets("vendor", category)) items.push({ href: `${base}/regimes`, label: "Régimes", icon: "list" });
       if (canSeeSeating("vendor", category)) items.push({ href: `${base}/tables`, label: "Tables", icon: "list" });
       items.push({ href: `${base}/questions`, label: "Questions", icon: "file" });
+      if (canSeeShots("vendor", category)) items.push({ href: `${base}/prises`, label: "Prises", icon: "camera" });
     }
     if (isAdmin) items.push({ href: "/admin", label: "Admin", icon: "gear" });
     return items;

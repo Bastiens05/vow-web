@@ -120,10 +120,24 @@ describe("migration", () => {
       "budget_deposits",
       "wedding_tasks",
       "questionnaire_drafts",
+      "shot_items",
+      "guest_families",
+      "guest_family_members",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
     }
+  });
+
+  it("keeps the shot list to the couple, the photographer and the videographer", () => {
+    const start = sql.lastIndexOf("create table if not exists public.shot_items");
+    const shotSql = sql.slice(start);
+    expect(start).toBeGreaterThan(0);
+    expect(shotSql).toContain("v.category::text in ('photographer', 'videographer')");
+    expect(shotSql).toContain("policy shot_items_all");
+    expect(shotSql).toContain("function public.shot_guest_names");
+    expect(shotSql).not.toContain("'dj'");
+    expect(shotSql).not.toContain("'caterer'");
   });
 
   it("hides a couple's questionnaire draft from every vendor", () => {
@@ -223,7 +237,8 @@ describe("migration", () => {
 
   it("opens the seating plan to the couple, the caterer, the venue and the planner", () => {
     const start = sql.lastIndexOf("-- Plan de table : forme ronde ou rectangulaire.");
-    const seatingSql = sql.slice(start);
+    const end = sql.indexOf("-- Champs simples et brouillon", start);
+    const seatingSql = sql.slice(start, end);
     expect(start).toBeGreaterThan(0);
     expect(seatingSql).toContain("v.category::text in ('caterer', 'venue', 'planner')");
     expect(seatingSql).toContain("policy seating_tables_read");
