@@ -172,6 +172,9 @@ describe("migration", () => {
 
   it("lets a vendor read only the invitation addressed to them", () => {
     expect(sql).toContain("revoke select (token) on table public.invitations from public, anon, authenticated");
+    expect(sql).toContain("revoke select on table public.invitations from public, anon, authenticated");
+    expect(sql).toContain("grant select (\n  id,\n  wedding_id,\n  email,\n  invited_role,\n  invited_by,\n  expires_at,\n  accepted_at,\n  accepted_by,\n  invitee_name,\n  invitee_trade,\n  invite_source,\n  created_at\n) on table public.invitations to authenticated");
+    expect(sql).toContain("revoke insert, update, delete on table public.invitations from public, anon");
     expect(sql).toContain("or accepted_by = auth.uid()");
     expect(sql).toContain("and invited_by = auth.uid()");
     expect(sql).toContain("auth.jwt() ->> 'email' does not match invitations.email");
