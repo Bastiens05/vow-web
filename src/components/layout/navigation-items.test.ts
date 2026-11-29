@@ -67,7 +67,17 @@ describe("navigation prestataire", () => {
     expect(couple).toContain("Budget");
     expect(florist).toContain("Infos");
     expect(florist).not.toContain("Régimes");
+    expect(florist).not.toContain("Tables");
     expect(florist).not.toContain("Groupes");
     expect(florist).not.toContain("Galerie");
+    const venue = navigationItems(`/mariage/${weddingId}`, "vendor", "venue", true, weddingId, false, false).map((item) => item.label);
+    const planner = navigationItems(`/mariage/${weddingId}`, "vendor", "planner", true, weddingId, false, false).map((item) => item.label);
+    expect(venue).toContain("Tables");
+    expect(planner).toContain("Tables");
+    expect(caterer).toContain("Tables");
+    expect(cake).not.toContain("Tables");
+    expect(dj).not.toContain("Tables");
+    expect(wedding.map((item) => item.label)).not.toContain("Tables");
+    expect(couple).toContain("Tables");
   });
 });
