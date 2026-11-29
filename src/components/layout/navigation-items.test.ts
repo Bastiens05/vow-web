@@ -80,7 +80,11 @@ describe("navigation prestataire", () => {
     expect(wedding.map((item) => item.label)).not.toContain("Tables");
     expect(couple).toContain("Tables");
     expect(couple).toContain("Questions");
+    expect(couple).toContain("Prises");
     expect(dj).toContain("Questions");
+    expect(dj).not.toContain("Prises");
+    expect(wedding.map((item) => item.label)).toContain("Prises");
     expect(florist).toContain("Questions");
+    expect(florist).not.toContain("Prises");
   });
 });

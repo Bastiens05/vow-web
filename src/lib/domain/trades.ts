@@ -43,6 +43,14 @@ export function canSeeSeatingDiets(role: "vendor" | "couple", category: VendorCa
   return role === "couple" || category === "caterer";
 }
 
+const SHOT_TRADES: readonly VendorCategory[] = ["photographer", "videographer"];
+
+/** Shot list: the couple, the photographer and the videographer. */
+export function canSeeShots(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  if (role === "couple") return true;
+  return category !== null && SHOT_TRADES.includes(category);
+}
+
 export function canDeliver(role: "vendor" | "couple", category: VendorCategory | null): boolean {
   if (role === "couple") return true;
   return category === "photographer" || category === "videographer";

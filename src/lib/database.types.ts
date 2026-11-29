@@ -915,6 +915,28 @@ export type Database = {
         { item_id: string; wedding_id: string; body?: string },
         { body?: string }
       >;
+      shot_items: Table<
+        {
+          id: string;
+          wedding_id: string;
+          kind: string;
+          title: string;
+          people: string;
+          sort_order: number;
+          done_at: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          kind: string;
+          title: string;
+          people?: string;
+          sort_order?: number;
+          done_at?: string | null;
+        },
+        { title?: string; people?: string; sort_order?: number; done_at?: string | null }
+      >;
       wedding_stops: Table<
         {
           id: string;
@@ -1756,6 +1778,10 @@ export type Database = {
         Returns: { vendor_id: string; user_id: string }[];
       };
       wedding_guest_names: {
+        Args: { p_wedding: string };
+        Returns: { full_name: string }[];
+      };
+      shot_guest_names: {
         Args: { p_wedding: string };
         Returns: { full_name: string }[];
       };
