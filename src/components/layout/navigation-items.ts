@@ -40,6 +40,7 @@ export function navigationItems(
       { href: base ? `${base}/documents` : "/espace", label: "Documents", icon: "file" },
       { href: base ? `${base}/pratique` : "/espace", label: "Pratique", icon: "spark" },
       { href: base ? `${base}/equipe` : "/espace", label: "Prestataires", icon: "people" },
+      { href: base ? `${base}/retroplanning` : "/espace", label: "Planning", icon: "list" },
       { href: base ? `${base}/budget` : "/espace", label: "Budget", icon: "wallet" },
       { href: "/reglages", label: "Réglages", icon: "gear" },
     ];
