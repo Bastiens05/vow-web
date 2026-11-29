@@ -192,6 +192,7 @@ describe("migration", () => {
     expect(sql).toContain("category = 'dj'");
     expect(sql).toContain("public.is_wedding_couple(wedding_id)");
     expect(sql).toContain("policy wedding_songs_update");
+    expect(sql).toContain("revoke update on table public.wedding_songs from public, anon, authenticated");
     expect(sql).toContain("grant update (moment) on table public.wedding_songs to authenticated");
   });
 
