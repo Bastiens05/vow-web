@@ -948,9 +948,9 @@ export type Database = {
         Record<string, never>
       >;
       beauty_plans: Table<
-        { wedding_id: string; depart_at: string },
-        { wedding_id: string; depart_at: string },
-        { depart_at?: string }
+        { wedding_id: string; depart_at: string; service_order: string },
+        { wedding_id: string; depart_at: string; service_order?: string },
+        { depart_at?: string; service_order?: string }
       >;
       beauty_slots: Table<
         {

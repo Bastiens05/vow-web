@@ -9,6 +9,8 @@ export type BeautySlot = {
   startsAt: string | null;
 };
 
+export type ServiceOrder = "hair_then_makeup" | "makeup_then_hair";
+
 const SERVICE_LABELS: Record<BeautyService, string> = {
   hair: "Coiffure",
   makeup: "Maquillage",
@@ -39,22 +41,32 @@ export function clockOf(total: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
-/** Last slot ends when the party leaves for the ceremony. Each service is its own line. */
-export function planBackwards(depart: string, slots: readonly BeautySlot[]): BeautySlot[] {
+/** Stacks one person's services, and one stylist's clients, backwards from departure. */
+export function planBackwards(
+  depart: string,
+  slots: readonly BeautySlot[],
+  order: ServiceOrder = "hair_then_makeup",
+): BeautySlot[] {
   const endAt = minutesOf(depart);
   if (endAt === null) return slots.map((slot) => ({ ...slot }));
-  const next = slots.map((slot) => ({ ...slot }));
-  for (const service of ["hair", "makeup"] as const) {
-    const line = next.filter((slot) => slot.service === service);
-    let cursor = endAt;
-    for (let index = line.length - 1; index >= 0; index -= 1) {
-      const slot = line[index];
-      if (!slot) continue;
-      cursor -= slot.durationMin;
-      slot.startsAt = clockOf(cursor);
-    }
+  const first = order === "hair_then_makeup" ? "hair" : "makeup";
+  const ranked = slots.map((slot, index) => ({ slot, index, rank: slot.service === first ? 0 : 1 }));
+  ranked.sort((a, b) => b.rank - a.rank || b.index - a.index);
+  const personEnd = new Map<string, number>();
+  const stylistEnd = new Map<string, number>();
+  const starts = new Map<string, string>();
+  for (const item of ranked) {
+    const person = item.slot.person.trim().toLocaleLowerCase("fr");
+    const stylist = item.slot.stylist.trim().toLocaleLowerCase("fr");
+    let end = endAt;
+    if (person && personEnd.has(person)) end = Math.min(end, personEnd.get(person) ?? end);
+    if (stylist && stylistEnd.has(stylist)) end = Math.min(end, stylistEnd.get(stylist) ?? end);
+    const start = end - item.slot.durationMin;
+    starts.set(item.slot.id, clockOf(start));
+    if (person) personEnd.set(person, start);
+    if (stylist) stylistEnd.set(stylist, start);
   }
-  return next;
+  return slots.map((slot) => ({ ...slot, startsAt: starts.get(slot.id) ?? null }));
 }
 
 export type Overlap = { person: string; message: string };

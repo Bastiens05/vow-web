@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { findOverlaps, isBeautyService, planBackwards, type BeautySlot } from "@/lib/domain/beauty";
+import { isBeautyService, planBackwards, type BeautySlot } from "@/lib/domain/beauty";
 import { canEditBeauty, canSeeBeauty } from "@/lib/domain/trades";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -55,19 +55,26 @@ export async function addBeautySlot(weddingId: string, _prev: ActionState, formD
   return { success: "Créneau ajouté." };
 }
 
-export async function applyBeautyPlan(weddingId: string, depart: string, slots: BeautySlot[]): Promise<ActionState> {
+export async function applyBeautyPlan(
+  weddingId: string,
+  depart: string,
+  slots: BeautySlot[],
+  order: "hair_then_makeup" | "makeup_then_hair" = "hair_then_makeup",
+): Promise<ActionState> {
   const supabase = await access(weddingId, true);
   if (!supabase) return { error: "Réservé aux mariés, à la coiffure et au maquillage." };
-  const planned = planBackwards(depart, slots);
-  const { error: planError } = await supabase.from("beauty_plans").upsert({ wedding_id: weddingId, depart_at: depart });
-  if (planError) return { error: messageFromError(planError) };
+  const planned = planBackwards(depart, slots, order);
+  const saved = await supabase.from("beauty_plans").upsert({ wedding_id: weddingId, depart_at: depart, service_order: order });
+  if (saved.error && /service_order/i.test(saved.error.message ?? "")) {
+    const again = await supabase.from("beauty_plans").upsert({ wedding_id: weddingId, depart_at: depart });
+    if (again.error) return { error: messageFromError(again.error) };
+  } else if (saved.error) return { error: messageFromError(saved.error) };
   for (const slot of planned) {
     const { error } = await supabase.from("beauty_slots").update({ starts_at: slot.startsAt }).eq("id", slot.id).eq("wedding_id", weddingId);
     if (error) return { error: messageFromError(error) };
   }
   path(weddingId);
-  const overlaps = findOverlaps(planned);
-  return overlaps[0] ? { error: overlaps[0].message } : { success: "Horaires calculés." };
+  return { success: "Horaires calculés." };
 }
 
 export async function removeBeautySlot(weddingId: string, id: string): Promise<ActionState> {
