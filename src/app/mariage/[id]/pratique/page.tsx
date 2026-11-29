@@ -163,7 +163,7 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
       ) : null}
       {showPlaylist ? (
         <Card>
-          <MusicList weddingId={id} songs={playlist.songs} canEdit={false} pending={playlist.pending} notes={music?.notes ?? ""} />
+          <MusicList weddingId={id} songs={playlist.songs} canEdit={false} canMove pending={playlist.pending} notes={music?.notes ?? ""} />
         </Card>
       ) : null}
       {showMusic && !showPlaylist ? (

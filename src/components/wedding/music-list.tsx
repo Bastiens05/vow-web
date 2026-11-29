@@ -4,19 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { MUSIC_MOMENTS, musicMomentLabel, type MusicMoment, type MusicTrack } from "@/lib/domain/music";
-import { addWeddingSong, removeWeddingSong, searchItunes, type WeddingSong } from "@/server/actions/music";
+import { MUSIC_MOMENTS, isMusicMoment, musicMomentLabel, type MusicMoment, type MusicTrack } from "@/lib/domain/music";
+import { addWeddingSong, moveWeddingSong, removeWeddingSong, searchItunes, type WeddingSong } from "@/server/actions/music";
 
 export function MusicList({
   weddingId,
   songs,
   canEdit,
+  canMove = canEdit,
   pending,
   notes,
 }: {
   weddingId: string;
   songs: WeddingSong[];
   canEdit: boolean;
+  canMove?: boolean;
   pending: boolean;
   notes: string;
 }) {
@@ -70,6 +72,21 @@ export function MusicList({
       return;
     }
     setNote(result.success ?? "Titre ajouté.");
+    router.refresh();
+  }
+
+  async function move(song: WeddingSong, nextMoment: string) {
+    if (!isMusicMoment(nextMoment) || nextMoment === song.moment) return;
+    setBusy(song.id);
+    setProblem("");
+    setNote("");
+    const result = await moveWeddingSong(weddingId, song.id, nextMoment);
+    setBusy("");
+    if (result.error) {
+      setProblem(result.error);
+      return;
+    }
+    setNote(result.success ?? "Titre déplacé.");
     router.refresh();
   }
 
@@ -164,11 +181,36 @@ export function MusicList({
               {group.songs.map((song) => (
                 <li key={song.id} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-3">
                   <TrackRow track={song} />
-                  {canEdit ? (
-                    <div className="mt-3">
-                      <Button type="button" variant="ghost" disabled={busy === song.id} onClick={() => void remove(song)}>
-                        Retirer
-                      </Button>
+                  {canEdit || canMove ? (
+                    <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+                      {canMove ? (
+                        <label className="grid min-w-0 gap-1 text-sm">
+                          <span className="sr-only">Déplacer {song.title}</span>
+                          <select
+                            aria-label={`Déplacer ${song.title}`}
+                            className="w-full min-w-0 max-w-full rounded-full border border-line bg-paper px-3 py-2 text-sm"
+                            defaultValue=""
+                            disabled={busy === song.id}
+                            onChange={(event) => {
+                              const next = event.target.value;
+                              event.target.value = "";
+                              if (next) void move(song, next);
+                            }}
+                          >
+                            <option value="">Déplacer vers…</option>
+                            {MUSIC_MOMENTS.filter((value) => value !== song.moment).map((value) => (
+                              <option key={value} value={value}>
+                                {musicMomentLabel(value)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : null}
+                      {canEdit ? (
+                        <Button type="button" variant="ghost" disabled={busy === song.id} onClick={() => void remove(song)}>
+                          Retirer
+                        </Button>
+                      ) : null}
                     </div>
                   ) : null}
                 </li>

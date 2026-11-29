@@ -369,7 +369,7 @@ export type Database = {
           itunes_id?: string;
           sort_order?: number;
         },
-        { sort_order?: number }
+        { moment?: string; sort_order?: number }
       >;
       wedding_practical: Table<
         {

@@ -76,6 +76,18 @@ async function coupleWedding(weddingId: string) {
   return space;
 }
 
+async function songMover(weddingId: string) {
+  const space = await getWeddingSpace(weddingId);
+  if (space.role === "couple") return space;
+  if (space.session.vendor?.category === "dj") return space;
+  return null;
+}
+
+function moveUnavailable(error: { code?: string; message?: string }): boolean {
+  const message = error.message ?? "";
+  return relationMissing(error) || error.code === "42501" || /permission denied|not authorized/i.test(message);
+}
+
 export async function addWeddingSong(weddingId: string, moment: string, track: MusicTrack): Promise<ActionState> {
   await requireSession();
   if (!(await coupleWedding(weddingId))) return { error: "Réservé aux mariés." };
@@ -122,6 +134,37 @@ export async function addWeddingSong(weddingId: string, moment: string, track: M
   if (error) return { error: relationMissing(error) ? PENDING : "La liste de musique est indisponible." };
   revalidatePath(path(weddingId));
   return { success: "Titre ajouté." };
+}
+
+export async function moveWeddingSong(weddingId: string, songId: string, moment: string): Promise<ActionState> {
+  await requireSession();
+  if (!(await songMover(weddingId))) return { error: "Réservé aux mariés et au DJ." };
+  if (!isMusicMoment(moment)) return { error: "Choisissez un moment." };
+  if (!/^[0-9a-f-]{36}$/i.test(songId)) return { error: "Ce titre est introuvable." };
+  const supabase = await createClient();
+  const { data: song, error: songError } = await supabase
+    .from("wedding_songs")
+    .select("id, moment, itunes_id")
+    .eq("id", songId)
+    .eq("wedding_id", weddingId)
+    .maybeSingle();
+  if (songError) return { error: moveUnavailable(songError) ? "Le déplacement sera possible dès que la base aura été mise à jour." : "La liste de musique est indisponible." };
+  if (!song) return { error: "Ce titre est introuvable." };
+  if (song.moment === moment) return { success: "Le titre est déjà dans ce moment." };
+  const { data: existing, error: readError } = await supabase
+    .from("wedding_songs")
+    .select("id, itunes_id")
+    .eq("wedding_id", weddingId)
+    .eq("moment", moment);
+  if (readError) return { error: moveUnavailable(readError) ? "Le déplacement sera possible dès que la base aura été mise à jour." : "La liste de musique est indisponible." };
+  if ((existing ?? []).some((row) => row.itunes_id === song.itunes_id)) {
+    return { error: "Ce titre est déjà dans ce moment." };
+  }
+  if ((existing ?? []).length >= 8) return { error: "Huit titres suffisent pour ce moment." };
+  const { error } = await supabase.from("wedding_songs").update({ moment }).eq("id", songId).eq("wedding_id", weddingId);
+  if (error) return { error: moveUnavailable(error) ? "Le déplacement sera possible dès que la base aura été mise à jour." : "La liste de musique est indisponible." };
+  revalidatePath(path(weddingId));
+  return { success: "Titre déplacé." };
 }
 
 export async function removeWeddingSong(weddingId: string, songId: string): Promise<ActionState> {
