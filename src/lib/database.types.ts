@@ -393,6 +393,28 @@ export type Database = {
         },
         { kind?: string; label?: string; latitude?: number; longitude?: number; sort_order?: number }
       >;
+      wedding_tasks: Table<
+        {
+          id: string;
+          wedding_id: string;
+          title: string;
+          due_on: string;
+          done: boolean;
+          source_key: string | null;
+          removed: boolean;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          title: string;
+          due_on: string;
+          done?: boolean;
+          source_key?: string | null;
+          removed?: boolean;
+        },
+        { title?: string; due_on?: string; done?: boolean; removed?: boolean }
+      >;
       wedding_practical: Table<
         {
           wedding_id: string;
