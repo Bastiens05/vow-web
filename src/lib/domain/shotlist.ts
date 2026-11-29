@@ -12,6 +12,12 @@ export const DEFAULT_MOMENTS = [
 
 export type FamilyGroup = { title: string; people: string };
 
+export type ChosenFamily = {
+  label: string;
+  sideLabel: string;
+  people: string[];
+};
+
 /** Two guests who share a last name become one family group. */
 export function familyGroups(names: readonly string[]): FamilyGroup[] {
   const buckets = new Map<string, string[]>();
@@ -32,6 +38,19 @@ export function familyGroups(names: readonly string[]): FamilyGroup[] {
     groups.push({ title: `Famille ${label}`, people: people.join(", ") });
   }
   return groups.sort((a, b) => a.title.localeCompare(b.title, "fr"));
+}
+
+/** Manual families come first. A shared name is skipped when those guests are already grouped. */
+export function proposedGroups(names: readonly string[], chosen: readonly ChosenFamily[]): FamilyGroup[] {
+  const taken = new Set(chosen.flatMap((family) => family.people.map((person) => person.trim().toLocaleLowerCase("fr"))));
+  const manual = chosen
+    .filter((family) => family.people.length > 0 && family.label.trim())
+    .map((family) => ({
+      title: `${family.label.trim()} · ${family.sideLabel}`,
+      people: family.people.join(", "),
+    }));
+  const guessed = familyGroups(names.filter((name) => !taken.has(name.trim().toLocaleLowerCase("fr"))));
+  return [...manual, ...guessed];
 }
 
 export function moveOrder(ids: readonly string[], id: string, direction: -1 | 1): string[] {

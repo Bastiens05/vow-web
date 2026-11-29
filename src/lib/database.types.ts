@@ -937,6 +937,16 @@ export type Database = {
         },
         { title?: string; people?: string; sort_order?: number; done_at?: string | null }
       >;
+      guest_families: Table<
+        { id: string; wedding_id: string; label: string; side: string; created_at: string },
+        { id?: string; wedding_id: string; label: string; side: string },
+        { label?: string; side?: string }
+      >;
+      guest_family_members: Table<
+        { guest_id: string; family_id: string; wedding_id: string },
+        { guest_id: string; family_id: string; wedding_id: string },
+        Record<string, never>
+      >;
       wedding_stops: Table<
         {
           id: string;

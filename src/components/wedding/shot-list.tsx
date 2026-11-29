@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
-import { addShot, moveShot, prefillShots, removeShot, toggleShot } from "@/server/actions/shots";
+import { addShot, moveShot, prefillShots, removeShot, saveGuestFamily, toggleShot } from "@/server/actions/shots";
 
 export type ShotRow = {
   id: string;
@@ -118,5 +118,57 @@ export function ShotList({ weddingId, shots, pending }: { weddingId: string; sho
         </Button>
       </form>
     </div>
+  );
+}
+
+export function FamilyForm({
+  weddingId,
+  guests,
+  sideOne,
+  sideTwo,
+}: {
+  weddingId: string;
+  guests: { id: string; fullName: string }[];
+  sideOne: string;
+  sideTwo: string;
+}) {
+  const [state, action, pending] = useActionState(saveGuestFamily.bind(null, weddingId), {});
+  return (
+    <form action={action} className="grid min-w-0 gap-3 rounded-3xl border border-line bg-paper p-4">
+      <h2 className="text-lg font-semibold tracking-tight">Familles</h2>
+      <p className="text-sm text-muted">Groupez les invités à la main. Le préremplissage proposera ces groupes, en plus des noms partagés.</p>
+      <Field label="Nom de la famille">
+        <TextInput name="label" required maxLength={80} placeholder="Famille Martin" />
+      </Field>
+      <fieldset className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        <legend className="mb-2 text-sm">Côté</legend>
+        <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-line px-3 text-sm">
+          <input type="radio" name="side" value="one" defaultChecked className="h-4 w-4 accent-ink" />
+          Côté {sideOne}
+        </label>
+        <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-line px-3 text-sm">
+          <input type="radio" name="side" value="two" className="h-4 w-4 accent-ink" />
+          Côté {sideTwo}
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend className="text-sm">Invités</legend>
+        <ul className="mt-2 grid gap-1">
+          {guests.map((guest) => (
+            <li key={guest.id}>
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" name="guest_id" value={guest.id} className="h-4 w-4 accent-ink" />
+                <span className="break-words">{guest.fullName}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      {state.error ? <Alert>{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <Button type="submit" variant="secondary" disabled={pending}>
+        {pending ? "Enregistrement…" : "Enregistrer la famille"}
+      </Button>
+    </form>
   );
 }
