@@ -23,6 +23,14 @@ export function canSeeMusicPlaylist(role: "vendor" | "couple", category: VendorC
   return role === "couple" || category === "dj";
 }
 
+const DIET_TRADES: readonly VendorCategory[] = ["caterer", "cake"];
+
+/** Diets and allergens: the couple, the caterer and the pastry chef. Not the venue, not the planner. */
+export function canSeeDiets(role: "vendor" | "couple", category: VendorCategory | null): boolean {
+  if (role === "couple") return true;
+  return category !== null && DIET_TRADES.includes(category);
+}
+
 export function canDeliver(role: "vendor" | "couple", category: VendorCategory | null): boolean {
   if (role === "couple") return true;
   return category === "photographer" || category === "videographer";

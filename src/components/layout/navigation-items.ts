@@ -1,5 +1,5 @@
 import type { VendorCategory } from "@/lib/domain/categories";
-import { pratiqueLabel } from "@/lib/domain/trades";
+import { canSeeDiets, pratiqueLabel } from "@/lib/domain/trades";
 import type { IconName } from "@/components/ui/line-icon";
 
 export type NavItem = { href: string; label: string; icon: IconName };
@@ -41,6 +41,7 @@ export function navigationItems(
       { href: base ? `${base}/pratique` : "/espace", label: "Pratique", icon: "spark" },
       { href: base ? `${base}/equipe` : "/espace", label: "Prestataires", icon: "people" },
       { href: base ? `${base}/retroplanning` : "/espace", label: "Planning", icon: "list" },
+      { href: base ? `${base}/regimes` : "/espace", label: "Régimes", icon: "list" },
       { href: base ? `${base}/budget` : "/espace", label: "Budget", icon: "wallet" },
       { href: "/reglages", label: "Réglages", icon: "gear" },
     ];
@@ -62,6 +63,7 @@ export function navigationItems(
     if (view === "vendor") {
       items.push({ href: `${base}/bulles`, label: "Mon dossier", icon: "spark" });
       items.push({ href: `${base}/inviter`, label: "Invitations", icon: "user" });
+      if (canSeeDiets("vendor", category)) items.push({ href: `${base}/regimes`, label: "Régimes", icon: "list" });
     }
     if (isAdmin) items.push({ href: "/admin", label: "Admin", icon: "gear" });
     return items;

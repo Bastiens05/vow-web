@@ -484,6 +484,26 @@ export type Database = {
         },
         { full_name?: string; table_label?: string; dietary?: string; notes?: string; sort_order?: number }
       >;
+      guest_diets: Table<
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet: string;
+          allergens: string[];
+          note: string;
+          updated_at: string;
+        },
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet?: string;
+          allergens?: string[];
+          note?: string;
+        },
+        { diet?: string; allergens?: string[]; note?: string }
+      >;
       wedding_notifications: Table<
         {
           id: string;

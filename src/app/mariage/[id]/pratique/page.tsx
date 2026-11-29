@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DayMap } from "@/components/wedding/day-map";
 import { GuidedSetup } from "@/components/wedding/guided-setup";
 import { MusicList } from "@/components/wedding/music-list";
@@ -6,11 +7,12 @@ import { PracticalBoard } from "@/components/wedding/practical-board";
 import { PracticalJourney } from "@/components/wedding/practical-journey";
 import { ProfileSlice } from "@/components/wedding/profile-form";
 import { HashScroll } from "@/components/ui/hash-scroll";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { mapPlaces } from "@/lib/domain/map-places";
 import { factsFromJson, fieldsForTrade, filledRatio, visibleFacts } from "@/lib/domain/profile";
 import { isVendorCategory } from "@/lib/domain/categories";
-import { canSeeMusicPlaylist, canSeeSheet } from "@/lib/domain/trades";
+import { canSeeDiets, canSeeMusicPlaylist, canSeeSheet } from "@/lib/domain/trades";
 import { listWeddingSongs } from "@/server/actions/music";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace } from "@/server/data";
@@ -89,6 +91,12 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
             notes={music?.notes ?? ""}
           />
         </div>
+        <p className="mb-6 text-sm leading-6 text-muted">
+          Les régimes et les allergènes se renseignent à part. Le traiteur et le pâtissier les lisent, les autres métiers non.{" "}
+          <Link href={`/mariage/${id}/regimes`} className="underline">
+            Ouvrir les régimes
+          </Link>
+        </p>
         <PracticalBoard
           weddingId={id}
           practical={sheet.practical}
@@ -141,6 +149,17 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
             canEditPhotos={composeGroups}
             canEditGuests={false}
           />
+        </Card>
+      ) : null}
+      {canSeeDiets(viewRole, category) ? (
+        <Card>
+          <h2 className="text-lg font-semibold tracking-tight">Régimes et allergies</h2>
+          <p className="mt-1 mb-6 text-sm leading-6 text-muted">
+            Lecture seule. Le nom, le régime et les allergènes. Les autres métiers ne voient pas cette liste.
+          </p>
+          <ButtonLink href={`/mariage/${id}/regimes`} variant="secondary">
+            Ouvrir la liste
+          </ButtonLink>
         </Card>
       ) : null}
       {showGuests ? (
