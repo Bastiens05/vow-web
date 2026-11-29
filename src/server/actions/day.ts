@@ -11,12 +11,12 @@ import { sendMemberMail } from "@/server/product-mail";
 import { notifyWedding } from "@/server/push";
 import { requireSession } from "@/server/session";
 
-function readNote(value: Json | null): { id: string; weddingId: string; body: string } | null {
+function readNote(value: Json | null): { id: string | null; weddingId: string; body: string } | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  if (typeof value.notification_id !== "string" || typeof value.wedding_id !== "string" || typeof value.body !== "string") {
-    return null;
-  }
-  return { id: value.notification_id, weddingId: value.wedding_id, body: value.body };
+  const id = value.notification_id;
+  if (id !== null && typeof id !== "string") return null;
+  if (typeof value.wedding_id !== "string" || typeof value.body !== "string") return null;
+  return { id: typeof id === "string" ? id : null, weddingId: value.wedding_id, body: value.body };
 }
 
 function readChanges(value: Json | null): ShiftChange[] {
@@ -77,8 +77,8 @@ export async function shiftSlot(
   weddingId: string,
   _prev: ActionState,
   formData: FormData,
-): Promise<ActionState & { notificationId?: string }> {
-  const session = await requireSession();
+): Promise<ActionState & { notificationId?: string; body?: string; changes?: ShiftChange[] }> {
+  await requireSession();
   const slotId = String(formData.get("slot_id") ?? "");
   const newTime = String(formData.get("new_time") ?? "");
   if (!/^\d{2}:\d{2}$/.test(newTime)) return { error: "Heure invalide." };
@@ -90,13 +90,79 @@ export async function shiftSlot(
   });
   if (error) return { error: messageFromError(error) };
   const note = readNote(data);
-  if (note) await fanOut(note, session.userId, readChanges(data));
   revalidatePath(`/mariage/${weddingId}/deroulement`);
   revalidatePath(`/mariage/${weddingId}/jour`);
   return {
-    success: note?.body ?? "Horaire mis à jour.",
-    notificationId: note?.id,
+    success: "Décalage enregistré. L'alerte part dans quelques secondes.",
+    notificationId: note?.id ?? undefined,
+    body: note?.body,
+    changes: readChanges(data),
   };
+}
+
+export async function deliverShift(input: {
+  weddingId: string;
+  notificationId?: string;
+  body?: string;
+  changes: ShiftChange[];
+}): Promise<void> {
+  const session = await requireSession();
+  if (!input.body) return;
+  let id = input.notificationId;
+  if (!id) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("post_shift_note", {
+      p_wedding: input.weddingId,
+      p_body: input.body,
+    });
+    if (error || typeof data !== "string") return;
+    id = data;
+  }
+  await fanOut(
+    { id, weddingId: input.weddingId, body: input.body },
+    session.userId,
+    input.changes,
+  );
+}
+
+export async function setPersonalShift(
+  weddingId: string,
+  slotId: string,
+  minutes: number,
+): Promise<ActionState> {
+  const session = await requireSession();
+  if (!Number.isInteger(minutes) || minutes < -180 || minutes > 180) {
+    return { error: "Le décalage personnel va de -180 à 180 minutes." };
+  }
+  const supabase = await createClient();
+  const query =
+    minutes === 0
+      ? supabase.from("timeline_personal_shifts").delete().eq("slot_id", slotId).eq("user_id", session.userId)
+      : supabase.from("timeline_personal_shifts").upsert({
+          slot_id: slotId,
+          user_id: session.userId,
+          minutes,
+        });
+  const { error } = await query;
+  if (error) {
+    const detail = error.message.toLowerCase();
+    if (detail.includes("schema cache") || detail.includes("timeline_personal_shifts") || error.code === "42P01") {
+      return { error: "Le décalage personnel n'est pas encore disponible." };
+    }
+    return { error: messageFromError(error) };
+  }
+  revalidatePath(`/mariage/${weddingId}/jour`);
+  return { success: minutes === 0 ? "Décalage personnel retiré." : "Votre horaire est noté." };
+}
+
+export async function listPersonalMinutes(userId: string): Promise<Record<string, number>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("timeline_personal_shifts")
+    .select("slot_id, minutes")
+    .eq("user_id", userId);
+  if (error || !data) return {};
+  return Object.fromEntries(data.map((row) => [row.slot_id, row.minutes]));
 }
 
 export async function undoShift(input: {
@@ -132,7 +198,7 @@ export async function sendDayAlert(weddingId: string, _prev: ActionState, formDa
   });
   if (error) return { error: messageFromError(error) };
   const note = readNote(data);
-  if (note) await fanOut(note, session.userId, []);
+  if (note?.id) await fanOut({ id: note.id, weddingId: note.weddingId, body: note.body }, session.userId, []);
   return { success: "Les prestataires sont prévenus." };
 }
 

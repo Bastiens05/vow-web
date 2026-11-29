@@ -126,6 +126,7 @@ describe("migration", () => {
       "beauty_plans",
       "beauty_slots",
       "bubble_documents",
+      "timeline_personal_shifts",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -278,6 +279,17 @@ describe("migration", () => {
     expect(sql).toContain("policy wedding_songs_update");
     expect(sql).toContain("revoke update on table public.wedding_songs from public, anon, authenticated");
     expect(sql).toContain("grant update (moment) on table public.wedding_songs to authenticated");
+  });
+
+  it("lets the couple or the planner shift the day, and a vendor only their own offset", () => {
+    const day = readFileSync("supabase/migrations/20261129212800_day_shift_roles.sql", "utf8");
+    expect(day).toContain("function public.can_edit_day");
+    expect(day).toContain("category = 'planner'");
+    expect(day).toContain("policy timeline_personal_select");
+    expect(day).toContain("policy timeline_personal_insert");
+    expect(day).toContain("user_id = auth.uid()");
+    expect(day).toContain("'notification_id', null");
+    expect(day).toContain("function public.post_shift_note");
   });
 
   it("keeps the retroplanning private to the couple", () => {
