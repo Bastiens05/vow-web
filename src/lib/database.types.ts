@@ -976,6 +976,32 @@ export type Database = {
         },
         { person?: string; service?: string; starts_at?: string | null; duration_min?: number; stylist?: string; sort_order?: number }
       >;
+      bubble_documents: Table<
+        {
+          id: string;
+          wedding_id: string;
+          vendor_user_id: string;
+          kind: string;
+          title: string;
+          file_name: string;
+          storage_path: string;
+          amount_cents: number | null;
+          status: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          vendor_user_id: string;
+          kind: string;
+          title: string;
+          file_name: string;
+          storage_path: string;
+          amount_cents?: number | null;
+          status?: string;
+        },
+        { title?: string; status?: string; amount_cents?: number | null }
+      >;
       wedding_stops: Table<
         {
           id: string;
