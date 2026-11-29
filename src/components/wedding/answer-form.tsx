@@ -3,8 +3,18 @@
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Field, TextArea } from "@/components/ui/field";
+import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
+import { isQuestionField, type QuestionFieldType } from "@/lib/domain/questions";
 import { saveAnswers } from "@/server/actions/daypack";
+
+export type AnswerItem = {
+  id: string;
+  prompt: string;
+  answer: string;
+  draft: string;
+  field: QuestionFieldType;
+  choices: string;
+};
 
 export function AnswerForm({
   weddingId,
@@ -13,19 +23,71 @@ export function AnswerForm({
 }: {
   weddingId: string;
   questionnaireId: string;
-  items: Array<{ id: string; prompt: string; answer: string }>;
+  items: AnswerItem[];
 }) {
   const [state, action, pending] = useActionState(saveAnswers.bind(null, weddingId, questionnaireId), {});
   return (
-    <form action={action} className="mt-4 grid gap-3">
+    <form action={action} className="mt-4 grid min-w-0 gap-4">
       {items.map((item) => (
-        <Field key={item.id} label={item.prompt}>
-          <TextArea name={item.id} defaultValue={item.answer} />
-        </Field>
+        <QuestionControl key={item.id} item={item} />
       ))}
       {state.error ? <Alert>{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
-      <Button type="submit" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer les réponses"}</Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="submit" name="intent" value="draft" variant="secondary" disabled={pending}>
+          {pending ? "Enregistrement…" : "Enregistrer le brouillon"}
+        </Button>
+        <Button type="submit" name="intent" value="send" disabled={pending}>
+          Envoyer les réponses
+        </Button>
+      </div>
     </form>
+  );
+}
+
+function QuestionControl({ item }: { item: AnswerItem }) {
+  const value = item.draft || item.answer;
+  const field = isQuestionField(item.field) ? item.field : "text";
+  if (field === "yesno") {
+    return (
+      <fieldset className="min-w-0">
+        <legend className="text-sm text-ink">{item.prompt}</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {["Oui", "Non"].map((choice) => (
+            <label key={choice} className="flex min-h-12 items-center gap-2 rounded-2xl border border-line px-3 text-sm">
+              <input type="radio" name={item.id} value={choice} defaultChecked={value === choice} className="h-4 w-4 accent-ink" />
+              {choice}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  if (field === "choice") {
+    const options = item.choices.split("\n").map((choice) => choice.trim()).filter(Boolean);
+    return (
+      <Field label={item.prompt}>
+        <SelectInput name={item.id} defaultValue={value}>
+          <option value="">Choisir</option>
+          {options.map((choice) => (
+            <option key={choice} value={choice}>
+              {choice}
+            </option>
+          ))}
+        </SelectInput>
+      </Field>
+    );
+  }
+  if (field === "date") {
+    return (
+      <Field label={item.prompt}>
+        <TextInput name={item.id} type="date" defaultValue={value} />
+      </Field>
+    );
+  }
+  return (
+    <Field label={item.prompt}>
+      <TextArea name={item.id} defaultValue={value} />
+    </Field>
   );
 }

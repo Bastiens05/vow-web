@@ -23,7 +23,7 @@ function subscribeSidebar(onChange: () => void) {
 
 const GROUPS: { caption: string; labels: string[] }[] = [
   { caption: "Mariage", labels: ["Accueil", "Jour J", "Messages", "Documents"] },
-  { caption: "Organisation", labels: ["Pratique", "Tables", "Prestataires", "Régimes", "Budget"] },
+  { caption: "Organisation", labels: ["Pratique", "Tables", "Prestataires", "Questions", "Régimes", "Budget"] },
 ];
 
 export function CoupleSidebar({

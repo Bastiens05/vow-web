@@ -115,6 +115,7 @@ describe("migration", () => {
       "storage_relocations",
       "wedding_songs",
       "wedding_places",
+      "questionnaire_drafts",
       "guest_diets",
       "budget_posts",
       "budget_deposits",
@@ -123,6 +124,17 @@ describe("migration", () => {
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
     }
+  });
+
+  it("hides a couple's questionnaire draft from every vendor", () => {
+    const start = sql.lastIndexOf("create table if not exists public.questionnaire_drafts");
+    const draftSql = sql.slice(start, sql.indexOf("create or replace function public.guard_questionnaire_item", start));
+    expect(start).toBeGreaterThan(0);
+    expect(draftSql).toContain("policy questionnaire_drafts_couple");
+    expect(draftSql).toContain("public.is_wedding_couple(wedding_id)");
+    expect(draftSql).toContain("public.owns_vendor(vendor_id) and public.is_wedding_vendor(wedding_id)");
+    expect(draftSql).not.toContain("policy questionnaire_drafts_vendor");
+    expect(sql).toContain("new.answer := old.answer");
   });
 
   it("creates both storage buckets and member-only document policies", () => {
@@ -226,7 +238,8 @@ describe("migration", () => {
 
   it("keeps the couple budget posts private", () => {
     const start = sql.lastIndexOf("create table if not exists public.budget_posts");
-    const budgetSql = sql.slice(start);
+    const end = sql.indexOf("-- Plan de table : forme ronde", start);
+    const budgetSql = sql.slice(start, end);
     expect(start).toBeGreaterThan(0);
     expect(budgetSql).toContain("policy budget_posts_couple");
     expect(budgetSql).toContain("policy budget_deposits_couple");

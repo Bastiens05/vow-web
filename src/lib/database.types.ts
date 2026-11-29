@@ -904,9 +904,16 @@ export type Database = {
           prompt: string;
           answer: string;
           sort_order: number;
+          field_type: string;
+          choices: string;
         },
-        { id?: string; questionnaire_id: string; prompt: string; answer?: string; sort_order?: number },
-        { prompt?: string; answer?: string; sort_order?: number }
+        { id?: string; questionnaire_id: string; prompt: string; answer?: string; sort_order?: number; field_type?: string; choices?: string },
+        { prompt?: string; answer?: string; sort_order?: number; field_type?: string; choices?: string }
+      >;
+      questionnaire_drafts: Table<
+        { item_id: string; wedding_id: string; body: string; updated_at: string },
+        { item_id: string; wedding_id: string; body?: string },
+        { body?: string }
       >;
       wedding_stops: Table<
         {
