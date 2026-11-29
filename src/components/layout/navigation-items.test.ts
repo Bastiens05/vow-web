@@ -79,5 +79,8 @@ describe("navigation prestataire", () => {
     expect(dj).not.toContain("Tables");
     expect(wedding.map((item) => item.label)).not.toContain("Tables");
     expect(couple).toContain("Tables");
+    expect(couple).toContain("Questions");
+    expect(dj).toContain("Questions");
+    expect(florist).toContain("Questions");
   });
 });

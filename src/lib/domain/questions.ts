@@ -103,3 +103,31 @@ const TEMPLATES: Record<VendorCategory, string[]> = {
 export function questionTemplate(category: VendorCategory): string[] {
   return TEMPLATES[category];
 }
+
+export const FIELD_TYPES = ["text", "choice", "date", "yesno"] as const;
+export type QuestionFieldType = (typeof FIELD_TYPES)[number];
+
+export type QuestionField = { prompt: string; field: QuestionFieldType; choices: string };
+
+export function isQuestionField(value: string): value is QuestionFieldType {
+  return (FIELD_TYPES as readonly string[]).includes(value);
+}
+
+/** Texte, choix, date ou oui/non. Les heures restent du texte libre. */
+export function fieldForPrompt(prompt: string): { field: QuestionFieldType; choices: string } {
+  if (prompt.toLowerCase().includes("gardé ou lancé")) return { field: "choice", choices: "Gardé\nLancé" };
+  if (/^(un essai|souhaitez|y a-t-il|les vœux)/i.test(prompt)) return { field: "yesno", choices: "" };
+  if (/date|quand a lieu/i.test(prompt)) return { field: "date", choices: "" };
+  return { field: "text", choices: "" };
+}
+
+export function questionFields(category: VendorCategory): QuestionField[] {
+  return questionTemplate(category).map((prompt) => ({ prompt, ...fieldForPrompt(prompt) }));
+}
+
+export function fieldLabel(field: QuestionFieldType): string {
+  if (field === "choice") return "Choix";
+  if (field === "date") return "Date";
+  if (field === "yesno") return "Oui / non";
+  return "Texte";
+}

@@ -42,6 +42,7 @@ export function navigationItems(
       { href: base ? `${base}/tables` : "/espace", label: "Tables", icon: "list" },
       { href: base ? `${base}/equipe` : "/espace", label: "Prestataires", icon: "people" },
       { href: base ? `${base}/retroplanning` : "/espace", label: "Planning", icon: "list" },
+      { href: base ? `${base}/questions` : "/espace", label: "Questions", icon: "file" },
       { href: base ? `${base}/regimes` : "/espace", label: "Régimes", icon: "list" },
       { href: base ? `${base}/budget` : "/espace", label: "Budget", icon: "wallet" },
       { href: "/reglages", label: "Réglages", icon: "gear" },
@@ -66,6 +67,7 @@ export function navigationItems(
       items.push({ href: `${base}/inviter`, label: "Invitations", icon: "user" });
       if (canSeeDiets("vendor", category)) items.push({ href: `${base}/regimes`, label: "Régimes", icon: "list" });
       if (canSeeSeating("vendor", category)) items.push({ href: `${base}/tables`, label: "Tables", icon: "list" });
+      items.push({ href: `${base}/questions`, label: "Questions", icon: "file" });
     }
     if (isAdmin) items.push({ href: "/admin", label: "Admin", icon: "gear" });
     return items;
