@@ -1,4 +1,4 @@
--- Replayable. Not applied yet.
+-- Applied.
 -- Régimes et allergènes des invités.
 -- Le couple écrit. Le traiteur et le pâtissier de CE mariage lisent.
 -- Un DJ, un photographe, le lieu ou le planner ne lisent pas ces lignes.
@@ -8,6 +8,7 @@ create or replace function public.guest_allergen_codes_ok(codes text[])
 returns boolean
 language sql
 immutable
+set search_path = public
 as $$
   select coalesce(codes, '{}') <@ array[
     'gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soy', 'milk', 'nuts',
