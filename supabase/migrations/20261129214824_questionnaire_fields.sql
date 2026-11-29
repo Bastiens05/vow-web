@@ -120,7 +120,13 @@ begin
 end;
 $$;
 
+revoke all on function public.guard_questionnaire_item() from public, anon;
+grant execute on function public.guard_questionnaire_item() to authenticated;
+
 drop trigger if exists questionnaire_items_guard on public.questionnaire_items;
 create trigger questionnaire_items_guard
   before update on public.questionnaire_items
   for each row execute function public.guard_questionnaire_item();
+
+revoke all on function public.guard_questionnaire_item() from public, anon;
+grant execute on function public.guard_questionnaire_item() to authenticated;
