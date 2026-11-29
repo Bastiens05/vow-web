@@ -39,10 +39,18 @@ grant select, insert, update, delete on table public.bubble_documents to authent
 revoke all on table public.timeline_personal_shifts from public, anon, authenticated;
 grant select, insert, update, delete on table public.timeline_personal_shifts to authenticated;
 
+revoke all on table public.wedding_places from public, anon, authenticated;
+grant select, insert, update, delete on table public.wedding_places to authenticated;
+
+revoke all on table public.seating_tables from public, anon, authenticated;
+grant select, insert, update, delete on table public.seating_tables to authenticated;
+
+revoke all on table public.seating_assignments from public, anon, authenticated;
+grant select, insert, update, delete on table public.seating_assignments to authenticated;
+
 -- The app selects explicit columns and deletes a pending invitation.
 -- Insert and update go through security-definer functions. The token stays hidden.
-revoke all on table public.invitations from public, anon;
-revoke select, insert, update, truncate, references, trigger on table public.invitations from authenticated;
+revoke all on table public.invitations from public, anon, authenticated;
 
 grant select (
   id,
@@ -60,3 +68,13 @@ grant select (
 ) on table public.invitations to authenticated;
 
 grant delete on table public.invitations to authenticated;
+
+do $$
+begin
+  if has_column_privilege('public', 'public.invitations', 'token', 'select')
+     or has_column_privilege('anon', 'public.invitations', 'token', 'select')
+     or has_column_privilege('authenticated', 'public.invitations', 'token', 'select') then
+    raise exception 'la colonne token reste lisible';
+  end if;
+end
+$$;

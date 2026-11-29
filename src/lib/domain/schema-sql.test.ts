@@ -282,7 +282,7 @@ describe("migration", () => {
   });
 
   it("drops truncate and anon rights on the new tables", () => {
-    const harden = readFileSync("supabase/migrations/20261129213000_harden_table_grants.sql", "utf8");
+    const harden = readFileSync("supabase/migrations/20261129214901_harden_table_grants.sql", "utf8");
     for (const table of [
       "guest_diets",
       "budget_posts",
@@ -296,12 +296,14 @@ describe("migration", () => {
       "beauty_slots",
       "bubble_documents",
       "timeline_personal_shifts",
+      "wedding_places",
+      "seating_tables",
+      "seating_assignments",
     ]) {
       expect(harden).toContain(`revoke all on table public.${table} from public, anon, authenticated`);
       expect(harden).toContain(`grant select, insert, update, delete on table public.${table} to authenticated`);
     }
-    expect(harden).toContain("revoke all on table public.invitations from public, anon");
-    expect(harden).toContain("revoke select, insert, update, truncate, references, trigger on table public.invitations from authenticated");
+    expect(harden).toContain("revoke all on table public.invitations from public, anon, authenticated");
     expect(harden).toContain("grant delete on table public.invitations to authenticated");
     const columns = harden.slice(harden.indexOf("grant select ("), harden.indexOf(") on table public.invitations"));
     expect(columns).not.toMatch(/\btoken\b/);
@@ -310,7 +312,7 @@ describe("migration", () => {
   });
 
   it("lets the couple or the planner shift the day, and a vendor only their own offset", () => {
-    const day = readFileSync("supabase/migrations/20261129212800_day_shift_roles.sql", "utf8");
+    const day = readFileSync("supabase/migrations/20261129214855_day_shift_roles.sql", "utf8");
     expect(day).toContain("function public.can_edit_day");
     expect(day).toContain("category = 'planner'");
     expect(day).toContain("policy timeline_personal_select");

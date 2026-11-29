@@ -66,6 +66,9 @@ begin
 end;
 $$;
 
+revoke all on function public.notify_shift_personal(uuid, uuid, text) from public, anon;
+grant execute on function public.notify_shift_personal(uuid, uuid, text) to authenticated;
+
 create or replace function public.post_shift_note(p_wedding uuid, p_body text)
 returns uuid
 language plpgsql
@@ -140,6 +143,9 @@ begin
     );
 end;
 $$;
+
+revoke all on function public.undo_timeline_shift(uuid, time, uuid, boolean, integer) from public, anon;
+grant execute on function public.undo_timeline_shift(uuid, time, uuid, boolean, integer) to authenticated;
 
 create or replace function public.shift_timeline_slot(
   p_slot_id uuid,
@@ -236,6 +242,16 @@ begin
 end;
 $$;
 
+revoke all on function public.shift_timeline_slot(uuid, time, boolean) from public, anon;
+grant execute on function public.shift_timeline_slot(uuid, time, boolean) to authenticated;
+
+revoke all on function public.notify_shift_personal(uuid, uuid, text) from public, anon;
+grant execute on function public.notify_shift_personal(uuid, uuid, text) to authenticated;
+revoke all on function public.undo_timeline_shift(uuid, time, uuid, boolean, integer) from public, anon;
+grant execute on function public.undo_timeline_shift(uuid, time, uuid, boolean, integer) to authenticated;
+revoke all on function public.shift_timeline_slot(uuid, time, boolean) from public, anon;
+grant execute on function public.shift_timeline_slot(uuid, time, boolean) to authenticated;
+
 create table public.timeline_personal_shifts (
   slot_id uuid not null references public.timeline_slots (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -247,6 +263,7 @@ create table public.timeline_personal_shifts (
 
 alter table public.timeline_personal_shifts enable row level security;
 
+revoke all on table public.timeline_personal_shifts from public, anon;
 grant select, insert, update, delete on table public.timeline_personal_shifts to authenticated;
 
 create policy timeline_personal_select on public.timeline_personal_shifts
