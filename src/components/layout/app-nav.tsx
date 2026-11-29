@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
-import { CoupleSidebar } from "@/components/layout/couple-sidebar";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
@@ -11,80 +10,16 @@ import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
 import { getSession, type SessionProfile } from "@/server/session";
-import { publicObjectUrl } from "@/lib/storage";
-
 export async function DesktopNav() {
   const session = await getSession();
   const context = await navContext(session);
-  const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   const couple = session?.profile.role === "couple" || context.actingAsCouple;
   if (session && (couple || session.profile.role === "vendor")) {
-    const countdown = context.weddingDate ? heroCountdown(daysUntil(context.weddingDate, todayIso())) : null;
-    const figure = countdown && countdown.figure !== "—" ? countdown.figure : null;
-    const inWedding = context.vendorInWedding && !couple;
-    const studio = session.vendor?.business_name?.trim() || "";
-    const logo = session.vendor?.logo_path ? publicObjectUrl("vendor-media", session.vendor.logo_path) : null;
-    return (
-      <CoupleSidebar
-        items={couple ? context.coupleItems : context.sideItems}
-        weddingName={couple ? context.weddingName : "Votre espace"}
-        countdown={couple ? figure : null}
-        userName={studio || session.profile.full_name || "Vous"}
-        navLabel={couple ? "Espace mariés" : "Espace prestataire"}
-        identityHref={couple ? undefined : "/espace"}
-        identityLogo={couple ? null : logo}
-        identityMark={couple ? undefined : studio || "Votre espace"}
-        unread={unread}
-        live={
-          !couple && session.profile.role === "vendor"
-            ? {
-                role: "vendor",
-                category: session.vendor?.category ?? null,
-                primaryWeddingId: null,
-                actingAsCouple: context.actingAsCouple,
-                isAdmin: Boolean(session.isAdmin),
-                weddingNames: context.weddingNames,
-              }
-            : null
-        }
-        section={
-          inWedding
-            ? {
-                title: context.openedWeddingName || "Ce mariage",
-                backHref: "/mariages",
-                backLabel: "Retour à tous les mariages",
-              }
-            : null
-        }
-        groups={
-          couple
-            ? undefined
-            : [
-                {
-                  caption: inWedding ? "" : "Espace",
-                  labels: context.sideItems
-                    .map((item) => item.label)
-                    .filter((label) => !["Accueil", "Réglages", "Admin", "Aperçu"].includes(label)),
-                },
-              ]
-        }
-        extra={
-          <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
-        }
-        account={
-          couple
-            ? undefined
-            : [
-                { href: "/reglages", label: "Réglages", icon: "gear" },
-                ...(session.isAdmin ? [{ href: "/admin", label: "Admin", icon: "gear" as const }] : []),
-              ]
-        }
-      />
-    );
+    return null;
   }
+  const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[232px] flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
       <Link href={session ? "/espace" : "/"} className="px-3" aria-label="VOW">

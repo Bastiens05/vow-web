@@ -34,15 +34,17 @@ export function NavMenu({
   const items = navigationItems(path, role, category, signedIn, primaryWeddingId, actingAsCouple, isAdmin);
   const inWedding = /^\/mariage\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/|$)/i.test(path);
   const couple = role === "couple" || actingAsCouple;
+  const dock = signedIn && variant === "tab";
   const mobileCouple = couple && variant === "tab";
   const mobileVendor = role === "vendor" && !actingAsCouple && variant === "tab";
-  const tabOrder = mobileVendor
+  const tabOrder = dock
+    ? []
+    : mobileVendor
     ? inWedding
       ? ["Messages", "Jour J", "Documents"]
       : ["Accueil", "Mariages", "Messages"]
     : ["Accueil", "Jour J", "Messages", "Documents"];
   const usePlus = mobileCouple || mobileVendor;
-  const primaryTabs = usePlus ? tabOrder.flatMap((label) => items.filter((item) => item.label === label)) : [];
   const admin = items.find((item) => item.label === "Admin");
   const weddingExtras = items.filter((item) => !tabOrder.includes(item.label) && item.label !== "Réglages" && item.label !== "Admin");
   const moreTabs = usePlus
@@ -54,8 +56,14 @@ export function NavMenu({
         ]
       : items.filter((item) => !tabOrder.includes(item.label))
     : [];
-  const shown = usePlus
-    ? primaryTabs
+  const homeHref = couple && primaryWeddingId ? `/mariage/${primaryWeddingId}` : "/espace";
+  const messageHref = couple && primaryWeddingId ? `/mariage/${primaryWeddingId}/messages` : "/messages";
+  const shown = dock
+    ? [
+        { href: homeHref, label: "Accueil", icon: "home" as const },
+        { href: messageHref, label: "Messages", icon: "message" as const },
+        { href: "/reglages", label: "Profil", icon: "user" as const },
+      ]
     : variant !== "tab"
       ? items
       : inWedding
@@ -82,7 +90,7 @@ export function NavMenu({
       {shown.map((item) => (
         <NavLink key={item.href + item.label} {...item} active={isActive(path, item.href)} variant={variant} unread={messageUnread && item.label === "Messages"} />
       ))}
-      {usePlus ? <MoreTab items={moreTabs} path={path} showSignOut={mobileVendor} messageUnread={messageUnread} /> : null}
+      {usePlus && !dock ? <MoreTab items={moreTabs} path={path} showSignOut={mobileVendor} messageUnread={messageUnread} /> : null}
     </nav>
   );
 }

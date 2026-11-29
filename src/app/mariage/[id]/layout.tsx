@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { WeddingChrome } from "@/components/wedding/wedding-chrome";
 import { categoryLabel } from "@/lib/domain/categories";
-import { formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -32,13 +31,11 @@ export default async function WeddingLayout({
   const vendor = space.session.profile.role === "vendor";
   const coupleView = space.role === "couple" || space.actingAsCouple;
   const venue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser";
-  const place = space.wedding.venue_name.trim() || space.wedding.venue_city.trim() || "Lieu à préciser";
   const roleLine = coupleView
     ? "Espace mariés"
     : vendor
       ? `Espace prestataire${space.session.vendor ? ` · ${categoryLabel(space.session.vendor.category)}` : ""}`
       : "Espace";
-  const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
   return (
     <WeddingChrome
       id={id}
@@ -51,10 +48,8 @@ export default async function WeddingLayout({
       }))}
       title={space.title}
       dateLabel={formatLongDate(space.wedding.wedding_date)}
-      place={place}
       venue={venue}
       roleLine={roleLine}
-      figure={figure}
     >
       {children}
     </WeddingChrome>

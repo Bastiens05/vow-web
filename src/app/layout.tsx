@@ -26,6 +26,15 @@ export const metadata: Metadata = {
   title: { default: "VOW", template: "%s · VOW" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "VOW", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192" }],
+  },
   openGraph: {
     title: "VOW",
     description: "L'espace commun des prestataires et des mariés.",

@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { homeApps, nextHomeAction, weatherLine } from "./home-apps";
+
+const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
+
+describe("homeApps", () => {
+  it("montre au couple les apps du mariage, pas celles d'un métier seul", () => {
+    const labels = homeApps({ role: "couple", category: null, weddingId }).map((app) => app.label);
+    expect(labels).toEqual([
+      "Jour J",
+      "Invités",
+      "Tables",
+      "Régimes",
+      "Budget",
+      "Planning",
+      "Musique",
+      "Lieux",
+      "Documents",
+      "Questions",
+      "Prises",
+      "Beauté",
+      "Messages",
+      "Prestataires",
+    ]);
+  });
+
+  it("limite le photographe à ses apps", () => {
+    const labels = homeApps({ role: "vendor", category: "photographer", weddingId }).map((app) => app.label);
+    expect(labels).toEqual(["Prises", "Jour J", "Lieux", "Documents", "Messages", "Questions"]);
+    expect(labels).not.toContain("Régimes");
+    expect(labels).not.toContain("Musique");
+    expect(labels).not.toContain("Budget");
+  });
+
+  it("ouvre la musique au DJ et lui cache les prises et les régimes", () => {
+    const labels = homeApps({ role: "vendor", category: "dj", weddingId }).map((app) => app.label);
+    expect(labels[0]).toBe("Musique");
+    expect(labels).not.toContain("Prises");
+    expect(labels).not.toContain("Régimes");
+    expect(labels).not.toContain("Tables");
+    expect(labels).not.toContain("Budget");
+  });
+
+  it("laisse les régimes au traiteur et au pâtissier", () => {
+    expect(homeApps({ role: "vendor", category: "caterer", weddingId }).map((app) => app.label)).toContain("Régimes");
+    expect(homeApps({ role: "vendor", category: "cake", weddingId }).map((app) => app.label)).toContain("Régimes");
+    expect(homeApps({ role: "vendor", category: "florist", weddingId }).map((app) => app.label)).not.toContain("Régimes");
+    expect(homeApps({ role: "vendor", category: "venue", weddingId }).map((app) => app.label)).toContain("Tables");
+    expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).toContain("Tables");
+    expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).not.toContain("Régimes");
+    expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).not.toContain("Budget");
+  });
+
+  it("pose un badge sur l'app concernée", () => {
+    const documents = homeApps({
+      role: "couple",
+      category: null,
+      weddingId,
+      badges: { documents: 2, messages: 0 },
+    }).find((app) => app.id === "documents");
+    expect(documents?.badge).toBe(2);
+  });
+});
+
+describe("nextHomeAction", () => {
+  it("propose une seule action, la signature d'abord", () => {
+    const action = nextHomeAction({
+      weddingId,
+      role: "couple",
+      days: 12,
+      hasPlace: false,
+      hasTimeline: false,
+      pendingSign: true,
+    });
+    expect(action?.label).toBe("Signer un document");
+  });
+
+  it("ouvre le Jour J le jour même", () => {
+    const action = nextHomeAction({
+      weddingId,
+      role: "vendor",
+      days: 0,
+      hasPlace: true,
+      hasTimeline: true,
+      pendingSign: false,
+    });
+    expect(action?.label).toBe("Ouvrir le Jour J");
+  });
+});
+
+describe("weatherLine", () => {
+  it("n'affiche la météo que dans les deux semaines", () => {
+    expect(weatherLine(40, false)).toBeNull();
+    expect(weatherLine(3, true)).toBe("Météo du jour J suivie");
+    expect(weatherLine(0, false)).toBe("Météo du jour J");
+  });
+});
