@@ -89,14 +89,14 @@ export function AppHome({
   return (
     <div className="mx-auto w-full max-w-3xl">
       <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] text-[#f7f3ec]">
-        <p className="text-xs uppercase tracking-[0.18em] text-[#f7f3ec]/75">Jour J</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-[#d9d4cc]">Jour J</p>
         <p className="mt-3 text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl">{countdownLabel(days)}</p>
         {moment ? (
           <p className="mt-4 text-xl font-medium">
             Prochain moment · {moment.time} {moment.title}
           </p>
         ) : (
-          <p className="mt-4 text-lg text-[#f7f3ec]/80">Le déroulé n&apos;a pas encore de moment.</p>
+          <p className="mt-4 text-lg text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
         )}
         {next ? (
           <Link
@@ -124,14 +124,14 @@ export function AppHome({
                 });
               }}
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40" aria-hidden />
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#f7f3ec]" aria-hidden />
               Cocher {quick.shot.title}
             </button>
           ) : null}
           {quick.document ? (
             <a
               href={`/api/documents/${quick.document.id}`}
-              className="inline-flex min-h-11 items-center text-base underline decoration-white/40 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
+              className="inline-flex min-h-11 items-center text-base underline decoration-[#d9d4cc] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
             >
               Ouvrir {quick.document.name}
             </a>
@@ -140,7 +140,7 @@ export function AppHome({
         <p className="sr-only" aria-live="polite">
           {shotNote}
         </p>
-        {weather ? <p className="mt-4 text-base text-[#f7f3ec]/80">{weather}</p> : null}
+        {weather ? <p className="mt-4 text-base text-[#d9d4cc]">{weather}</p> : null}
       </section>
       <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
     </div>
@@ -188,7 +188,9 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-center text-sm text-muted">Appui long, ou glisser vers le haut, pour l&apos;action rapide.</p>
+      <p id="app-quick-hint" className="mt-6 text-center text-sm text-muted">
+        Un toucher ouvre l&apos;app. Le bouton …, ou Majuscule et Entrée, ouvre les actions rapides.
+      </p>
       {sheet ? <QuickSheet weddingId={weddingId} appId={sheet} quick={quick} onClose={() => setSheet(null)} /> : null}
     </>
   );
@@ -209,19 +211,28 @@ function AppTile({
   const startY = useRef(0);
   const timer = useRef<number | null>(null);
   const held = useRef(false);
-  const label = `${app.label}${app.badge > 0 ? `, ${app.badge} en attente` : ""}. Appui long pour l'action rapide.`;
+  const label = app.badge > 0 ? `${app.label}, ${app.badge} en attente` : app.label;
   function clearHold() {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
   }
   return (
+    <div className="flex flex-col items-center">
     <Link
       href={app.href}
       aria-label={label}
-      aria-haspopup="dialog"
+      aria-describedby="app-quick-hint"
       tabIndex={focused ? 0 : -1}
       onFocus={onFocus}
       className="flex min-h-11 flex-col items-center gap-2 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      onMouseDown={() => {
+        held.current = false;
+        clearHold();
+        timer.current = window.setTimeout(() => {
+          held.current = true;
+          onQuick();
+        }, 450);
+      }}
       onPointerDown={(event) => {
         startY.current = event.clientY;
         held.current = false;
@@ -266,6 +277,17 @@ function AppTile({
       </span>
       <span className="max-w-[5.5rem] text-center text-[13px] leading-4 text-ink">{app.label}</span>
     </Link>
+    <button
+      type="button"
+      aria-label={`Actions rapides pour ${app.label}`}
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Shift+Enter"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      onClick={onQuick}
+    >
+      …
+    </button>
+    </div>
   );
 }
 
@@ -414,7 +436,7 @@ function GuestForm({ weddingId }: { weddingId: string }) {
     if (trimmed.length < 2 || trimmed === saved.current) return;
     const handle = window.setTimeout(() => {
       saved.current = trimmed;
-      setNote(`${trimmed} est ajouté.`);
+      setNote("Enregistré");
       const form = new FormData();
       form.set("full_name", trimmed);
       void addGuest(weddingId, {}, form).then((result) => {

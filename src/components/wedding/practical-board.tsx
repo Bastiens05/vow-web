@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical } from "@/server/actions/sheets";
@@ -231,6 +232,7 @@ function Guests({
 }) {
   const action = addGuest.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
+  const { form, schedule } = useDebouncedSubmit();
   return (
     <section id={id} className="scroll-mt-24">
       {showHeading ? (
@@ -293,7 +295,15 @@ function Guests({
         </table>
       </div>
       {canEdit ? (
-      <form action={formAction} className="mt-4 grid gap-3 sm:grid-cols-2">
+      <form
+        ref={form}
+        action={formAction}
+        className="mt-4 grid gap-3 sm:grid-cols-2"
+        onChange={(event) => {
+          const name = String(new FormData(event.currentTarget).get("full_name") ?? "").trim();
+          if (name.length >= 2) schedule();
+        }}
+      >
         <Field label="Nom">
           <TextInput name="full_name" required />
         </Field>
@@ -311,9 +321,9 @@ function Guests({
             <Alert>{state.error}</Alert>
           </div>
         ) : null}
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter l'invité"}
-        </Button>
+        <div className="sm:col-span-2">
+          <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
+        </div>
       </form>
       ) : null}
     </section>

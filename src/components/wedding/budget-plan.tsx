@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { Field, TextInput, fieldClass } from "@/components/ui/field";
 import {
   budgetSnapshot,
@@ -126,7 +127,7 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
       plannedEuros: next.planned,
       actualEuros: next.actual,
     });
-    setNote(result.error ?? "");
+    setNote(result.error ?? "Enregistré");
     if (!result.error) router.refresh();
   }
 
@@ -164,7 +165,8 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
         <p className="text-sm text-muted">
           Engagé {formatBudgetEuros(commitmentCents(post))} · versé {formatBudgetEuros(paid)} · reste {formatBudgetEuros(rest)}
         </p>
-        {note ? <Alert>{note}</Alert> : null}
+        {note && note !== "Enregistré" ? <Alert>{note}</Alert> : null}
+        <SavedMark text={note === "Enregistré" ? "Enregistré" : ""} />
         <h3 className="text-sm font-medium">Acomptes</h3>
         {post.deposits.length === 0 ? <p className="text-sm text-muted">Aucun acompte.</p> : null}
         <ul className="grid gap-2">
@@ -226,6 +228,8 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
 
 function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: string; label: string }) {
   const router = useRouter();
+  const { form, schedule } = useDebouncedSubmit();
+  const sent = useRef("");
   const [state, formAction, pending] = useActionState(
     async (_prev: { error?: string; success?: string }, formData: FormData) => {
       const result = await addBudgetDeposit(weddingId, {
@@ -240,7 +244,18 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
     {},
   );
   return (
-    <form action={formAction} className="grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2">
+    <form
+      ref={form}
+      action={formAction}
+      className="grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2"
+      onChange={(event) => {
+        const data = new FormData(event.currentTarget);
+        const key = `${data.get("euros")}|${data.get("due_on")}`;
+        if (!String(data.get("euros") ?? "").trim() || key === sent.current) return;
+        sent.current = key;
+        schedule();
+      }}
+    >
       <Field label={`Acompte pour ${label}`}>
         <TextInput name="euros" inputMode="decimal" required placeholder="0" />
       </Field>
@@ -257,9 +272,7 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
         </div>
       ) : null}
       <div className="sm:col-span-2">
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter l'acompte"}
-        </Button>
+        <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
       </div>
     </form>
   );

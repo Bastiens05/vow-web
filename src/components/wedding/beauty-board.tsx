@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 import { findOverlaps, planBackwards, serviceLabel, type BeautySlot, type ServiceOrder } from "@/lib/domain/beauty";
-import { addBeautySlot, applyBeautyPlan, removeBeautySlot, saveDeparture } from "@/server/actions/beauty";
+import { addBeautySlot, applyBeautyPlan, removeBeautySlot, saveBeautySlot, saveDeparture } from "@/server/actions/beauty";
+import { SavedMark } from "@/components/ui/autosave";
 
 export function BeautyBoard({
   weddingId,
@@ -38,6 +39,18 @@ export function BeautyBoard({
   const preview = when ? planBackwards(when, [...draft, ...extra].filter((slot) => slot.id !== "saisie" || extra.length > 0), sequence) : draft;
   const visible = preview.filter((slot) => slot.id !== "saisie");
   const overlaps = findOverlaps(preview);
+  const [saved, setSaved] = useState("");
+
+  useEffect(() => {
+    if (!editable || !/^\d{2}:\d{2}$/.test(when) || when === depart) return;
+    const handle = window.setTimeout(() => {
+      void saveDeparture(weddingId, when).then((result) => {
+        setSaved(result.error ?? "Enregistré");
+        if (!result.error) router.refresh();
+      });
+    }, 700);
+    return () => window.clearTimeout(handle);
+  }, [depart, editable, router, weddingId, when]);
 
   async function run(task: Promise<{ error?: string; success?: string }>) {
     const result = await task;
@@ -52,15 +65,14 @@ export function BeautyBoard({
         <Alert key={overlap.message}>{overlap.message}</Alert>
       ))}
       {note ? <Alert tone={note.includes("chevauch") ? "error" : "success"}>{note}</Alert> : null}
+      <SavedMark text={saved === "Enregistré" ? "Enregistré" : ""} />
+      {saved && saved !== "Enregistré" ? <Alert>{saved}</Alert> : null}
       <section className="grid min-w-0 gap-3 rounded-3xl border border-line bg-paper p-4">
         <Field label="Départ pour la cérémonie" hint="Les créneaux sont calculés à rebours pour finir à cette heure.">
           <TextInput type="time" value={when} onChange={(event) => setWhen(event.target.value)} disabled={!editable} />
         </Field>
         {editable ? (
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" variant="secondary" onClick={() => void run(saveDeparture(weddingId, when))}>
-              Enregistrer l&apos;heure
-            </Button>
             <Button type="button" onClick={() => void run(applyBeautyPlan(weddingId, when, draft, sequence))} disabled={!when || draft.length === 0}>
               Calculer à rebours
             </Button>
@@ -101,6 +113,12 @@ export function BeautyBoard({
                     onChange={(event) => {
                       const durationMin = Number(event.target.value);
                       setDraft((current) => current.map((item) => (item.id === slot.id ? { ...item, durationMin: Number.isFinite(durationMin) ? durationMin : item.durationMin } : item)));
+                      if (Number.isInteger(durationMin) && durationMin >= 10 && durationMin <= 180) {
+                        void saveBeautySlot(weddingId, slot.id, {
+                          durationMin,
+                          stylist: draft.find((item) => item.id === slot.id)?.stylist ?? slot.stylist,
+                        }).then((result) => setSaved(result.error ?? "Enregistré"));
+                      }
                     }}
                   />
                 </Field>
@@ -108,7 +126,12 @@ export function BeautyBoard({
                   <TextInput
                     value={draft.find((item) => item.id === slot.id)?.stylist ?? ""}
                     maxLength={80}
-                    onChange={(event) => setDraft((current) => current.map((item) => (item.id === slot.id ? { ...item, stylist: event.target.value } : item)))}
+                    onChange={(event) => {
+                      const stylist = event.target.value;
+                      setDraft((current) => current.map((item) => (item.id === slot.id ? { ...item, stylist } : item)));
+                      const durationMin = draft.find((item) => item.id === slot.id)?.durationMin ?? slot.durationMin;
+                      void saveBeautySlot(weddingId, slot.id, { durationMin, stylist }).then((result) => setSaved(result.error ?? "Enregistré"));
+                    }}
                   />
                 </Field>
               </div>

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { formatLongDate } from "@/lib/domain/format";
 import { addDays, retroPeriod, retroProgress, type RetroPeriod } from "@/lib/domain/retro";
 import { addRetroTask, removeRetroTask, toggleRetroTask, updateRetroTask, type RetroTask } from "@/server/actions/retro";
@@ -62,6 +63,7 @@ export function RetroBoard({ weddingId, tasks, today, pending }: { weddingId: st
 function TaskRow({ weddingId, task, late }: { weddingId: string; task: RetroTask; late: boolean }) {
   const [editing, setEditing] = useState(false);
   const [state, save, pending] = useActionState(updateRetroTask, {});
+  const { form, schedule } = useDebouncedSubmit();
   return (
     <li className={`min-w-0 rounded-2xl border bg-paper px-3 py-3 ${late ? "border-danger/40" : "border-line"}`}>
       <div className="flex min-w-0 items-start gap-3">
@@ -78,20 +80,16 @@ function TaskRow({ weddingId, task, late }: { weddingId: string; task: RetroTask
         </form>
         <div className="min-w-0 flex-1">
           {editing ? (
-            <form action={save} className="grid gap-2">
+            <form ref={form} action={save} onChange={() => schedule()} className="grid gap-2">
               <input type="hidden" name="wedding_id" value={weddingId} />
               <input type="hidden" name="id" value={task.id} />
               <input name="title" required minLength={2} maxLength={160} defaultValue={task.title} aria-label="Titre" className="w-full min-w-0 rounded-2xl border border-line px-3 py-2 text-base" />
               <input name="due_on" type="date" required defaultValue={task.dueOn} aria-label="Date" className="w-full min-w-0 rounded-2xl border border-line px-3 py-2 text-base" />
               {state.error ? <Alert>{state.error}</Alert> : null}
-              <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={pending}>
-                  {pending ? "Enregistrement…" : "Enregistrer"}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
-                  Annuler
-                </Button>
-              </div>
+              <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
+              <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
+                Fermer
+              </Button>
             </form>
           ) : (
             <>

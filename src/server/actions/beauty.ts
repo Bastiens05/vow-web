@@ -77,6 +77,26 @@ export async function applyBeautyPlan(
   return { success: "Horaires calculés." };
 }
 
+export async function saveBeautySlot(
+  weddingId: string,
+  id: string,
+  input: { durationMin: number; stylist: string },
+): Promise<ActionState> {
+  const supabase = await access(weddingId, true);
+  if (!supabase) return { error: "Réservé aux mariés, à la coiffure et au maquillage." };
+  if (!Number.isInteger(input.durationMin) || input.durationMin < 10 || input.durationMin > 180) {
+    return { error: "La durée va de 10 à 180 minutes." };
+  }
+  const { error } = await supabase
+    .from("beauty_slots")
+    .update({ duration_min: input.durationMin, stylist: input.stylist.slice(0, 80) })
+    .eq("id", id)
+    .eq("wedding_id", weddingId);
+  if (error) return { error: messageFromError(error) };
+  path(weddingId);
+  return { success: "Enregistré" };
+}
+
 export async function removeBeautySlot(weddingId: string, id: string): Promise<ActionState> {
   const supabase = await access(weddingId, true);
   if (!supabase) return { error: "Réservé aux mariés, à la coiffure et au maquillage." };

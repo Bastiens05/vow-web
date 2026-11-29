@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
 import { isQuestionField, type QuestionFieldType } from "@/lib/domain/questions";
 import { saveAnswers } from "@/server/actions/daypack";
@@ -26,17 +27,19 @@ export function AnswerForm({
   items: AnswerItem[];
 }) {
   const [state, action, pending] = useActionState(saveAnswers.bind(null, weddingId, questionnaireId), {});
+  const { form, schedule } = useDebouncedSubmit();
+  const draft = useRef<HTMLButtonElement>(null);
   return (
-    <form action={action} className="mt-4 grid min-w-0 gap-4">
+    <form ref={form} action={action} onChange={() => schedule(draft.current)} className="mt-4 grid min-w-0 gap-4">
       {items.map((item) => (
         <QuestionControl key={item.id} item={item} />
       ))}
       {state.error ? <Alert>{state.error}</Alert> : null}
-      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <SavedMark text={state.success === "Réponses envoyées." ? "Réponses envoyées." : pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
+      <button ref={draft} type="submit" name="intent" value="draft" className="sr-only">
+        Enregistrer le brouillon
+      </button>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button type="submit" name="intent" value="draft" variant="secondary" disabled={pending}>
-          {pending ? "Enregistrement…" : "Enregistrer le brouillon"}
-        </Button>
         <Button type="submit" name="intent" value="send" disabled={pending}>
           Envoyer les réponses
         </Button>
