@@ -30,7 +30,7 @@ test("l'accueil couple occupe le desktop et le mobile garde la barre", async ({ 
   const clearance = await page
     .locator("main.vow-tab-clearance")
     .evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingBottom));
-  expect(clearance).toBeGreaterThanOrEqual(110);
+  expect(clearance).toBeGreaterThanOrEqual(80);
   await page.screenshot({ path: "/opt/cursor/artifacts/accueil-390.png" });
 });
 

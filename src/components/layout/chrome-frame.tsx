@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { isPublicPath } from "@/lib/domain/chrome";
 
@@ -19,6 +19,21 @@ export function ChromeFrame({
 }) {
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
+  useEffect(() => {
+    const nav = document.querySelector("[data-vow-tabbar]");
+    if (!(nav instanceof HTMLElement)) return;
+    const apply = () => {
+      document.documentElement.style.setProperty("--vow-tab-height", `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(nav);
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, [path]);
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (pub) {
     return (

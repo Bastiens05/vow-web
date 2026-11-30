@@ -63,9 +63,9 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
       );
     }
     return (
-      <div id="lieu" className="scroll-mt-24">
+      <div id="lieu" className="scroll-mt-32 pt-10">
         <HashScroll />
-        <h1 className="max-w-3xl text-balance break-words text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Le mariage, une seule fois</h1>
+        <h1 className="max-w-3xl scroll-mt-32 text-balance break-words pt-1 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">Le mariage, une seule fois</h1>
         <p className="mt-2 mb-6 text-sm text-muted">Quatre étapes. L&apos;adresse saisie ici est celle de la carte.</p>
         <PracticalJourney
           weddingId={id}

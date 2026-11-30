@@ -41,7 +41,7 @@ export function WeddingChrome({
     </header>
   ) : null;
   return (
-    <div className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 ${mode === "thread" ? "py-3 sm:py-4" : "py-6 sm:py-10"}`}>
+    <div className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 ${mode === "thread" ? "py-3 sm:py-4" : "py-4 sm:py-8 lg:py-10"}`}>
       <RealtimeRefresh
         channel={`wedding-link-${id}`}
         subscriptions={[
@@ -51,7 +51,7 @@ export function WeddingChrome({
       />
       {homeLink}
       {!coupleView && !home ? (
-        <div className="mb-3">
+        <div className="mb-3 hidden md:block">
           <WeddingSwitcher currentId={id} weddings={weddings} />
         </div>
       ) : null}

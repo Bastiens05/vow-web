@@ -21,10 +21,10 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
 
   const notice =
     access.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? (
-      <p className="hidden border-b border-line bg-paper px-5 py-2 text-center text-sm text-muted md:block">
-        Essai en cours · {access.daysLeft} jour{access.daysLeft > 1 ? "s" : ""} restant{access.daysLeft > 1 ? "s" : ""}.{" "}
+      <p className="hidden border-b border-line bg-paper px-5 py-1 text-center text-[11px] leading-4 text-muted md:block">
+        Essai · {access.daysLeft} j ·{" "}
         <Link href="/abonnement" className="text-ink underline">
-          Voir l&apos;offre
+          Offre
         </Link>
       </p>
     ) : null;

@@ -87,29 +87,29 @@ export function AppHome({
   const [shotNote, setShotNote] = useState("");
   const moment = quick.nextMoment;
   return (
-    <div className="w-full pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-      <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-6 text-[#f7f3ec] lg:flex lg:items-end lg:justify-between lg:gap-16 lg:rounded-[32px] lg:px-12 lg:py-14">
+    <div className="w-full">
+      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-4 pt-4 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-8 md:pt-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-10 lg:py-8">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.18em] text-[#d9d4cc] lg:text-sm">Jour J</p>
-          <p className="mt-3 text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl lg:text-8xl">{countdownLabel(days)}</p>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[#d9d4cc] lg:text-sm">Jour J</p>
+          <p className="vow-hero-count mt-1 text-5xl font-semibold tracking-tight tabular-nums md:mt-3 md:text-6xl lg:text-7xl">{countdownLabel(days)}</p>
         </div>
-        <div className="mt-4 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
+        <div className="mt-2 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
         {moment ? (
-          <p className="text-xl font-medium lg:text-2xl">
+          <p className="text-base font-medium md:text-xl lg:text-2xl">
             Prochain moment · {moment.time} {moment.title}
           </p>
         ) : (
-          <p className="text-lg text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
+          <p className="text-base text-[#d9d4cc] md:text-lg">Le déroulé n&apos;a pas encore de moment.</p>
         )}
         {next ? (
           <Link
             href={next.href}
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-white/15 px-5 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
+            className="mt-2 inline-flex min-h-11 items-center rounded-full bg-white/15 px-4 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec] md:mt-6 md:px-5"
           >
             {next.label}
           </Link>
         ) : null}
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="mt-1 flex flex-col gap-1 md:mt-4 md:gap-2">
           {quick.canToggleShot && quick.shot && !shotDone ? (
             <button
               type="button"
@@ -143,7 +143,7 @@ export function AppHome({
         <p className="sr-only" aria-live="polite">
           {shotNote}
         </p>
-        {weather ? <p className="mt-4 text-base text-[#d9d4cc]">{weather}</p> : null}
+        {weather ? <p className="mt-2 text-sm text-[#d9d4cc] md:mt-4 md:text-base">{weather}</p> : null}
         </div>
       </section>
       <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
@@ -182,7 +182,7 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
       <ul
         ref={list}
         aria-label="Apps"
-        className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-4 lg:mt-16 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-12"
+        className="vow-app-grid mt-6 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 md:mt-10 md:gap-y-8 lg:mt-16 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-12"
         onKeyDown={(event) => {
           const last = apps.length - 1;
           if (event.key === "ArrowRight") setFocusIndex((index) => Math.min(last, index + 1));

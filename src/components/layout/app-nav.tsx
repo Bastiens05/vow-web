@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
@@ -64,22 +65,28 @@ export async function MobileChrome() {
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
     <>
-      <header className={`sticky top-0 z-30 border-b border-line px-4 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
-        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-          {context.back ? (
+      <header className={`sticky top-0 z-30 border-b border-line px-3 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
+        <div className="flex h-12 items-center gap-2">
+          {context.switcher ? (
+            <Link href="/espace" className="shrink-0" aria-label="VOW">
+              <LogoMark className="h-8 w-8" />
+            </Link>
+          ) : context.back ? (
             <BackControl fallback={context.back.href} label={context.back.label} />
           ) : (
             <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
               <Logo />
             </Link>
           )}
-          <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
+          {context.switcher ? <WeddingSwitcher currentId={context.switcher.currentId} weddings={context.switcher.weddings} embedded /> : null}
+          {trialDays !== null ? (
+            <Link href="/abonnement" className="ml-auto shrink-0 text-[11px] leading-none text-ink underline">
+              Essai · {trialDays} j
+            </Link>
+          ) : (
+            <p className="ml-auto min-w-0 truncate text-right text-[11px] leading-none text-muted">{context.back || context.quiet ? "" : name}</p>
+          )}
         </div>
-        {trialDays !== null ? (
-          <p className="truncate pb-1 text-left text-[11px] leading-4 text-muted">
-            Essai · {trialDays} j · <Link href="/abonnement" className="text-ink underline">Offre</Link>
-          </p>
-        ) : null}
       </header>
       {context.quiet ? null : (
       <NavMenu
@@ -115,6 +122,7 @@ async function navContext(session: SessionProfile | null) {
       openedWeddingName: null as string | null,
       weddingNames: {} as Record<string, string>,
       weddingDate: null as string | null,
+      switcher: null as { currentId: string; weddings: { id: string; title: string; date: string; isDemo: boolean }[] } | null,
     };
   }
   const match = /^\/mariage\/([^/]+)/.exec(path);
@@ -138,6 +146,19 @@ async function navContext(session: SessionProfile | null) {
   const named = coupleWedding ?? opened;
     const focus = session.profile.role === "vendor" ? (primary ?? named) : named;
   const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : (primary?.id ?? null);
+  const weddingHome = Boolean(match) && (path === `/mariage/${match?.[1]}` || path.startsWith(`/mariage/${match?.[1]}?`));
+  const switcher =
+    session.profile.role === "vendor" && !actingAsCouple && weddingHome && match
+      ? {
+          currentId: match[1],
+          weddings: weddings.map((wedding) => ({
+            id: wedding.id,
+            title: coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name),
+            date: wedding.wedding_date,
+            isDemo: wedding.is_demo,
+          })),
+        }
+      : null;
   return {
     primaryWeddingId,
     actingAsCouple,
@@ -168,5 +189,6 @@ async function navContext(session: SessionProfile | null) {
     openedWeddingName: opened ? coupleHeroTitle(opened.partner_one_name, opened.partner_two_name) : null,
     weddingNames: Object.fromEntries(weddings.map((wedding) => [wedding.id, coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name)])),
     weddingDate: focus?.wedding_date ?? null,
+    switcher,
   };
 }
