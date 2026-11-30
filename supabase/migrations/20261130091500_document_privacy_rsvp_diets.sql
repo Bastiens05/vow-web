@@ -17,6 +17,7 @@ alter table public.document_shares enable row level security;
 
 revoke all on table public.document_shares from public, anon;
 grant select, insert, delete on table public.document_shares to authenticated;
+revoke truncate, references, trigger on public.document_shares from authenticated, anon;
 
 create or replace function public.can_read_document(doc uuid)
 returns boolean

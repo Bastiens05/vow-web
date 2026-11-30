@@ -1,4 +1,4 @@
--- À RELIRE. Ne pas appliquer avant l'accord de Bastien.
+-- Appliquée en production avec l'accord de Bastien, version 20261130215143.
 -- Réponses toutes prêtes du prestataire. Sans cette table, l'app garde les réponses du métier.
 
 create table if not exists public.vendor_quick_replies (
