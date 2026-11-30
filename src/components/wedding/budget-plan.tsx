@@ -248,9 +248,10 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
       ref={form}
       action={formAction}
       className="grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2"
-      onChange={(event) => {
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
         const data = new FormData(event.currentTarget);
-        const key = `${data.get("euros")}|${data.get("due_on")}`;
+        const key = `${data.get("euros")}|${data.get("due_on")}|${data.get("paid") ?? ""}`;
         if (!String(data.get("euros") ?? "").trim() || key === sent.current) return;
         sent.current = key;
         schedule();

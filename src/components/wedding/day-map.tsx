@@ -33,13 +33,16 @@ export function DayMap({ places }: { places: MapPlace[] }) {
       const resolved: Point[] = [];
       for (const place of places) {
         const address = place.address.trim();
-        if (
-          typeof place.latitude === "number" &&
-          typeof place.longitude === "number" &&
-          Number.isFinite(place.latitude) &&
-          Number.isFinite(place.longitude)
-        ) {
-          resolved.push({ label: place.label, longitude: place.longitude, latitude: place.latitude });
+        const latitude = place.latitude;
+        const longitude = place.longitude;
+        const placed =
+          typeof latitude === "number" &&
+          typeof longitude === "number" &&
+          Number.isFinite(latitude) &&
+          Number.isFinite(longitude) &&
+          !(Math.abs(latitude) < 0.000001 && Math.abs(longitude) < 0.000001);
+        if (placed) {
+          resolved.push({ label: place.label, longitude, latitude });
           continue;
         }
         if (address.length < 3) continue;

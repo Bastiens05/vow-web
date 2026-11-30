@@ -107,7 +107,7 @@ describe("grille d'apps", () => {
     expect(screen.getByText("4 régimes")).toBeTruthy();
     expect(screen.getByText("5 étapes")).toBeTruthy();
     expect(screen.getByText("1 document")).toBeTruthy();
-    expect(screen.getByText("2 non lus")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /^Messages/ })).toBeNull();
     expect(screen.queryByText("…")).toBeNull();
   });
 

@@ -19,14 +19,13 @@ describe("homeApps", () => {
       "Questions",
       "Prises",
       "Beauté",
-      "Messages",
       "Prestataires",
     ]);
   });
 
   it("limite le photographe à ses apps", () => {
     const labels = homeApps({ role: "vendor", category: "photographer", weddingId }).map((app) => app.label);
-    expect(labels).toEqual(["Prises", "Jour J", "Lieux", "Documents", "Messages", "Questions"]);
+    expect(labels).toEqual(["Prises", "Jour J", "Lieux", "Documents", "Questions"]);
     expect(labels).not.toContain("Régimes");
     expect(labels).not.toContain("Musique");
     expect(labels).not.toContain("Budget");

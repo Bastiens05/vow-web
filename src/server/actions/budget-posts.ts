@@ -61,30 +61,7 @@ export async function loadBudgetPlan(weddingId: string): Promise<{
   }
   if (postsResult.error) return { posts: [], suggestions: [], pending: false };
   const trades = (directory.data ?? []).filter((person) => person.member_role === "vendor").map((person) => person.category ?? "");
-  let rows = postsResult.data ?? [];
-  if (rows.length === 0) {
-    const created = missingTradePosts([], trades);
-    if (created.length > 0) {
-      const { error } = await supabase.from("budget_posts").insert(
-        created.map((post) => ({
-          wedding_id: weddingId,
-          category: post.category,
-          label: post.label,
-          planned_cents: 0,
-          actual_cents: 0,
-          sort_order: post.sortOrder,
-        })),
-      );
-      if (!error || error.code === "23505") {
-        const again = await supabase
-          .from("budget_posts")
-          .select("id, category, label, planned_cents, actual_cents, sort_order")
-          .eq("wedding_id", weddingId)
-          .order("sort_order");
-        if (!again.error && again.data) rows = again.data;
-      }
-    }
-  }
+  const rows = postsResult.data ?? [];
   const deposits = new Map<string, BudgetDepositView[]>();
   for (const deposit of depositsResult.data ?? []) {
     const list = deposits.get(deposit.post_id) ?? [];

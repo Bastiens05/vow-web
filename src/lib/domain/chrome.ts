@@ -40,7 +40,7 @@ export function backTarget(
     const couple = actingAsCouple || role === "couple";
     if (couple) {
       if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
-      if (!section) return { label: "Accueil", href: "/espace" };
+      if (!section) return null;
       return { label: "Mariage", href: `/mariage/${id}` };
     }
     if (!section) return { label: "Mariages", href: "/mariages" };

@@ -42,6 +42,10 @@ export function BeautyBoard({
   const [saved, setSaved] = useState("");
 
   useEffect(() => {
+    setDraft(slots);
+  }, [slots]);
+
+  useEffect(() => {
     if (!editable || !/^\d{2}:\d{2}$/.test(when) || when === depart) return;
     const handle = window.setTimeout(() => {
       void saveDeparture(weddingId, when).then((result) => {
@@ -97,7 +101,14 @@ export function BeautyBoard({
                 <p className="text-sm text-muted">{serviceLabel(slot.service)}</p>
               </div>
               {editable ? (
-                <button type="button" className="min-h-11 text-left text-sm text-muted underline" onClick={() => void run(removeBeautySlot(weddingId, slot.id))}>
+                <button
+                  type="button"
+                  className="min-h-11 text-left text-sm text-muted underline"
+                  onClick={() => {
+                    setDraft((current) => current.filter((item) => item.id !== slot.id));
+                    void run(removeBeautySlot(weddingId, slot.id));
+                  }}
+                >
                   Retirer
                 </button>
               ) : null}

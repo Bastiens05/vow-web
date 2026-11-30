@@ -20,6 +20,9 @@ export function ChromeFrame({
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [path]);
+  useEffect(() => {
     const nav = document.querySelector("[data-vow-tabbar]");
     if (!(nav instanceof HTMLElement)) return;
     const apply = () => {

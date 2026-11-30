@@ -35,8 +35,10 @@ test("la barre du bas dégage le contenu, même chargé, et Pratique reste lisib
   expect(switcherBox.y + switcherBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 2);
   await expect(header.getByText(/Essai ·/)).toBeVisible();
   await assertPadding(page);
-  const documents = page.getByRole("link", { name: /Documents/ }).first();
-  await assertAboveBar(page, documents);
+  const jour = page.getByRole("list", { name: "Jour J" }).getByRole("link");
+  for (let index = 0; index < (await jour.count()); index += 1) await assertAboveBar(page, jour.nth(index));
+  await assertClearsWhenScrolled(page, page.getByRole("link", { name: /Documents/ }).first());
+  await page.screenshot({ path: "/opt/cursor/artifacts/accueil-photographe-390.png" });
   await assertScrolledClear(page);
 
   const couple = await browser.newContext();
@@ -61,17 +63,21 @@ test("la barre du bas dégage le contenu, même chargé, et Pratique reste lisib
   await couplePage.goto(`/mariage/${coupleId}`);
   await expect(couplePage.getByRole("region", { name: "Aujourd'hui" })).toBeVisible();
   await expect(couplePage.getByText(/Prochain moment/)).toBeVisible();
-  const third = couplePage.getByRole("list", { name: "Apps" }).getByRole("link").nth(6);
-  await expect(third).toBeVisible();
-  await assertAboveBar(couplePage, third);
+  const firstGroup = couplePage.getByRole("list", { name: "Jour J" }).getByRole("link");
+  for (let index = 0; index < (await firstGroup.count()); index += 1) await assertAboveBar(couplePage, firstGroup.nth(index));
+  await assertClearsWhenScrolled(couplePage, couplePage.getByLabel("Apps").getByRole("link").nth(6));
+  await couplePage.screenshot({ path: "/opt/cursor/artifacts/accueil-couple-390.png", fullPage: true });
   await assertScrolledClear(couplePage);
 
   await couplePage.setViewportSize({ width: 1024, height: 768 });
   await couplePage.goto(`/mariage/${coupleId}`);
-  const rowTwo = couplePage.getByRole("list", { name: "Apps" }).getByRole("link").nth(6);
+  const rowTwo = couplePage.getByLabel("Apps").getByRole("link").nth(6);
   await expect(rowTwo).toBeVisible();
+  await rowTwo.scrollIntoViewIfNeeded();
   const rowBox = await rowTwo.boundingBox();
+  expect(rowBox && rowBox.y).toBeGreaterThanOrEqual(0);
   expect(rowBox && rowBox.y + rowBox.height).toBeLessThanOrEqual(768);
+  await couplePage.screenshot({ path: "/opt/cursor/artifacts/accueil-couple-1024.png", fullPage: true });
 
   await couplePage.setViewportSize({ width: 1280, height: 800 });
   await couplePage.goto(`/mariage/${coupleId}/pratique`);
@@ -101,6 +107,11 @@ async function assertPadding(page: Page) {
   const pad = await page.locator("main").last().evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingBottom));
   expect(bar).toBeTruthy();
   expect(pad).toBeGreaterThanOrEqual((bar?.height ?? 0) + 16 - 1);
+}
+
+async function assertClearsWhenScrolled(page: Page, target: ReturnType<Page["locator"]>) {
+  await target.scrollIntoViewIfNeeded();
+  await assertAboveBar(page, target);
 }
 
 async function assertAboveBar(page: Page, target: ReturnType<Page["locator"]>) {

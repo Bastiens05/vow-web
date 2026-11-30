@@ -7,6 +7,7 @@ import {
   dietTotals,
   dietsCsv,
   parseAllergens,
+  parseRsvpDiet,
   type DietGuest,
 } from "./diets";
 
@@ -18,6 +19,14 @@ const camille: DietGuest = {
   note: "Pain sans gluten, yaourt toléré",
   recorded: true,
 };
+
+describe("régime du RSVP", () => {
+  it("traduit végétarien, sans gluten et halal", () => {
+    expect(parseRsvpDiet("Végétarien")).toEqual({ diet: "vegetarian", allergens: [] });
+    expect(parseRsvpDiet("sans gluten")).toEqual({ diet: "none", allergens: ["gluten"] });
+    expect(parseRsvpDiet("halal")).toEqual({ diet: "halal", allergens: [] });
+  });
+});
 
 describe("régimes et allergènes", () => {
   it("nomme les 14 allergènes du règlement européen", () => {

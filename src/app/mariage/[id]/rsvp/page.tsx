@@ -1,3 +1,4 @@
+import { CopyLinkButton } from "@/components/ui/copy-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { siteUrl } from "@/lib/env";
@@ -31,7 +32,10 @@ export default async function RsvpManagePage({ params }: { params: Promise<{ id:
         <h2 className="text-3xl font-semibold tracking-tight">Réponses des invités</h2>
         <p className="mt-1 text-sm text-muted">Sans compte. La présence et le régime alimentent la liste d&apos;invités.</p>
         {page ? (
-          <p className="mt-4 break-all text-sm">{link}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className="min-w-0 flex-1 break-all text-sm">{link}</p>
+            <CopyLinkButton value={link} />
+          </div>
         ) : (
           <form action={ensureRsvp} className="mt-4">
             <input type="hidden" name="wedding_id" value={id} />

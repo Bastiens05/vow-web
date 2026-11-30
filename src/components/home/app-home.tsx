@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Music,
   Sparkles,
+  Handshake,
   Users,
   UtensilsCrossed,
   Wallet,
@@ -21,7 +22,18 @@ import {
 import type { HomeApp, HomeAppId } from "@/lib/domain/home-apps";
 import { countdownLabel } from "@/lib/domain/next-actions";
 import type { HomeQuick } from "@/server/home-quick";
+import { applyQuestionTemplate } from "@/server/actions/daypack";
+import { addWeddingSong, moveWeddingSong, searchItunes } from "@/server/actions/music";
+import { saveWeddingPlace } from "@/server/actions/places";
+import { saveGuestFamily } from "@/server/actions/shots";
 import { addGuest } from "@/server/actions/sheets";
+import { createInvitation } from "@/server/actions/weddings";
+import { VENDOR_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
+import { MUSIC_MOMENTS, musicMomentLabel } from "@/lib/domain/music";
+import { PLACE_KINDS, placeKindLabel } from "@/lib/domain/places";
+import { messageFromError } from "@/lib/errors";
+import { safeFileName, validateUpload } from "@/lib/domain/uploads";
+import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
 import { toggleShot } from "@/server/actions/shots";
 import { assignSeat } from "@/server/actions/suite";
@@ -40,7 +52,7 @@ const ICONS: Record<HomeAppId, LucideIcon> = {
   shots: Camera,
   beauty: Sparkles,
   messages: MessageCircle,
-  vendors: Users,
+  vendors: Handshake,
 };
 
 const emptyQuick: HomeQuick = {
@@ -90,7 +102,7 @@ export function AppHome({
     <div className="w-full">
       <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-4 pt-4 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-8 md:pt-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-10 lg:py-8">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#d9d4cc] lg:text-sm">Jour J</p>
+          <p className="font-serif text-3xl font-normal tracking-tight text-[#f7f3ec] lg:text-4xl">Jour J</p>
           <p className="vow-hero-count mt-1 text-5xl font-semibold tracking-tight tabular-nums md:mt-3 md:text-6xl lg:text-7xl">{countdownLabel(days)}</p>
         </div>
         <div className="mt-2 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
@@ -151,10 +163,28 @@ export function AppHome({
   );
 }
 
+const GROUPS: { title: string; ids: HomeAppId[] }[] = [
+  { title: "Jour J", ids: ["day", "places", "shots", "beauty"] },
+  { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "questions"] },
+  { title: "Prestataires", ids: ["vendors"] },
+];
+
+function actionLabel(id: HomeAppId, quick: HomeQuick): string | null {
+  if (id === "day" && quick.nextMoment) return "Moment";
+  if (id === "day" && quick.reply && !quick.canInvite) return "Écrire";
+  if (id === "guests" && quick.canAddGuest && (quick.familyGuests?.length ?? 0) > 0) return "Famille";
+  if (id === "vendors" && (quick.canInvite || quick.reply)) return quick.canInvite ? "Inviter" : "Écrire";
+  if (id === "documents") return "Déposer";
+  if (id === "questions" && quick.canAsk) return "Questionnaire";
+  if (id === "places" && quick.canInvite) return "Lieu";
+  if (id === "music" && quick.canInvite) return "Titre";
+  return null;
+}
+
 function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[]; quick: HomeQuick }) {
   const [focusIndex, setFocusIndex] = useState(0);
   const [sheet, setSheet] = useState<HomeAppId | null>(null);
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(3);
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -179,10 +209,9 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
   }
   return (
     <>
-      <ul
+      <div
         ref={list}
         aria-label="Apps"
-        className="vow-app-grid mt-6 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 md:mt-10 md:gap-y-8 lg:mt-16 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-12"
         onKeyDown={(event) => {
           const last = apps.length - 1;
           if (event.key === "ArrowRight") setFocusIndex((index) => Math.min(last, index + 1));
@@ -194,32 +223,57 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           }
         }}
       >
-        {apps.map((app, index) => (
-          <li key={app.id}>
-            <AppTile
-              app={app}
-              focused={index === focusIndex}
-              onFocus={() => setFocusIndex(index)}
-              onQuick={() => setSheet(app.id)}
-            />
-          </li>
-        ))}
-      </ul>
-      <p id="app-quick-hint" className="mt-6 text-center text-sm text-muted">
+        {GROUPS.map((group) => {
+          const items = group.ids.flatMap((id) => {
+            const app = apps.find((item) => item.id === id);
+            return app ? [app] : [];
+          });
+          if (items.length === 0) return null;
+          return (
+            <section key={group.title} className="mt-6">
+              <h2 className="font-serif text-base font-normal text-muted">{group.title}</h2>
+              <ul aria-label={group.title} className="vow-app-grid mt-3 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]">
+                {items.map((app) => {
+                  const index = apps.findIndex((item) => item.id === app.id);
+                  const action = actionLabel(app.id, quick);
+                  return (
+                    <li key={app.id}>
+                      <AppTile
+                        app={app}
+                        action={action}
+                        focused={index === focusIndex}
+                        onFocus={() => setFocusIndex(index)}
+                        onQuick={() => {
+                          if (action) setSheet(app.id);
+                        }}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <p id="app-quick-hint" className="vow-keyboard-hint mt-6 text-center text-sm text-muted">
         Un toucher ouvre l&apos;app. Un appui long, ou Majuscule et Entrée, ouvre les actions rapides.
       </p>
-      {sheet ? <QuickSheet weddingId={weddingId} appId={sheet} quick={quick} onClose={() => setSheet(null)} /> : null}
+      {sheet && actionLabel(sheet, quick) ? (
+        <QuickSheet weddingId={weddingId} appId={sheet} quick={quick} onClose={() => setSheet(null)} />
+      ) : null}
     </>
   );
 }
 
 function AppTile({
   app,
+  action,
   focused,
   onFocus,
   onQuick,
 }: {
   app: HomeApp;
+  action: string | null;
   focused: boolean;
   onFocus: () => void;
   onQuick: () => void;
@@ -246,6 +300,7 @@ function AppTile({
         held.current = false;
         clearHold();
         timer.current = window.setTimeout(() => {
+          if (!action) return;
           held.current = true;
           onQuick();
         }, 450);
@@ -255,19 +310,21 @@ function AppTile({
         held.current = false;
         clearHold();
         timer.current = window.setTimeout(() => {
+          if (!action) return;
           held.current = true;
           onQuick();
         }, 450);
       }}
       onPointerUp={(event) => {
         clearHold();
-        if (startY.current - event.clientY > 28) {
+        if (action && startY.current - event.clientY > 28) {
           held.current = true;
           onQuick();
         }
       }}
       onPointerCancel={clearHold}
       onContextMenu={(event) => {
+        if (!action) return;
         event.preventDefault();
         onQuick();
       }}
@@ -278,25 +335,32 @@ function AppTile({
         }
       }}
       onKeyDown={(event) => {
-        if (event.key === "ContextMenu" || (event.key === "Enter" && event.shiftKey)) {
+        if (action && (event.key === "ContextMenu" || (event.key === "Enter" && event.shiftKey))) {
           event.preventDefault();
           onQuick();
         }
       }}
     >
-      <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-[22px] bg-paper text-ink shadow-[var(--vow-shadow)] lg:h-[7.5rem] lg:w-[7.5rem] lg:rounded-[28px]">
-        <Icon className="h-7 w-7 lg:h-12 lg:w-12" strokeWidth={1.5} aria-hidden />
+      <span className="relative flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[22px] border border-line bg-paper text-ink">
+        <Icon className="h-7 w-7" strokeWidth={1.5} aria-hidden />
         {app.badge > 0 ? (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-medium text-ivory">
             {app.badge > 9 ? "9+" : app.badge}
           </span>
         ) : null}
       </span>
-      <span className="max-w-[5.5rem] text-center text-[13px] leading-4 text-ink lg:max-w-[7.5rem] lg:text-[15px] lg:leading-5">{app.label}</span>
-      {app.detail ? (
-        <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted lg:max-w-[9rem] lg:text-[15px] lg:leading-5">{app.detail}</span>
-      ) : null}
+      <span className="max-w-[6.5rem] text-center text-[15px] leading-5 text-ink">{app.label}</span>
+      {app.detail ? <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted">{app.detail}</span> : null}
     </Link>
+    {action ? (
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center text-[15px] text-ink underline"
+        onClick={onQuick}
+      >
+        {action}
+      </button>
+    ) : null}
     </div>
   );
 }
@@ -350,7 +414,7 @@ function QuickSheet({
         className="relative z-10 w-full max-w-md rounded-t-3xl bg-paper p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[var(--vow-shadow)] sm:rounded-3xl"
       >
         <h2 id="quick-title" className="text-xl font-semibold">
-          {titleFor(appId)}
+          {sheetTitle(appId, quick)}
         </h2>
         <div className="mt-4">
           <QuickBody weddingId={weddingId} appId={appId} quick={quick} />
@@ -358,6 +422,12 @@ function QuickSheet({
       </div>
     </div>
   );
+}
+
+function sheetTitle(appId: HomeAppId, quick: HomeQuick): string {
+  if (appId === "day" && quick.nextMoment) return titleFor(appId);
+  if (appId === "vendors" && quick.canInvite && quick.reply) return "Prestataires";
+  return actionLabel(appId, quick) ?? titleFor(appId);
 }
 
 function titleFor(appId: HomeAppId): string {
@@ -372,30 +442,36 @@ function titleFor(appId: HomeAppId): string {
 
 function QuickBody({ weddingId, appId, quick }: { weddingId: string; appId: HomeAppId; quick: HomeQuick }) {
   if (appId === "day") {
-    return quick.nextMoment ? (
-      <p className="text-2xl font-semibold">
-        {quick.nextMoment.time} {quick.nextMoment.title}
-      </p>
-    ) : (
-      <p className="text-base">Aucun moment pour l&apos;instant.</p>
+    return (
+      <div className="grid gap-6">
+        {quick.nextMoment ? (
+          <p className="text-2xl font-semibold">
+            {quick.nextMoment.time} {quick.nextMoment.title}
+          </p>
+        ) : null}
+        {!quick.canInvite && quick.reply ? <ReplyForm weddingId={weddingId} reply={quick.reply} /> : null}
+      </div>
     );
   }
   if (appId === "messages") return <ReplyForm weddingId={weddingId} reply={quick.reply} />;
+  if (appId === "guests" && quick.canAddGuest && (quick.familyGuests?.length ?? 0) > 0) {
+    return <FamilyForm weddingId={weddingId} guests={quick.familyGuests ?? []} />;
+  }
   if (appId === "guests") return quick.canAddGuest ? <GuestForm weddingId={weddingId} /> : <p>Réservé aux mariés et à la salle.</p>;
   if (appId === "seating") return <SeatForm weddingId={weddingId} quick={quick} />;
   if (appId === "shots") return <ShotForm weddingId={weddingId} quick={quick} />;
-  if (appId === "documents") {
-    return quick.document ? (
-      <a
-        href={`/api/documents/${quick.document.id}`}
-        className="inline-flex min-h-11 items-center text-base font-medium underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      >
-        Ouvrir {quick.document.name}
-      </a>
-    ) : (
-      <p>Aucun document pour l&apos;instant.</p>
+  if (appId === "vendors" && (quick.canInvite || quick.reply)) {
+    return (
+      <div className="grid gap-6">
+        {quick.canInvite ? <InviteForm weddingId={weddingId} /> : null}
+        {quick.reply ? <ReplyForm weddingId={weddingId} reply={quick.reply} /> : null}
+      </div>
     );
   }
+  if (appId === "questions" && quick.canAsk) return <QuestionForm weddingId={weddingId} />;
+  if (appId === "places" && quick.canInvite) return <PlaceForm weddingId={weddingId} />;
+  if (appId === "music" && quick.canInvite) return <MusicForm weddingId={weddingId} songs={quick.songs ?? []} />;
+  if (appId === "documents") return <UploadForm weddingId={weddingId} />;
   return <p className="text-base text-muted">Ouvrez l&apos;app d&apos;un toucher.</p>;
 }
 
@@ -541,5 +617,233 @@ function ShotForm({ weddingId, quick }: { weddingId: string; quick: HomeQuick })
       {quick.shot.title}
       <span className="sr-only" aria-live="polite">{note}</span>
     </button>
+  );
+}
+
+function InviteForm({ weddingId }: { weddingId: string }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        form.set("wedding_id", weddingId);
+        form.set("role", "vendor");
+        setNote("Invitation envoyée.");
+        void createInvitation({}, form).then((result) => {
+          if (result.error) setNote(result.error);
+        });
+      }}
+    >
+      <label className="grid gap-2 text-sm" htmlFor="invite-email">
+        E-mail
+        <input id="invite-email" name="email" type="email" required className="min-h-11 rounded-2xl border border-line px-3" />
+      </label>
+      <label className="grid gap-2 text-sm" htmlFor="invite-trade">
+        Métier
+        <select id="invite-trade" name="invitee_trade" required className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+          {VENDOR_CATEGORIES.map((category) => (
+            <option key={category} value={category}>{categoryLabel(category)}</option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Inviter</button>
+      <p aria-live="polite" className="text-sm">{note}</p>
+    </form>
+  );
+}
+
+function FamilyForm({ weddingId, guests }: { weddingId: string; guests: { id: string; name: string }[] }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        setNote("Famille enregistrée.");
+        void saveGuestFamily(weddingId, {}, form).then((result) => {
+          if (result.error) setNote(result.error);
+        });
+      }}
+    >
+      <label className="grid gap-2 text-sm" htmlFor="family-name">
+        Nom
+        <input id="family-name" name="label" required className="min-h-11 rounded-2xl border border-line px-3" />
+      </label>
+      <label className="grid gap-2 text-sm" htmlFor="family-side">
+        Côté
+        <select id="family-side" name="side" className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+          <option value="one">Partenaire 1</option>
+          <option value="two">Partenaire 2</option>
+        </select>
+      </label>
+      <label className="grid gap-2 text-sm" htmlFor="family-guest">
+        Invité
+        <select id="family-guest" name="guest_id" className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+          {guests.map((guest) => (
+            <option key={guest.id} value={guest.id}>{guest.name}</option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Créer</button>
+      <p aria-live="polite" className="text-sm">{note}</p>
+    </form>
+  );
+}
+
+function QuestionForm({ weddingId }: { weddingId: string }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      action={(form) => {
+        form.set("wedding_id", weddingId);
+        setNote("Questionnaire créé.");
+        void applyQuestionTemplate(weddingId, form).then(() => undefined);
+      }}
+    >
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Créer le questionnaire</button>
+      <p aria-live="polite" className="mt-2 text-sm">{note}</p>
+    </form>
+  );
+}
+
+function PlaceForm({ weddingId }: { weddingId: string }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        form.set("wedding_id", weddingId);
+        setNote("Lieu enregistré.");
+        void saveWeddingPlace({}, form).then((result) => {
+          if (result.error) setNote(result.error);
+        });
+      }}
+    >
+      <label className="grid gap-2 text-sm" htmlFor="place-kind">
+        Type, autre que la cérémonie
+        <select id="place-kind" name="kind" defaultValue="reception" className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+          {PLACE_KINDS.filter((kind) => kind !== "ceremony").map((kind) => (
+            <option key={kind} value={kind}>{placeKindLabel(kind)}</option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-2 text-sm" htmlFor="place-label">
+        Adresse
+        <input id="place-label" name="label" required className="min-h-11 rounded-2xl border border-line px-3" />
+      </label>
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Enregistrer</button>
+      <p aria-live="polite" className="text-sm">{note}</p>
+    </form>
+  );
+}
+
+function MusicForm({ weddingId, songs }: { weddingId: string; songs: { id: string; title: string; moment: string }[] }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const title = String(form.get("title") ?? "").trim();
+        const moment = String(form.get("moment") ?? "party");
+        const songId = String(form.get("song_id") ?? "");
+        setNote("Enregistré.");
+        if (songId) {
+          void moveWeddingSong(weddingId, songId, moment).then((result) => {
+            if (result.error) setNote(result.error);
+          });
+          return;
+        }
+        void searchItunes(title).then(async (found) => {
+          const track = found.tracks[0];
+          if (!track) {
+            setNote(found.error ?? "Aucun titre trouvé.");
+            return;
+          }
+          const result = await addWeddingSong(weddingId, moment, track);
+          if (result.error) setNote(result.error);
+        });
+      }}
+    >
+      <label className="grid gap-2 text-sm" htmlFor="song-title">
+        Titre
+        <input id="song-title" name="title" className="min-h-11 rounded-2xl border border-line px-3" />
+      </label>
+      {songs.length > 0 ? (
+        <label className="grid gap-2 text-sm" htmlFor="song-move">
+          Déplacer
+          <select id="song-move" name="song_id" className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+            <option value="">Nouveau titre</option>
+            {songs.map((song) => (
+              <option key={song.id} value={song.id}>{song.title}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <label className="grid gap-2 text-sm" htmlFor="song-moment">
+        Moment
+        <select id="song-moment" name="moment" defaultValue="party" className="min-h-11 rounded-2xl border border-line bg-paper px-3">
+          {MUSIC_MOMENTS.filter((moment) => moment !== "entrance").map((moment) => (
+            <option key={moment} value={moment}>{musicMomentLabel(moment)}</option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Enregistrer</button>
+      <p aria-live="polite" className="text-sm">{note}</p>
+    </form>
+  );
+}
+
+function UploadForm({ weddingId }: { weddingId: string }) {
+  const [note, setNote] = useState("");
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const file = (event.currentTarget.elements.namedItem("file") as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const check = validateUpload(file, "document");
+        if (!check.ok) {
+          setNote(check.error);
+          return;
+        }
+        setNote("Dépôt en cours.");
+        void (async () => {
+          const supabase = createClient();
+          const { data } = await supabase.auth.getUser();
+          const userId = data.user?.id;
+          if (!userId) {
+            setNote("Connectez-vous à nouveau.");
+            return;
+          }
+          const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+          const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, { contentType: file.type, upsert: false });
+          if (uploaded.error) {
+            setNote(messageFromError(uploaded.error));
+            return;
+          }
+          const inserted = await supabase.from("documents").insert({
+            wedding_id: weddingId,
+            uploaded_by: userId,
+            storage_path: path,
+            file_name: file.name.slice(0, 180),
+            mime_type: file.type || "application/octet-stream",
+            size_bytes: file.size,
+          });
+          setNote(inserted.error ? messageFromError(inserted.error) : "Document déposé.");
+        })();
+      }}
+    >
+      <input name="file" type="file" required className="min-h-11 text-sm" />
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-ivory">Déposer</button>
+      <p aria-live="polite" className="text-sm">{note}</p>
+    </form>
   );
 }

@@ -79,6 +79,7 @@ async function WeddingOverviewPage({
     canAddGuest: apps.some((app) => app.id === "guests"),
     canSeat: viewerRole === "couple",
     canToggleShot: canSeeShots(viewerRole, category),
+    canAsk: viewerRole === "vendor" && category === "photographer",
   });
   return (
     <div className="grid min-w-0 gap-10">

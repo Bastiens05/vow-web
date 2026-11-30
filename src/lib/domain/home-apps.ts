@@ -58,7 +58,6 @@ const COUPLE_ORDER: HomeAppId[] = [
   "questions",
   "shots",
   "beauty",
-  "messages",
   "vendors",
 ];
 
@@ -128,9 +127,9 @@ export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, strin
 function vendorOrder(category: VendorCategory | null): HomeAppId[] {
   const role = "vendor" as const;
   if (category === "photographer" || category === "videographer") {
-    return ["shots", "day", "places", "documents", "messages", "questions"];
+    return ["shots", "day", "places", "documents", "questions"];
   }
-  if (category === "dj") return ["music", "day", "places", "documents", "messages"];
+  if (category === "dj") return ["music", "day", "places", "documents"];
   const ids: HomeAppId[] = ["day"];
   if (category === "caterer" || category === "venue" || category === "planner") ids.push("guests");
   if (canSeeSeating(role, category)) ids.push("seating");
@@ -139,7 +138,6 @@ function vendorOrder(category: VendorCategory | null): HomeAppId[] {
   ids.push("places", "documents", "questions");
   if (canSeeShots(role, category)) ids.push("shots");
   if (canSeeBeauty(role, category)) ids.push("beauty");
-  ids.push("messages");
   return unique(ids);
 }
 

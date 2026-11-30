@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
@@ -33,11 +32,8 @@ export function WeddingChrome({
   const section = path.slice(`/mariage/${id}/`.length).split("/")[0]?.split("?")[0] ?? "";
   const sectionTitle = appSectionTitle(section) ?? title;
   const homeLink = home ? (
-    <header className="sticky top-0 z-20 -mx-4 mb-6 flex min-h-14 items-center gap-3 border-b border-line bg-ivory/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:-mx-6 md:top-16">
-      <Link href={home} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium active:opacity-70">
-        ‹ Accueil
-      </Link>
-      <h1 className="min-w-0 flex-1 truncate text-base font-medium">{sectionTitle}</h1>
+    <header className="sticky top-0 z-20 -mx-4 mb-6 hidden min-h-14 items-center border-b border-line bg-ivory/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:-mx-6 md:top-16 md:flex">
+      <h1 className="min-w-0 flex-1 truncate px-3 text-base font-medium">{sectionTitle}</h1>
     </header>
   ) : null;
   return (

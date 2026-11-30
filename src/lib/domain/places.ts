@@ -18,5 +18,7 @@ export function placeKindLabel(kind: PlaceKind): string {
 }
 
 export function coordinatesOk(latitude: number, longitude: number): boolean {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
+  if (Math.abs(latitude) < 0.000001 && Math.abs(longitude) < 0.000001) return false;
   return latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
 }

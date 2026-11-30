@@ -10,9 +10,11 @@ test("l'accueil couple occupe le desktop et le mobile garde la barre", async ({ 
     expect(measures.heroWidth, `hero ${width}`).toBeGreaterThan(width === 1024 ? 900 : 1000);
     expect(Math.abs(measures.heroLeft - measures.heroRight), `centrage ${width}`).toBeLessThan(8);
     expect(measures.heroTop, `chevauchement ${width}`).toBeGreaterThan(measures.headerBottom);
-    expect(measures.columns, `colonnes ${width}`).toBe(6);
-    expect(measures.tile, `tuile ${width}`).toBeGreaterThanOrEqual(120);
-    expect(measures.icon, `icone ${width}`).toBeGreaterThanOrEqual(48);
+    await expect(page.getByRole("heading", { name: "Jour J" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Préparer" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Prestataires" })).toBeVisible();
+    expect(measures.tile, `tuile ${width}`).toBeGreaterThanOrEqual(88);
+    expect(measures.icon, `icone ${width}`).toBeGreaterThanOrEqual(24);
     expect(measures.label, `libelle ${width}`).toBeGreaterThanOrEqual(15);
     expect(measures.fabTop, `bouton ${width}`).toBeGreaterThan(measures.heroBottom);
     expect(measures.fabLeft, `bouton ${width}`).toBeGreaterThan(width / 2);
@@ -39,7 +41,7 @@ async function measureHome(page: Page) {
   const heroBox = await hero.boundingBox();
   if (!heroBox) throw new Error("hero absent");
   const width = page.viewportSize()?.width ?? 0;
-  const links = page.getByRole("list", { name: "Apps" }).getByRole("link");
+  const links = page.getByLabel("Apps").getByRole("link");
   const first = await links.nth(0).boundingBox();
   const third = await links.nth(2).boundingBox();
   const fourth = await links.nth(3).boundingBox();

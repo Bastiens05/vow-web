@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { SignaturePanel } from "@/components/wedding/signature-panel";
-import { deleteDocument } from "@/server/actions/space";
+import { deleteDocument, shareDocument } from "@/server/actions/space";
 import { requestSignature } from "@/server/actions/signatures";
 import type { Tables } from "@/lib/database.types";
 
@@ -25,6 +25,8 @@ export function DocumentManager({
   canSign,
   manage = true,
   canUpload,
+  canModerate = false,
+  vendors = [],
 }: {
   weddingId: string;
   userId: string;
@@ -35,6 +37,8 @@ export function DocumentManager({
   canSign: boolean;
   manage?: boolean;
   canUpload?: boolean;
+  canModerate?: boolean;
+  vendors?: { userId: string; name: string }[];
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +46,8 @@ export function DocumentManager({
   const [chosen, setChosen] = useState<string[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  const [hiddenId, setHiddenId] = useState<string | null>(null);
+  const undoTimer = useRef<number | null>(null);
 
   async function onFiles(files: File[]) {
     setChosen(files.map((file) => file.name));
@@ -95,9 +101,10 @@ export function DocumentManager({
   return (
     <div className="min-w-0 space-y-4">
       {documents.length === 0 ? <p className="text-sm leading-6 text-muted">Aucun document pour l&apos;instant.</p> : null}
-      {documents.length > 0 ? (
+      {documents.filter((document) => document.id !== hiddenId).length > 0 ? (
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
-        {documents.map((document) => {
+        {documents.filter((document) => document.id !== hiddenId).map((document) => {
+          const canRemove = document.uploaded_by === userId || canModerate;
           const request = requests.find((item) => item.document_id === document.id);
           return (
           <li key={document.id} className="flex flex-col gap-3 px-4 py-4">
@@ -129,7 +136,7 @@ export function DocumentManager({
                     Certificat
                   </a>
                 ) : null}
-                {canRequest && document.mime_type === "application/pdf" && !request ? (
+                {canRequest && canRemove && document.mime_type === "application/pdf" && !request ? (
                   <form action={requestSignature}>
                     <input type="hidden" name="document_id" value={document.id} />
                     <input type="hidden" name="wedding_id" value={weddingId} />
@@ -138,14 +145,36 @@ export function DocumentManager({
                     </Button>
                   </form>
                 ) : null}
-                {manage || document.uploaded_by === userId ? (
-                <form action={deleteDocument}>
-                  <input type="hidden" name="id" value={document.id} />
-                  <input type="hidden" name="wedding_id" value={weddingId} />
-                  <Button type="submit" variant="ghost">
+                {canRemove ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setHiddenId(document.id);
+                      if (undoTimer.current) window.clearTimeout(undoTimer.current);
+                      undoTimer.current = window.setTimeout(() => {
+                        const form = new FormData();
+                        form.set("id", document.id);
+                        form.set("wedding_id", weddingId);
+                        void deleteDocument(form);
+                        setHiddenId(null);
+                      }, 5000);
+                    }}
+                  >
                     Retirer
                   </Button>
-                </form>
+                ) : null}
+                {canModerate && vendors.length > 0 ? (
+                  <form action={shareDocument} className="flex items-center gap-2">
+                    <input type="hidden" name="document_id" value={document.id} />
+                    <input type="hidden" name="wedding_id" value={weddingId} />
+                    <select name="vendor_user_id" className="min-h-11 rounded-full border border-line bg-paper px-3 text-sm" aria-label={`Partager ${document.file_name}`}>
+                      {vendors.map((vendor) => (
+                        <option key={vendor.userId} value={vendor.userId}>{vendor.name}</option>
+                      ))}
+                    </select>
+                    <Button type="submit" variant="secondary">Partager</Button>
+                  </form>
                 ) : null}
               </div>
             </div>
@@ -181,6 +210,21 @@ export function DocumentManager({
         </Button>
       ) : null}
       {error ? <Alert>{error}</Alert> : null}
+      {hiddenId ? (
+        <div className="fixed inset-x-4 bottom-24 z-50 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-ivory md:bottom-8 md:left-auto md:right-8 md:w-96" role="status">
+          <p>Document retiré</p>
+          <button
+            type="button"
+            className="min-h-11 underline"
+            onClick={() => {
+              if (undoTimer.current) window.clearTimeout(undoTimer.current);
+              setHiddenId(null);
+            }}
+          >
+            Annuler
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

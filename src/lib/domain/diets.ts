@@ -69,6 +69,20 @@ export function isAllergen(value: string): value is Allergen {
   return (ALLERGENS as readonly string[]).includes(value);
 }
 
+/** Texte libre du RSVP public vers le code de guest_diets. */
+export function parseRsvpDiet(raw: string): { diet: Diet; allergens: Allergen[] } {
+  const lowered = raw.trim().toLowerCase();
+  let diet: Diet = "none";
+  if (/v[ée]g[ée]tarien|vegetarian/.test(lowered)) diet = "vegetarian";
+  else if (/v[ée]gan|^vegan$/.test(lowered)) diet = "vegan";
+  else if (lowered.includes("halal")) diet = "halal";
+  else if (/casher|kosher/.test(lowered)) diet = "kosher";
+  else if (/sans porc|no pork/.test(lowered)) diet = "no_pork";
+  else if (lowered.includes("enfant") || lowered === "child") diet = "child";
+  const allergens: Allergen[] = lowered.includes("gluten") ? ["gluten"] : [];
+  return { diet, allergens };
+}
+
 export function dietLabel(diet: Diet): string {
   return DIET_LABELS[diet];
 }

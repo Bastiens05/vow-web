@@ -37,9 +37,31 @@ export async function deleteDocument(formData: FormData) {
   const { data: document } = await supabase.from("documents").select("*").eq("id", id).maybeSingle();
   if (!document || document.wedding_id !== weddingId) return;
   const isOwner = document.uploaded_by === session.userId;
-  if (!isOwner && session.profile.role !== "vendor") return;
-  await supabase.storage.from("wedding-documents").remove([document.storage_path]);
-  await supabase.from("documents").delete().eq("id", document.id);
+  const couple = session.profile.role === "couple";
+  if (!isOwner && !couple) return;
+  const removed = await supabase.storage.from("wedding-documents").remove([document.storage_path]);
+  if (removed.error) return;
+  const deleted = await supabase.from("documents").delete().eq("id", document.id);
+  if (deleted.error) return;
+  revalidatePath(`/mariage/${weddingId}/documents`);
+}
+
+export async function shareDocument(formData: FormData) {
+  const session = await requireSession();
+  if (session.profile.role !== "couple") return;
+  const documentId = String(formData.get("document_id") ?? "");
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const vendorUserId = String(formData.get("vendor_user_id") ?? "");
+  const supabase = await createClient();
+  const shares = supabase.from("document_shares" as never) as unknown as {
+    insert: (row: { document_id: string; vendor_user_id: string; shared_by: string }) => Promise<{ error: { message: string } | null }>;
+  };
+  const { error } = await shares.insert({
+    document_id: documentId,
+    vendor_user_id: vendorUserId,
+    shared_by: session.userId,
+  });
+  if (error && !/duplicate|unique/i.test(error.message)) return;
   revalidatePath(`/mariage/${weddingId}/documents`);
 }
 
