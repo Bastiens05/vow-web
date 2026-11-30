@@ -24,11 +24,13 @@ import { siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { rotateCalendar } from "@/server/actions/suite";
 import { requireSession } from "@/server/session";
+import { QuickRepliesForm } from "@/components/account/quick-replies-form";
 import { ClientDocumentSettings } from "@/components/account/client-document-settings";
 import { VendorVaultBoard } from "@/components/account/vendor-vault-board";
 import { isVendorVaultCategory, shareAudience } from "@/lib/domain/vendor-vault";
 import { documentSuggestions } from "@/lib/domain/client-documents";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { loadQuickReplies } from "@/server/actions/quick-replies";
 import { AvailabilityForm, TeamInviteForm } from "./extras";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -68,6 +70,10 @@ export default async function SettingsPage() {
   const feed = feedToken ? `${siteUrl()}/api/calendar/${feedToken}` : "";
   const webcal = feed.replace(/^https?:/, "webcal:");
   const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+  const quickReplies =
+    owner && session.vendor
+      ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? (session.vendor.category as VendorCategory) : null)
+      : [];
   return (
     <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
       <HashScroll />
@@ -106,6 +112,13 @@ export default async function SettingsPage() {
                 vatExempt={billingIdentity?.vat_exempt ?? true}
                 paymentTerms={billingIdentity?.payment_terms ?? "Paiement à réception"}
               />
+            </div>
+          ) : null}
+          {owner && session.vendor ? (
+            <div className="space-y-3 border-t border-line pt-4">
+              <h3 className="text-base font-semibold">Réponses rapides</h3>
+              <p className="text-sm text-muted">Un appui long sur Messages, dans un mariage, les envoie aux mariés.</p>
+              <QuickRepliesForm replies={quickReplies} />
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">

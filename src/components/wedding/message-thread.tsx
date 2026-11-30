@@ -50,6 +50,36 @@ export function MessageThread({
     }
   }, [draftKey]);
 
+  function sendNow(text: string) {
+    const body = text.trim();
+    if (!body || sending.current) return;
+    sending.current = true;
+    setOptimistic((current) => [
+      ...current,
+      { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
+    ]);
+    const data = new FormData();
+    data.set("body", body);
+    startTransition(() => {
+      formAction(data);
+    });
+  }
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(`vow-quick-send:${weddingId}`);
+    if (stored) {
+      sessionStorage.removeItem(`vow-quick-send:${weddingId}`);
+      sendNow(stored);
+    }
+    function onQuick(event: Event) {
+      const detail = (event as CustomEvent<{ weddingId?: string; body?: string }>).detail;
+      if (detail?.weddingId !== weddingId || !detail.body) return;
+      sendNow(detail.body);
+    }
+    window.addEventListener("vow-quick-reply", onQuick);
+    return () => window.removeEventListener("vow-quick-reply", onQuick);
+  }, [weddingId]);
+
   useEffect(() => {
     const supabase = createClient();
     let active = true;

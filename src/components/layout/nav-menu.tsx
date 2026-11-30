@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { LineIcon } from "@/components/ui/line-icon";
 import { NavLink } from "@/components/ui/nav-link";
@@ -20,6 +20,7 @@ export function NavMenu({
   actingAsCouple,
   isAdmin = false,
   messageUnread = false,
+  quickReplies = [],
 }: {
   role: "vendor" | "couple" | null;
   category: VendorCategory | null;
@@ -29,8 +30,11 @@ export function NavMenu({
   actingAsCouple: boolean;
   isAdmin?: boolean;
   messageUnread?: boolean;
+  quickReplies?: string[];
 }) {
   const path = usePathname() ?? "";
+  const router = useRouter();
+  const [repliesOpen, setRepliesOpen] = useState(false);
   const items = navigationItems(path, role, category, signedIn, primaryWeddingId, actingAsCouple, isAdmin);
   const inWedding = /^\/mariage\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/|$)/i.test(path);
   const couple = role === "couple" || actingAsCouple;
@@ -95,10 +99,76 @@ export function NavMenu({
       }
     >
       {shown.map((item) => (
-        <NavLink key={item.href + item.label} {...item} active={isActive(path, item.href)} variant={variant} unread={messageUnread && item.label === "Messages"} />
+        <NavLink
+          key={item.href + item.label}
+          {...item}
+          active={isActive(path, item.href)}
+          variant={variant}
+          unread={messageUnread && item.label === "Messages"}
+          onQuick={
+            item.label === "Messages" && openedWedding && role === "vendor" && !actingAsCouple && quickReplies.length > 0
+              ? () => setRepliesOpen(true)
+              : undefined
+          }
+        />
       ))}
       {usePlus && !dock ? <MoreTab items={moreTabs} path={path} showSignOut={mobileVendor} messageUnread={messageUnread} /> : null}
+      {repliesOpen && openedWedding && typeof document !== "undefined"
+        ? createPortal(
+            <QuickReplySheet
+              replies={quickReplies}
+              onClose={() => setRepliesOpen(false)}
+              onSend={(body) => {
+                setRepliesOpen(false);
+                const weddingId = openedWedding;
+                if (path.startsWith(`/mariage/${weddingId}/messages`)) {
+                  window.dispatchEvent(new CustomEvent("vow-quick-reply", { detail: { weddingId, body } }));
+                  return;
+                }
+                sessionStorage.setItem(`vow-quick-send:${weddingId}`, body);
+                router.push(`/mariage/${weddingId}/messages`);
+              }}
+            />,
+            document.body,
+          )
+        : null}
     </nav>
+  );
+}
+
+function QuickReplySheet({
+  replies,
+  onClose,
+  onSend,
+}: {
+  replies: string[];
+  onClose: () => void;
+  onSend: (body: string) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[80]">
+      <button type="button" className="absolute inset-0 bg-black/40" aria-label="Fermer" onClick={onClose} />
+      <div
+        role="dialog"
+        aria-label="Réponses rapides"
+        className="absolute inset-x-0 bottom-[var(--vow-tab-height,4.25rem)] max-h-[70dvh] overflow-y-auto rounded-t-3xl border border-line bg-ivory p-4"
+      >
+        <h2 className="text-lg font-semibold text-ink">Réponses rapides</h2>
+        <ul className="mt-3 grid gap-2">
+          {replies.map((reply) => (
+            <li key={reply}>
+              <button
+                type="button"
+                className="min-h-11 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-left text-base text-ink"
+                onClick={() => onSend(reply)}
+              >
+                {reply}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

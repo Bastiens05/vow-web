@@ -12,6 +12,8 @@ import { vendorAccess } from "@/lib/domain/billing";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
+import { loadQuickReplies } from "@/server/actions/quick-replies";
+import { isVendorCategory } from "@/lib/domain/categories";
 import { getSession, type SessionProfile } from "@/server/session";
 export async function DesktopNav() {
   const session = await getSession();
@@ -63,6 +65,10 @@ export async function MobileChrome() {
       })
     : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
+  const quickReplies =
+    session?.profile.role === "vendor" && session.vendor
+      ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? session.vendor.category : null)
+      : [];
   return (
     <>
       <header data-vow-appbar="" className={`sticky top-0 z-30 border-b border-line px-3 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
@@ -98,6 +104,7 @@ export async function MobileChrome() {
         actingAsCouple={context.actingAsCouple}
         isAdmin={Boolean(session?.isAdmin)}
         messageUnread={unread}
+        quickReplies={quickReplies}
       />
       )}
     </>
