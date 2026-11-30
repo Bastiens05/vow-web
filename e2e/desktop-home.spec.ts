@@ -12,7 +12,6 @@ test("l'accueil couple occupe le desktop et le mobile garde la barre", async ({ 
     expect(measures.heroTop, `chevauchement ${width}`).toBeGreaterThan(measures.headerBottom);
     await expect(page.getByRole("heading", { name: "Jour J" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Préparer" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Prestataires" })).toBeVisible();
     expect(measures.tile, `tuile ${width}`).toBeGreaterThanOrEqual(88);
     expect(measures.icon, `icone ${width}`).toBeGreaterThanOrEqual(24);
     expect(measures.label, `libelle ${width}`).toBeGreaterThanOrEqual(15);

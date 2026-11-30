@@ -67,8 +67,8 @@ describe("grille d'apps", () => {
     home("couple", null);
     const day = screen.getByRole("link", { name: "Jour J" });
     expect(day.getAttribute("href")).toBe(`/mariage/${weddingId}/jour`);
-    expect(day.getAttribute("aria-describedby")).toBe("app-quick-hint");
-    expect(screen.getByText(/Majuscule et Entrée/)).toBeTruthy();
+    expect(screen.queryByText(/Majuscule et Entrée/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Moment" })).toBeNull();
     expect(screen.queryByText("…")).toBeNull();
     await user.keyboard("{Escape}");
     day.focus();

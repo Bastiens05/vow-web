@@ -149,7 +149,8 @@ describe("sous-titres des tuiles", () => {
     expect(details.day).toBe("5 étapes");
     expect(details.documents).toBe("1 document");
     expect(details.messages).toBe("2 non lus");
-    expect(details.budget).toBeUndefined();
+    expect(details.budget).toBe("À compléter");
+    expect(details.questions).toBe("À compléter");
     expect(details.planning).toBeUndefined();
     expect(details.places).toBeUndefined();
     expect(homeDetails({ ...none, guests: 1, unread: 1 })).toMatchObject({

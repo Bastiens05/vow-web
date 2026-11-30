@@ -71,7 +71,7 @@ export async function MobileChrome() {
       : [];
   return (
     <>
-      <header data-vow-appbar="" className={`sticky top-0 z-30 border-b border-line px-3 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
+      <header data-vow-appbar="" className="sticky top-0 z-30 border-b border-line bg-ivory px-3 pr-36 md:hidden">
         <div className="flex h-12 items-center gap-2">
           {context.switcher ? (
             <Link href="/espace" className="shrink-0" aria-label="VOW">
@@ -86,7 +86,7 @@ export async function MobileChrome() {
           )}
           {context.switcher ? <WeddingSwitcher currentId={context.switcher.currentId} weddings={context.switcher.weddings} embedded /> : null}
           {trialDays !== null ? (
-            <Link href="/abonnement" className="ml-auto shrink-0 text-[11px] leading-none text-ink underline">
+            <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-line bg-accent-soft px-2 py-1 text-[11px] leading-none text-ink no-underline">
               Essai · {trialDays} j
             </Link>
           ) : (

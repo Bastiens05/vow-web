@@ -165,8 +165,7 @@ export function AppHome({
 
 const GROUPS: { title: string; ids: HomeAppId[] }[] = [
   { title: "Jour J", ids: ["day", "places", "shots", "beauty"] },
-  { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "questions"] },
-  { title: "Prestataires", ids: ["vendors"] },
+  { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "questions", "vendors"] },
 ];
 
 function actionLabel(id: HomeAppId, quick: HomeQuick): string | null {
@@ -230,9 +229,9 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           });
           if (items.length === 0) return null;
           return (
-            <section key={group.title} className="mt-2">
-              <h2 className="font-serif text-base font-normal text-muted">{group.title}</h2>
-              <ul aria-label={group.title} className="vow-app-grid mt-2 grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]">
+            <section key={group.title} className="mt-6 w-full">
+              <h2 className="vow-group-title">{group.title}</h2>
+              <ul aria-label={group.title} className="vow-app-grid mt-3 grid w-full grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
                 {items.map((app) => {
                   const index = apps.findIndex((item) => item.id === app.id);
                   const action = actionLabel(app.id, quick);
@@ -255,9 +254,6 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           );
         })}
       </div>
-      <p id="app-quick-hint" className="vow-keyboard-hint mt-6 text-center text-sm text-muted">
-        Un toucher ouvre l&apos;app. Un appui long, ou Majuscule et Entrée, ouvre les actions rapides.
-      </p>
       {sheet && actionLabel(sheet, quick) ? (
         <QuickSheet weddingId={weddingId} appId={sheet} quick={quick} onClose={() => setSheet(null)} />
       ) : null}
@@ -292,7 +288,6 @@ function AppTile({
     <Link
       href={app.href}
       aria-label={label}
-      aria-describedby="app-quick-hint"
       tabIndex={focused ? 0 : -1}
       onFocus={onFocus}
       className="flex min-h-11 flex-col items-center gap-2 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
@@ -350,17 +345,8 @@ function AppTile({
         ) : null}
       </span>
       <span className="max-w-[6.5rem] text-center text-[15px] leading-5 text-ink">{app.label}</span>
-      {app.detail ? <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted">{app.detail}</span> : null}
+      <span className="max-w-[6.5rem] min-h-4 text-center text-[13px] leading-4 text-muted">{app.detail || "\u00a0"}</span>
     </Link>
-    {action ? (
-      <button
-        type="button"
-        className="inline-flex min-h-11 items-center text-[15px] text-ink underline"
-        onClick={onQuick}
-      >
-        {action}
-      </button>
-    ) : null}
     </div>
   );
 }

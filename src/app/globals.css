@@ -55,8 +55,6 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
-  height: 100%;
-  overflow: hidden;
   --vow-tab-height: 4.25rem;
   --vow-tab-clearance: calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 16px);
 }
@@ -82,26 +80,25 @@ html {
 }
 
 body {
-  height: 100%;
-  overflow: hidden;
   background: var(--vow-bg);
   color: var(--vow-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
-.vow-scroll {
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-bottom: var(--vow-tab-clearance);
-  margin-bottom: var(--vow-tab-clearance);
-  padding-bottom: var(--vow-tab-clearance);
-}
-
 .vow-tab-clearance {
   padding-bottom: var(--vow-tab-clearance);
+  scroll-padding-bottom: var(--vow-tab-clearance);
+}
+
+h2.vow-group-title {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--vow-ink);
 }
 
 h1,
@@ -144,12 +141,6 @@ a {
 @media (min-width: 768px) {
   html {
     --vow-tab-clearance: 0px;
-  }
-
-  .vow-scroll {
-    margin-bottom: 0;
-    padding-bottom: 2.5rem;
-    scroll-padding-bottom: 2.5rem;
   }
 }
 

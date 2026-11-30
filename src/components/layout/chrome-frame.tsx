@@ -20,7 +20,7 @@ export function ChromeFrame({
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
   useEffect(() => {
-    document.querySelector("[data-vow-scroll]")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [path]);
   useEffect(() => {
     let resizeObserver: ResizeObserver | null = null;
@@ -64,18 +64,16 @@ export function ChromeFrame({
     );
   }
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <>
       {mobile}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="md:flex md:min-h-dvh">
         {desktop}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="min-w-0 md:flex-1">
           <div id="vow-notice" />
           {alerts}
-          <div data-vow-scroll="" className="vow-scroll min-w-0 flex-1">
-            <main className="min-w-0">{children}</main>
-          </div>
+          <main className="vow-tab-clearance min-w-0">{children}</main>
         </div>
       </div>
-    </div>
+    </>
   );
 }
