@@ -8,7 +8,7 @@ import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextInput } from "@/components/ui/field";
 import { ProgrammeStart } from "@/components/wedding/programme-start";
 import { addMinutesToTime, compareWeddingTimes, programmeSpan, stepKind, stepPhases } from "@/lib/domain/day";
-import { DayNow, Itinerary, matchPlace, type DayPlace } from "@/components/wedding/day-now";
+import { DayNow, Itinerary, matchPlace, placeForStep, type DayPlace } from "@/components/wedding/day-now";
 import { formatSlotTime } from "@/lib/domain/format";
 import type { TemplateSlot } from "@/lib/domain/timeline-templates";
 import { createClient } from "@/lib/supabase/client";
@@ -282,7 +282,8 @@ export function DayBoard({
           const phase = phases[index] ?? "planned";
           const mine = slot.assigneeIds.includes(userId);
           const ownMinutes = personalMinutes[slot.id] ?? 0;
-          const place = matchPlace(slot.place, places);
+          const placeLabel = placeForStep(slot.title, slot.place, places);
+          const place = matchPlace(placeLabel, places);
           return (
           <li key={slot.id} className={`relative pb-6 pl-8 ${phase === "past" ? "opacity-60" : ""}`}>
             <span className={`absolute left-[3px] top-3 h-2.5 w-2.5 rounded-full ${phase === "current" ? "bg-ink vow-now" : "bg-ink"}`} aria-hidden />
@@ -300,10 +301,10 @@ export function DayBoard({
                 aria-expanded={shifting}
                 onClick={() => setShiftingId((current) => (current === slot.id ? null : slot.id))}
               >
-                <StepSummary slot={slot} concerned={concerned} />
+                <StepSummary slot={slot} concerned={concerned} placeLabel={placeLabel} />
               </button>
             ) : (
-              <StepSummary slot={slot} concerned={concerned} />
+              <StepSummary slot={slot} concerned={concerned} placeLabel={placeLabel} />
             )}
             {slot.ready ? (
               <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
@@ -445,14 +446,14 @@ const KIND_LABEL: Record<string, string> = {
   other: "Étape",
 };
 
-function StepSummary({ slot, concerned }: { slot: SlotView; concerned: string[] }) {
+function StepSummary({ slot, concerned, placeLabel }: { slot: SlotView; concerned: string[]; placeLabel: string }) {
   const kind = stepKind(slot.title);
   return (
     <>
       <p className="text-xs text-muted">{KIND_LABEL[kind]}</p>
       <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatSlotTime(slot.startsAt).replace(":", "h")}</p>
       <h3 className="mt-1 text-xl font-semibold tracking-tight">{slot.title}</h3>
-      {slot.place ? <p className="text-sm text-muted">{slot.place}</p> : <p className="text-sm text-muted">Lieu à préciser</p>}
+      {placeLabel ? <p className="text-sm text-muted">{placeLabel}</p> : null}
       <p className="mt-2 flex flex-wrap gap-1">
         {concerned.length === 0 ? <span className="text-sm text-muted">Aucun prestataire</span> : null}
         {concerned.map((name) => (

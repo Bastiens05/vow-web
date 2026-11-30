@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, formatFileSize } from "@/lib/domain/format";
+import { messageFromError } from "@/lib/errors";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ export function DocumentManager({
   canRequest,
   canSign,
   manage = true,
+  canUpload,
 }: {
   weddingId: string;
   userId: string;
@@ -32,6 +34,7 @@ export function DocumentManager({
   canRequest: boolean;
   canSign: boolean;
   manage?: boolean;
+  canUpload?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export function DocumentManager({
         upsert: false,
       });
       if (uploaded.error) {
-        setError(uploaded.error.message);
+        setError(messageFromError(uploaded.error));
         failed = true;
         continue;
       }
@@ -76,7 +79,7 @@ export function DocumentManager({
       });
       if (inserted.error) {
         await supabase.storage.from("wedding-documents").remove([path]);
-        setError(inserted.error.message);
+        setError(messageFromError(inserted.error));
         failed = true;
       }
     }
@@ -86,7 +89,8 @@ export function DocumentManager({
     router.refresh();
   }
 
-  const showDrop = manage && (adding || pending);
+  const upload = canUpload ?? manage;
+  const showDrop = upload && (adding || pending);
 
   return (
     <div className="min-w-0 space-y-4">
@@ -134,7 +138,7 @@ export function DocumentManager({
                     </Button>
                   </form>
                 ) : null}
-                {manage ? (
+                {manage || document.uploaded_by === userId ? (
                 <form action={deleteDocument}>
                   <input type="hidden" name="id" value={document.id} />
                   <input type="hidden" name="wedding_id" value={weddingId} />
@@ -159,7 +163,7 @@ export function DocumentManager({
         })}
       </ul>
       ) : null}
-      {manage && showDrop ? (
+      {upload && showDrop ? (
         <FileDrop
           accept=".pdf,.txt,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,image/jpeg,image/png,image/webp"
           multiple
@@ -171,7 +175,7 @@ export function DocumentManager({
           onFiles={(files) => void onFiles(files)}
         />
       ) : null}
-      {manage && !showDrop ? (
+      {upload && !showDrop ? (
         <Button type="button" variant="secondary" onClick={() => setAdding(true)}>
           Ajouter un document
         </Button>

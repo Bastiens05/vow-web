@@ -87,8 +87,8 @@ export function AppHome({
   const [shotNote, setShotNote] = useState("");
   const moment = quick.nextMoment;
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] text-[#f7f3ec]">
+    <div className="mx-auto w-full max-w-5xl pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-0 lg:grid lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-6 text-[#f7f3ec] lg:sticky lg:top-20">
         <p className="text-xs uppercase tracking-[0.18em] text-[#d9d4cc]">Jour J</p>
         <p className="mt-3 text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl">{countdownLabel(days)}</p>
         {moment ? (
@@ -165,7 +165,7 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
       <ul
         ref={list}
         aria-label="Apps"
-        className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-4"
+        className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-4 lg:mt-0 lg:grid-cols-3 xl:grid-cols-4"
         onKeyDown={(event) => {
           const last = apps.length - 1;
           if (event.key === "ArrowRight") setFocusIndex((index) => Math.min(last, index + 1));

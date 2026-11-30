@@ -16,7 +16,7 @@ export function WeddingSwitcher({
   const others = weddings.filter((wedding) => wedding.id !== currentId);
   return (
     <details className="relative">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-line bg-paper px-4 text-sm font-medium text-ink">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center rounded-full border border-line bg-paper px-3 text-xs font-medium text-ink md:min-h-11 md:px-4 md:text-sm">
         Changer de mariage
       </summary>
       <div className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper p-2 text-ink shadow-[var(--vow-shadow)]">

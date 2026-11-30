@@ -51,7 +51,7 @@ export function WeddingChrome({
       />
       {homeLink}
       {!coupleView && !home ? (
-        <div className="mb-6">
+        <div className="mb-3">
           <WeddingSwitcher currentId={id} weddings={weddings} />
         </div>
       ) : null}
@@ -59,7 +59,7 @@ export function WeddingChrome({
         <header className="mb-8">
           <p className="text-[11px] uppercase tracking-[0.22em] text-accent">{dateLabel}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{title}</h1>
-          <p className="mt-2 text-sm text-muted">{venue}</p>
+          {venue ? <p className="mt-2 text-sm text-muted">{venue}</p> : null}
           {roleLine ? <p className="mt-3 text-sm font-medium">{roleLine}</p> : null}
         </header>
       )}

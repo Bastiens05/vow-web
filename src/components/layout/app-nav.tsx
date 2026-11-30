@@ -76,9 +76,8 @@ export async function MobileChrome() {
           <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
         </div>
         {trialDays !== null ? (
-          <p className="truncate pb-2 text-left text-xs text-muted">
-            Essai · {trialDays} jour{trialDays > 1 ? "s" : ""} ·{" "}
-            <Link href="/abonnement" className="text-ink underline">Voir l&apos;offre</Link>
+          <p className="truncate pb-1 text-left text-[11px] leading-4 text-muted">
+            Essai · {trialDays} j · <Link href="/abonnement" className="text-ink underline">Offre</Link>
           </p>
         ) : null}
       </header>

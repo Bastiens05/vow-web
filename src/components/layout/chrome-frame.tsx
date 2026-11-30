@@ -36,7 +36,7 @@ export function ChromeFrame({
         <div className="min-w-0">
           <div id="vow-notice" />
           {alerts}
-          <main className="vow-tab-clearance min-w-0 md:pb-10">{children}</main>
+          <main className="vow-tab-clearance min-w-0 md:pb-10 md:pt-16">{children}</main>
         </div>
       </div>
     </>

@@ -58,6 +58,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
               canRequest={false}
               canSign
               manage={false}
+              canUpload
             />
           </div>
           {(vaultItems ?? []).length > 0 ? (

@@ -30,7 +30,11 @@ export default async function WeddingLayout({
   const weddings = await listMyWeddings(space.session.userId);
   const vendor = space.session.profile.role === "vendor";
   const coupleView = space.role === "couple" || space.actingAsCouple;
-  const venue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser";
+  const namedVenue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ");
+  const { data: stepPlaces } = namedVenue
+    ? { data: [] as { place: string }[] }
+    : await supabase.from("timeline_slots").select("place").eq("wedding_id", id).order("sort_order");
+  const venue = namedVenue || (stepPlaces ?? []).map((slot) => slot.place.trim()).find((place) => place.length > 0) || "";
   const roleLine = coupleView
     ? "Espace mariés"
     : vendor
