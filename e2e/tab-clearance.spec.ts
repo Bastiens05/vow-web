@@ -5,6 +5,10 @@ import { passVendorWelcome, revealPasswordSignup } from "./password-auth";
 const password = "VowTest2026!";
 
 test("la barre du bas dégage le contenu, même chargé, et Pratique reste lisible", async ({ page, browser }) => {
+  test.skip(
+    process.env.PLAYWRIGHT_ALLOW_SIGNUP !== "1",
+    "Inscription désactivée : ces tests écrivaient dans la base de production.",
+  );
   test.setTimeout(240_000);
   await page.addInitScript(() => {
     const style = document.createElement("style");

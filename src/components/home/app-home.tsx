@@ -171,9 +171,9 @@ const GROUPS: { title: string; ids: HomeAppId[] }[] = [
 
 function actionLabel(id: HomeAppId, quick: HomeQuick): string | null {
   if (id === "day" && quick.nextMoment) return "Moment";
-  if (id === "day" && quick.reply && !quick.canInvite) return "Écrire";
+  if (id === "day" && quick.reply && !quick.canInvite) return "Répondre";
   if (id === "guests" && quick.canAddGuest && (quick.familyGuests?.length ?? 0) > 0) return "Famille";
-  if (id === "vendors" && (quick.canInvite || quick.reply)) return quick.canInvite ? "Inviter" : "Écrire";
+  if (id === "vendors" && (quick.canInvite || quick.reply)) return quick.canInvite ? "Inviter" : "Répondre";
   if (id === "documents") return "Déposer";
   if (id === "questions" && quick.canAsk) return "Questionnaire";
   if (id === "places" && quick.canInvite) return "Lieu";
@@ -496,7 +496,7 @@ function ReplyForm({ weddingId, reply }: { weddingId: string; reply: HomeQuick["
       }}
     >
       <label className="grid gap-2 text-sm" htmlFor="quick-reply">
-        Message à {reply.name}
+        Répondre à {reply.name}
         <textarea
           id="quick-reply"
           value={body}

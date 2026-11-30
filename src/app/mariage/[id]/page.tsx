@@ -89,7 +89,7 @@ async function WeddingOverviewPage({
           weddingId: id,
           role: viewerRole,
           days,
-          hasPlace: filled || Boolean(space.wedding.venue_name.trim() || space.wedding.venue_city.trim()),
+          hasPlace: counts.places > 0 || filled || Boolean(space.wedding.venue_name.trim() || space.wedding.venue_city.trim()),
           hasTimeline: (slots.data ?? []).length > 0,
           pendingSign: false,
         })}

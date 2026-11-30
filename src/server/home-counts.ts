@@ -1,3 +1,4 @@
+import { concernedDietCount } from "@/lib/domain/diets";
 import type { HomeCounts } from "@/lib/domain/home-apps";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,9 +43,7 @@ export async function loadHomeCounts(weddingId: string, userId: string): Promise
       supabase.from("wedding_members").select("user_id", { count: "exact", head: true }).eq("wedding_id", weddingId).eq("member_role", "vendor"),
     ]);
 
-  const dietRows = diets.error ? [] : (diets.data ?? []);
-  const dietKinds = new Set(dietRows.filter((row) => row.diet && row.diet !== "none").map((row) => row.diet));
-  const dietCount = dietKinds.size || dietRows.filter((row) => (row.allergens?.length ?? 0) > 0).length;
+  const dietCount = diets.error ? 0 : concernedDietCount(diets.data ?? []);
   const planned = (posts.data ?? []).reduce((sum, row) => sum + row.planned_cents, 0);
   const lined = (lines.data ?? []).reduce((sum, row) => sum + row.amount_cents, 0);
   const budgetCents = budget.data?.total_cents || planned || lined || 0;

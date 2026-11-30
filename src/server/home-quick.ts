@@ -1,4 +1,5 @@
 import { nextMoment } from "@/lib/domain/home-apps";
+import { receivedReply } from "@/lib/domain/reply";
 import { parisClockMinutes } from "@/lib/domain/day";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,21 +44,18 @@ export async function loadHomeQuick(input: {
       ? supabase.from("seating_tables").select("id, name").eq("wedding_id", input.weddingId).order("sort_order")
       : Promise.resolve({ data: [] as { id: string; name: string }[] }),
     supabase.from("documents").select("id, file_name").eq("wedding_id", input.weddingId).order("created_at", { ascending: false }).limit(1),
-    supabase.from("messages").select("vendor_user_id, body").eq("wedding_id", input.weddingId).order("created_at", { ascending: false }).limit(1),
+    supabase.from("messages").select("vendor_user_id, author_id").eq("wedding_id", input.weddingId).order("created_at", { ascending: false }).limit(40),
     supabase.rpc("wedding_directory", { p_wedding_id: input.weddingId }),
     supabase.from("wedding_songs").select("id, title, moment").eq("wedding_id", input.weddingId).order("title").limit(24),
   ]);
   const people = directory.data ?? [];
   const vendorName = new Map(people.map((person) => [person.user_id, person.business_name || person.full_name || "Prestataire"]));
-  let reply: HomeQuick["reply"] = null;
-  if (input.role === "vendor") {
-    reply = { vendorUserId: input.userId, name: "les mariés" };
-  } else {
-    const latest = message.data?.[0]?.vendor_user_id;
-    const fallback = people.find((person) => person.member_role === "vendor")?.user_id;
-    const vendorUserId = latest || fallback;
-    if (vendorUserId) reply = { vendorUserId, name: vendorName.get(vendorUserId) || "le prestataire" };
-  }
+  const reply = receivedReply({
+    role: input.role,
+    userId: input.userId,
+    messages: (message.data ?? []).map((row) => ({ authorId: row.author_id, vendorUserId: row.vendor_user_id })),
+    vendorName: (vendorUserId) => vendorName.get(vendorUserId) || "le prestataire",
+  });
   const seatedIds = new Set((seated.data ?? []).map((row) => row.guest_id));
   const unseated = (guests.data ?? []).find((guest) => !seatedIds.has(guest.id));
   const openShot = shots.data?.[0];

@@ -151,7 +151,7 @@ export default async function DashboardPage() {
               weddingId: primary.id,
               role: "couple",
               days: countdown,
-              hasPlace: Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
+              hasPlace: (counts?.places ?? 0) > 0 || Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
               hasTimeline: Boolean(focus?.hasTimeline),
               pendingSign: Boolean(focus?.pendingSignature),
             }) ?? actions[0] ?? null
@@ -172,7 +172,7 @@ export default async function DashboardPage() {
                 weddingId: primary.id,
                 role: "vendor",
                 days: countdown,
-                hasPlace: Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
+                hasPlace: (counts?.places ?? 0) > 0 || Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
                 hasTimeline: true,
                 pendingSign: false,
               })

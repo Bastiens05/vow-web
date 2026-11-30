@@ -83,6 +83,11 @@ export function parseRsvpDiet(raw: string): { diet: Diet; allergens: Allergen[] 
   return { diet, allergens };
 }
 
+/** Invités qui ont un régime ou un allergène, pas le nombre de types. */
+export function concernedDietCount(rows: readonly { diet: string | null; allergens?: readonly string[] | null }[]): number {
+  return rows.filter((row) => (row.diet != null && row.diet !== "none") || (row.allergens?.length ?? 0) > 0).length;
+}
+
 export function dietLabel(diet: Diet): string {
   return DIET_LABELS[diet];
 }

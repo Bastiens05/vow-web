@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { acceptMessageSubmit, enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
@@ -34,6 +34,20 @@ export function MessageThread({
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [shown.length]);
+
+  const sawPending = useRef(false);
+  useEffect(() => {
+    if (pending) sawPending.current = true;
+    else if (sawPending.current) {
+      sawPending.current = false;
+      sending.current = false;
+    }
+  }, [pending]);
+
+  useEffect(() => {
+    if (!state.error) return;
+    setOptimistic((current) => current.filter((item) => !item.id.startsWith("local-")));
+  }, [state.error]);
 
   useEffect(() => {
     const stored = sessionStorage.getItem(draftKey);
@@ -105,8 +119,10 @@ export function MessageThread({
         <div ref={bottom} />
       </div>
       <form
-        action={async (formData) => {
-          const body = String(formData.get("body") ?? "").trim();
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const body = String(data.get("body") ?? "").trim();
           if (!acceptMessageSubmit({ body, pending, locked: sending.current })) return;
           sending.current = true;
           if (bodyRef.current) bodyRef.current.value = "";
@@ -114,11 +130,9 @@ export function MessageThread({
             ...current,
             { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
           ]);
-          try {
-            await formAction(formData);
-          } finally {
-            sending.current = false;
-          }
+          startTransition(() => {
+            formAction(data);
+          });
         }}
         className="fixed inset-x-3 z-30 flex items-center gap-2 rounded-full border border-white/70 bg-white/65 p-1.5 shadow-[var(--vow-shadow)] backdrop-blur-md bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:z-10 md:mx-3 md:mb-3"
       >
