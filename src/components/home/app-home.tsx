@@ -100,12 +100,12 @@ export function AppHome({
   const moment = quick.nextMoment;
   return (
     <div className="w-full">
-      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-4 pt-4 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-8 md:pt-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-10 lg:py-8">
+      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-2 pt-2 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-8 md:pt-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-10 lg:py-8">
         <div className="min-w-0">
-          <p className="font-serif text-3xl font-normal tracking-tight text-[#f7f3ec] lg:text-4xl">Jour J</p>
-          <p className="vow-hero-count mt-1 text-5xl font-semibold tracking-tight tabular-nums md:mt-3 md:text-6xl lg:text-7xl">{countdownLabel(days)}</p>
+          <p className="font-serif text-2xl font-normal tracking-tight text-[#f7f3ec] md:text-3xl lg:text-4xl">Jour J</p>
+          <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums md:mt-3 md:text-6xl lg:text-7xl">{countdownLabel(days)}</p>
         </div>
-        <div className="mt-2 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
+        <div className="mt-1 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
         {moment ? (
           <p className="text-base font-medium md:text-xl lg:text-2xl">
             Prochain moment · {moment.time} {moment.title}
@@ -230,9 +230,9 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           });
           if (items.length === 0) return null;
           return (
-            <section key={group.title} className="mt-6">
+            <section key={group.title} className="mt-2">
               <h2 className="font-serif text-base font-normal text-muted">{group.title}</h2>
-              <ul aria-label={group.title} className="vow-app-grid mt-3 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]">
+              <ul aria-label={group.title} className="vow-app-grid mt-2 grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]">
                 {items.map((app) => {
                   const index = apps.findIndex((item) => item.id === app.id);
                   const action = actionLabel(app.id, quick);

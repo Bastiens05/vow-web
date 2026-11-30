@@ -20,20 +20,37 @@ export function ChromeFrame({
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    document.querySelector("[data-vow-scroll]")?.scrollTo(0, 0);
   }, [path]);
   useEffect(() => {
-    const nav = document.querySelector("[data-vow-tabbar]");
-    if (!(nav instanceof HTMLElement)) return;
+    let resizeObserver: ResizeObserver | null = null;
+    let mutationObserver: MutationObserver | null = null;
+    let nav: HTMLElement | null = null;
     const apply = () => {
-      document.documentElement.style.setProperty("--vow-tab-height", `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+      if (!nav) return;
+      const hidden = getComputedStyle(nav).display === "none" || nav.getClientRects().length === 0;
+      const height = hidden ? 0 : Math.ceil(nav.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--vow-tab-height", `${height}px`);
     };
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(nav);
-    window.addEventListener("resize", apply);
+    const attach = () => {
+      const found = document.querySelector("[data-vow-tabbar]");
+      if (!(found instanceof HTMLElement)) return false;
+      nav = found;
+      apply();
+      resizeObserver = new ResizeObserver(apply);
+      resizeObserver.observe(found);
+      window.addEventListener("resize", apply);
+      return true;
+    };
+    if (!attach()) {
+      mutationObserver = new MutationObserver(() => {
+        if (attach()) mutationObserver?.disconnect();
+      });
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
     return () => {
-      observer.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
       window.removeEventListener("resize", apply);
     };
   }, [path]);
@@ -47,16 +64,18 @@ export function ChromeFrame({
     );
   }
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {mobile}
-      <div className="md:flex md:min-h-dvh">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {desktop}
-        <div className="min-w-0 md:flex-1">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div id="vow-notice" />
           {alerts}
-          <main className="vow-tab-clearance min-w-0 md:pb-10">{children}</main>
+          <div data-vow-scroll="" className="vow-scroll min-w-0 flex-1">
+            <main className="min-w-0">{children}</main>
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
