@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_NO_SERVER
     ? undefined
     : {
-        command: `npm run dev -- --hostname 127.0.0.1 --port ${port}`,
+        command: `SCREENSHOT_PREVIEWS=true npm run dev -- --hostname 127.0.0.1 --port ${port}`,
         url: baseURL,
         reuseExistingServer: true,
         timeout: 120_000,

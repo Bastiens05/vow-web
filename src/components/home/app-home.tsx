@@ -57,11 +57,11 @@ const emptyQuick: HomeQuick = {
 
 export function AppHomeSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Chargement de l'accueil" className="mx-auto w-full max-w-3xl">
-      <div className="h-52 rounded-[28px] bg-ink/10 motion-safe:animate-pulse" />
-      <div className="mt-10 grid grid-cols-3 gap-y-8 sm:grid-cols-4">
+    <div aria-busy="true" aria-label="Chargement de l'accueil" className="w-full">
+      <div className="h-52 rounded-[28px] bg-ink/10 motion-safe:animate-pulse lg:h-72" />
+      <div className="mt-10 grid grid-cols-3 gap-y-8 sm:grid-cols-4 lg:mt-16 lg:grid-cols-6">
         {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className="mx-auto h-[4.5rem] w-[4.5rem] rounded-[22px] bg-ink/10 motion-safe:animate-pulse" />
+          <div key={index} className="mx-auto h-[4.5rem] w-[4.5rem] rounded-[22px] bg-ink/10 motion-safe:animate-pulse lg:h-[7.5rem] lg:w-[7.5rem]" />
         ))}
       </div>
     </div>
@@ -87,16 +87,19 @@ export function AppHome({
   const [shotNote, setShotNote] = useState("");
   const moment = quick.nextMoment;
   return (
-    <div className="mx-auto w-full max-w-5xl pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-0 lg:grid lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
-      <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-6 text-[#f7f3ec] lg:sticky lg:top-20">
-        <p className="text-xs uppercase tracking-[0.18em] text-[#d9d4cc]">Jour J</p>
-        <p className="mt-3 text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl">{countdownLabel(days)}</p>
+    <div className="w-full pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+      <section aria-label="Aujourd'hui" className="rounded-[28px] bg-[#121110] px-6 pb-8 pt-6 text-[#f7f3ec] lg:flex lg:items-end lg:justify-between lg:gap-16 lg:rounded-[32px] lg:px-12 lg:py-14">
+        <div className="min-w-0">
+          <p className="text-xs uppercase tracking-[0.18em] text-[#d9d4cc] lg:text-sm">Jour J</p>
+          <p className="mt-3 text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl lg:text-8xl">{countdownLabel(days)}</p>
+        </div>
+        <div className="mt-4 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
         {moment ? (
-          <p className="mt-4 text-xl font-medium">
+          <p className="text-xl font-medium lg:text-2xl">
             Prochain moment · {moment.time} {moment.title}
           </p>
         ) : (
-          <p className="mt-4 text-lg text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
+          <p className="text-lg text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
         )}
         {next ? (
           <Link
@@ -141,6 +144,7 @@ export function AppHome({
           {shotNote}
         </p>
         {weather ? <p className="mt-4 text-base text-[#d9d4cc]">{weather}</p> : null}
+        </div>
       </section>
       <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
     </div>
@@ -151,7 +155,20 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
   const [focusIndex, setFocusIndex] = useState(0);
   const [sheet, setSheet] = useState<HomeAppId | null>(null);
   const list = useRef<HTMLUListElement>(null);
-  const columns = 3;
+  const [columns, setColumns] = useState(3);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const mid = window.matchMedia("(min-width: 640px)");
+    const apply = () => setColumns(wide.matches ? 6 : mid.matches ? 4 : 3);
+    apply();
+    wide.addEventListener("change", apply);
+    mid.addEventListener("change", apply);
+    return () => {
+      wide.removeEventListener("change", apply);
+      mid.removeEventListener("change", apply);
+    };
+  }, []);
   useEffect(() => {
     const current = document.activeElement;
     if (!list.current || !current || !list.current.contains(current)) return;
@@ -165,7 +182,7 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
       <ul
         ref={list}
         aria-label="Apps"
-        className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-4 lg:mt-0 lg:grid-cols-3 xl:grid-cols-4"
+        className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-4 lg:mt-16 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-12"
         onKeyDown={(event) => {
           const last = apps.length - 1;
           if (event.key === "ArrowRight") setFocusIndex((index) => Math.min(last, index + 1));
@@ -267,15 +284,15 @@ function AppTile({
         }
       }}
     >
-      <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-[22px] bg-paper text-ink shadow-[var(--vow-shadow)]">
-        <Icon className="h-7 w-7" strokeWidth={1.5} aria-hidden />
+      <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-[22px] bg-paper text-ink shadow-[var(--vow-shadow)] lg:h-[7.5rem] lg:w-[7.5rem] lg:rounded-[28px]">
+        <Icon className="h-7 w-7 lg:h-12 lg:w-12" strokeWidth={1.5} aria-hidden />
         {app.badge > 0 ? (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-medium text-ivory">
             {app.badge > 9 ? "9+" : app.badge}
           </span>
         ) : null}
       </span>
-      <span className="max-w-[5.5rem] text-center text-[13px] leading-4 text-ink">{app.label}</span>
+      <span className="max-w-[5.5rem] text-center text-[13px] leading-4 text-ink lg:max-w-[7.5rem] lg:text-[15px] lg:leading-5">{app.label}</span>
     </Link>
     <button
       type="button"

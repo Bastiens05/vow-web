@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
+import { Logo } from "@/components/brand/logo";
 import { createClient } from "@/lib/supabase/client";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
@@ -230,8 +231,11 @@ export function AlertDock({
 
   if (!userId && !toast) {
     return (
-      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-        <div className="pointer-events-auto flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-9">
+      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
+          <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
+            <Logo />
+          </Link>
           {children}
         </div>
       </div>
@@ -240,8 +244,11 @@ export function AlertDock({
 
   return (
     <>
-      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-        <div className="pointer-events-auto flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-9">
+      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
+          <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
+            <Logo />
+          </Link>
           {children}
           <div className="relative">
         <button
@@ -288,7 +295,7 @@ export function AlertDock({
         </div>
       </div>
       {toast ? (
-        <div role="status" className="mx-4 mb-2 mt-3 max-w-sm rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:mx-auto md:mt-20 md:max-w-6xl">
+        <div role="status" className="mx-4 mb-2 mt-3 max-w-sm rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:mx-auto md:mt-4 md:max-w-[1200px]">
           {toastHref ? <Link href={toastHref} className="block text-ivory">{toast}</Link> : <p>{toast}</p>}
           <button type="button" className="mt-2 text-xs text-ivory/80" onClick={hideToast}>
             Fermer

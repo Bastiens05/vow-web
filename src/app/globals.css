@@ -127,6 +127,29 @@ a {
   }
 }
 
+@media (min-width: 768px) {
+  .vow-fab {
+    position: fixed;
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 2rem;
+    z-index: 40;
+    height: 3.5rem;
+    width: 3.5rem;
+    background-color: var(--vow-ink);
+    color: var(--vow-bg);
+    box-shadow: 0 16px 40px rgba(18, 17, 16, 0.28);
+  }
+
+  .vow-fab:hover {
+    background-color: var(--vow-ink);
+  }
+
+  .vow-fab-panel {
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 7rem;
+  }
+}
+
 .auth-screen {
   background: var(--vow-bg);
   color: var(--vow-ink);

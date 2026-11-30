@@ -99,7 +99,7 @@ export default async function DashboardPage() {
     : { count: 0 };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-8">
+    <div className="mx-auto w-full max-w-[1200px] px-5 py-8">
       {isVendor ? (
         <header className="mb-7 max-w-2xl">
           <p className="text-sm font-medium text-accent">

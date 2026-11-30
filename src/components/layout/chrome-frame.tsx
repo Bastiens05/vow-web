@@ -31,12 +31,12 @@ export function ChromeFrame({
   return (
     <>
       {mobile}
-      <div className="md:grid md:min-h-dvh md:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="md:flex md:min-h-dvh">
         {desktop}
-        <div className="min-w-0">
+        <div className="min-w-0 md:flex-1">
           <div id="vow-notice" />
           {alerts}
-          <main className="vow-tab-clearance min-w-0 md:pb-10 md:pt-16">{children}</main>
+          <main className="vow-tab-clearance min-w-0 md:pb-10">{children}</main>
         </div>
       </div>
     </>
