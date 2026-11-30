@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
+import { coupleHeroTitle } from "@/lib/domain/format";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
@@ -88,8 +90,24 @@ async function AlertSlot() {
   const vault = await coupleVault(session.userId);
   const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
+  const path = (await headers()).get("x-vow-path") ?? "";
+  const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
+  const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
+  const leading =
+    opened && session.profile.role === "vendor" ? (
+      <WeddingSwitcher
+        currentId={opened}
+        weddings={vendorWeddings.map((wedding) => ({
+          id: wedding.id,
+          title: coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name),
+          date: wedding.wedding_date,
+          isDemo: wedding.is_demo,
+        }))}
+      />
+    ) : null;
   return (
     <AlertDock
+      leading={leading}
       calm
       inApp={session.profile.notify_in_app}
       initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}

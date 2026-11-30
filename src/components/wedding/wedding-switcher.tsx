@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { formatLongDate } from "@/lib/domain/format";
 
 export function WeddingSwitcher({
@@ -15,17 +16,19 @@ export function WeddingSwitcher({
 }) {
   const path = usePathname() ?? "";
   const rest = path.startsWith(`/mariage/${currentId}`) ? path.slice(`/mariage/${currentId}`.length) : "";
+  const current = weddings.find((wedding) => wedding.id === currentId);
   const others = weddings.filter((wedding) => wedding.id !== currentId);
   return (
     <details className="relative">
       <summary
         className={
           embedded
-            ? "flex h-8 cursor-pointer list-none items-center whitespace-nowrap rounded-full px-2 text-[11px] font-medium leading-none text-ink"
-            : "flex min-h-9 cursor-pointer list-none items-center rounded-full border border-line bg-paper px-3 text-xs font-medium text-ink md:min-h-11 md:px-4 md:text-sm"
+            ? "flex h-8 max-w-[9rem] cursor-pointer list-none items-center gap-1 rounded-full px-2 text-[11px] font-medium leading-none text-ink"
+            : "flex h-9 max-w-[16rem] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f7f3ec] px-3 text-sm font-medium text-ink"
         }
       >
-        Changer de mariage
+        <span className="truncate">{current?.title ?? "Mariage"}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
       </summary>
       <div className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper p-2 text-ink shadow-[var(--vow-shadow)]">
         {others.length === 0 ? <p className="px-3 py-2 text-sm text-muted">Vous n&apos;avez qu&apos;un mariage.</p> : null}

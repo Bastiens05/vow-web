@@ -113,12 +113,12 @@ export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, strin
   set("budget", counts.budgetCents > 0 ? formatBudgetEuros(counts.budgetCents) : "À compléter");
   set("planning", countPhrase(counts.tasks, "tâche", "tâches"));
   set("day", countPhrase(counts.steps, "étape", "étapes"));
-  set("music", countPhrase(counts.songs, "morceau", "morceaux"));
+  set("music", countPhrase(counts.songs, "morceau", "morceaux") ?? "À compléter");
   set("places", countPhrase(counts.places, "lieu", "lieux"));
   set("documents", countPhrase(counts.documents, "document", "documents"));
   set("questions", countPhrase(counts.questions, "question", "questions") ?? "À compléter");
   set("shots", countPhrase(counts.shots, "prise", "prises"));
-  set("beauty", countPhrase(counts.beauty, "soin", "soins"));
+  set("beauty", countPhrase(counts.beauty, "soin", "soins") ?? "À compléter");
   set("messages", countPhrase(counts.unread, "non lu", "non lus"));
   set("vendors", countPhrase(counts.vendors, "prestataire", "prestataires"));
   return details;

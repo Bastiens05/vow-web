@@ -6,6 +6,8 @@ import {
   Camera,
   CircleHelp,
   Clock,
+  ChevronRight,
+  FileText,
   Folder,
   LayoutGrid,
   ListChecks,
@@ -71,9 +73,9 @@ export function AppHomeSkeleton() {
   return (
     <div aria-busy="true" aria-label="Chargement de l'accueil" className="w-full">
       <div className="h-52 rounded-[28px] bg-ink/10 motion-safe:animate-pulse lg:h-72" />
-      <div className="mt-10 grid grid-cols-3 gap-y-8 sm:grid-cols-4 lg:mt-16 lg:grid-cols-6">
+      <div className="vow-app-grid mt-10 grid grid-cols-3 gap-y-8 sm:grid-cols-4 lg:mt-16 lg:grid-cols-6">
         {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className="mx-auto h-[4.5rem] w-[4.5rem] rounded-[22px] bg-ink/10 motion-safe:animate-pulse lg:h-[7.5rem] lg:w-[7.5rem]" />
+          <div key={index} className="mx-auto h-[5.5rem] w-[5.5rem] rounded-[22px] bg-ink/10 motion-safe:animate-pulse lg:h-24 lg:w-24" />
         ))}
       </div>
     </div>
@@ -100,23 +102,23 @@ export function AppHome({
   const moment = quick.nextMoment;
   return (
     <div className="w-full">
-      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-2 pt-2 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-8 md:pt-6 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:rounded-[32px] lg:px-10 lg:py-8">
+      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-2 pt-2 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-6 md:pt-5 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.9fr)] lg:items-center lg:gap-8 lg:rounded-[32px] lg:px-8 lg:py-6">
         <div className="min-w-0">
-          <p className="font-serif text-2xl font-normal tracking-tight text-[#f7f3ec] md:text-3xl lg:text-4xl">Jour J</p>
-          <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums md:mt-3 md:text-6xl lg:text-7xl">{countdownLabel(days)}</p>
+          <p className="font-serif text-2xl font-normal tracking-tight text-[#f7f3ec] lg:text-3xl">Jour J</p>
+          <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums lg:text-6xl">{countdownLabel(days)}</p>
+          {moment ? (
+            <p className="mt-1 text-base font-medium lg:text-lg">
+              Prochain moment · {moment.time} {moment.title}
+            </p>
+          ) : (
+            <p className="mt-1 text-base text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
+          )}
         </div>
-        <div className="mt-1 min-w-0 lg:mt-0 lg:max-w-md lg:pb-1">
-        {moment ? (
-          <p className="text-base font-medium md:text-xl lg:text-2xl">
-            Prochain moment · {moment.time} {moment.title}
-          </p>
-        ) : (
-          <p className="text-base text-[#d9d4cc] md:text-lg">Le déroulé n&apos;a pas encore de moment.</p>
-        )}
+        <div className="mt-1 min-w-0 lg:mt-0">
         {next ? (
           <Link
             href={next.href}
-            className="mt-2 inline-flex min-h-11 items-center rounded-full bg-white/15 px-4 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec] md:mt-6 md:px-5"
+            className="mt-2 inline-flex min-h-11 items-center rounded-full bg-white/15 px-4 text-base font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
           >
             {next.label}
           </Link>
@@ -146,9 +148,11 @@ export function AppHome({
           {quick.document ? (
             <a
               href={`/api/documents/${quick.document.id}`}
-              className="inline-flex min-h-11 items-center text-base underline decoration-[#d9d4cc] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-white/10 px-3 text-base no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
             >
-              Ouvrir {quick.document.name}
+              <FileText className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{quick.document.name}</span>
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
             </a>
           ) : null}
         </div>
@@ -187,13 +191,16 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
   const [columns, setColumns] = useState(3);
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
+    const desk = window.matchMedia("(min-width: 1440px)");
     const wide = window.matchMedia("(min-width: 1024px)");
     const mid = window.matchMedia("(min-width: 640px)");
-    const apply = () => setColumns(wide.matches ? 6 : mid.matches ? 4 : 3);
+    const apply = () => setColumns(desk.matches ? 8 : wide.matches ? 6 : mid.matches ? 4 : 3);
     apply();
+    desk.addEventListener("change", apply);
     wide.addEventListener("change", apply);
     mid.addEventListener("change", apply);
     return () => {
+      desk.removeEventListener("change", apply);
       wide.removeEventListener("change", apply);
       mid.removeEventListener("change", apply);
     };
@@ -231,7 +238,7 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
           return (
             <section key={group.title} className="mt-6 w-full">
               <h2 className="vow-group-title">{group.title}</h2>
-              <ul aria-label={group.title} className="vow-app-grid mt-3 grid w-full grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+              <ul aria-label={group.title} className="vow-app-grid mt-3 grid w-full grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6 min-[1440px]:grid-cols-8!">
                 {items.map((app) => {
                   const index = apps.findIndex((item) => item.id === app.id);
                   const action = actionLabel(app.id, quick);
@@ -336,7 +343,7 @@ function AppTile({
         }
       }}
     >
-      <span className="relative flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[22px] border border-line bg-paper text-ink">
+      <span className="relative flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[22px] border border-line bg-paper text-ink lg:h-24 lg:w-24">
         <Icon className="h-7 w-7" strokeWidth={1.5} aria-hidden />
         {app.badge > 0 ? (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-medium text-ivory">

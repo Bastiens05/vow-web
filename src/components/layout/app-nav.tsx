@@ -71,7 +71,7 @@ export async function MobileChrome() {
       : [];
   return (
     <>
-      <header data-vow-appbar="" className="sticky top-0 z-30 border-b border-line bg-ivory px-3 pr-36 md:hidden">
+      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-36 md:hidden">
         <div className="flex h-12 items-center gap-2">
           {context.switcher ? (
             <Link href="/espace" className="shrink-0" aria-label="VOW">

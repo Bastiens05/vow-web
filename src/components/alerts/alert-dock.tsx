@@ -17,6 +17,7 @@ export function AlertDock({
   inApp = true,
   calm = false,
   viewerRole = "vendor",
+  leading,
   children,
 }: {
   initialToast?: string | null;
@@ -27,6 +28,7 @@ export function AlertDock({
   inApp?: boolean;
   calm?: boolean;
   viewerRole?: NoticeViewerRole;
+  leading?: ReactNode;
   children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
@@ -231,12 +233,13 @@ export function AlertDock({
 
   if (!userId && !toast) {
     return (
-      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]">
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
+          <Link href="/espace" aria-label="Accueil" className="hidden shrink-0 md:inline-flex">
             <Logo />
           </Link>
-          {children}
+          <div className="hidden min-w-0 md:block">{leading}</div>
+          <div className="ml-auto flex items-center">{children}</div>
         </div>
       </div>
     );
@@ -244,12 +247,13 @@ export function AlertDock({
 
   return (
     <>
-      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]">
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
+          <Link href="/espace" aria-label="Accueil" className="hidden shrink-0 md:inline-flex">
             <Logo />
           </Link>
-          {children}
+          <div className="hidden min-w-0 md:block">{leading}</div>
+          <div className="ml-auto flex items-center">{children}</div>
           <div className="relative">
         <button
           type="button"

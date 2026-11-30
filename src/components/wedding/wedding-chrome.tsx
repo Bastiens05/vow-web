@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { appSectionTitle } from "@/lib/domain/home-apps";
 import { weddingHeaderMode, weddingHomeLink } from "@/lib/domain/wedding-header";
 
@@ -46,11 +45,6 @@ export function WeddingChrome({
         ]}
       />
       {homeLink}
-      {!coupleView && !home ? (
-        <div className="mb-3 hidden md:block">
-          <WeddingSwitcher currentId={id} weddings={weddings} />
-        </div>
-      ) : null}
       {mode === "thread" || mode === "quiet" ? null : (
         <header className="mb-8">
           <p className="text-[11px] uppercase tracking-[0.22em] text-accent">{dateLabel}</p>
