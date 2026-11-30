@@ -231,7 +231,7 @@ export function AlertDock({
 
   if (!userId && !toast) {
     return (
-      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
           <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
             <Logo />
@@ -244,7 +244,7 @@ export function AlertDock({
 
   return (
     <>
-      <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
+      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-50 md:sticky md:inset-x-0 md:z-30 md:border-b md:border-line md:bg-ivory/90 md:backdrop-blur-md">
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
           <Link href="/espace" aria-label="Accueil" className="mr-auto hidden md:inline-flex">
             <Logo />

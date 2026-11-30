@@ -129,6 +129,14 @@ a {
   .vow-tab-clearance {
     padding-bottom: calc(var(--vow-tab-height, 4.25rem) + env(safe-area-inset-bottom, 0px) + 16px);
   }
+
+  body:has([data-vow-thread]) [data-vow-appbar] {
+    display: none;
+  }
+
+  body:has([data-vow-thread]) .vow-hide-on-thread {
+    display: none !important;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {

@@ -65,7 +65,7 @@ export async function MobileChrome() {
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
     <>
-      <header className={`sticky top-0 z-30 border-b border-line px-3 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
+      <header data-vow-appbar="" className={`sticky top-0 z-30 border-b border-line px-3 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
         <div className="flex h-12 items-center gap-2">
           {context.switcher ? (
             <Link href="/espace" className="shrink-0" aria-label="VOW">

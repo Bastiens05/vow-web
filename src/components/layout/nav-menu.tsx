@@ -56,8 +56,14 @@ export function NavMenu({
         ]
       : items.filter((item) => !tabOrder.includes(item.label))
     : [];
+  const openedWedding = path.match(/^\/mariage\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i)?.[1] ?? null;
   const homeHref = couple && primaryWeddingId ? `/mariage/${primaryWeddingId}` : "/espace";
-  const messageHref = couple && primaryWeddingId ? `/mariage/${primaryWeddingId}/messages` : "/messages";
+  const messageHref =
+    couple && primaryWeddingId
+      ? `/mariage/${primaryWeddingId}/messages`
+      : !couple && openedWedding
+        ? `/mariage/${openedWedding}/messages`
+        : "/messages";
   const shown = dock
     ? [
         { href: homeHref, label: "Accueil", icon: "home" as const },
