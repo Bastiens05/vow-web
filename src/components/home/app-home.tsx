@@ -206,7 +206,7 @@ function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[
         ))}
       </ul>
       <p id="app-quick-hint" className="mt-6 text-center text-sm text-muted">
-        Un toucher ouvre l&apos;app. Le bouton …, ou Majuscule et Entrée, ouvre les actions rapides.
+        Un toucher ouvre l&apos;app. Un appui long, ou Majuscule et Entrée, ouvre les actions rapides.
       </p>
       {sheet ? <QuickSheet weddingId={weddingId} appId={sheet} quick={quick} onClose={() => setSheet(null)} /> : null}
     </>
@@ -228,7 +228,7 @@ function AppTile({
   const startY = useRef(0);
   const timer = useRef<number | null>(null);
   const held = useRef(false);
-  const label = app.badge > 0 ? `${app.label}, ${app.badge} en attente` : app.label;
+  const label = [app.label, app.detail, app.badge > 0 ? `${app.badge} en attente` : null].filter(Boolean).join(", ");
   function clearHold() {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
@@ -293,17 +293,10 @@ function AppTile({
         ) : null}
       </span>
       <span className="max-w-[5.5rem] text-center text-[13px] leading-4 text-ink lg:max-w-[7.5rem] lg:text-[15px] lg:leading-5">{app.label}</span>
+      {app.detail ? (
+        <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted lg:max-w-[9rem] lg:text-[15px] lg:leading-5">{app.detail}</span>
+      ) : null}
     </Link>
-    <button
-      type="button"
-      aria-label={`Actions rapides pour ${app.label}`}
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Shift+Enter"
-      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      onClick={onQuick}
-    >
-      …
-    </button>
     </div>
   );
 }

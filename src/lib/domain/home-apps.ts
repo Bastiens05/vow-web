@@ -1,6 +1,7 @@
 import type { VendorCategory } from "@/lib/domain/categories";
 import { compareWeddingTimes, weddingDayMinutes } from "@/lib/domain/day";
 import { formatSlotTime } from "@/lib/domain/format";
+import { formatBudgetEuros } from "@/lib/domain/money";
 import { canSeeBeauty, canSeeDiets, canSeeMusicPlaylist, canSeeSeating, canSeeShots } from "@/lib/domain/trades";
 
 export type HomeAppId =
@@ -24,6 +25,24 @@ export type HomeApp = {
   label: string;
   href: string;
   badge: number;
+  detail: string | null;
+};
+
+export type HomeCounts = {
+  guests: number;
+  tables: number;
+  diets: number;
+  budgetCents: number;
+  tasks: number;
+  steps: number;
+  songs: number;
+  places: number;
+  documents: number;
+  questions: number;
+  shots: number;
+  beauty: number;
+  unread: number;
+  vendors: number;
 };
 
 const COUPLE_ORDER: HomeAppId[] = [
@@ -65,6 +84,7 @@ export function homeApps(input: {
   category: VendorCategory | null;
   weddingId: string;
   badges?: Partial<Record<HomeAppId, number>>;
+  details?: Partial<Record<HomeAppId, string | null>>;
 }): HomeApp[] {
   const base = `/mariage/${input.weddingId}`;
   const order = input.role === "couple" ? COUPLE_ORDER : vendorOrder(input.category);
@@ -73,7 +93,36 @@ export function homeApps(input: {
     label: LABEL[id],
     href: `${base}${pathFor(id, input.role)}`,
     badge: Math.max(0, input.badges?.[id] ?? 0),
+    detail: input.details?.[id] || null,
   }));
+}
+
+export function countPhrase(count: number, singular: string, plural: string): string | null {
+  if (!Number.isInteger(count) || count < 1) return null;
+  return `${count} ${count > 1 ? plural : singular}`;
+}
+
+/** Short tile subtitle. Zero stays empty: no placeholder. */
+export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, string>> {
+  const details: Partial<Record<HomeAppId, string>> = {};
+  const set = (id: HomeAppId, value: string | null) => {
+    if (value) details[id] = value;
+  };
+  set("guests", countPhrase(counts.guests, "invité", "invités"));
+  set("seating", countPhrase(counts.tables, "table", "tables"));
+  set("diets", countPhrase(counts.diets, "régime", "régimes"));
+  set("budget", counts.budgetCents > 0 ? formatBudgetEuros(counts.budgetCents) : null);
+  set("planning", countPhrase(counts.tasks, "tâche", "tâches"));
+  set("day", countPhrase(counts.steps, "étape", "étapes"));
+  set("music", countPhrase(counts.songs, "morceau", "morceaux"));
+  set("places", countPhrase(counts.places, "lieu", "lieux"));
+  set("documents", countPhrase(counts.documents, "document", "documents"));
+  set("questions", countPhrase(counts.questions, "question", "questions"));
+  set("shots", countPhrase(counts.shots, "prise", "prises"));
+  set("beauty", countPhrase(counts.beauty, "soin", "soins"));
+  set("messages", countPhrase(counts.unread, "non lu", "non lus"));
+  set("vendors", countPhrase(counts.vendors, "prestataire", "prestataires"));
+  return details;
 }
 
 function vendorOrder(category: VendorCategory | null): HomeAppId[] {

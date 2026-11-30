@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_TOUCHES, homeApps, nextHomeAction, nextMoment, weatherLine } from "./home-apps";
+import { ACTION_TOUCHES, homeApps, homeDetails, nextHomeAction, nextMoment, weatherLine, type HomeCounts } from "./home-apps";
 
 const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
 
@@ -113,6 +113,50 @@ describe("nextMoment", () => {
         15 * 60 + 10,
       ),
     ).toEqual({ title: "Cocktail", time: "16h30" });
+  });
+});
+
+describe("sous-titres des tuiles", () => {
+  const none: HomeCounts = {
+    guests: 0,
+    tables: 0,
+    diets: 0,
+    budgetCents: 0,
+    tasks: 0,
+    steps: 0,
+    songs: 0,
+    places: 0,
+    documents: 0,
+    questions: 0,
+    shots: 0,
+    beauty: 0,
+    unread: 0,
+    vendors: 0,
+  };
+
+  it("résume les données et n'écrit rien quand le compte est à zéro", () => {
+    const details = homeDetails({
+      ...none,
+      guests: 10,
+      tables: 3,
+      diets: 4,
+      steps: 5,
+      documents: 1,
+      unread: 2,
+    });
+    expect(details.guests).toBe("10 invités");
+    expect(details.seating).toBe("3 tables");
+    expect(details.diets).toBe("4 régimes");
+    expect(details.day).toBe("5 étapes");
+    expect(details.documents).toBe("1 document");
+    expect(details.messages).toBe("2 non lus");
+    expect(details.budget).toBeUndefined();
+    expect(details.planning).toBeUndefined();
+    expect(details.places).toBeUndefined();
+    expect(homeDetails({ ...none, guests: 1, unread: 1 })).toMatchObject({
+      guests: "1 invité",
+      messages: "1 non lu",
+    });
   });
 });
 

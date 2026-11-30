@@ -16,6 +16,8 @@ test("l'accueil couple occupe le desktop et le mobile garde la barre", async ({ 
     expect(measures.label, `libelle ${width}`).toBeGreaterThanOrEqual(15);
     expect(measures.fabTop, `bouton ${width}`).toBeGreaterThan(measures.heroBottom);
     expect(measures.fabLeft, `bouton ${width}`).toBeGreaterThan(width / 2);
+    await expect(page.getByText("10 invités")).toBeVisible();
+    await expect(page.getByText("…")).toHaveCount(0);
     await page.screenshot({ path: `/opt/cursor/artifacts/accueil-${width}.png` });
   }
 

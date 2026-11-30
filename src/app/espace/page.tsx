@@ -8,11 +8,12 @@ import { EmptyState } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { AppHome } from "@/components/home/app-home";
-import { homeApps, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
+import { homeApps, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { coupleNextActions, daysUntil } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
 import { firstRunSteps } from "@/lib/domain/checklist";
 import { canSeeShots } from "@/lib/domain/trades";
+import { loadHomeCounts } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
@@ -68,6 +69,7 @@ export default async function DashboardPage() {
     date: wedding.wedding_date,
   }));
   const devisTarget = quoteTarget(quoteWeddings);
+  const counts = primary ? await loadHomeCounts(primary.id, session.userId) : null;
   const quick = primary
     ? await loadHomeQuick({
         weddingId: primary.id,
@@ -155,7 +157,7 @@ export default async function DashboardPage() {
             }) ?? actions[0] ?? null
           }
           weather={weatherLine(countdown, false)}
-          apps={homeApps({ role: "couple", category: null, weddingId: primary.id })}
+          apps={homeApps({ role: "couple", category: null, weddingId: primary.id, details: counts ? homeDetails(counts) : undefined })}
           quick={quick ?? undefined}
           weddingId={primary.id}
         />
@@ -180,6 +182,7 @@ export default async function DashboardPage() {
               role: "vendor",
               category: session.vendor.category,
               weddingId: primary.id,
+              details: counts ? homeDetails(counts) : undefined,
             })}
             quick={quick ?? undefined}
             weddingId={primary.id}

@@ -4,8 +4,9 @@ import { AppHome, AppHomeSkeleton } from "@/components/home/app-home";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
-import { homeApps, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
+import { homeApps, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { canSeeShots } from "@/lib/domain/trades";
+import { loadHomeCounts } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
@@ -63,11 +64,13 @@ async function WeddingOverviewPage({
       ? await supabase.from("weather_checks").select("wedding_id", { count: "exact", head: true }).eq("wedding_id", id)
       : { count: 0 };
   const category = space.actingAsCouple ? null : space.session.vendor?.category ?? null;
+  const counts = await loadHomeCounts(id, space.session.userId);
   const apps = homeApps({
     role: viewerRole,
     category,
     weddingId: id,
     badges: { documents: documentsDue, questions: unanswered },
+    details: homeDetails(counts),
   });
   const quick = await loadHomeQuick({
     weddingId: id,

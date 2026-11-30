@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { homeApps } from "@/lib/domain/home-apps";
+import { homeApps, homeDetails, type HomeCounts } from "@/lib/domain/home-apps";
 import { AppHome } from "./app-home";
 
 vi.mock("@/server/actions/sheets", () => ({ addGuest: vi.fn() }));
@@ -59,7 +59,7 @@ describe("grille d'apps", () => {
     home("vendor", "dj");
     expect(screen.getByRole("link", { name: "Musique" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Régimes" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Actions rapides pour Musique" }).getAttribute("aria-haspopup")).toBe("dialog");
+    expect(screen.queryByText("…")).toBeNull();
   });
 
   it("ouvre l'app avec le lien et le panneau avec le bouton ou Maj+Entrée", async () => {
@@ -69,12 +69,46 @@ describe("grille d'apps", () => {
     expect(day.getAttribute("href")).toBe(`/mariage/${weddingId}/jour`);
     expect(day.getAttribute("aria-describedby")).toBe("app-quick-hint");
     expect(screen.getByText(/Majuscule et Entrée/)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Actions rapides pour Jour J" }));
-    expect(screen.getByRole("dialog", { name: "Prochain moment" })).toBeTruthy();
+    expect(screen.queryByText("…")).toBeNull();
     await user.keyboard("{Escape}");
     day.focus();
     await user.keyboard("{Shift>}{Enter}{/Shift}");
     expect(screen.getByRole("dialog", { name: "Prochain moment" })).toBeTruthy();
+  });
+
+  it("montre le résumé réel et aucun point de suspension", () => {
+    const counts: HomeCounts = {
+      guests: 10,
+      tables: 3,
+      diets: 4,
+      budgetCents: 0,
+      tasks: 0,
+      steps: 5,
+      songs: 0,
+      places: 0,
+      documents: 1,
+      questions: 0,
+      shots: 0,
+      beauty: 0,
+      unread: 2,
+      vendors: 0,
+    };
+    render(
+      <AppHome
+        weddingId={weddingId}
+        days={13}
+        next={null}
+        weather={null}
+        apps={homeApps({ role: "couple", category: null, weddingId, details: homeDetails(counts) })}
+      />,
+    );
+    expect(screen.getByText("10 invités")).toBeTruthy();
+    expect(screen.getByText("3 tables")).toBeTruthy();
+    expect(screen.getByText("4 régimes")).toBeTruthy();
+    expect(screen.getByText("5 étapes")).toBeTruthy();
+    expect(screen.getByText("1 document")).toBeTruthy();
+    expect(screen.getByText("2 non lus")).toBeTruthy();
+    expect(screen.queryByText("…")).toBeNull();
   });
 
   it("ouvre le panneau avec un appui long sans suivre le lien", async () => {

@@ -3,7 +3,7 @@ import { Bell, Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { AppHome } from "@/components/home/app-home";
-import { homeApps } from "@/lib/domain/home-apps";
+import { homeApps, homeDetails, type HomeCounts } from "@/lib/domain/home-apps";
 
 export const metadata: Metadata = { title: "Aperçu de l'accueil" };
 
@@ -35,7 +35,27 @@ export default function HomePreviewPage() {
                 days={13}
                 next={{ label: "Ouvrir le Jour J", href: `/mariage/${weddingId}/jour` }}
                 weather="16° · nuages"
-                apps={homeApps({ role: "couple", category: null, weddingId })}
+                apps={homeApps({
+                  role: "couple",
+                  category: null,
+                  weddingId,
+                  details: homeDetails({
+                    guests: 10,
+                    tables: 3,
+                    diets: 4,
+                    budgetCents: 0,
+                    tasks: 0,
+                    steps: 5,
+                    songs: 0,
+                    places: 2,
+                    documents: 1,
+                    questions: 0,
+                    shots: 0,
+                    beauty: 0,
+                    unread: 2,
+                    vendors: 6,
+                  } satisfies HomeCounts),
+                })}
                 quick={{
                   nextMoment: { title: "Cérémonie", time: "15h00" },
                   reply: null,
