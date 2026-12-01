@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DayMap, type MapPlace } from "@/components/wedding/day-map";
 import { PracticalJourney } from "@/components/wedding/practical-journey";
 import { WeddingPlaces } from "@/components/wedding/wedding-places";
 import type { ProfileFacts } from "@/lib/domain/profile";
 import type { WeddingPlace } from "@/server/actions/places";
+
+const REST = 400;
 
 export function PlacesScreen({
   mapPlaces,
@@ -32,9 +34,46 @@ export function PlacesScreen({
   extra?: ReactNode;
 }) {
   const [adding, setAdding] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; height: number } | null>(null);
+  const heightRef = useRef(REST);
+  const [height, setHeight] = useState(REST);
+
+  function setSheet(next: number) {
+    heightRef.current = next;
+    setHeight(next);
+  }
+
+  function limits() {
+    const container = frame.current?.clientHeight ?? 640;
+    const rest = Math.min(REST, Math.round(container * 0.62));
+    const expanded = Math.max(rest, container - 72);
+    return { rest, expanded };
+  }
+
+  function onHandleDown(event: ReactPointerEvent<HTMLButtonElement>) {
+    drag.current = { y: event.clientY, height };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function onHandleMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    const current = drag.current;
+    if (!current) return;
+    const { rest, expanded } = limits();
+    const next = current.height + (current.y - event.clientY);
+    setSheet(Math.min(expanded, Math.max(Math.round(rest * 0.72), next)));
+  }
+
+  function onHandleUp() {
+    if (!drag.current) return;
+    drag.current = null;
+    const { rest, expanded } = limits();
+    setSheet(heightRef.current > (rest + expanded) / 2 ? expanded : rest);
+  }
+
   return (
-    <div className="relative -mx-4 flex h-[calc(100dvh-3.5rem-var(--vow-tab-clearance))] min-h-[28rem] flex-col overflow-hidden sm:-mx-6 md:mx-0 md:h-[calc(100dvh-8rem)]">
-      <div className="relative min-h-0 flex-1">
+    <div ref={frame} className="relative -mx-4 -my-4 h-[calc(100dvh-3rem-var(--vow-tab-clearance))] overflow-hidden sm:-mx-6 sm:-my-8 lg:-my-10 md:h-[calc(100dvh-8rem)]">
+      <div className="absolute inset-0">
         <DayMap places={mapPlaces} fill />
         {canEdit ? (
           <button
@@ -46,10 +85,28 @@ export function PlacesScreen({
           </button>
         ) : null}
       </div>
-      <div className="max-h-[46%] shrink-0 overflow-y-auto rounded-t-3xl border border-line bg-[#f7f3ec] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_40px_rgba(28,27,25,0.12)]">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
-        <WeddingPlaces weddingId={weddingId} places={stored} extras={extras} canEdit={canEdit} pending={pending} />
-        {extra}
+      <div
+        className="absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border border-line bg-[#f7f3ec] shadow-[0_-12px_40px_rgba(28,27,25,0.12)]"
+        style={{ height }}
+      >
+        <button
+          type="button"
+          aria-label={height > REST ? "Réduire la feuille" : "Agrandir la feuille"}
+          className="flex w-full shrink-0 touch-none justify-center pb-2 pt-3"
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+        >
+          <span className="h-1 w-10 rounded-full bg-line" />
+        </button>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4"
+          style={{ paddingBottom: "calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 16px)" }}
+        >
+          <WeddingPlaces weddingId={weddingId} places={stored} extras={extras} canEdit={canEdit} pending={pending} />
+          {extra}
+        </div>
       </div>
       {adding
         ? createPortal(
