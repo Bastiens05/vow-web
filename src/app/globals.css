@@ -196,6 +196,12 @@ a {
   color: var(--vow-ink);
 }
 
+@media (max-width: 1023px) {
+  .auth-screen {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px) + 1.5rem);
+  }
+}
+
 /* Auth header is fixed, so the photo must start below it, including the iPhone status inset. */
 .auth-pinned-header {
   height: calc(4rem + env(safe-area-inset-top, 0px));

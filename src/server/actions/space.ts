@@ -29,21 +29,22 @@ export async function sendMessage(
   return {};
 }
 
-export async function deleteDocument(formData: FormData) {
+export async function deleteDocument(formData: FormData): Promise<{ error?: string }> {
   const session = await requireSession();
   const id = String(formData.get("id") ?? "");
   const weddingId = String(formData.get("wedding_id") ?? "");
   const supabase = await createClient();
   const { data: document } = await supabase.from("documents").select("*").eq("id", id).maybeSingle();
-  if (!document || document.wedding_id !== weddingId) return;
+  if (!document || document.wedding_id !== weddingId) return { error: "Document introuvable." };
   const isOwner = document.uploaded_by === session.userId;
   const couple = session.profile.role === "couple";
-  if (!isOwner && !couple) return;
+  if (!isOwner && !couple) return { error: "Vous ne pouvez pas retirer ce document." };
   const removed = await supabase.storage.from("wedding-documents").remove([document.storage_path]);
-  if (removed.error) return;
+  if (removed.error) return { error: messageFromError(removed.error) };
   const deleted = await supabase.from("documents").delete().eq("id", document.id);
-  if (deleted.error) return;
+  if (deleted.error) return { error: messageFromError(deleted.error) };
   revalidatePath(`/mariage/${weddingId}/documents`);
+  return {};
 }
 
 export async function shareDocument(formData: FormData) {

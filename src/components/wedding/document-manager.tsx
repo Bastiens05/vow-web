@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, formatFileSize } from "@/lib/domain/format";
 import { messageFromError } from "@/lib/errors";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
+import { removeOwnedFile, uploadOwnedFile } from "@/lib/upload-owned";
 import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { SignaturePanel } from "@/components/wedding/signature-panel";
@@ -47,7 +48,14 @@ export function DocumentManager({
   const [progress, setProgress] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [hiddenId, setHiddenId] = useState<string | null>(null);
-  const undoTimer = useRef<number | null>(null);
+  const [restore, setRestore] = useState<{ document: Tables<"documents">; blob: Blob | null } | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   async function onFiles(files: File[]) {
     setChosen(files.map((file) => file.name));
@@ -66,12 +74,10 @@ export function DocumentManager({
       }
       setProgress(Math.round((index / files.length) * 100));
       const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-      const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, {
-        contentType: file.type,
-        upsert: false,
-      });
-      if (uploaded.error) {
-        setError(messageFromError(uploaded.error));
+      const uploaded = await uploadOwnedFile("wedding-documents", path, file, () => alive.current);
+      if (uploaded.error || !alive.current) {
+        if (uploaded.error) setError(uploaded.error);
+        if (!alive.current) await removeOwnedFile("wedding-documents", path);
         failed = true;
         continue;
       }
@@ -82,10 +88,16 @@ export function DocumentManager({
         file_name: file.name.slice(0, 180),
         mime_type: file.type,
         size_bytes: file.size,
-      });
-      if (inserted.error) {
-        await supabase.storage.from("wedding-documents").remove([path]);
-        setError(messageFromError(inserted.error));
+      }).select("id").single();
+      if (inserted.error || !alive.current) {
+        await removeOwnedFile("wedding-documents", path);
+        if (inserted.data?.id) {
+          const form = new FormData();
+          form.set("id", inserted.data.id);
+          form.set("wedding_id", weddingId);
+          await deleteDocument(form);
+        }
+        if (inserted.error) setError(messageFromError(inserted.error));
         failed = true;
       }
     }
@@ -150,15 +162,21 @@ export function DocumentManager({
                     type="button"
                     variant="ghost"
                     onClick={() => {
-                      setHiddenId(document.id);
-                      if (undoTimer.current) window.clearTimeout(undoTimer.current);
-                      undoTimer.current = window.setTimeout(() => {
+                      void (async () => {
+                        const supabase = createClient();
+                        const downloaded = await supabase.storage.from("wedding-documents").download(document.storage_path);
                         const form = new FormData();
                         form.set("id", document.id);
                         form.set("wedding_id", weddingId);
-                        void deleteDocument(form);
-                        setHiddenId(null);
-                      }, 5000);
+                        setHiddenId(document.id);
+                        const result = await deleteDocument(form);
+                        if (result.error) {
+                          setHiddenId(null);
+                          setError(result.error);
+                          return;
+                        }
+                        setRestore({ document, blob: downloaded.data });
+                      })();
                     }}
                   >
                     Retirer
@@ -210,15 +228,45 @@ export function DocumentManager({
         </Button>
       ) : null}
       {error ? <Alert>{error}</Alert> : null}
-      {hiddenId ? (
+      {restore ? (
         <div className="fixed inset-x-4 bottom-24 z-50 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-ivory md:bottom-8 md:left-auto md:right-8 md:w-96" role="status">
           <p>Document retiré</p>
           <button
             type="button"
-            className="min-h-11 underline"
+            className="min-h-11"
             onClick={() => {
-              if (undoTimer.current) window.clearTimeout(undoTimer.current);
+              const pending = restore;
+              setRestore(null);
               setHiddenId(null);
+              void (async () => {
+                if (!pending.blob) {
+                  setError("Le fichier n'a pas pu être rétabli.");
+                  router.refresh();
+                  return;
+                }
+                const file = new File([pending.blob], pending.document.file_name, { type: pending.document.mime_type });
+                const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+                const uploaded = await uploadOwnedFile("wedding-documents", path, file, () => true);
+                if (uploaded.error) {
+                  setError(uploaded.error);
+                  return;
+                }
+                const supabase = createClient();
+                const inserted = await supabase.from("documents").insert({
+                  wedding_id: weddingId,
+                  uploaded_by: userId,
+                  storage_path: path,
+                  file_name: pending.document.file_name,
+                  mime_type: pending.document.mime_type,
+                  size_bytes: file.size,
+                });
+                if (inserted.error) {
+                  await removeOwnedFile("wedding-documents", path);
+                  setError(messageFromError(inserted.error));
+                  return;
+                }
+                router.refresh();
+              })();
             }}
           >
             Annuler

@@ -8,12 +8,12 @@ import { EmptyState } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { AppHome } from "@/components/home/app-home";
-import { homeApps, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
+import { homeApps, homeAttention, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { coupleNextActions, daysUntil } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
 import { firstRunSteps } from "@/lib/domain/checklist";
 import { canSeeShots } from "@/lib/domain/trades";
-import { loadHomeCounts } from "@/server/home-counts";
+import { loadHomeCounts, loadPlaceLines } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
@@ -70,6 +70,7 @@ export default async function DashboardPage() {
   }));
   const devisTarget = quoteTarget(quoteWeddings);
   const counts = primary ? await loadHomeCounts(primary.id, session.userId) : null;
+  const placeLines = isVendor ? await loadPlaceLines(weddings) : {};
   const quick = primary
     ? await loadHomeQuick({
         weddingId: primary.id,
@@ -151,13 +152,19 @@ export default async function DashboardPage() {
               weddingId: primary.id,
               role: "couple",
               days: countdown,
-              hasPlace: (counts?.places ?? 0) > 0 || Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
+              hasPlace: (counts?.places ?? 0) > 0,
               hasTimeline: Boolean(focus?.hasTimeline),
               pendingSign: Boolean(focus?.pendingSignature),
             }) ?? actions[0] ?? null
           }
           weather={weatherLine(countdown, false)}
-          apps={homeApps({ role: "couple", category: null, weddingId: primary.id, details: counts ? homeDetails(counts) : undefined })}
+          apps={homeApps({
+            role: "couple",
+            category: null,
+            weddingId: primary.id,
+            details: counts ? homeDetails(counts) : undefined,
+            attention: counts ? homeAttention(counts) : undefined,
+          })}
           quick={quick ?? undefined}
           weddingId={primary.id}
         />
@@ -172,7 +179,7 @@ export default async function DashboardPage() {
                 weddingId: primary.id,
                 role: "vendor",
                 days: countdown,
-                hasPlace: (counts?.places ?? 0) > 0 || Boolean(primary.venue_name.trim() || primary.venue_city.trim()),
+                hasPlace: (counts?.places ?? 0) > 0,
                 hasTimeline: true,
                 pendingSign: false,
               })
@@ -183,6 +190,7 @@ export default async function DashboardPage() {
               category: session.vendor.category,
               weddingId: primary.id,
               details: counts ? homeDetails(counts) : undefined,
+              attention: counts ? homeAttention(counts) : undefined,
             })}
             quick={quick ?? undefined}
             weddingId={primary.id}
@@ -213,7 +221,7 @@ export default async function DashboardPage() {
           </EmptyState>
         </div>
       ) : null}
-      {isVendor ? <WeddingDirectory weddings={weddings} upcomingTitle="Prochains mariages" steps={home.steps} /> : null}
+      {isVendor ? <WeddingDirectory weddings={weddings} upcomingTitle="Prochains mariages" steps={home.steps} places={placeLines} /> : null}
       {isVendor && (newLeads ?? 0) > 0 ? (
         <Link href="/demandes" className="mt-8 block">
           <SignalCard icon={Bell} label="Nouvelles demandes de contact" value={String(newLeads)} detail={newLeads === 1 ? "1 demande à lire" : `${newLeads} demandes à lire`} />

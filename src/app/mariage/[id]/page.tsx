@@ -4,7 +4,7 @@ import { AppHome, AppHomeSkeleton } from "@/components/home/app-home";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
-import { homeApps, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
+import { homeApps, homeAttention, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { canSeeShots } from "@/lib/domain/trades";
 import { loadHomeCounts } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
@@ -40,22 +40,17 @@ async function WeddingOverviewPage({
   const space = await getWeddingSpace(id);
   const supabase = await createClient();
   const vendorIds = space.members.filter((member) => member.role === "vendor").map((member) => member.userId);
-  const [vendors, questions, items, practical, requests, slots] = await Promise.all([
+  const [vendors, questions, items, requests, slots] = await Promise.all([
     vendorIds.length
       ? supabase.from("vendor_profiles").select("id, business_name, user_id").in("user_id", vendorIds)
       : Promise.resolve({ data: [] as { id: string; business_name: string; user_id: string }[] }),
     supabase.from("questionnaires").select("id").eq("wedding_id", id),
     supabase.from("questionnaire_items").select("answer, questionnaire_id"),
-    supabase.from("wedding_practical").select("ceremony_address, reception_address, postal_address, notes").eq("wedding_id", id).maybeSingle(),
     supabase.from("wedding_document_requests").select("status").eq("wedding_id", id),
     supabase.from("timeline_slots").select("id").eq("wedding_id", id),
   ]);
   const questionIds = new Set((questions.data ?? []).map((row) => row.id));
   const unanswered = (items.data ?? []).filter((row) => questionIds.has(row.questionnaire_id) && !row.answer.trim()).length;
-  const sheet = practical.data;
-  const filled = Boolean(
-    sheet && [sheet.ceremony_address, sheet.reception_address, sheet.postal_address, sheet.notes].some((value) => value.trim()),
-  );
   const viewerRole = space.role === "couple" || space.actingAsCouple ? "couple" : "vendor";
   const days = daysUntil(space.wedding.wedding_date, todayIso());
   const documentsDue = (requests.data ?? []).filter((row) => row.status === "needed" || row.status === "correction").length;
@@ -71,6 +66,7 @@ async function WeddingOverviewPage({
     weddingId: id,
     badges: { documents: documentsDue, questions: unanswered },
     details: homeDetails(counts),
+    attention: homeAttention(counts),
   });
   const quick = await loadHomeQuick({
     weddingId: id,
@@ -89,7 +85,7 @@ async function WeddingOverviewPage({
           weddingId: id,
           role: viewerRole,
           days,
-          hasPlace: counts.places > 0 || filled || Boolean(space.wedding.venue_name.trim() || space.wedding.venue_city.trim()),
+          hasPlace: counts.places > 0,
           hasTimeline: (slots.data ?? []).length > 0,
           pendingSign: false,
         })}

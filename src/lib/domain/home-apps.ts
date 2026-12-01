@@ -26,6 +26,7 @@ export type HomeApp = {
   href: string;
   badge: number;
   detail: string | null;
+  attention: boolean;
 };
 
 export type HomeCounts = {
@@ -84,16 +85,22 @@ export function homeApps(input: {
   weddingId: string;
   badges?: Partial<Record<HomeAppId, number>>;
   details?: Partial<Record<HomeAppId, string | null>>;
+  attention?: readonly HomeAppId[];
 }): HomeApp[] {
   const base = `/mariage/${input.weddingId}`;
   const order = input.role === "couple" ? COUPLE_ORDER : vendorOrder(input.category);
-  return order.map((id) => ({
-    id,
-    label: LABEL[id],
-    href: `${base}${pathFor(id, input.role)}`,
-    badge: Math.max(0, input.badges?.[id] ?? 0),
-    detail: input.details?.[id] || null,
-  }));
+  const attention = new Set(input.attention ?? []);
+  return order.map((id) => {
+    const detail = input.details?.[id] || null;
+    return {
+      id,
+      label: LABEL[id],
+      href: `${base}${pathFor(id, input.role)}`,
+      badge: Math.max(0, input.badges?.[id] ?? 0),
+      detail,
+      attention: !detail && attention.has(id),
+    };
+  });
 }
 
 export function countPhrase(count: number, singular: string, plural: string): string | null {
@@ -101,7 +108,7 @@ export function countPhrase(count: number, singular: string, plural: string): st
   return `${count} ${count > 1 ? plural : singular}`;
 }
 
-/** Short tile subtitle. Zero stays empty: no placeholder. */
+/** Short tile subtitle. A real count only: an empty list stays blank. */
 export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, string>> {
   const details: Partial<Record<HomeAppId, string>> = {};
   const set = (id: HomeAppId, value: string | null) => {
@@ -110,18 +117,28 @@ export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, strin
   set("guests", countPhrase(counts.guests, "invité", "invités"));
   set("seating", countPhrase(counts.tables, "table", "tables"));
   set("diets", countPhrase(counts.diets, "régime", "régimes"));
-  set("budget", counts.budgetCents > 0 ? formatBudgetEuros(counts.budgetCents) : "À compléter");
+  set("budget", counts.budgetCents > 0 ? formatBudgetEuros(counts.budgetCents) : null);
   set("planning", countPhrase(counts.tasks, "tâche", "tâches"));
   set("day", countPhrase(counts.steps, "étape", "étapes"));
-  set("music", countPhrase(counts.songs, "morceau", "morceaux") ?? "À compléter");
+  set("music", countPhrase(counts.songs, "morceau", "morceaux"));
   set("places", countPhrase(counts.places, "lieu", "lieux"));
   set("documents", countPhrase(counts.documents, "document", "documents"));
-  set("questions", countPhrase(counts.questions, "question", "questions") ?? "À compléter");
+  set("questions", countPhrase(counts.questions, "question", "questions"));
   set("shots", countPhrase(counts.shots, "prise", "prises"));
-  set("beauty", countPhrase(counts.beauty, "soin", "soins") ?? "À compléter");
+  set("beauty", countPhrase(counts.beauty, "soin", "soins"));
   set("messages", countPhrase(counts.unread, "non lu", "non lus"));
   set("vendors", countPhrase(counts.vendors, "prestataire", "prestataires"));
   return details;
+}
+
+/** Empty lists the viewer is expected to fill. Shown as a dot, never as a sentence. */
+export function homeAttention(counts: HomeCounts): HomeAppId[] {
+  const ids: HomeAppId[] = [];
+  if (counts.budgetCents <= 0) ids.push("budget");
+  if (counts.questions < 1) ids.push("questions");
+  if (counts.songs < 1) ids.push("music");
+  if (counts.beauty < 1) ids.push("beauty");
+  return ids;
 }
 
 function vendorOrder(category: VendorCategory | null): HomeAppId[] {
@@ -141,10 +158,10 @@ function vendorOrder(category: VendorCategory | null): HomeAppId[] {
   return unique(ids);
 }
 
-function pathFor(id: HomeAppId, role: "couple" | "vendor"): string {
+function pathFor(id: HomeAppId, _role: "couple" | "vendor"): string {
   switch (id) {
     case "guests":
-      return role === "couple" ? "/rsvp" : "/pratique";
+      return "/invites";
     case "seating":
       return "/tables";
     case "diets":
@@ -156,7 +173,7 @@ function pathFor(id: HomeAppId, role: "couple" | "vendor"): string {
     case "day":
       return "/jour";
     case "music":
-      return "/pratique#musique";
+      return "/musique";
     case "places":
       return "/carte";
     case "documents":
@@ -237,6 +254,8 @@ export function appSectionTitle(section: string): string | null {
     budget: "Budget",
     retroplanning: "Planning",
     pratique: "Pratique",
+    musique: "Musique",
+    invites: "Invités",
     carte: "Lieux",
     documents: "Documents",
     questions: "Questions",

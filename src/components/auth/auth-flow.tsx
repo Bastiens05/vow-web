@@ -228,7 +228,7 @@ export function AuthFlow({
                   intent: blankIntent({ role: "vendor", businessName, category, city }),
                 }).length > 0}
               >
-                {pending ? "Création…" : "Créer mon compte"}
+                {pending ? "Création…" : "Continuer"}
               </button>
             </form>
           ) : null}
@@ -306,7 +306,7 @@ export function AuthFlow({
                   }).length > 0
                 }
               >
-                {pending ? "Création…" : "Créer mon compte"}
+                {pending ? "Création…" : "Continuer"}
               </button>
               <p className="text-center text-sm text-muted">Vous avez déjà une invitation ? Ouvrez le lien reçu.</p>
             </form>
@@ -330,7 +330,7 @@ export function AuthFlow({
                 }).filter((item) => item !== "un e-mail valide")}
               />
               <button type="submit" className="auth-primary" disabled={pending || !isValidEmail(email) || password.length < 8}>
-                {pending ? "Création…" : "Créer mon compte"}
+                {pending ? "Création…" : "Continuer"}
               </button>
             </form>
           ) : null}

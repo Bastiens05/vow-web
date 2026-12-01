@@ -21,7 +21,7 @@ export function LoginForm({ nextPath, initialEmail = "" }: { nextPath: string; i
       <PasswordField label="Mot de passe" name="password" autoComplete="current-password" />
       {state.error ? <Alert>{state.error}</Alert> : null}
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Connexion…" : "Se connecter"}
+        {pending ? "Connexion…" : "Continuer"}
       </Button>
       <p className="text-center text-sm">
         <Link href="/mot-de-passe-oublie" className="text-accent">

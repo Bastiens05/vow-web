@@ -18,7 +18,7 @@ export function ThreadFrame({ children }: { children: ReactNode }) {
         node.style.right = "";
         return;
       }
-      const view = viewport ?? { height: window.innerHeight, offsetTop: 0 };
+      const view = viewport ?? { height: document.documentElement.clientHeight, offsetTop: 0 };
       const keyboard = Math.max(0, window.innerHeight - view.height - view.offsetTop);
       const tab = document.querySelector("[data-vow-tabbar]");
       const tabHeight = tab instanceof HTMLElement && keyboard < 8 ? tab.getBoundingClientRect().height : 0;
@@ -38,7 +38,7 @@ export function ThreadFrame({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={ref} data-vow-thread className="fixed z-30 flex min-h-0 flex-col bg-ivory md:static md:z-auto md:h-full">
+    <div ref={ref} data-vow-thread className="fixed z-30 flex h-dvh min-h-0 flex-col bg-ivory md:static md:z-auto md:h-full">
       {children}
     </div>
   );

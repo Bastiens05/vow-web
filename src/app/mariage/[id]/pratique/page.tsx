@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DayMap } from "@/components/wedding/day-map";
 import { GuidedSetup } from "@/components/wedding/guided-setup";
 import { MusicList } from "@/components/wedding/music-list";
 import { PracticalBoard } from "@/components/wedding/practical-board";
-import { PracticalJourney } from "@/components/wedding/practical-journey";
 import { ProfileSlice } from "@/components/wedding/profile-form";
-import { HashScroll } from "@/components/ui/hash-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { mapPlaces } from "@/lib/domain/map-places";
 import { factsFromJson, fieldsForTrade, filledRatio, visibleFacts } from "@/lib/domain/profile";
 import { isVendorCategory } from "@/lib/domain/categories";
 import { canSeeDiets, canSeeMusicPlaylist, canSeeSheet } from "@/lib/domain/trades";
@@ -58,40 +54,12 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
             </p>
             <GuidedSetup weddingId={id} practical={sheet.practical} venue={venue} />
           </Card>
-          <MusicList weddingId={id} songs={playlist.songs} canEdit pending={playlist.pending} notes={music?.notes ?? ""} />
         </div>
       );
     }
     return (
-      <div id="lieu" className="scroll-mt-32 pt-10">
-        <HashScroll />
-        <h1 className="max-w-3xl scroll-mt-32 text-balance break-words pt-1 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">Le mariage, une seule fois</h1>
-        <p className="mt-2 mb-6 text-sm text-muted">Quatre étapes. L&apos;adresse saisie ici est celle de la carte.</p>
-        <PracticalJourney
-          weddingId={id}
-          facts={{ ...facts, ceremony_address: facts.ceremony_address || sheet.practical?.ceremony_address || venue }}
-          phones={{ one: sheet.practical?.partner_one_phone ?? "", two: sheet.practical?.partner_two_phone ?? "" }}
-          notes={sheet.practical?.notes ?? ""}
-        />
-        <div className="my-8">
-          <DayMap
-            places={mapPlaces({
-              ceremony: facts.ceremony_address || sheet.practical?.ceremony_address || venue,
-              reception: facts.reception_address || "",
-              stops: [],
-            })}
-          />
-        </div>
-        <div className="mb-8 min-w-0">
-          <MusicList
-            weddingId={id}
-            songs={playlist.songs}
-            canEdit
-            pending={playlist.pending}
-            notes={music?.notes ?? ""}
-          />
-        </div>
-        <p className="mb-6 text-sm leading-6 text-muted">
+      <div className="grid min-w-0 gap-6">
+        <p className="text-sm leading-6 text-muted">
           Les régimes et les allergènes se renseignent à part. Le traiteur et le pâtissier les lisent, les autres métiers non.{" "}
           <Link href={`/mariage/${id}/regimes`} className="underline">
             Ouvrir les régimes

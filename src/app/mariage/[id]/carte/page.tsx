@@ -3,7 +3,9 @@ import { Card } from "@/components/ui/card";
 import { DayMap, type MapPlace } from "@/components/wedding/day-map";
 import { RemoveStopButton } from "@/components/wedding/remove-stop";
 import { StopForm } from "@/components/wedding/stop-form";
+import { PracticalJourney } from "@/components/wedding/practical-journey";
 import { WeddingPlaces } from "@/components/wedding/wedding-places";
+import { knownPlaces } from "@/lib/domain/known-places";
 import { factsFromJson } from "@/lib/domain/profile";
 import { mapPlaces, pratiquePlaceLabels } from "@/lib/domain/map-places";
 import { placeKindLabel } from "@/lib/domain/places";
@@ -20,7 +22,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const [{ data }, { data: rain }, { data: practical }, { data: slice }] = await Promise.all([
     supabase.from("wedding_stops").select("*").eq("wedding_id", id).order("sort_order").order("starts_at"),
     supabase.from("rain_plans").select("active").eq("wedding_id", id).maybeSingle(),
-    supabase.from("wedding_practical").select("ceremony_address, reception_address").eq("wedding_id", id).maybeSingle(),
+    supabase.from("wedding_practical").select("ceremony_address, reception_address, partner_one_phone, partner_two_phone, notes").eq("wedding_id", id).maybeSingle(),
     supabase.rpc("my_profile_slice", { p_wedding: id }),
   ]);
   const { data: rainStops } = rain?.active
@@ -43,8 +45,31 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   });
   const places = mergeStoredPlaces(stored.places, textPlaces);
   const hiddenKinds = pratiquePlaceLabels(ceremony, reception);
+  const known = knownPlaces({
+    venueName: space.wedding.venue_name,
+    venueCity: space.wedding.venue_city,
+    ceremony,
+    reception,
+    stops,
+    stored: stored.places,
+  });
+  const storedLabels = new Set(stored.places.map((place) => place.label.trim().toLowerCase()));
+  const extras = known.filter((label) => !storedLabels.has(label.toLowerCase()));
+  const couple = space.role === "couple" || space.actingAsCouple;
   return (
     <div className="grid gap-4">
+      {couple ? (
+        <Card>
+          <h2 className="font-serif text-3xl font-normal tracking-tight text-ink">Le lieu</h2>
+          <p className="mt-1 mb-6 text-sm text-muted">Quatre étapes. L&apos;adresse saisie ici est celle de la carte.</p>
+          <PracticalJourney
+            weddingId={id}
+            facts={{ ...facts, ceremony_address: facts.ceremony_address || ceremony }}
+            phones={{ one: practical?.partner_one_phone ?? "", two: practical?.partner_two_phone ?? "" }}
+            notes={practical?.notes ?? ""}
+          />
+        </Card>
+      ) : null}
       <Card>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
         <p className="mt-1 text-sm text-muted">
@@ -56,7 +81,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
           <DayMap places={places} />
         </div>
         <div className="mt-6">
-          <WeddingPlaces weddingId={id} places={stored.places} canEdit={space.role === "couple"} pending={stored.pending} />
+          <WeddingPlaces weddingId={id} places={stored.places} extras={extras} canEdit={couple} pending={stored.pending} />
         </div>
       </Card>
       {stops.map((stop) => {

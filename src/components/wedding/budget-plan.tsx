@@ -16,7 +16,8 @@ import {
 } from "@/lib/domain/budget-posts";
 import { formatLongDate } from "@/lib/domain/format";
 import { formatBudgetEuros } from "@/lib/domain/money";
-import { addBudgetDeposit, addBudgetPost, removeBudgetDeposit, removeBudgetPost, saveBudgetPost, setDepositPaid } from "@/server/actions/budget-posts";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { addBudgetDeposit, addBudgetPost, markPostPaid, removeBudgetDeposit, removeBudgetPost, restoreBudgetPost, saveBudgetPost } from "@/server/actions/budget-posts";
 
 export function BudgetPlanBoard({
   weddingId,
@@ -27,8 +28,10 @@ export function BudgetPlanBoard({
   posts: BudgetPostView[];
   suggestions: { category: string; label: string }[];
 }) {
+  const router = useRouter();
   const snapshot = budgetSnapshot(posts);
   const dues = openDues(posts);
+  const [undo, setUndo] = useState<BudgetPostView | null>(null);
   return (
     <div className="grid min-w-0 max-w-full gap-4">
       <section className="min-w-0 rounded-3xl border border-line bg-paper p-5" aria-labelledby="budget-progress">
@@ -82,12 +85,28 @@ export function BudgetPlanBoard({
       <ul className="grid min-w-0 gap-3">
         {posts.map((post) => (
           <li key={postKey(post)}>
-            <PostCard weddingId={weddingId} post={post} />
+            <PostCard weddingId={weddingId} post={post} onRemoved={setUndo} />
           </li>
         ))}
       </ul>
       {posts.length === 0 ? <p className="text-sm text-muted">Ajoutez un poste, ou invitez un prestataire pour le préremplir.</p> : null}
       <AddCustom weddingId={weddingId} />
+      {undo ? (
+        <div className="fixed inset-x-4 bottom-24 z-50 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-ivory md:bottom-8 md:left-auto md:right-8 md:w-96" role="status">
+          <p>Poste supprimé</p>
+          <button
+            type="button"
+            className="min-h-11"
+            onClick={() => {
+              const snapshot = undo;
+              setUndo(null);
+              void restoreBudgetPost(weddingId, snapshot).then(() => router.refresh());
+            }}
+          >
+            Annuler
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -111,7 +130,7 @@ function postKey(post: BudgetPostView) {
   ].join("|");
 }
 
-function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView }) {
+function PostCard({ weddingId, post, onRemoved }: { weddingId: string; post: BudgetPostView; onRemoved: (post: BudgetPostView) => void }) {
   const router = useRouter();
   const [label, setLabel] = useState(post.label);
   const [planned, setPlanned] = useState(String(post.plannedCents / 100));
@@ -131,9 +150,32 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
     if (!result.error) router.refresh();
   }
 
+  const settled = rest === 0 && (post.plannedCents > 0 || post.actualCents > 0 || paid > 0);
   return (
-    <article className="min-w-0 rounded-3xl border border-line bg-paper p-4 sm:p-5">
-      <div className="grid min-w-0 gap-3">
+    <SwipeRow
+      label={post.label}
+      paid={settled}
+      onPaid={() => {
+        void markPostPaid(weddingId, post.id, !settled).then((result) => {
+          setNote(result.error ?? "");
+          if (!result.error) router.refresh();
+        });
+      }}
+      onDelete={() => {
+        void removeBudgetPost(weddingId, post.id).then((result) => {
+          setNote(result.error ?? "");
+          if (!result.error) onRemoved(post);
+        });
+      }}
+    >
+      <p className="truncate text-sm font-medium">{post.label}</p>
+      <p className="truncate text-xs text-muted">
+        {formatBudgetEuros(commitmentCents(post))}
+        {settled ? " · payé" : paid > 0 ? ` · versé ${formatBudgetEuros(paid)}` : ""}
+      </p>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-xs text-muted">Modifier</summary>
+        <div className="mt-3 grid min-w-0 gap-3">
         <Field label="Poste">
           <TextInput
             value={label}
@@ -177,52 +219,25 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
                 {deposit.dueOn ? ` · échéance ${formatLongDate(deposit.dueOn)}` : ""}
                 {deposit.paidOn ? ` · versé le ${formatLongDate(deposit.paidOn)}` : " · à verser"}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="min-h-11 rounded-full border border-line px-3 text-sm"
-                  onClick={() =>
-                  void setDepositPaid(weddingId, deposit.id, !deposit.paidOn).then((result) => {
+              <button
+                type="button"
+                className="min-h-11 self-start text-xs text-muted"
+                onClick={() =>
+                  void removeBudgetDeposit(weddingId, deposit.id).then((result) => {
                     setNote(result.error ?? "");
                     if (!result.error) router.refresh();
                   })
                 }
-                >
-                  {deposit.paidOn ? "Marquer à verser" : "Marquer versé"}
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 rounded-full px-3 text-sm text-muted underline"
-                  onClick={() =>
-              void removeBudgetDeposit(weddingId, deposit.id).then((result) => {
-                setNote(result.error ?? "");
-                if (!result.error) router.refresh();
-              })
-            }
-                >
-                  Retirer
-                </button>
-              </div>
+              >
+                Retirer l&apos;acompte
+              </button>
             </li>
           ))}
         </ul>
         <DepositForm weddingId={weddingId} postId={post.id} label={post.label} />
-        <div>
-          <button
-            type="button"
-            className="min-h-11 text-sm text-muted underline"
-            onClick={() =>
-            void removeBudgetPost(weddingId, post.id).then((result) => {
-              setNote(result.error ?? "");
-              if (!result.error) router.refresh();
-            })
-          }
-          >
-            Retirer ce poste
-          </button>
         </div>
-      </div>
-    </article>
+      </details>
+    </SwipeRow>
   );
 }
 

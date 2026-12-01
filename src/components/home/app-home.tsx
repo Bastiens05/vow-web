@@ -35,6 +35,7 @@ import { MUSIC_MOMENTS, musicMomentLabel } from "@/lib/domain/music";
 import { PLACE_KINDS, placeKindLabel } from "@/lib/domain/places";
 import { messageFromError } from "@/lib/errors";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
+import { removeOwnedFile, uploadOwnedFile } from "@/lib/upload-owned";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
 import { toggleShot } from "@/server/actions/shots";
@@ -350,9 +351,10 @@ function AppTile({
             {app.badge > 9 ? "9+" : app.badge}
           </span>
         ) : null}
+        {app.attention ? <span className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-ink/50" aria-label="Action attendue" /> : null}
       </span>
       <span className="max-w-[6.5rem] text-center text-[15px] leading-5 text-ink">{app.label}</span>
-      <span className="max-w-[6.5rem] min-h-4 text-center text-[13px] leading-4 text-muted">{app.detail || "\u00a0"}</span>
+      {app.detail ? <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted">{app.detail}</span> : null}
     </Link>
     </div>
   );
@@ -817,9 +819,16 @@ function UploadForm({ weddingId }: { weddingId: string }) {
             return;
           }
           const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-          const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, { contentType: file.type, upsert: false });
-          if (uploaded.error) {
-            setNote(messageFromError(uploaded.error));
+          let alive = true;
+          const stop = () => {
+            alive = false;
+          };
+          window.addEventListener("pagehide", stop);
+          const uploaded = await uploadOwnedFile("wedding-documents", path, file, () => alive);
+          if (uploaded.error || !alive) {
+            window.removeEventListener("pagehide", stop);
+            if (uploaded.error) setNote(uploaded.error);
+            else await removeOwnedFile("wedding-documents", path);
             return;
           }
           const inserted = await supabase.from("documents").insert({
@@ -830,7 +839,13 @@ function UploadForm({ weddingId }: { weddingId: string }) {
             mime_type: file.type || "application/octet-stream",
             size_bytes: file.size,
           });
-          setNote(inserted.error ? messageFromError(inserted.error) : "Document déposé.");
+          window.removeEventListener("pagehide", stop);
+          if (inserted.error || !alive) {
+            await removeOwnedFile("wedding-documents", path);
+            setNote(inserted.error ? messageFromError(inserted.error) : "Dépôt interrompu.");
+            return;
+          }
+          setNote("Document déposé.");
         })();
       }}
     >

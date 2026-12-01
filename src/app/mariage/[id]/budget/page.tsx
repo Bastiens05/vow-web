@@ -125,10 +125,16 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       ) : (
         <BudgetPlanBoard weddingId={id} posts={plan.posts} suggestions={plan.suggestions} />
       )}
+      {rows.some((row) => !row.vendorUserId) ? (
+        <section className="grid min-w-0 gap-3">
+          <h2 className="text-lg font-semibold tracking-tight">Autres postes</h2>
+          <BudgetBoard weddingId={id} totalCents={0} rows={rows.filter((row) => !row.vendorUserId)} linesOnly />
+        </section>
+      ) : null}
       <section className="grid min-w-0 gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Factures des prestataires</h2>
         <p className="text-sm text-muted">Devis acceptés et factures. Toujours privé.</p>
-        <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={rows} />
+        <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={rows.filter((row) => row.vendorUserId)} />
       </section>
     </div>
   );

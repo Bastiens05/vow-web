@@ -65,13 +65,15 @@ export function PublicHeader() {
             <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
               Connexion
             </Link>
-            <Link
-              href="/inscription"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "bg-ink text-ivory"}`}
-            >
-              <span className="sm:hidden">Compte</span>
-              <span className="hidden sm:inline">Créer un compte</span>
-            </Link>
+            {path === "/inscription" ? null : (
+              <Link
+                href="/inscription"
+                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "bg-ink text-ivory"}`}
+              >
+                <span className="sm:hidden">Compte</span>
+                <span className="hidden sm:inline">Créer un compte</span>
+              </Link>
+            )}
           </>
         ) : null}
       </nav>

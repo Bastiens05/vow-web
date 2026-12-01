@@ -11,11 +11,13 @@ import { removeWeddingPlace, saveWeddingPlace, type WeddingPlace } from "@/serve
 export function WeddingPlaces({
   weddingId,
   places,
+  extras = [],
   canEdit,
   pending,
 }: {
   weddingId: string;
   places: WeddingPlace[];
+  extras?: string[];
   canEdit: boolean;
   pending: boolean;
 }) {
@@ -38,7 +40,7 @@ export function WeddingPlaces({
       {pending && canEdit ? (
         <p className="mt-3 text-sm text-muted">Les lieux seront enregistrés dès que la base aura été mise à jour. La recherche d&apos;adresse, elle, fonctionne.</p>
       ) : null}
-      {places.length === 0 ? <p className="mt-4 text-sm text-muted">Aucun lieu enregistré.</p> : null}
+      {places.length === 0 && extras.length === 0 ? <p className="mt-4 text-sm text-muted">Aucun lieu enregistré.</p> : null}
       <ul className="mt-4 grid min-w-0 gap-2">
         {places.map((place) => (
           <li key={place.id} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-3">
@@ -53,6 +55,11 @@ export function WeddingPlaces({
                 </Button>
               </form>
             ) : null}
+          </li>
+        ))}
+        {extras.map((label) => (
+          <li key={label} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-3">
+            <p className="break-words text-sm">{label}</p>
           </li>
         ))}
       </ul>

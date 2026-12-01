@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_TOUCHES, homeApps, homeDetails, nextHomeAction, nextMoment, weatherLine, type HomeCounts } from "./home-apps";
+import { ACTION_TOUCHES, homeApps, homeAttention, homeDetails, nextHomeAction, nextMoment, weatherLine, type HomeCounts } from "./home-apps";
 
 const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
 
@@ -34,6 +34,12 @@ describe("homeApps", () => {
   it("ouvre la musique au DJ et lui cache les prises et les régimes", () => {
     const labels = homeApps({ role: "vendor", category: "dj", weddingId }).map((app) => app.label);
     expect(labels[0]).toBe("Musique");
+    expect(homeApps({ role: "vendor", category: "dj", weddingId }).find((app) => app.id === "music")?.href).toBe(
+      `/mariage/${weddingId}/musique`,
+    );
+    expect(homeApps({ role: "couple", category: null, weddingId }).find((app) => app.id === "guests")?.href).toBe(
+      `/mariage/${weddingId}/invites`,
+    );
     expect(labels).not.toContain("Prises");
     expect(labels).not.toContain("Régimes");
     expect(labels).not.toContain("Tables");
@@ -149,8 +155,12 @@ describe("sous-titres des tuiles", () => {
     expect(details.day).toBe("5 étapes");
     expect(details.documents).toBe("1 document");
     expect(details.messages).toBe("2 non lus");
-    expect(details.budget).toBe("À compléter");
-    expect(details.questions).toBe("À compléter");
+    expect(details.budget).toBeUndefined();
+    expect(details.questions).toBeUndefined();
+    expect(details.music).toBeUndefined();
+    expect(details.beauty).toBeUndefined();
+    expect(homeAttention({ ...none, guests: 10 })).toEqual(["budget", "questions", "music", "beauty"]);
+    expect(homeAttention({ ...none, budgetCents: 1200, questions: 2, songs: 3, beauty: 1 })).toEqual([]);
     expect(details.planning).toBeUndefined();
     expect(details.places).toBeUndefined();
     expect(homeDetails({ ...none, guests: 1, unread: 1 })).toMatchObject({

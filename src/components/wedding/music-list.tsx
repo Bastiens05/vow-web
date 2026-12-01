@@ -14,6 +14,7 @@ export function MusicList({
   canMove = canEdit,
   pending,
   notes,
+  showHeading = true,
 }: {
   weddingId: string;
   songs: WeddingSong[];
@@ -21,6 +22,7 @@ export function MusicList({
   canMove?: boolean;
   pending: boolean;
   notes: string;
+  showHeading?: boolean;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -109,7 +111,7 @@ export function MusicList({
 
   return (
     <section className="min-w-0">
-      <h2 className="text-lg font-semibold tracking-tight">Musique</h2>
+      {showHeading ? <h2 className="text-lg font-semibold tracking-tight">Musique</h2> : null}
       <p className="mt-1 text-sm leading-6 text-muted">
         {canEdit
           ? "Choisissez les titres de l'entrée, de la cérémonie, de la première danse. Seul le DJ ou le musicien les voit."
