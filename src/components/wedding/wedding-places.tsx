@@ -69,7 +69,7 @@ export function WeddingPlaces({
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="latitude" value={point?.latitude ?? ""} />
           <input type="hidden" name="longitude" value={point?.longitude ?? ""} />
-          <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+          <div className="flex min-w-0 max-w-full flex-wrap gap-2 pb-1">
             {PLACE_KINDS.map((value) => (
               <button
                 key={value}

@@ -80,10 +80,9 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     let frame = 0;
     void import("maplibre-gl").then((maplibre) => {
       if (cancel || !node.current) return;
-      const parent = node.current.parentElement;
-      const height = parent?.getBoundingClientRect().height || node.current.clientHeight || 480;
-      node.current.style.height = `${height}px`;
+      node.current.style.position = "relative";
       node.current.style.width = "100%";
+      node.current.style.height = `${node.current.parentElement?.clientHeight || node.current.clientHeight || 420}px`;
       maplibre.setWorkerUrl(`${window.location.origin}/maplibre-gl-worker.mjs`);
       const created = new maplibre.Map({
         container: node.current,
@@ -194,9 +193,6 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
         for (const point of points) pinFor(point);
         const placePins = () => {
           if (cancel || !node.current) return;
-          const canvasContainer = created.getCanvasContainer();
-          canvasContainer.style.width = "100%";
-          canvasContainer.style.height = `${node.current.clientHeight}px`;
           created.resize();
           const height = node.current.clientHeight || 480;
           const padding = { top: 88, bottom: Math.round(height * 0.5), left: 36, right: 36 };
@@ -228,7 +224,7 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     return <p className="text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (fill) {
-    return <div ref={node} className="h-full w-full" />;
+    return <div ref={node} className="h-full w-full" data-places={places.length} />;
   }
   return (
     <div className="grid gap-3">
