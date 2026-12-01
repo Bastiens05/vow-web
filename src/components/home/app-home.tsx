@@ -351,7 +351,11 @@ function AppTile({
             {app.badge > 9 ? "9+" : app.badge}
           </span>
         ) : null}
-        {app.attention ? <span className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-ink/50" aria-label="Action attendue" /> : null}
+        {app.attention ? (
+          <span className="absolute -bottom-1 right-1 rounded-full bg-ink px-1.5 text-[10px] font-medium leading-4 text-ivory">
+            {app.attention}
+          </span>
+        ) : null}
       </span>
       <span className="max-w-[6.5rem] text-center text-[15px] leading-5 text-ink">{app.label}</span>
       {app.detail ? <span className="max-w-[6.5rem] text-center text-[13px] leading-4 text-muted">{app.detail}</span> : null}

@@ -26,7 +26,7 @@ export type HomeApp = {
   href: string;
   badge: number;
   detail: string | null;
-  attention: boolean;
+  attention: string | null;
 };
 
 export type HomeCounts = {
@@ -85,11 +85,10 @@ export function homeApps(input: {
   weddingId: string;
   badges?: Partial<Record<HomeAppId, number>>;
   details?: Partial<Record<HomeAppId, string | null>>;
-  attention?: readonly HomeAppId[];
+  attention?: Partial<Record<HomeAppId, string>>;
 }): HomeApp[] {
   const base = `/mariage/${input.weddingId}`;
   const order = input.role === "couple" ? COUPLE_ORDER : vendorOrder(input.category);
-  const attention = new Set(input.attention ?? []);
   return order.map((id) => {
     const detail = input.details?.[id] || null;
     return {
@@ -98,7 +97,7 @@ export function homeApps(input: {
       href: `${base}${pathFor(id, input.role)}`,
       badge: Math.max(0, input.badges?.[id] ?? 0),
       detail,
-      attention: !detail && attention.has(id),
+      attention: detail ? null : (input.attention?.[id] ?? null),
     };
   });
 }
@@ -131,14 +130,16 @@ export function homeDetails(counts: HomeCounts): Partial<Record<HomeAppId, strin
   return details;
 }
 
-/** Empty lists the viewer is expected to fill. Shown as a dot, never as a sentence. */
-export function homeAttention(counts: HomeCounts): HomeAppId[] {
-  const ids: HomeAppId[] = [];
-  if (counts.budgetCents <= 0) ids.push("budget");
-  if (counts.questions < 1) ids.push("questions");
-  if (counts.songs < 1) ids.push("music");
-  if (counts.beauty < 1) ids.push("beauty");
-  return ids;
+/** Short mark for an empty tile: a number, or the missing fact. */
+export function homeAttention(counts: HomeCounts): Partial<Record<HomeAppId, string>> {
+  const labels: Partial<Record<HomeAppId, string>> = {};
+  if (counts.budgetCents <= 0) labels.budget = "0";
+  if (counts.questions < 1) labels.questions = "0";
+  if (counts.songs < 1) labels.music = "0";
+  if (counts.beauty < 1) labels.beauty = "0";
+  if (counts.places < 1) labels.places = "Lieu";
+  if (counts.steps < 1) labels.day = "Date";
+  return labels;
 }
 
 function vendorOrder(category: VendorCategory | null): HomeAppId[] {

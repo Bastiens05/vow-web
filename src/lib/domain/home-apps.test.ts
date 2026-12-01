@@ -159,8 +159,8 @@ describe("sous-titres des tuiles", () => {
     expect(details.questions).toBeUndefined();
     expect(details.music).toBeUndefined();
     expect(details.beauty).toBeUndefined();
-    expect(homeAttention({ ...none, guests: 10 })).toEqual(["budget", "questions", "music", "beauty"]);
-    expect(homeAttention({ ...none, budgetCents: 1200, questions: 2, songs: 3, beauty: 1 })).toEqual([]);
+    expect(homeAttention({ ...none, guests: 10 })).toEqual({ budget: "0", questions: "0", music: "0", beauty: "0", places: "Lieu", day: "Date" });
+    expect(homeAttention({ ...none, budgetCents: 1200, questions: 2, songs: 3, beauty: 1, places: 2, steps: 5 })).toEqual({});
     expect(details.planning).toBeUndefined();
     expect(details.places).toBeUndefined();
     expect(homeDetails({ ...none, guests: 1, unread: 1 })).toMatchObject({
