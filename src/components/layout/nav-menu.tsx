@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import type { VendorCategory } from "@/lib/domain/categories";
@@ -145,19 +145,10 @@ function QuickReplySheet({
   onClose: () => void;
   onSend: (body: string) => void;
 }) {
-  const armed = useRef(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    const arm = () => {
-      armed.current = true;
-    };
-    window.addEventListener("pointerup", arm, { once: true });
-    window.addEventListener("pointercancel", arm, { once: true });
-    const timer = window.setTimeout(arm, 400);
-    return () => {
-      window.removeEventListener("pointerup", arm);
-      window.removeEventListener("pointercancel", arm);
-      window.clearTimeout(timer);
-    };
+    const timer = window.setTimeout(() => setReady(true), 500);
+    return () => window.clearTimeout(timer);
   }, []);
   return (
     <div className="fixed inset-0 z-[80]">
@@ -165,8 +156,9 @@ function QuickReplySheet({
         type="button"
         className="absolute inset-0 bg-black/40"
         aria-label="Fermer"
+        onPointerUp={(event) => event.preventDefault()}
         onClick={() => {
-          if (armed.current) onClose();
+          if (ready) onClose();
         }}
       />
       <div
