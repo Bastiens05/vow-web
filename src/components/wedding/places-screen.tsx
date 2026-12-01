@@ -72,7 +72,7 @@ export function PlacesScreen({
   }
 
   return (
-    <div ref={frame} className="relative -mx-4 -my-4 h-[calc(100dvh-3rem-var(--vow-tab-clearance))] overflow-hidden sm:-mx-6 sm:-my-8 lg:-my-10 md:h-[calc(100dvh-8rem)]">
+    <div ref={frame} className="relative -mx-4 -mb-4 -mt-4 h-[calc(100dvh-3.25rem-var(--vow-tab-clearance))] overflow-hidden sm:-mx-6 sm:-mb-8 sm:-mt-8 lg:-mb-10 lg:-mt-10 md:h-[calc(100dvh-8rem)]">
       <div className="absolute inset-0">
         <DayMap places={mapPlaces} fill />
         {canEdit ? (
