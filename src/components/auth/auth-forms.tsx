@@ -24,7 +24,7 @@ export function LoginForm({ nextPath, initialEmail = "" }: { nextPath: string; i
         {pending ? "Connexion…" : "Continuer"}
       </Button>
       <p className="text-center text-sm">
-        <Link href="/mot-de-passe-oublie" className="text-accent">
+        <Link href="/mot-de-passe-oublie" className="font-medium text-ink underline">
           Mot de passe oublié ?
         </Link>
       </p>

@@ -62,9 +62,11 @@ export function PublicHeader() {
         </Link>
         {accounts ? (
           <>
-            <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
-              Connexion
-            </Link>
+            {path === "/connexion" || path === "/inscription" ? null : (
+              <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
+                Connexion
+              </Link>
+            )}
             {path === "/inscription" || path === "/connexion" ? null : (
               <Link
                 href="/inscription"
