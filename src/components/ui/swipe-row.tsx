@@ -37,10 +37,15 @@ export function SwipeRow({
       {onPaid ? <div className="absolute inset-y-0 left-0 flex w-28 items-center bg-[#1f7a4d] pl-4 text-sm font-medium text-ivory">Payé</div> : null}
       <div className="absolute inset-y-0 right-0 flex w-28 items-center justify-end bg-[#9f3a32] pr-4 text-sm font-medium text-ivory">Supprimer</div>
       <div
-        className="relative bg-paper"
+        className="relative bg-paper touch-pan-y"
         style={{ transform: `translateX(${offset}px)` }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            /* the pointer can already be gone */
+          }
           start.current = { x: event.clientX, y: event.clientY };
           clearTimer();
           timer.current = window.setTimeout(() => {
@@ -56,6 +61,7 @@ export function SwipeRow({
             start.current = null;
             clearTimer();
             setOffset(0);
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             return;
           }
           if (Math.abs(dx) > 8) clearTimer();
