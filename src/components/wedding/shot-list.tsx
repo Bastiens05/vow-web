@@ -89,7 +89,7 @@ export function ShotList({ weddingId, shots, pending }: { weddingId: string; sho
               {shot.people ? <p className="break-words text-sm text-muted">{shot.people}</p> : null}
             </div>
             <button type="button" className="min-h-11 text-left text-sm text-muted underline" onClick={() => void run(removeShot(weddingId, shot.id))}>
-              Retirer
+              Supprimer
             </button>
           </li>
         ))}

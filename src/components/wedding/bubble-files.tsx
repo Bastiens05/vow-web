@@ -117,7 +117,7 @@ export function BubbleFiles({
                 className="min-h-12 text-left text-sm text-muted underline"
                 onClick={() => void removeBubbleDocument(weddingId, vendorUserId, item.id, item.storagePath).then(() => router.refresh())}
               >
-                Retirer
+                Supprimer
               </button>
             </div>
           </li>

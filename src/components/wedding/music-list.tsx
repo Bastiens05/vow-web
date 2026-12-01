@@ -201,7 +201,7 @@ export function MusicList({
                       ) : null}
                       {canEdit ? (
                         <Button type="button" variant="ghost" disabled={busy === song.id} onClick={() => void remove(song)}>
-                          Retirer
+                          Supprimer
                         </Button>
                       ) : null}
                     </div>

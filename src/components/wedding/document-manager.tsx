@@ -179,7 +179,7 @@ export function DocumentManager({
                       })();
                     }}
                   >
-                    Retirer
+                    Supprimer
                   </Button>
                 ) : null}
                 {canModerate && vendors.length > 0 ? (

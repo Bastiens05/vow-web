@@ -110,7 +110,7 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
                 >
                   <input type="hidden" name="id" value={file.id} />
                   <Button type="submit" variant="ghost">
-                    Retirer
+                    Supprimer
                   </Button>
                 </form>
               </div>

@@ -566,7 +566,7 @@ function StepEditor({
           Attribuer
         </Button>
         <Button type="submit" variant="ghost" formAction={deleteTimelineSlot}>
-          Retirer
+          Supprimer
         </Button>
       </div>
     </form>

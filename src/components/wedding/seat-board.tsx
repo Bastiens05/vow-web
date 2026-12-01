@@ -187,7 +187,7 @@ export function SeatBoard({
                   <input type="hidden" name="wedding_id" value={weddingId} />
                   <input type="hidden" name="id" value={table.id} />
                   <button type="submit" className="min-h-11 text-sm text-muted underline">
-                    Retirer la table
+                    Supprimer la table
                   </button>
                 </form>
               ) : null}

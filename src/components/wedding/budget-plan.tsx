@@ -226,7 +226,7 @@ function PostCard({ weddingId, post, onRemoved }: { weddingId: string; post: Bud
                   })
                 }
               >
-                Retirer l&apos;acompte
+                Supprimer l&apos;acompte
               </button>
             </li>
           ))}

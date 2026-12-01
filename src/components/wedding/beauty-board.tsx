@@ -109,7 +109,7 @@ export function BeautyBoard({
                     void run(removeBeautySlot(weddingId, slot.id));
                   }}
                 >
-                  Retirer
+                  Supprimer
                 </button>
               ) : null}
             </div>

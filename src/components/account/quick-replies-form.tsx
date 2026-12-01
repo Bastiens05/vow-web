@@ -30,7 +30,7 @@ export function QuickRepliesForm({ replies }: { replies: string[] }) {
                 className="inline-flex min-h-11 items-center px-2 text-sm text-muted underline"
                 onClick={() => setRows((current) => current.filter((_, item) => item !== index))}
               >
-                Retirer
+                Supprimer
               </button>
             ) : null}
           </li>

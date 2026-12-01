@@ -86,12 +86,12 @@ function OfferRow({ offer }: { offer: Tables<"vendor_offers"> }) {
               <input type="hidden" name="id" value={offer.id} />
               <input type="hidden" name="remove" value="on" />
               <input type="hidden" name="price_cents" value={offer.price_cents ?? ""} />
-              <Button type="submit" variant="ghost">Retirer la promo</Button>
+              <Button type="submit" variant="ghost">Supprimer la promo</Button>
             </form>
           ) : null}
           <form action={deleteOffer}>
             <input type="hidden" name="id" value={offer.id} />
-            <Button type="submit" variant="danger">Retirer</Button>
+            <Button type="submit" variant="danger">Supprimer</Button>
           </form>
         </div>
       </div>
