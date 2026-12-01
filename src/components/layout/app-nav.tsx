@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { headers } from "next/headers";
+import { AppBarLeading } from "@/components/layout/app-bar-leading";
 import { BackControl } from "@/components/layout/back-control";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
-import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
@@ -29,9 +29,9 @@ export async function DesktopNav() {
         <Logo />
       </Link>
       <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
-      {context.back ? (
+          {context.back ? (
         <div className="mt-6 px-3">
-          <BackControl fallback={context.back.href} label={context.back.label} />
+          <BackControl href={context.back.href} label={context.back.label} />
         </div>
       ) : null}
       <NavMenu
@@ -73,18 +73,12 @@ export async function MobileChrome() {
     <>
       <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-28 md:hidden">
         <div className="flex h-12 items-center gap-2">
-          {context.switcher ? (
-            <Link href="/espace" className="shrink-0" aria-label="VOW">
-              <LogoMark className="h-8 w-8" />
-            </Link>
-          ) : context.back ? (
-            <BackControl fallback={context.back.href} label={context.back.label} />
-          ) : (
-            <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
-              <Logo />
-            </Link>
-          )}
-          {context.switcher ? <WeddingSwitcher currentId={context.switcher.currentId} weddings={context.switcher.weddings} embedded /> : null}
+          <AppBarLeading
+            signedIn={Boolean(session)}
+            role={session?.profile.role ?? null}
+            actingAsCouple={context.actingAsCouple}
+            switcher={context.switcher}
+          />
           {trialDays !== null ? (
             <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-line bg-accent-soft px-2 py-1 text-[11px] leading-none text-ink no-underline">
               Essai · {trialDays} j

@@ -3,13 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-export function BackControl({ fallback, label }: { fallback: string; label: string }) {
+export function BackControl({ href, label }: { href: string; label: string }) {
   const router = useRouter();
   function goBack() {
-    const referrer = document.referrer;
-    const sameOrigin = referrer.startsWith(window.location.origin);
-    if (sameOrigin && window.history.length > 1) router.back();
-    else router.push(fallback);
+    router.push(href);
   }
   useEffect(() => {
     let startX = 0;
@@ -37,7 +34,7 @@ export function BackControl({ fallback, label }: { fallback: string; label: stri
       window.removeEventListener("touchstart", start);
       window.removeEventListener("touchend", end);
     };
-  }, [fallback, router]);
+  }, [href, router]);
   return (
     <button
       type="button"
