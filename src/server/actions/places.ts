@@ -59,7 +59,7 @@ async function coupleOnly(weddingId: string) {
   return space.role === "couple" ? space : null;
 }
 
-export async function saveWeddingPlace(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function saveWeddingPlace(_prev: ActionState, formData: FormData): Promise<ActionState & { placeId?: string }> {
   await requireSession();
   const weddingId = String(formData.get("wedding_id") ?? "");
   const kind = String(formData.get("kind") ?? "");
@@ -94,19 +94,24 @@ export async function saveWeddingPlace(_prev: ActionState, formData: FormData): 
       .eq("id", same.id)
       .eq("wedding_id", weddingId);
     if (error) return { error: missing(error) ? PENDING : "Les lieux sont indisponibles." };
-  } else {
-    const { error } = await supabase.from("wedding_places").insert({
+    revalidatePath(path(weddingId));
+    return { success: "Lieu enregistré.", placeId: same.id };
+  }
+  const { data, error } = await supabase
+    .from("wedding_places")
+    .insert({
       wedding_id: weddingId,
       kind,
       label,
       latitude,
       longitude,
       sort_order: rows.length,
-    });
-    if (error) return { error: missing(error) ? PENDING : "Les lieux sont indisponibles." };
-  }
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { error: error && missing(error) ? PENDING : "Les lieux sont indisponibles." };
   revalidatePath(path(weddingId));
-  return { success: "Lieu enregistré." };
+  return { success: "Lieu enregistré.", placeId: data.id };
 }
 
 export async function removeWeddingPlace(formData: FormData): Promise<void> {

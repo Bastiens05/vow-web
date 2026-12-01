@@ -93,6 +93,7 @@ export function AddressInput({
 
   function choose(item: AddressSuggestion) {
     picked.current = true;
+    request.current += 1;
     commit(mode === "city" ? item.city || item.label : item.label);
     setOpen(false);
     setItems([]);
