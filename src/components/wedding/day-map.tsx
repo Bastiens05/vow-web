@@ -80,6 +80,10 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     let frame = 0;
     void import("maplibre-gl").then((maplibre) => {
       if (cancel || !node.current) return;
+      const parent = node.current.parentElement;
+      const height = parent?.getBoundingClientRect().height || node.current.clientHeight || 480;
+      node.current.style.height = `${height}px`;
+      node.current.style.width = "100%";
       maplibre.setWorkerUrl(`${window.location.origin}/maplibre-gl-worker.mjs`);
       const created = new maplibre.Map({
         container: node.current,
@@ -169,9 +173,48 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(spread);
       };
-      if (points.length > 1) created.fitBounds(bounds, { padding: { top: 48, bottom: 72, left: 28, right: 28 }, maxZoom: 15 });
-      created.on("move", schedule);
-      created.once("idle", spread);
+      if (fill) {
+        const pinFor = (point: Point) => {
+          const pin = document.createElement("div");
+          pin.setAttribute("aria-label", point.label);
+          pin.title = point.label;
+          pin.style.width = "22px";
+          pin.style.height = "22px";
+          const shape = document.createElement("div");
+          shape.style.width = "22px";
+          shape.style.height = "22px";
+          shape.style.borderRadius = "50% 50% 50% 0";
+          shape.style.transform = "rotate(-45deg)";
+          shape.style.background = "#1c1b19";
+          shape.style.border = "2px solid #f7f3ec";
+          shape.style.boxShadow = "0 8px 16px rgba(28, 27, 25, 0.18)";
+          pin.appendChild(shape);
+          new maplibre.Marker({ element: pin, anchor: "center" }).setLngLat([point.longitude, point.latitude]).addTo(created);
+        };
+        for (const point of points) pinFor(point);
+        const placePins = () => {
+          if (cancel || !node.current) return;
+          const canvasContainer = created.getCanvasContainer();
+          canvasContainer.style.width = "100%";
+          canvasContainer.style.height = `${node.current.clientHeight}px`;
+          created.resize();
+          const height = node.current.clientHeight || 480;
+          const padding = { top: 88, bottom: Math.round(height * 0.5), left: 36, right: 36 };
+          if (points.length === 1 && points[0]) {
+            created.easeTo({ center: [points[0].longitude, points[0].latitude], zoom: 16, padding, duration: 0 });
+            return;
+          }
+          created.fitBounds(bounds, { padding, maxZoom: 15 });
+        };
+        if (node.current) node.current.dataset.pins = String(points.length);
+        created.once("load", placePins);
+      } else if (points.length > 1) {
+        created.fitBounds(bounds, { padding: { top: 48, bottom: 72, left: 28, right: 28 }, maxZoom: 15 });
+      }
+      if (!fill) {
+        created.on("move", schedule);
+        created.once("idle", spread);
+      }
       map = created;
     });
     return () => {
@@ -179,13 +222,13 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
       cancelAnimationFrame(frame);
       map?.remove();
     };
-  }, [points]);
+  }, [fill, points]);
 
   if (places.every((place) => place.address.trim().length < 3)) {
     return <p className="text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (fill) {
-    return <div ref={node} className="h-full min-h-[70dvh] w-full bg-mist" />;
+    return <div ref={node} className="h-full w-full" />;
   }
   return (
     <div className="grid gap-3">

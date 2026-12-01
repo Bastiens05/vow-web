@@ -35,17 +35,12 @@ export function BudgetPlanBoard({
   return (
     <div className="grid min-w-0 max-w-full gap-4">
       <section className="min-w-0 rounded-3xl border border-line bg-paper p-5" aria-labelledby="budget-progress">
-        <h2 id="budget-progress" className="text-lg font-semibold tracking-tight">
-          Ensemble
+        <h2 id="budget-progress" className="text-sm text-muted">
+          Reste à payer
         </h2>
-        <dl className="mt-4 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:grid-cols-4">
-          <Figure label="Prévu" cents={snapshot.plannedCents} />
-          <Figure label="Réel" cents={snapshot.actualCents} />
-          <Figure label="Acomptes versés" cents={snapshot.paidCents} />
-          <Figure label="Reste à payer" cents={snapshot.remainingCents} />
-        </dl>
+        <p className="mt-1 text-4xl font-semibold tracking-tight">{formatBudgetEuros(snapshot.remainingCents)}</p>
         <div
-          className="mt-5 h-2 overflow-hidden rounded-full bg-mist"
+          className="mt-3 h-2 overflow-hidden rounded-full bg-mist"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -54,9 +49,11 @@ export function BudgetPlanBoard({
         >
           <div className="h-full bg-ink" style={{ width: `${snapshot.percent}%` }} />
         </div>
-        <p className="mt-2 text-sm text-muted">
-          {snapshot.percent} % versés. Le réel remplace le prévu dès qu&apos;il est saisi.
-        </p>
+        <dl className="mt-3 grid grid-cols-3 gap-2">
+          <Figure label="Prévu" cents={snapshot.plannedCents} />
+          <Figure label="Réel" cents={snapshot.actualCents} />
+          <Figure label="Acomptes" cents={snapshot.paidCents} />
+        </dl>
         {dues.length > 0 ? (
           <div className="mt-4">
             <h3 className="text-sm font-medium">Échéances</h3>
@@ -115,7 +112,7 @@ function Figure({ label, cents }: { label: string; cents: number }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-lg font-semibold tracking-tight">{formatBudgetEuros(cents)}</dd>
+      <dd className="mt-0.5 break-words text-sm font-semibold tracking-tight">{formatBudgetEuros(cents)}</dd>
     </div>
   );
 }

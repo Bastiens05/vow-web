@@ -191,6 +191,11 @@ a {
   }
 }
 
+.maplibregl-canvas-container {
+  width: 100%;
+  height: 100%;
+}
+
 .auth-screen {
   background: var(--vow-bg);
   color: var(--vow-ink);
