@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
+import { SavedMark } from "@/components/ui/autosave";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { SwipeRow } from "@/components/ui/swipe-row";
@@ -191,7 +191,7 @@ function Groups({
                 <input type="hidden" name="id" value={group.id} />
                 <input type="hidden" name="wedding_id" value={weddingId} />
                 <Button type="submit" variant="ghost">
-                  Retirer
+                  Supprimer
                 </Button>
               </form>
             ) : null}
@@ -252,7 +252,6 @@ function Guests({
   const router = useRouter();
   const action = addGuest.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
-  const { form, schedule } = useDebouncedSubmit();
   return (
     <section id={id} className="scroll-mt-24">
       {showHeading ? (
@@ -321,13 +320,8 @@ function Guests({
       </div>
       {canEdit ? (
       <form
-        ref={form}
         action={formAction}
         className="mt-4 grid gap-3 sm:grid-cols-2"
-        onChange={(event) => {
-          const name = String(new FormData(event.currentTarget).get("full_name") ?? "").trim();
-          if (name.length >= 2) schedule();
-        }}
       >
         <Field label="Nom">
           <TextInput name="full_name" required />
@@ -347,7 +341,10 @@ function Guests({
           </div>
         ) : null}
         <div className="sm:col-span-2">
-          <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
+          <Button type="submit" disabled={pending}>
+            {pending ? "Ajout…" : "Ajouter"}
+          </Button>
+          <SavedMark text={pending ? "Ajout…" : state.success ? "Enregistré" : ""} />
         </div>
       </form>
       ) : null}
