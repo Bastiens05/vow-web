@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/card";
-import { DayMap, type MapPlace } from "@/components/wedding/day-map";
+import { type MapPlace } from "@/components/wedding/day-map";
 import { RemoveStopButton } from "@/components/wedding/remove-stop";
 import { StopForm } from "@/components/wedding/stop-form";
-import { PracticalJourney } from "@/components/wedding/practical-journey";
-import { WeddingPlaces } from "@/components/wedding/wedding-places";
+import { PlacesScreen } from "@/components/wedding/places-screen";
 import { knownPlaces } from "@/lib/domain/known-places";
 import { factsFromJson } from "@/lib/domain/profile";
 import { mapPlaces, pratiquePlaceLabels } from "@/lib/domain/map-places";
@@ -58,45 +56,35 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const couple = space.role === "couple" || space.actingAsCouple;
   return (
     <div className="grid gap-4">
-      {couple ? (
-        <Card>
-          <h2 className="font-serif text-3xl font-normal tracking-tight text-ink">Le lieu</h2>
-          <p className="mt-1 mb-6 text-sm text-muted">Quatre étapes. L&apos;adresse saisie ici est celle de la carte.</p>
-          <PracticalJourney
-            weddingId={id}
-            facts={{ ...facts, ceremony_address: facts.ceremony_address || ceremony }}
-            phones={{ one: practical?.partner_one_phone ?? "", two: practical?.partner_two_phone ?? "" }}
-            notes={practical?.notes ?? ""}
-          />
-        </Card>
-      ) : null}
-      <Card>
-        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {rain?.active
-            ? "Le plan pluie remplace les lieux prévus. On peut le retirer."
-            : "Les adresses saisies, le fond IGN et le temps de trajet entre chaque lieu."}
-        </p>
-        <div className="mt-4">
-          <DayMap places={places} />
-        </div>
-        <div className="mt-6">
-          <WeddingPlaces weddingId={id} places={stored.places} extras={extras} canEdit={couple} pending={stored.pending} />
-        </div>
-      </Card>
-      {stops.map((stop) => {
-        const time = stop.starts_at ? stop.starts_at.slice(0, 5) : "";
-        const duplicate = hiddenKinds.has(stop.label.trim().toLowerCase());
-        return (
-          <Card key={stop.id} className={duplicate ? "space-y-3 opacity-60" : "space-y-3"}>
-            <p className="text-xs text-muted">{time || "Heure à confirmer"}{duplicate ? " · déjà dans Pratique" : ""}</p>
-            <p className="text-lg font-medium">{stop.label}</p>
-            <p className="text-sm">{stop.address}</p>
-            {duplicate && space.actingAsCouple && !rainy ? <RemoveStopButton weddingId={id} stopId={stop.id} /> : null}
-          </Card>
-        );
-      })}
-      {space.actingAsCouple ? <StopForm weddingId={id} /> : null}
+      <h1 className="sr-only">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
+      <PlacesScreen
+        mapPlaces={places}
+        weddingId={id}
+        stored={stored.places}
+        extras={extras}
+        canEdit={couple}
+        pending={stored.pending}
+        facts={{ ...facts, ceremony_address: facts.ceremony_address || ceremony }}
+        phones={{ one: practical?.partner_one_phone ?? "", two: practical?.partner_two_phone ?? "" }}
+        notes={practical?.notes ?? ""}
+        extra={
+          <div className="mt-4 grid gap-3">
+            {stops.map((stop) => {
+              const time = stop.starts_at ? stop.starts_at.slice(0, 5) : "";
+              const duplicate = hiddenKinds.has(stop.label.trim().toLowerCase());
+              return (
+                <div key={stop.id} className={duplicate ? "opacity-60" : undefined}>
+                  <p className="text-xs text-muted">{time || "Heure à confirmer"}{duplicate ? " · déjà sur la carte" : ""}</p>
+                  <p className="text-sm font-medium">{stop.label}</p>
+                  <p className="text-sm text-muted">{stop.address}</p>
+                  {duplicate && space.actingAsCouple && !rainy ? <RemoveStopButton weddingId={id} stopId={stop.id} /> : null}
+                </div>
+              );
+            })}
+            {space.actingAsCouple ? <StopForm weddingId={id} /> : null}
+          </div>
+        }
+      />
     </div>
   );
 }

@@ -19,7 +19,7 @@ type Leg = { from: string; to: string; minutes: number };
 const TILES =
   "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
 
-export function DayMap({ places }: { places: MapPlace[] }) {
+export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: boolean }) {
   const node = useRef<HTMLDivElement>(null);
   const [points, setPoints] = useState<Point[]>([]);
   const [legs, setLegs] = useState<Leg[]>([]);
@@ -183,6 +183,9 @@ export function DayMap({ places }: { places: MapPlace[] }) {
 
   if (places.every((place) => place.address.trim().length < 3)) {
     return <p className="text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
+  }
+  if (fill) {
+    return <div ref={node} className="h-full min-h-[70dvh] w-full bg-mist" />;
   }
   return (
     <div className="grid gap-3">

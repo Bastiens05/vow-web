@@ -10,7 +10,7 @@ import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
-import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
+import { coupleHeroTitle, todayIso, weddingTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
 import { loadQuickReplies } from "@/server/actions/quick-replies";
 import { isVendorCategory } from "@/lib/domain/categories";
@@ -71,7 +71,7 @@ export async function MobileChrome() {
       : [];
   return (
     <>
-      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-36 md:hidden">
+      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-28 md:hidden">
         <div className="flex h-12 items-center gap-2">
           {context.switcher ? (
             <Link href="/espace" className="shrink-0" aria-label="VOW">
@@ -160,7 +160,7 @@ async function navContext(session: SessionProfile | null) {
           currentId: match[1],
           weddings: weddings.map((wedding) => ({
             id: wedding.id,
-            title: coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name),
+            title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
             date: wedding.wedding_date,
             isDemo: wedding.is_demo,
           })),

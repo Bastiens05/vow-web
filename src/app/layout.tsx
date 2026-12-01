@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { Suspense } from "react";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { vendorAccess } from "@/lib/domain/billing";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
-import { coupleHeroTitle } from "@/lib/domain/format";
+import { weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
@@ -99,12 +101,23 @@ async function AlertSlot() {
         currentId={opened}
         weddings={vendorWeddings.map((wedding) => ({
           id: wedding.id,
-          title: coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name),
+          title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
           date: wedding.wedding_date,
           isDemo: wedding.is_demo,
         }))}
       />
     ) : null;
+  const access =
+    session.profile.role === "vendor"
+      ? vendorAccess({
+          role: "vendor",
+          isAdmin: session.isAdmin,
+          status: session.billing?.status ?? null,
+          trialEndsAt: session.billing?.trial_ends_at ?? null,
+          testerUntil: session.billing?.tester_until ?? null,
+        })
+      : null;
+  const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
     <AlertDock
       leading={leading}
@@ -117,6 +130,14 @@ async function AlertSlot() {
       initialUnread={latest ? 1 : 0}
       viewerRole={session.profile.role}
     >
+      {trialDays !== null ? (
+        <p className="mr-1 hidden items-center text-[13px] leading-none text-muted md:inline-flex">
+          Essai · {trialDays} j
+          <Link href="/abonnement" className="ml-2 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] leading-4 text-ivory no-underline">
+            Offre
+          </Link>
+        </p>
+      ) : null}
       {showCoupleVault && vault ? (
         <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
           <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />

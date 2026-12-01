@@ -198,7 +198,10 @@ a {
 
 @media (max-width: 1023px) {
   .auth-screen {
-    padding-top: calc(4rem + env(safe-area-inset-top, 0px) + 1.5rem);
+    min-height: 100dvh;
+    justify-content: center;
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 2rem;
   }
 }
 

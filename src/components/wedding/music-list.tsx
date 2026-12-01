@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,14 +34,6 @@ export function MusicList({
   const [busy, setBusy] = useState("");
   const request = useRef(0);
   const timer = useRef<number | null>(null);
-  const activeChip = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    const chip = activeChip.current;
-    if (!chip) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    chip.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" });
-  }, [moment]);
 
   function look(next: string) {
     setAsked(next.trim().length >= 2);
@@ -107,7 +99,7 @@ export function MusicList({
   const groups = MUSIC_MOMENTS.map((value) => ({
     moment: value,
     songs: songs.filter((song) => song.moment === value),
-  })).filter((group) => group.songs.length > 0);
+  }));
 
   return (
     <section className="min-w-0">
@@ -134,12 +126,11 @@ export function MusicList({
             aria-label="Rechercher un titre"
             className="mt-4 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 py-3 text-base outline-none"
           />
-          <div className="mt-3 flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+          <div className="mt-3 flex min-w-0 max-w-full gap-2 overflow-x-auto scroll-ps-0 pb-1 [scroll-padding-inline:0px]">
             {MUSIC_MOMENTS.map((value) => (
               <button
                 key={value}
                 type="button"
-                ref={value === moment ? activeChip : undefined}
                 className={value === moment ? "auth-chip auth-chip-on shrink-0" : "auth-chip shrink-0"}
                 onClick={() => setMoment(value)}
               >
@@ -174,11 +165,11 @@ export function MusicList({
           ))}
         </ul>
       ) : null}
-      {groups.length === 0 ? <p className="mt-4 text-sm text-muted">Aucun titre pour l&apos;instant.</p> : null}
       <div className="mt-6 grid min-w-0 gap-6">
         {groups.map((group) => (
           <div key={group.moment} className="min-w-0">
             <h3 className="text-base font-semibold">{musicMomentLabel(group.moment)}</h3>
+            {group.songs.length === 0 ? <p className="mt-2 text-sm text-muted">Aucun titre.</p> : null}
             <ul className="mt-2 grid min-w-0 gap-2">
               {group.songs.map((song) => (
                 <li key={song.id} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-3">

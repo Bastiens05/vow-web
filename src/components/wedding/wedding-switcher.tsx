@@ -23,7 +23,7 @@ export function WeddingSwitcher({
       <summary
         className={
           embedded
-            ? "flex h-8 max-w-[9rem] cursor-pointer list-none items-center gap-1 rounded-full px-2 text-[11px] font-medium leading-none text-ink"
+            ? "flex h-8 min-w-0 max-w-[14rem] cursor-pointer list-none items-center gap-1 rounded-full px-1 text-sm font-medium leading-none text-ink"
             : "flex h-9 max-w-[16rem] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f7f3ec] px-3 text-sm font-medium text-ink"
         }
       >

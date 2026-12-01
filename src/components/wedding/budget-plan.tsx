@@ -315,7 +315,7 @@ function AddCustom({ weddingId }: { weddingId: string }) {
     return result;
   }, {});
   return (
-    <form action={formAction} className="grid min-w-0 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+    <form action={formAction} className="grid min-w-0 scroll-mb-28 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
       <Field label="Autre poste">
         <TextInput name="label" placeholder="Alliances" maxLength={80} required />
       </Field>

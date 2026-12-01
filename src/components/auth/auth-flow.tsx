@@ -97,8 +97,8 @@ export function AuthFlow({
 
   return (
     <AuthDesktopFrame>
-      <div className="auth-screen auth-step flex min-h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-10 md:min-h-dvh md:justify-center lg:min-h-dvh lg:justify-start lg:px-16 lg:py-12">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:flex-none">
+      <div className="auth-screen auth-step flex min-h-dvh w-full flex-col justify-center px-5 py-8 md:min-h-dvh lg:justify-start lg:px-16 lg:py-12">
+        <div className="mx-auto my-auto flex w-full max-w-md flex-col">
           {notice ? <div className="mb-6">{notice}</div> : null}
           <p className="sr-only">VOW</p>
           <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>

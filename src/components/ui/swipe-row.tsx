@@ -4,14 +4,14 @@ import { useRef, useState, type ReactNode } from "react";
 
 export function SwipeRow({
   label,
-  paid,
+  paid = false,
   onPaid,
   onDelete,
   children,
 }: {
   label: string;
-  paid: boolean;
-  onPaid: () => void;
+  paid?: boolean;
+  onPaid?: () => void;
   onDelete: () => void;
   children: ReactNode;
 }) {
@@ -28,13 +28,13 @@ export function SwipeRow({
   function act(kind: "paid" | "delete") {
     setMenu(false);
     setOffset(0);
-    if (kind === "paid") onPaid();
+    if (kind === "paid") onPaid?.();
     else onDelete();
   }
 
   return (
     <div className="relative overflow-hidden rounded-2xl">
-      <div className="absolute inset-y-0 left-0 flex w-28 items-center bg-[#1f7a4d] pl-4 text-sm font-medium text-ivory">Payé</div>
+      {onPaid ? <div className="absolute inset-y-0 left-0 flex w-28 items-center bg-[#1f7a4d] pl-4 text-sm font-medium text-ivory">Payé</div> : null}
       <div className="absolute inset-y-0 right-0 flex w-28 items-center justify-end bg-[#9f3a32] pr-4 text-sm font-medium text-ivory">Supprimer</div>
       <div
         className="relative bg-paper"
@@ -64,7 +64,7 @@ export function SwipeRow({
         onPointerUp={() => {
           clearTimer();
           start.current = null;
-          if (offset > 72) act("paid");
+          if (onPaid && offset > 72) act("paid");
           else if (offset < -72) act("delete");
           else setOffset(0);
         }}
@@ -93,9 +93,11 @@ export function SwipeRow({
         </div>
         {menu ? (
           <div role="menu" className="grid gap-1 border-t border-line px-2 py-2">
-            <button type="button" role="menuitem" className="min-h-11 rounded-xl px-3 text-left text-sm" onClick={() => act("paid")}>
-              {paid ? "Marquer à payer" : "Payé"}
-            </button>
+            {onPaid ? (
+              <button type="button" role="menuitem" className="min-h-11 rounded-xl px-3 text-left text-sm" onClick={() => act("paid")}>
+                {paid ? "Marquer à payer" : "Payé"}
+              </button>
+            ) : null}
             <button type="button" role="menuitem" className="min-h-11 rounded-xl px-3 text-left text-sm text-[#9f3a32]" onClick={() => act("delete")}>
               Supprimer
             </button>
