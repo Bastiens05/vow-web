@@ -1,99 +1,37 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { headers } from "next/headers";
+import { AppBarLeading } from "@/components/layout/app-bar-leading";
 import { BackControl } from "@/components/layout/back-control";
-import { CoupleSidebar } from "@/components/layout/couple-sidebar";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
-import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
+import { preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
-import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
+import { coupleHeroTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
+import { loadQuickReplies } from "@/server/actions/quick-replies";
+import { isVendorCategory } from "@/lib/domain/categories";
 import { getSession, type SessionProfile } from "@/server/session";
-import { publicObjectUrl } from "@/lib/storage";
-
 export async function DesktopNav() {
   const session = await getSession();
   const context = await navContext(session);
-  const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   const couple = session?.profile.role === "couple" || context.actingAsCouple;
   if (session && (couple || session.profile.role === "vendor")) {
-    const countdown = context.weddingDate ? heroCountdown(daysUntil(context.weddingDate, todayIso())) : null;
-    const figure = countdown && countdown.figure !== "—" ? countdown.figure : null;
-    const inWedding = context.vendorInWedding && !couple;
-    const studio = session.vendor?.business_name?.trim() || "";
-    const logo = session.vendor?.logo_path ? publicObjectUrl("vendor-media", session.vendor.logo_path) : null;
-    return (
-      <CoupleSidebar
-        items={couple ? context.coupleItems : context.sideItems}
-        weddingName={couple ? context.weddingName : "Votre espace"}
-        countdown={couple ? figure : null}
-        userName={studio || session.profile.full_name || "Vous"}
-        navLabel={couple ? "Espace mariés" : "Espace prestataire"}
-        identityHref={couple ? undefined : "/espace"}
-        identityLogo={couple ? null : logo}
-        identityMark={couple ? undefined : studio || "Votre espace"}
-        unread={unread}
-        live={
-          !couple && session.profile.role === "vendor"
-            ? {
-                role: "vendor",
-                category: session.vendor?.category ?? null,
-                primaryWeddingId: null,
-                actingAsCouple: context.actingAsCouple,
-                isAdmin: Boolean(session.isAdmin),
-                weddingNames: context.weddingNames,
-              }
-            : null
-        }
-        section={
-          inWedding
-            ? {
-                title: context.openedWeddingName || "Ce mariage",
-                backHref: "/mariages",
-                backLabel: "Retour à tous les mariages",
-              }
-            : null
-        }
-        groups={
-          couple
-            ? undefined
-            : [
-                {
-                  caption: inWedding ? "" : "Espace",
-                  labels: context.sideItems
-                    .map((item) => item.label)
-                    .filter((label) => !["Accueil", "Réglages", "Admin", "Aperçu"].includes(label)),
-                },
-              ]
-        }
-        extra={
-          <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
-        }
-        account={
-          couple
-            ? undefined
-            : [
-                { href: "/reglages", label: "Réglages", icon: "gear" },
-                ...(session.isAdmin ? [{ href: "/admin", label: "Admin", icon: "gear" as const }] : []),
-              ]
-        }
-      />
-    );
+    return null;
   }
+  const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[232px] flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
+    <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
       <Link href={session ? "/espace" : "/"} className="px-3" aria-label="VOW">
         <Logo />
       </Link>
       <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
-      {context.back ? (
+          {context.back ? (
         <div className="mt-6 px-3">
-          <BackControl fallback={context.back.href} label={context.back.label} />
+          <BackControl href={context.back.href} label={context.back.label} />
         </div>
       ) : null}
       <NavMenu
@@ -127,25 +65,27 @@ export async function MobileChrome() {
       })
     : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
+  const quickReplies =
+    session?.profile.role === "vendor" && session.vendor
+      ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? session.vendor.category : null)
+      : [];
   return (
     <>
-      <header className={`sticky top-0 z-30 border-b border-line px-4 pr-36 md:hidden ${context.back ? "bg-paper" : "bg-[var(--vow-glass)] backdrop-blur-md"}`}>
-        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-          {context.back ? (
-            <BackControl fallback={context.back.href} label={context.back.label} />
-          ) : (
-            <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
-              <Logo />
+      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-28 md:hidden">
+        <div className="flex h-12 items-center gap-2">
+          <AppBarLeading
+            signedIn={Boolean(session)}
+            role={session?.profile.role ?? null}
+            actingAsCouple={context.actingAsCouple}
+          />
+          {trialDays !== null ? (
+            <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-line bg-accent-soft px-2 py-1 text-[11px] leading-none text-ink no-underline">
+              Essai · {trialDays} j
             </Link>
+          ) : (
+            <p className="ml-auto min-w-0 truncate text-right text-[11px] leading-none text-muted">{context.back || context.quiet ? "" : name}</p>
           )}
-          <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
         </div>
-        {trialDays !== null ? (
-          <p className="truncate pb-2 text-left text-xs text-muted">
-            Essai · {trialDays} jour{trialDays > 1 ? "s" : ""} ·{" "}
-            <Link href="/abonnement" className="text-ink underline">Voir l&apos;offre</Link>
-          </p>
-        ) : null}
       </header>
       {context.quiet ? null : (
       <NavMenu
@@ -157,6 +97,7 @@ export async function MobileChrome() {
         actingAsCouple={context.actingAsCouple}
         isAdmin={Boolean(session?.isAdmin)}
         messageUnread={unread}
+        quickReplies={quickReplies}
       />
       )}
     </>
@@ -185,14 +126,7 @@ async function navContext(session: SessionProfile | null) {
   }
   const match = /^\/mariage\/([^/]+)/.exec(path);
   const weddings = await listMyWeddings(session.userId);
-  const dated = weddings.map((wedding) => ({
-    ...wedding,
-    weddingDate: wedding.wedding_date,
-    isDemo: wedding.is_demo,
-  }));
-  const { upcoming, past } = partitionWeddings(dated, todayIso());
-  const primary = upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null;
-  const coupleWedding = preferredCoupleWedding(dated, session.userId);
+  const coupleWedding = preferredCoupleWedding(weddings, session.userId);
   let actingAsCouple = false;
   if (match) {
     const space = await getWeddingSpace(match[1]);
@@ -201,9 +135,8 @@ async function navContext(session: SessionProfile | null) {
   const coupleId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : actingAsCouple && match ? match[1] : null;
   const opened = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
   const inWedding = Boolean(match) && session.profile.role === "vendor" && !actingAsCouple;
-  const named = coupleWedding ?? opened;
-    const focus = session.profile.role === "vendor" ? (primary ?? named) : named;
-  const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : (primary?.id ?? null);
+  const focus = coupleWedding ?? opened;
+  const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : null;
   return {
     primaryWeddingId,
     actingAsCouple,

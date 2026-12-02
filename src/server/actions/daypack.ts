@@ -67,6 +67,12 @@ export async function saveAnswers(weddingId: string, questionnaireId: string, _p
   const supabase = await createClient();
   const { data: items, error: readError } = await supabase.from("questionnaire_items").select("id").eq("questionnaire_id", questionnaireId);
   if (readError) return { error: messageFromError(readError) };
+  if (send) {
+    const missing = (items ?? []).filter((item) => String(formData.get(item.id) ?? "").trim().length === 0);
+    if ((items ?? []).length === 0 || missing.length > 0) {
+      return { error: "Répondez à chaque question avant d'envoyer." };
+    }
+  }
   for (const item of items ?? []) {
     const body = String(formData.get(item.id) ?? "").trim().slice(0, 2000);
     const draft = await supabase.from("questionnaire_drafts").upsert({ item_id: item.id, wedding_id: weddingId, body });

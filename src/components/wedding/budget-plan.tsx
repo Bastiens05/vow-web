@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { Field, TextInput, fieldClass } from "@/components/ui/field";
 import {
   budgetSnapshot,
@@ -15,7 +16,9 @@ import {
 } from "@/lib/domain/budget-posts";
 import { formatLongDate } from "@/lib/domain/format";
 import { formatBudgetEuros } from "@/lib/domain/money";
-import { addBudgetDeposit, addBudgetPost, removeBudgetDeposit, removeBudgetPost, saveBudgetPost, setDepositPaid } from "@/server/actions/budget-posts";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
+import { addBudgetDeposit, addBudgetPost, markPostPaid, removeBudgetDeposit, removeBudgetPost, saveBudgetPost } from "@/server/actions/budget-posts";
 
 export function BudgetPlanBoard({
   weddingId,
@@ -26,22 +29,24 @@ export function BudgetPlanBoard({
   posts: BudgetPostView[];
   suggestions: { category: string; label: string }[];
 }) {
+  const router = useRouter();
   const snapshot = budgetSnapshot(posts);
   const dues = openDues(posts);
+  const removed = useUndoable<BudgetPostView>((post) => {
+    void removeBudgetPost(weddingId, post.id).then((result) => {
+      if (!result.error) router.refresh();
+    });
+  });
+  const visible = posts.filter((post) => post.id !== removed.item?.id);
   return (
     <div className="grid min-w-0 max-w-full gap-4">
       <section className="min-w-0 rounded-3xl border border-line bg-paper p-5" aria-labelledby="budget-progress">
-        <h2 id="budget-progress" className="text-lg font-semibold tracking-tight">
-          Ensemble
+        <h2 id="budget-progress" className="text-sm text-muted">
+          Reste à payer
         </h2>
-        <dl className="mt-4 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:grid-cols-4">
-          <Figure label="Prévu" cents={snapshot.plannedCents} />
-          <Figure label="Réel" cents={snapshot.actualCents} />
-          <Figure label="Acomptes versés" cents={snapshot.paidCents} />
-          <Figure label="Reste à payer" cents={snapshot.remainingCents} />
-        </dl>
+        <p className="mt-1 text-4xl font-semibold tracking-tight">{formatBudgetEuros(snapshot.remainingCents)}</p>
         <div
-          className="mt-5 h-2 overflow-hidden rounded-full bg-mist"
+          className="mt-3 h-2 overflow-hidden rounded-full bg-mist"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -50,9 +55,11 @@ export function BudgetPlanBoard({
         >
           <div className="h-full bg-ink" style={{ width: `${snapshot.percent}%` }} />
         </div>
-        <p className="mt-2 text-sm text-muted">
-          {snapshot.percent} % versés. Le réel remplace le prévu dès qu&apos;il est saisi.
-        </p>
+        <dl className="mt-3 grid grid-cols-3 gap-2">
+          <Figure label="Prévu" cents={snapshot.plannedCents} />
+          <Figure label="Réel" cents={snapshot.actualCents} />
+          <Figure label="Acomptes" cents={snapshot.paidCents} />
+        </dl>
         {dues.length > 0 ? (
           <div className="mt-4">
             <h3 className="text-sm font-medium">Échéances</h3>
@@ -79,14 +86,15 @@ export function BudgetPlanBoard({
         </div>
       ) : null}
       <ul className="grid min-w-0 gap-3">
-        {posts.map((post) => (
+        {visible.map((post) => (
           <li key={postKey(post)}>
-            <PostCard weddingId={weddingId} post={post} />
+            <PostCard weddingId={weddingId} post={post} onRemoved={(item) => removed.arm(item)} />
           </li>
         ))}
       </ul>
-      {posts.length === 0 ? <p className="text-sm text-muted">Ajoutez un poste, ou invitez un prestataire pour le préremplir.</p> : null}
+      {visible.length === 0 ? <p className="text-sm text-muted">Ajoutez un poste, ou invitez un prestataire pour le préremplir.</p> : null}
       <AddCustom weddingId={weddingId} />
+      {removed.item ? <UndoToast message="Poste supprimé" onUndo={removed.cancel} /> : null}
     </div>
   );
 }
@@ -95,7 +103,7 @@ function Figure({ label, cents }: { label: string; cents: number }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-lg font-semibold tracking-tight">{formatBudgetEuros(cents)}</dd>
+      <dd className="mt-0.5 break-words text-sm font-semibold tracking-tight">{formatBudgetEuros(cents)}</dd>
     </div>
   );
 }
@@ -110,7 +118,7 @@ function postKey(post: BudgetPostView) {
   ].join("|");
 }
 
-function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView }) {
+function PostCard({ weddingId, post, onRemoved }: { weddingId: string; post: BudgetPostView; onRemoved: (post: BudgetPostView) => void }) {
   const router = useRouter();
   const [label, setLabel] = useState(post.label);
   const [planned, setPlanned] = useState(String(post.plannedCents / 100));
@@ -126,13 +134,37 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
       plannedEuros: next.planned,
       actualEuros: next.actual,
     });
-    setNote(result.error ?? "");
+    setNote(result.error ?? "Enregistré");
     if (!result.error) router.refresh();
   }
 
+  const settled = rest === 0 && (post.plannedCents > 0 || post.actualCents > 0 || paid > 0);
+  const paidUndo = useUndoable<{ paid: boolean }>((action) => {
+    void markPostPaid(weddingId, post.id, action.paid).then((result) => {
+      setNote(result.error ?? "");
+      if (!result.error) router.refresh();
+    });
+  });
+  const viewSettled = paidUndo.item ? paidUndo.item.paid : settled;
   return (
-    <article className="min-w-0 rounded-3xl border border-line bg-paper p-4 sm:p-5">
-      <div className="grid min-w-0 gap-3">
+    <>
+    <SwipeRow
+      label={post.label}
+      paid={viewSettled}
+      onPaid={() => paidUndo.arm({ paid: !viewSettled })}
+      onDelete={() => {
+        paidUndo.cancel();
+        onRemoved(post);
+      }}
+    >
+      <p className="truncate text-sm font-medium">{post.label}</p>
+      <p className="truncate text-xs text-muted">
+        {formatBudgetEuros(commitmentCents(post))}
+        {viewSettled ? " · payé" : paid > 0 ? ` · versé ${formatBudgetEuros(paid)}` : ""}
+      </p>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-xs text-muted">Modifier</summary>
+        <div className="mt-3 grid min-w-0 gap-3">
         <Field label="Poste">
           <TextInput
             value={label}
@@ -164,7 +196,8 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
         <p className="text-sm text-muted">
           Engagé {formatBudgetEuros(commitmentCents(post))} · versé {formatBudgetEuros(paid)} · reste {formatBudgetEuros(rest)}
         </p>
-        {note ? <Alert>{note}</Alert> : null}
+        {note && note !== "Enregistré" ? <Alert>{note}</Alert> : null}
+        <SavedMark text={note === "Enregistré" ? "Enregistré" : ""} />
         <h3 className="text-sm font-medium">Acomptes</h3>
         {post.deposits.length === 0 ? <p className="text-sm text-muted">Aucun acompte.</p> : null}
         <ul className="grid gap-2">
@@ -175,57 +208,34 @@ function PostCard({ weddingId, post }: { weddingId: string; post: BudgetPostView
                 {deposit.dueOn ? ` · échéance ${formatLongDate(deposit.dueOn)}` : ""}
                 {deposit.paidOn ? ` · versé le ${formatLongDate(deposit.paidOn)}` : " · à verser"}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="min-h-11 rounded-full border border-line px-3 text-sm"
-                  onClick={() =>
-                  void setDepositPaid(weddingId, deposit.id, !deposit.paidOn).then((result) => {
+              <button
+                type="button"
+                className="min-h-11 self-start text-xs text-muted"
+                onClick={() =>
+                  void removeBudgetDeposit(weddingId, deposit.id).then((result) => {
                     setNote(result.error ?? "");
                     if (!result.error) router.refresh();
                   })
                 }
-                >
-                  {deposit.paidOn ? "Marquer à verser" : "Marquer versé"}
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 rounded-full px-3 text-sm text-muted underline"
-                  onClick={() =>
-              void removeBudgetDeposit(weddingId, deposit.id).then((result) => {
-                setNote(result.error ?? "");
-                if (!result.error) router.refresh();
-              })
-            }
-                >
-                  Retirer
-                </button>
-              </div>
+              >
+                Supprimer l&apos;acompte
+              </button>
             </li>
           ))}
         </ul>
         <DepositForm weddingId={weddingId} postId={post.id} label={post.label} />
-        <div>
-          <button
-            type="button"
-            className="min-h-11 text-sm text-muted underline"
-            onClick={() =>
-            void removeBudgetPost(weddingId, post.id).then((result) => {
-              setNote(result.error ?? "");
-              if (!result.error) router.refresh();
-            })
-          }
-          >
-            Retirer ce poste
-          </button>
         </div>
-      </div>
-    </article>
+      </details>
+    </SwipeRow>
+    {paidUndo.item ? <UndoToast message={paidUndo.item.paid ? "Payé" : "À payer"} onUndo={paidUndo.cancel} /> : null}
+    </>
   );
 }
 
 function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: string; label: string }) {
   const router = useRouter();
+  const { form, schedule } = useDebouncedSubmit();
+  const sent = useRef("");
   const [state, formAction, pending] = useActionState(
     async (_prev: { error?: string; success?: string }, formData: FormData) => {
       const result = await addBudgetDeposit(weddingId, {
@@ -240,7 +250,19 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
     {},
   );
   return (
-    <form action={formAction} className="grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2">
+    <form
+      ref={form}
+      action={formAction}
+      className="grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2"
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        const data = new FormData(event.currentTarget);
+        const key = `${data.get("euros")}|${data.get("due_on")}|${data.get("paid") ?? ""}`;
+        if (!String(data.get("euros") ?? "").trim() || key === sent.current) return;
+        sent.current = key;
+        schedule();
+      }}
+    >
       <Field label={`Acompte pour ${label}`}>
         <TextInput name="euros" inputMode="decimal" required placeholder="0" />
       </Field>
@@ -257,9 +279,7 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
         </div>
       ) : null}
       <div className="sm:col-span-2">
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter l'acompte"}
-        </Button>
+        <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
       </div>
     </form>
   );
@@ -286,7 +306,7 @@ function AddCustom({ weddingId }: { weddingId: string }) {
     return result;
   }, {});
   return (
-    <form action={formAction} className="grid min-w-0 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+    <form action={formAction} className="grid min-w-0 scroll-mb-28 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
       <Field label="Autre poste">
         <TextInput name="label" placeholder="Alliances" maxLength={80} required />
       </Field>

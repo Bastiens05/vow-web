@@ -16,7 +16,8 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/rsvp/") ||
     pathname.startsWith("/m/") ||
     pathname.startsWith("/equipe/") ||
-    pathname.startsWith("/r/")
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/apercu/accueil")
   );
 }
 
@@ -39,11 +40,11 @@ export function backTarget(
     const couple = actingAsCouple || role === "couple";
     if (couple) {
       if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
-      if (!section) return { label: "Accueil", href: "/espace" };
-      return { label: "Mariage", href: `/mariage/${id}` };
+      if (!section) return null;
+      return { label: "Accueil", href: `/mariage/${id}` };
     }
-    if (!section) return { label: "Mariages", href: "/mariages" };
-    return { label: "Mariage", href: `/mariage/${id}` };
+    if (!section) return { label: "Accueil", href: "/espace" };
+    return { label: "Accueil", href: `/mariage/${id}` };
   }
   if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };

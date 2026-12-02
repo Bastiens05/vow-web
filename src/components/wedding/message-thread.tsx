@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { acceptMessageSubmit, enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
@@ -14,26 +14,33 @@ export function MessageThread({
   weddingId,
   vendorUserId,
   messages,
-  avatars = {},
 }: {
   weddingId: string;
   vendorUserId: string;
   messages: MessageView[];
-  avatars?: Record<string, string | null>;
 }) {
   const router = useRouter();
   const action = sendMessage.bind(null, weddingId, vendorUserId);
   const [state, formAction, pending] = useActionState(action, {});
   const [optimistic, setOptimistic] = useState<MessageView[]>([]);
-  const bottom = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const sending = useRef(false);
   const draftKey = `vow-draft:${weddingId}:${vendorUserId}`;
   const shown = [...messages, ...optimistic.filter((item) => !messages.some((message) => message.body === item.body && message.mine))];
 
+  const sawPending = useRef(false);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
-  }, [shown.length]);
+    if (pending) sawPending.current = true;
+    else if (sawPending.current) {
+      sawPending.current = false;
+      sending.current = false;
+    }
+  }, [pending]);
+
+  useEffect(() => {
+    if (!state.error) return;
+    setOptimistic((current) => current.filter((item) => !item.id.startsWith("local-")));
+  }, [state.error]);
 
   useEffect(() => {
     const stored = sessionStorage.getItem(draftKey);
@@ -42,6 +49,36 @@ export function MessageThread({
       sessionStorage.removeItem(draftKey);
     }
   }, [draftKey]);
+
+  function sendNow(text: string) {
+    const body = text.trim();
+    if (!body || sending.current) return;
+    sending.current = true;
+    setOptimistic((current) => [
+      ...current,
+      { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
+    ]);
+    const data = new FormData();
+    data.set("body", body);
+    startTransition(() => {
+      formAction(data);
+    });
+  }
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(`vow-quick-send:${weddingId}`);
+    if (stored) {
+      sessionStorage.removeItem(`vow-quick-send:${weddingId}`);
+      sendNow(stored);
+    }
+    function onQuick(event: Event) {
+      const detail = (event as CustomEvent<{ weddingId?: string; body?: string }>).detail;
+      if (detail?.weddingId !== weddingId || !detail.body) return;
+      sendNow(detail.body);
+    }
+    window.addEventListener("vow-quick-reply", onQuick);
+    return () => window.removeEventListener("vow-quick-reply", onQuick);
+  }, [weddingId]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -66,47 +103,28 @@ export function MessageThread({
   }, [router, weddingId, vendorUserId]);
 
   return (
-    <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 pb-28 md:pb-4">
+    <div className="flex min-h-0 flex-1 flex-col bg-ivory">
+      <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-4 py-3">
+        <div className="flex w-full flex-col gap-2">
         {shown.length === 0 ? <p className="text-base text-ink">Écrivez le premier message.</p> : null}
-        {shown.map((message, index) => {
-          const previous = shown[index - 1];
-          const seriesStart = !previous || previous.authorId !== message.authorId;
-          const photo = avatars[message.authorId] ?? null;
-          return (
-            <article key={message.id} className={`flex max-w-[85%] items-end gap-2 ${message.mine ? "ml-auto" : "mr-auto"}`}>
-              {message.mine ? null : seriesStart ? (
-                photo ? (
-                  <img src={photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-medium text-ink">
-                    {initials(message.authorName)}
-                  </span>
-                )
-              ) : (
-                <span className="h-10 w-10 shrink-0" aria-hidden />
-              )}
-              <div>
-                <div
-                  className={
-                    message.mine
-                      ? "rounded-[24px] bg-[#1c1b19]/80 px-4 py-3 text-[#f7f3ec] backdrop-blur-md"
-                      : "rounded-[24px] border border-white/70 bg-white/75 px-4 py-3 text-ink shadow-[var(--vow-shadow)] backdrop-blur-md"
-                  }
-                >
-                  {!message.mine && seriesStart ? <p className="mb-1 text-sm font-medium text-ink">{message.authorName}</p> : null}
-                  <p className="whitespace-pre-wrap text-base leading-7">{message.body}</p>
-                </div>
-                <p className={`mt-1 text-xs text-ink ${message.mine ? "text-right" : ""}`}>{formatDateTime(message.createdAt)}</p>
+        {shown.map((message) => (
+          <article key={message.id} className={`flex w-full ${message.mine ? "justify-end" : "justify-start"}`}>
+            <div className="max-w-[78%]">
+              <div className={message.mine ? "rounded-[20px] bg-ink px-4 py-2.5 text-ivory" : "rounded-[20px] bg-accent-soft px-4 py-2.5 text-ink"}>
+                <p className="whitespace-pre-wrap text-base leading-6">{message.body}</p>
               </div>
-            </article>
-          );
-        })}
-        <div ref={bottom} />
+              <p className={`mt-1 text-xs text-muted ${message.mine ? "text-right" : ""}`}>{formatDateTime(message.createdAt)}</p>
+            </div>
+          </article>
+        ))}
+        </div>
       </div>
+      {state.error ? <div className="px-4 pb-2"><Alert>{state.error}</Alert></div> : null}
       <form
-        action={async (formData) => {
-          const body = String(formData.get("body") ?? "").trim();
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const body = String(data.get("body") ?? "").trim();
           if (!acceptMessageSubmit({ body, pending, locked: sending.current })) return;
           sending.current = true;
           if (bodyRef.current) bodyRef.current.value = "";
@@ -114,13 +132,11 @@ export function MessageThread({
             ...current,
             { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
           ]);
-          try {
-            await formAction(formData);
-          } finally {
-            sending.current = false;
-          }
+          startTransition(() => {
+            formAction(data);
+          });
         }}
-        className="fixed inset-x-3 z-30 flex items-center gap-2 rounded-full border border-white/70 bg-white/65 p-1.5 shadow-[var(--vow-shadow)] backdrop-blur-md bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:z-10 md:mx-3 md:mb-3"
+        className="flex shrink-0 items-end gap-2 border-t border-line bg-ivory px-3 py-2"
       >
         <label className="sr-only" htmlFor="chat-body">Message</label>
         <textarea
@@ -161,12 +177,7 @@ export function MessageThread({
           <Send className="h-5 w-5" aria-hidden />
         </button>
       </form>
-      {state.error ? <div className="px-4 pb-3"><Alert>{state.error}</Alert></div> : null}
     </div>
   );
 }
 
-function initials(name: string) {
-  const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "V";
-}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLinkStatus } from "next/link";
+import { useRef } from "react";
 import { cn } from "@/lib/cn";
 import { LineIcon, type IconName } from "@/components/ui/line-icon";
 
@@ -14,6 +15,7 @@ export function NavLink({
   active,
   variant,
   unread = false,
+  onQuick,
 }: {
   href: string;
   label: string;
@@ -21,11 +23,46 @@ export function NavLink({
   active: boolean;
   variant: "side" | "tab";
   unread?: boolean;
+  onQuick?: () => void;
 }) {
+  const timer = useRef<number | null>(null);
+  const held = useRef(false);
+  function clearHold() {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+  }
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      onPointerDown={() => {
+        if (!onQuick) return;
+        held.current = false;
+        clearHold();
+        timer.current = window.setTimeout(() => {
+          held.current = true;
+          onQuick();
+        }, 450);
+      }}
+      onPointerUp={clearHold}
+      onPointerCancel={clearHold}
+      onContextMenu={(event) => {
+        if (!onQuick) return;
+        event.preventDefault();
+        onQuick();
+      }}
+      onClick={(event) => {
+        if (held.current) {
+          event.preventDefault();
+          held.current = false;
+        }
+      }}
+      onKeyDown={(event) => {
+        if (onQuick && event.key === "Enter" && event.shiftKey) {
+          event.preventDefault();
+          onQuick();
+        }
+      }}
       className={cn(
         variant === "side" && "flex min-h-12 items-center gap-3 rounded-full px-3 text-base transition",
         variant === "side" && (active ? "bg-accent-soft font-medium text-ink" : "text-ink hover:bg-ink/[0.04]"),

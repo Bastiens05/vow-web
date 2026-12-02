@@ -3,6 +3,7 @@ import { BudgetPlanBoard } from "@/components/wedding/budget-plan";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { committedCents, paidCents } from "@/lib/domain/budget-commit";
+import { formatBudgetEuros } from "@/lib/domain/money";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -114,21 +115,36 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       vendorUserId: line.vendor_user_id,
     });
   }
+  const invoiceRows = rows.filter((row) => row.vendorUserId);
+  const dueCents = invoiceRows.reduce((sum, row) => {
+    const amount = Math.round(row.euros * 100);
+    const settled = row.paidCents ?? (row.paid ? amount : 0);
+    return sum + Math.max(0, amount - settled);
+  }, 0);
   return (
-    <div className="grid min-w-0 max-w-full gap-8 overflow-x-hidden">
+    <div className="grid min-w-0 max-w-full gap-8 overflow-x-hidden pb-[calc(var(--vow-tab-clearance)+1.5rem)]">
       <header>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Budget</h1>
         <p className="mt-1 text-sm text-muted">Visible seulement par vous. Aucun prestataire ne lit ces montants.</p>
+        <a href="#factures" className="mt-4 inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-4 text-sm no-underline">
+          {invoiceRows.length === 0 ? "Aucune facture" : `${invoiceRows.length} facture${invoiceRows.length > 1 ? "s" : ""} · ${formatBudgetEuros(dueCents)} à régler`}
+        </a>
       </header>
       {plan.pending ? (
         <Alert tone="info">Les postes par métier seront enregistrés dès que la base aura été mise à jour.</Alert>
       ) : (
         <BudgetPlanBoard weddingId={id} posts={plan.posts} suggestions={plan.suggestions} />
       )}
-      <section className="grid min-w-0 gap-3">
+      {rows.some((row) => !row.vendorUserId) ? (
+        <section className="grid min-w-0 gap-3">
+          <h2 className="text-lg font-semibold tracking-tight">Autres postes</h2>
+          <BudgetBoard weddingId={id} totalCents={0} rows={rows.filter((row) => !row.vendorUserId)} linesOnly />
+        </section>
+      ) : null}
+      <section id="factures" className="grid min-w-0 scroll-mt-24 gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Factures des prestataires</h2>
         <p className="text-sm text-muted">Devis acceptés et factures. Toujours privé.</p>
-        <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={rows} />
+        <BudgetBoard weddingId={id} totalCents={budget?.total_cents ?? 0} rows={invoiceRows} />
       </section>
     </div>
   );

@@ -10,6 +10,10 @@ export async function GET(request: Request) {
   const start = url.searchParams.get("start")?.trim() ?? "";
   const end = url.searchParams.get("end")?.trim() ?? "";
   if (!POINT.test(start) || !POINT.test(end)) return Response.json({ minutes: null }, { status: 400 });
+  const [startLng, startLat] = start.split(",").map(Number);
+  const [endLng, endLat] = end.split(",").map(Number);
+  const missing = (lat: number, lng: number) => Math.abs(lat) < 0.000001 && Math.abs(lng) < 0.000001;
+  if (missing(startLat, startLng) || missing(endLat, endLng)) return Response.json({ minutes: null });
   const remote = new URL("https://data.geopf.fr/navigation/itineraire");
   remote.searchParams.set("resource", "bdtopo-osrm");
   remote.searchParams.set("profile", "car");

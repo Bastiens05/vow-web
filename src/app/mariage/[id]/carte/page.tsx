@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/card";
-import { DayMap, type MapPlace } from "@/components/wedding/day-map";
+import { type MapPlace } from "@/components/wedding/day-map";
 import { RemoveStopButton } from "@/components/wedding/remove-stop";
 import { StopForm } from "@/components/wedding/stop-form";
-import { WeddingPlaces } from "@/components/wedding/wedding-places";
+import { PlacesScreen } from "@/components/wedding/places-screen";
+import { knownPlaces } from "@/lib/domain/known-places";
 import { factsFromJson } from "@/lib/domain/profile";
 import { mapPlaces, pratiquePlaceLabels } from "@/lib/domain/map-places";
 import { placeKindLabel } from "@/lib/domain/places";
@@ -20,7 +20,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const [{ data }, { data: rain }, { data: practical }, { data: slice }] = await Promise.all([
     supabase.from("wedding_stops").select("*").eq("wedding_id", id).order("sort_order").order("starts_at"),
     supabase.from("rain_plans").select("active").eq("wedding_id", id).maybeSingle(),
-    supabase.from("wedding_practical").select("ceremony_address, reception_address").eq("wedding_id", id).maybeSingle(),
+    supabase.from("wedding_practical").select("ceremony_address, reception_address, partner_one_phone, partner_two_phone, notes").eq("wedding_id", id).maybeSingle(),
     supabase.rpc("my_profile_slice", { p_wedding: id }),
   ]);
   const { data: rainStops } = rain?.active
@@ -43,35 +43,48 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   });
   const places = mergeStoredPlaces(stored.places, textPlaces);
   const hiddenKinds = pratiquePlaceLabels(ceremony, reception);
+  const known = knownPlaces({
+    venueName: space.wedding.venue_name,
+    venueCity: space.wedding.venue_city,
+    ceremony,
+    reception,
+    stops,
+    stored: stored.places,
+  });
+  const storedLabels = new Set(stored.places.map((place) => place.label.trim().toLowerCase()));
+  const extras = known.filter((label) => !storedLabels.has(label.toLowerCase()));
+  const couple = space.role === "couple" || space.actingAsCouple;
   return (
     <div className="grid gap-4">
-      <Card>
-        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {rain?.active
-            ? "Le plan pluie remplace les lieux prévus. On peut le retirer."
-            : "Les adresses saisies, le fond IGN et le temps de trajet entre chaque lieu."}
-        </p>
-        <div className="mt-4">
-          <DayMap places={places} />
-        </div>
-        <div className="mt-6">
-          <WeddingPlaces weddingId={id} places={stored.places} canEdit={space.role === "couple"} pending={stored.pending} />
-        </div>
-      </Card>
-      {stops.map((stop) => {
-        const time = stop.starts_at ? stop.starts_at.slice(0, 5) : "";
-        const duplicate = hiddenKinds.has(stop.label.trim().toLowerCase());
-        return (
-          <Card key={stop.id} className={duplicate ? "space-y-3 opacity-60" : "space-y-3"}>
-            <p className="text-xs text-muted">{time || "Heure à confirmer"}{duplicate ? " · déjà dans Pratique" : ""}</p>
-            <p className="text-lg font-medium">{stop.label}</p>
-            <p className="text-sm">{stop.address}</p>
-            {duplicate && space.actingAsCouple && !rainy ? <RemoveStopButton weddingId={id} stopId={stop.id} /> : null}
-          </Card>
-        );
-      })}
-      {space.actingAsCouple ? <StopForm weddingId={id} /> : null}
+      <h1 className="sr-only">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
+      <PlacesScreen
+        mapPlaces={places}
+        weddingId={id}
+        stored={stored.places}
+        extras={extras}
+        canEdit={couple}
+        pending={stored.pending}
+        facts={{ ...facts, ceremony_address: facts.ceremony_address || ceremony }}
+        phones={{ one: practical?.partner_one_phone ?? "", two: practical?.partner_two_phone ?? "" }}
+        notes={practical?.notes ?? ""}
+        extra={
+          <div className="mt-4 grid gap-3">
+            {stops.map((stop) => {
+              const time = stop.starts_at ? stop.starts_at.slice(0, 5) : "";
+              const duplicate = hiddenKinds.has(stop.label.trim().toLowerCase());
+              return (
+                <div key={stop.id} className={duplicate ? "opacity-60" : undefined}>
+                  <p className="text-xs text-muted">{time || "Heure à confirmer"}{duplicate ? " · déjà sur la carte" : ""}</p>
+                  <p className="text-sm font-medium">{stop.label}</p>
+                  <p className="text-sm text-muted">{stop.address}</p>
+                  {duplicate && space.actingAsCouple && !rainy ? <RemoveStopButton weddingId={id} stopId={stop.id} /> : null}
+                </div>
+              );
+            })}
+            {space.actingAsCouple ? <StopForm weddingId={id} /> : null}
+          </div>
+        }
+      />
     </div>
   );
 }

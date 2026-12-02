@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { Suspense } from "react";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { vendorAccess } from "@/lib/domain/billing";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
+import { weddingTitle } from "@/lib/domain/format";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
@@ -26,6 +30,15 @@ export const metadata: Metadata = {
   title: { default: "VOW", template: "%s · VOW" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "VOW", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192" }],
+  },
   openGraph: {
     title: "VOW",
     description: "L'espace commun des prestataires et des mariés.",
@@ -79,8 +92,35 @@ async function AlertSlot() {
   const vault = await coupleVault(session.userId);
   const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
+  const path = (await headers()).get("x-vow-path") ?? "";
+  const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
+  const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
+  const leading =
+    opened && session.profile.role === "vendor" ? (
+      <WeddingSwitcher
+        currentId={opened}
+        weddings={vendorWeddings.map((wedding) => ({
+          id: wedding.id,
+          title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+          date: wedding.wedding_date,
+          isDemo: wedding.is_demo,
+        }))}
+      />
+    ) : null;
+  const access =
+    session.profile.role === "vendor"
+      ? vendorAccess({
+          role: "vendor",
+          isAdmin: session.isAdmin,
+          status: session.billing?.status ?? null,
+          trialEndsAt: session.billing?.trial_ends_at ?? null,
+          testerUntil: session.billing?.tester_until ?? null,
+        })
+      : null;
+  const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
     <AlertDock
+      leading={leading}
       calm
       inApp={session.profile.notify_in_app}
       initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
@@ -90,6 +130,14 @@ async function AlertSlot() {
       initialUnread={latest ? 1 : 0}
       viewerRole={session.profile.role}
     >
+      {trialDays !== null ? (
+        <p className="mr-1 hidden items-center text-[13px] leading-none text-muted md:inline-flex">
+          Essai · {trialDays} j
+          <Link href="/abonnement" className="ml-2 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] leading-4 text-ivory no-underline">
+            Offre
+          </Link>
+        </p>
+      ) : null}
       {showCoupleVault && vault ? (
         <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
           <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />

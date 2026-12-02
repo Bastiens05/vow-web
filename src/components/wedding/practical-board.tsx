@@ -1,10 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SavedMark } from "@/components/ui/autosave";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
 import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical } from "@/server/actions/sheets";
 import type { GuestRow, PhotoGroupRow, PracticalRow } from "@/server/data";
 
@@ -188,7 +192,7 @@ function Groups({
                 <input type="hidden" name="id" value={group.id} />
                 <input type="hidden" name="wedding_id" value={weddingId} />
                 <Button type="submit" variant="ghost">
-                  Retirer
+                  Supprimer
                 </Button>
               </form>
             ) : null}
@@ -216,6 +220,23 @@ function Groups({
   );
 }
 
+function tableCaption(label: string | null | undefined): string {
+  const value = (label ?? "").trim();
+  if (!value) return "Table —";
+  if (/^tables?\b/i.test(value)) return value;
+  return `Table ${value}`;
+}
+
+function GuestCard({ guest }: { guest: GuestRow }) {
+  return (
+    <div className="px-3 py-3 text-sm">
+      <p className="break-words font-medium">{guest.full_name}</p>
+      <p className="mt-1 break-words text-muted">{tableCaption(guest.table_label)} · {guest.dietary || "Régime non précisé"}</p>
+      {guest.notes ? <p className="mt-1 break-words text-xs text-muted">{guest.notes}</p> : null}
+    </div>
+  );
+}
+
 function Guests({
   id,
   weddingId,
@@ -229,8 +250,16 @@ function Guests({
   canEdit: boolean;
   showHeading: boolean;
 }) {
+  const router = useRouter();
   const action = addGuest.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
+  const removed = useUndoable<GuestRow>((guest) => {
+    const form = new FormData();
+    form.set("id", guest.id);
+    form.set("wedding_id", weddingId);
+    void deleteGuest(form).then(() => router.refresh());
+  });
+  const shown = guests.filter((guest) => guest.id !== removed.item?.id);
   return (
     <section id={id} className="scroll-mt-24">
       {showHeading ? (
@@ -240,23 +269,21 @@ function Guests({
         </>
       ) : null}
       <ul className="grid gap-2 md:hidden">
-        {guests.map((guest) => (
-          <li key={guest.id} className="rounded-2xl border border-line px-3 py-3 text-sm">
-            <p className="break-words font-medium">{guest.full_name}</p>
-            <p className="mt-1 break-words text-muted">Table {guest.table_label || "—"} · {guest.dietary || "Régime non précisé"}</p>
-            {guest.notes ? <p className="mt-1 break-words text-xs text-muted">{guest.notes}</p> : null}
+        {shown.map((guest) => (
+          <li key={guest.id}>
             {canEdit ? (
-              <form action={deleteGuest} className="mt-2">
-                <input type="hidden" name="id" value={guest.id} />
-                <input type="hidden" name="wedding_id" value={weddingId} />
-                <button type="submit" className="text-xs text-muted underline">
-                  Retirer
-                </button>
-              </form>
-            ) : null}
+              <SwipeRow label={guest.full_name} onDelete={() => removed.arm(guest)}>
+                <GuestCard guest={guest} />
+              </SwipeRow>
+            ) : (
+              <div className="rounded-2xl border border-line bg-paper px-3 py-3 text-sm">
+                <GuestCard guest={guest} />
+              </div>
+            )}
           </li>
         ))}
       </ul>
+      {removed.item ? <UndoToast message="Invité supprimé" onUndo={removed.cancel} /> : null}
       <div className="hidden overflow-x-auto rounded-2xl border border-line md:block">
         <table className="w-full min-w-0 text-left text-sm">
           <thead className="text-xs text-muted">
@@ -274,15 +301,15 @@ function Guests({
                   <p className="font-medium">{guest.full_name}</p>
                   {guest.notes ? <p className="text-xs text-muted">{guest.notes}</p> : null}
                 </td>
-                <td className="px-3 py-2">{guest.table_label}</td>
+                <td className="px-3 py-2">{tableCaption(guest.table_label)}</td>
                 <td className="px-3 py-2">{guest.dietary}</td>
                 <td className="px-3 py-2 text-right">
                   {canEdit ? (
                     <form action={deleteGuest}>
                       <input type="hidden" name="id" value={guest.id} />
                       <input type="hidden" name="wedding_id" value={weddingId} />
-                      <button type="submit" className="text-xs text-muted underline">
-                        Retirer
+                      <button type="submit" className="min-h-11 rounded-full px-3 text-xs text-muted">
+                        Supprimer
                       </button>
                     </form>
                   ) : null}
@@ -293,7 +320,10 @@ function Guests({
         </table>
       </div>
       {canEdit ? (
-      <form action={formAction} className="mt-4 grid gap-3 sm:grid-cols-2">
+      <form
+        action={formAction}
+        className="mt-4 grid gap-3 sm:grid-cols-2"
+      >
         <Field label="Nom">
           <TextInput name="full_name" required />
         </Field>
@@ -311,9 +341,12 @@ function Guests({
             <Alert>{state.error}</Alert>
           </div>
         ) : null}
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter l'invité"}
-        </Button>
+        <div className="sm:col-span-2">
+          <Button type="submit" disabled={pending}>
+            {pending ? "Ajout…" : "Ajouter"}
+          </Button>
+          <SavedMark text={pending ? "Ajout…" : state.success ? "Enregistré" : ""} />
+        </div>
       </form>
       ) : null}
     </section>

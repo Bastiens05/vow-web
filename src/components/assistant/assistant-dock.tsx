@@ -55,7 +55,7 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
         aria-label="Assistant VOW"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg transition hover:bg-ink/[0.05] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="vow-fab inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-ink transition hover:bg-ink/[0.05] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <span aria-hidden>✨</span>
       </button>
@@ -63,7 +63,7 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
         <div
           role="dialog"
           aria-label="Assistant VOW"
-          className="pointer-events-auto fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl border border-line bg-paper shadow-lg md:inset-auto md:bottom-6 md:right-6 md:h-[32rem] md:w-[24rem] md:rounded-3xl"
+          className="vow-fab-panel pointer-events-auto fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl border border-line bg-paper shadow-lg md:inset-auto md:h-[32rem] md:w-[24rem] md:rounded-3xl"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div>

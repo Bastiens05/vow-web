@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -12,10 +13,14 @@ export function WeddingDirectory({
   weddings,
   upcomingTitle = "À venir",
   steps,
+  places,
+  middle = null,
 }: {
   weddings: WeddingCard[];
   upcomingTitle?: string;
   steps?: Record<string, WeddingStep[]>;
+  places?: Record<string, string | null>;
+  middle?: ReactNode;
 }) {
   const today = todayIso();
   const dated = weddings.map((wedding) => ({
@@ -26,8 +31,9 @@ export function WeddingDirectory({
   const { upcoming, past } = partitionWeddings(dated, today);
   return (
     <div className="space-y-8">
-      <WeddingGroup title={upcomingTitle} items={upcoming} today={today} empty="Aucun mariage à venir." steps={steps} />
-      <WeddingGroup title="Passés" items={past} today={today} empty="Aucun mariage passé." steps={steps} />
+      <WeddingGroup title={upcomingTitle} items={upcoming} today={today} empty="Aucun mariage à venir." steps={steps} places={places} />
+      {middle}
+      <WeddingGroup title="Passés" items={past} today={today} empty="Aucun mariage passé." steps={steps} places={places} />
     </div>
   );
 }
@@ -38,12 +44,14 @@ function WeddingGroup({
   today,
   empty,
   steps,
+  places,
 }: {
   title: string;
   items: Array<WeddingCard & { weddingDate: string; isDemo: boolean }>;
   today: string;
   empty: string;
   steps?: Record<string, WeddingStep[]>;
+  places?: Record<string, string | null>;
 }) {
   return (
     <section>
@@ -65,7 +73,7 @@ function WeddingGroup({
                 </p>
               ) : null}
               <p className="mt-1 text-[13px] leading-snug text-ink/75">
-                {[wedding.venue_name, wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser"}
+                {places?.[wedding.id] || [wedding.venue_name, wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser"}
               </p>
               <div className="mt-3">
                 <Badge>

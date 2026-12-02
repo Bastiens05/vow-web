@@ -61,30 +61,7 @@ export async function loadBudgetPlan(weddingId: string): Promise<{
   }
   if (postsResult.error) return { posts: [], suggestions: [], pending: false };
   const trades = (directory.data ?? []).filter((person) => person.member_role === "vendor").map((person) => person.category ?? "");
-  let rows = postsResult.data ?? [];
-  if (rows.length === 0) {
-    const created = missingTradePosts([], trades);
-    if (created.length > 0) {
-      const { error } = await supabase.from("budget_posts").insert(
-        created.map((post) => ({
-          wedding_id: weddingId,
-          category: post.category,
-          label: post.label,
-          planned_cents: 0,
-          actual_cents: 0,
-          sort_order: post.sortOrder,
-        })),
-      );
-      if (!error || error.code === "23505") {
-        const again = await supabase
-          .from("budget_posts")
-          .select("id, category, label, planned_cents, actual_cents, sort_order")
-          .eq("wedding_id", weddingId)
-          .order("sort_order");
-        if (!again.error && again.data) rows = again.data;
-      }
-    }
-  }
+  const rows = postsResult.data ?? [];
   const deposits = new Map<string, BudgetDepositView[]>();
   for (const deposit of depositsResult.data ?? []) {
     const list = deposits.get(deposit.post_id) ?? [];
@@ -158,6 +135,76 @@ export async function saveBudgetPost(
   }
   path(weddingId);
   return { success: "Enregistré." };
+}
+
+export async function markPostPaid(weddingId: string, postId: string, paid: boolean): Promise<ActionState> {
+  const supabase = await coupleClient(weddingId);
+  if (!supabase) return { error: "Réservé aux mariés." };
+  const [{ data: post, error: postError }, { data: deposits, error: depositError }] = await Promise.all([
+    supabase.from("budget_posts").select("id, planned_cents, actual_cents").eq("id", postId).eq("wedding_id", weddingId).maybeSingle(),
+    supabase.from("budget_deposits").select("id, amount_cents, paid_on").eq("post_id", postId).eq("wedding_id", weddingId),
+  ]);
+  if (postError || depositError) return { error: messageFromError(postError ?? depositError) };
+  if (!post) return { error: "Poste introuvable." };
+  const rows = deposits ?? [];
+  if (!paid) {
+    const { error } = await supabase.from("budget_deposits").update({ paid_on: null }).eq("post_id", postId).eq("wedding_id", weddingId);
+    if (error) return { error: messageFromError(error) };
+    path(weddingId);
+    return { success: "Poste rouvert." };
+  }
+  if (rows.length === 0) {
+    const amount = post.actual_cents > 0 ? post.actual_cents : post.planned_cents;
+    if (amount <= 0) return { error: "Indiquez d'abord un montant." };
+    const { error } = await supabase.from("budget_deposits").insert({
+      post_id: post.id,
+      wedding_id: weddingId,
+      amount_cents: amount,
+      due_on: null,
+      paid_on: todayIso(),
+    });
+    if (error) return { error: messageFromError(error) };
+  } else {
+    const { error } = await supabase.from("budget_deposits").update({ paid_on: todayIso() }).eq("post_id", postId).eq("wedding_id", weddingId).is("paid_on", null);
+    if (error) return { error: messageFromError(error) };
+  }
+  path(weddingId);
+  return { success: "Poste payé." };
+}
+
+export async function restoreBudgetPost(
+  weddingId: string,
+  post: { category: string; label: string; plannedCents: number; actualCents: number; deposits: { amountCents: number; dueOn: string | null; paidOn: string | null }[] },
+): Promise<ActionState> {
+  const supabase = await coupleClient(weddingId);
+  if (!supabase) return { error: "Réservé aux mariés." };
+  const { data, error } = await supabase
+    .from("budget_posts")
+    .insert({
+      wedding_id: weddingId,
+      category: post.category,
+      label: post.label.slice(0, 80),
+      planned_cents: post.plannedCents,
+      actual_cents: post.actualCents,
+      sort_order: 100,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { error: error ? messageFromError(error) : "Le poste n'a pas pu être rétabli." };
+  if (post.deposits.length > 0) {
+    const { error: depositError } = await supabase.from("budget_deposits").insert(
+      post.deposits.map((deposit) => ({
+        post_id: data.id,
+        wedding_id: weddingId,
+        amount_cents: deposit.amountCents,
+        due_on: deposit.dueOn,
+        paid_on: deposit.paidOn,
+      })),
+    );
+    if (depositError) return { error: messageFromError(depositError) };
+  }
+  path(weddingId);
+  return { success: "Poste rétabli." };
 }
 
 export async function removeBudgetPost(weddingId: string, id: string): Promise<ActionState> {

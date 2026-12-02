@@ -17,6 +17,23 @@ export type DayMoment = {
   place: string;
 };
 
+export function placeForStep(title: string, slotPlace: string, places: DayPlace[]): string {
+  const written = slotPlace.trim();
+  if (written) return written;
+  const kind = stepPlaceKind(title);
+  return places.find((place) => place.kind === kind)?.label ?? "";
+}
+
+function stepPlaceKind(title: string): PlaceKind | null {
+  const value = title.toLowerCase();
+  if (value.includes("prépar") || value.includes("prepar")) return "preparation";
+  if (value.includes("cérémon") || value.includes("ceremon") || value.includes("photo")) return "ceremony";
+  if (value.includes("cocktail") || value.includes("dîner") || value.includes("diner") || value.includes("soirée") || value.includes("soiree") || value.includes("réception") || value.includes("reception")) {
+    return "reception";
+  }
+  return null;
+}
+
 export function matchPlace(slotPlace: string, places: DayPlace[]): DayPlace | null {
   const needle = slotPlace.trim().toLowerCase();
   if (needle.length < 3) return null;
@@ -76,7 +93,8 @@ export function DayNow({
   const pair = currentAndNext(slots, nowMinutes, weddingDay);
   const focus = pair.current ?? pair.next;
   if (!focus) return null;
-  const place = matchPlace(focus.place, places);
+  const writtenPlace = placeForStep(focus.title, focus.place, places);
+  const place = matchPlace(writtenPlace, places);
   const target = pair.current && pair.next ? pair.next.startsAt : focus.startsAt;
   const countdown = countdownLabel(nowMinutes, target);
   return (
@@ -84,7 +102,7 @@ export function DayNow({
       <p className="text-sm uppercase tracking-[0.14em] text-[#f7f3ec]/70">{pair.current ? "En ce moment" : "Prochain moment"}</p>
       <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{formatSlotTime(focus.startsAt).replace(":", "h")}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-tight">{focus.title}</h2>
-      {focus.place ? <p className="mt-2 text-lg text-[#f7f3ec]/80">{focus.place}</p> : null}
+      {writtenPlace ? <p className="mt-2 text-lg text-[#d9d4cc]">{writtenPlace}</p> : null}
       {weddingDay ? <p className="mt-4 text-2xl font-medium tabular-nums">{countdown === "C'est l'heure" ? countdown : `Dans ${countdown}`}</p> : null}
       {pair.current && pair.next ? (
         <p className="mt-2 text-lg text-[#f7f3ec]/80">

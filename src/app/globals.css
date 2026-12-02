@@ -21,7 +21,7 @@
     --vow-bg: #121110;
     --vow-paper: #1b1a18;
     --vow-ink: #f7f3ec;
-    --vow-muted: #b7ad9f;
+    --vow-muted: #d4cdc2;
     --vow-line: color-mix(in srgb, #c8a46a 22%, transparent);
     --vow-accent: #c8a46a;
     --vow-accent-soft: #3a3226;
@@ -35,7 +35,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --font-serif: var(--font-instrument), "Iowan Old Style", Palatino, serif;
   --color-ivory: var(--vow-bg);
   --color-accent: var(--vow-accent);
@@ -55,6 +55,22 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  --vow-tab-height: 4.25rem;
+  --vow-tab-clearance: calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +84,21 @@ body {
   color: var(--vow-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+.vow-tab-clearance {
+  padding-bottom: var(--vow-tab-clearance);
+  scroll-padding-bottom: var(--vow-tab-clearance);
+}
+
+h2.vow-group-title {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--vow-ink);
 }
 
 h1,
@@ -107,15 +138,76 @@ a {
   text-underline-offset: 3px;
 }
 
-@media (max-width: 767px) {
-  .vow-tab-clearance {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+@media (min-width: 768px) {
+  html {
+    --vow-tab-clearance: 0px;
   }
+}
+
+/* The lg:grid-cols-6 utility is generated after this breakpoint and would win on its own. */
+@media (min-width: 1440px) {
+  .vow-app-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+
+  body:has([data-vow-thread]) [data-vow-appbar] {
+    display: none;
+  }
+
+  body:has([data-vow-thread]) .vow-hide-on-thread {
+    display: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .vow-keyboard-hint {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .vow-fab {
+    position: fixed;
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 2rem;
+    z-index: 40;
+    height: 3.5rem;
+    width: 3.5rem;
+    background-color: var(--vow-ink);
+    color: var(--vow-bg);
+    box-shadow: 0 16px 40px rgba(18, 17, 16, 0.28);
+  }
+
+  .vow-fab:hover {
+    background-color: var(--vow-ink);
+  }
+
+  .vow-fab-panel {
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 7rem;
+  }
+}
+
+.maplibregl-canvas-container {
+  width: 100%;
+  height: 100%;
 }
 
 .auth-screen {
   background: var(--vow-bg);
   color: var(--vow-ink);
+}
+
+@media (max-width: 1023px) {
+  .auth-screen {
+    min-height: 100dvh;
+    justify-content: center;
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 2rem;
+  }
 }
 
 /* Auth header is fixed, so the photo must start below it, including the iPhone status inset. */

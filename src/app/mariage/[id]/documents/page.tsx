@@ -58,6 +58,9 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
               canRequest={false}
               canSign
               manage={false}
+              canUpload
+              canModerate
+              vendors={vendors.map((vendor) => ({ userId: vendor.user_id, name: vendor.business_name || "Prestataire" }))}
             />
           </div>
           {(vaultItems ?? []).length > 0 ? (
@@ -97,6 +100,13 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     );
   }
   const documents = await listDocuments(id);
+  const sharedWithMe = await (supabase.from("document_shares" as never) as unknown as {
+    select: (columns: string) => { eq: (column: string, value: string) => Promise<{ data: { document_id: string }[] | null }> };
+  }).select("document_id").eq("vendor_user_id", space.session.userId);
+  const sharedDocumentIds = new Set((sharedWithMe.data ?? []).map((row) => row.document_id));
+  const visibleDocuments = documents.filter(
+    (document) => document.uploaded_by === space.session.userId || sharedDocumentIds.has(document.id),
+  );
   const { data: requests } = await supabase.from("signature_requests").select("*").eq("wedding_id", id);
   const { data: vaultFiles } = space.session.vendor
     ? await supabase
@@ -153,7 +163,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
           <DocumentManager
             weddingId={id}
             userId={space.session.userId}
-            documents={documents}
+            documents={visibleDocuments}
             names={names}
             requests={requests ?? []}
             canRequest={space.host}

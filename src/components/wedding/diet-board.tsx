@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
-import { Button, buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
+import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { Field, SelectInput, TextArea } from "@/components/ui/field";
 import {
   ALLERGENS,
@@ -118,8 +119,9 @@ function DietReadout({ guest }: { guest: DietGuest }) {
 function GuestDietForm({ weddingId, guest }: { weddingId: string; guest: DietGuest }) {
   const action = saveGuestDiet.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
+  const { form, schedule } = useDebouncedSubmit();
   return (
-    <form action={formAction} className="grid min-w-0 gap-4">
+    <form ref={form} action={formAction} onChange={() => schedule()} className="grid min-w-0 gap-4">
       <h2 className="break-words text-lg font-semibold tracking-tight">{guest.fullName}</h2>
       <input type="hidden" name="guest_id" value={guest.guestId} />
       <Field label="Régime">
@@ -152,12 +154,7 @@ function GuestDietForm({ weddingId, guest }: { weddingId: string; guest: DietGue
         <TextArea name="note" defaultValue={guest.note} maxLength={400} rows={3} autoComplete="off" />
       </Field>
       {state.error ? <Alert>{state.error}</Alert> : null}
-      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
-      <div>
-        <Button type="submit" disabled={pending} aria-label={`Enregistrer ${guest.fullName}`}>
-          {pending ? "Enregistrement…" : "Enregistrer"}
-        </Button>
-      </div>
+      <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
     </form>
   );
 }

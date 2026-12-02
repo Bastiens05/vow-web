@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { subscriptionGate, vendorAccess } from "@/lib/domain/billing";
@@ -19,20 +18,5 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
 
   if (!access.allowed && subscriptionGate(path)) redirect("/abonnement");
 
-  const notice =
-    access.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? (
-      <p className="hidden border-b border-line bg-paper px-5 py-2 text-center text-sm text-muted md:block">
-        Essai en cours · {access.daysLeft} jour{access.daysLeft > 1 ? "s" : ""} restant{access.daysLeft > 1 ? "s" : ""}.{" "}
-        <Link href="/abonnement" className="text-ink underline">
-          Voir l&apos;offre
-        </Link>
-      </p>
-    ) : null;
-
-  return (
-    <>
-      {notice}
-      {children}
-    </>
-  );
+  return children;
 }

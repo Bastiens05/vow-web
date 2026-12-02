@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
 import { removeBudgetLine, saveBudgetLine, saveBudgetTotal } from "@/server/actions/budget";
 import { budgetBalance, shownPaidCents } from "@/lib/domain/budget-commit";
 import { formatBudgetEuros } from "@/lib/domain/money";
@@ -29,7 +31,17 @@ const SPLIT = [
 
 const EXTRAS = ["Tenues", "Fleurs et décoration", "Alliances", "Faire-part", "Cérémonie"];
 
-export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string; totalCents: number; rows: BudgetRow[] }) {
+export function BudgetBoard({
+  weddingId,
+  totalCents,
+  rows,
+  linesOnly = false,
+}: {
+  weddingId: string;
+  totalCents: number;
+  rows: BudgetRow[];
+  linesOnly?: boolean;
+}) {
   const [total, setTotal] = useState(totalCents ? String(totalCents / 100) : "");
   const [totalFocused, setTotalFocused] = useState(false);
   const [lines, setLines] = useState(rows);
@@ -62,6 +74,14 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
   const ratio = cents > 0 ? Math.min(1, engaged / cents) : 0;
 
   const labels = useMemo(() => new Set(lines.map((line) => line.label)), [lines]);
+  const removed = useUndoable<BudgetRow>((line) => {
+    if (line.id) void removeBudgetLine(weddingId, line.id).then((result) => setNote(result.error ?? ""));
+  });
+  const paidUndo = useUndoable<{ key: string; paid: boolean; previous: boolean }>((action) => {
+    const row = lines.find((line) => line.key === action.key);
+    if (row) void persist({ ...row, paid: action.paid });
+  });
+  const shown = lines.filter((line) => line.key !== removed.item?.key);
 
   async function persist(next: BudgetRow) {
     const result = await saveBudgetLine(weddingId, {
@@ -112,7 +132,7 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
 
   return (
     <div className="grid min-w-0 max-w-full gap-4">
-      <section className="min-w-0 rounded-3xl border border-line bg-paper p-5">
+      {linesOnly ? null : <section className="min-w-0 rounded-3xl border border-line bg-paper p-5">
         <label className="block text-sm text-muted" htmlFor="budget-total">
           Budget global
         </label>
@@ -138,8 +158,8 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
           </div>
         </div>
         {note ? <p className="mt-3 text-xs text-muted">{note}</p> : null}
-      </section>
-      <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+      </section>}
+      {linesOnly ? <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
         <button type="button" className="min-h-11 shrink-0 rounded-full border border-line px-3 text-sm" onClick={() => void suggest()}>
           Répartition suggérée
         </button>
@@ -158,66 +178,111 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
             + {label}
           </button>
         ))}
-      </div>
+      </div> : null}
       <ul className="grid gap-2">
-        {lines.map((line) => (
-          <li key={line.key} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-2">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-medium">
-                {line.label.slice(0, 1)}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{line.label}</span>
-                {line.trade ? <span className="block truncate text-xs text-muted">{line.trade}</span> : null}
-              </span>
-              <input
-                inputMode="decimal"
-                aria-label={`Montant ${line.label}`}
-                value={drafts[line.key] ?? formatBudgetEuros(Math.round(line.euros * 100))}
-                onFocus={() => setDrafts((current) => ({ ...current, [line.key]: String(line.euros) }))}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  setDrafts((current) => ({ ...current, [line.key]: raw }));
-                  update(line.key, { euros: readEuros(raw) }, false);
+        {shown.map((line) => (
+          <li key={line.key}>
+            {line.id ? (
+              <SwipeRow
+                label={line.label}
+                paid={paidUndo.item?.key === line.key ? paidUndo.item.paid : line.paid}
+                onPaid={() => {
+                  const previous = paidUndo.item?.key === line.key ? paidUndo.item.previous : line.paid;
+                  const next = !(paidUndo.item?.key === line.key ? paidUndo.item.paid : line.paid);
+                  update(line.key, { paid: next }, false);
+                  if (next === previous) {
+                    paidUndo.cancel();
+                    return;
+                  }
+                  if (paidUndo.item) paidUndo.cancel();
+                  paidUndo.arm({ key: line.key, paid: next, previous });
                 }}
-                onBlur={(event) => {
-                  const euros = readEuros(event.currentTarget.value);
-                  const next = { ...line, euros };
-                  setLines((current) => current.map((item) => (item.key === line.key ? next : item)));
-                  setDrafts((current) => {
-                    const copy = { ...current };
-                    delete copy[line.key];
-                    return copy;
-                  });
-                  void persist(next);
+                onDelete={() => {
+                  const pendingPaid = paidUndo.item?.key === line.key ? paidUndo.item : null;
+                  if (pendingPaid) paidUndo.cancel();
+                  const snapshot = pendingPaid ? { ...line, paid: pendingPaid.previous } : line;
+                  setLines((current) => current.filter((item) => item.key !== snapshot.key));
+                  removed.arm(snapshot);
                 }}
-                className="w-28 shrink-0 bg-transparent text-right text-sm outline-none"
-              />
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2 pl-[3.25rem]">
-              <button
-                type="button"
-                className={`min-h-11 rounded-full px-3 text-xs ${line.paid ? "bg-ok/15 text-ink" : "border border-line text-muted"}`}
-                onClick={() => update(line.key, { paid: !line.paid })}
               >
-                {line.paid ? "Payé" : "Marquer payé"}
-              </button>
-              {line.id ? (
-                <button
-                  type="button"
-                  className="text-xs text-muted underline"
-                  onClick={() => {
-                    void removeBudgetLine(weddingId, line.id as string);
-                    setLines((current) => current.filter((item) => item.key !== line.key));
-                  }}
-                >
-                  Retirer
-                </button>
-              ) : null}
-            </div>
+                <LineBody line={line} drafts={drafts} setDrafts={setDrafts} update={update} persist={persist} setLines={setLines} />
+              </SwipeRow>
+            ) : (
+              <div className="rounded-2xl border border-line bg-paper px-3 py-2">
+                <LineBody line={line} drafts={drafts} setDrafts={setDrafts} update={update} persist={persist} setLines={setLines} />
+              </div>
+            )}
           </li>
         ))}
       </ul>
+      {removed.item ? (
+        <UndoToast
+          message="Ligne supprimée"
+          onUndo={() => {
+            const line = removed.item;
+            removed.cancel();
+            if (!line) return;
+            setLines((current) => (current.some((item) => item.key === line.key) ? current : [...current, line]));
+          }}
+        />
+      ) : paidUndo.item ? (
+        <UndoToast
+          message={paidUndo.item.paid ? "Payé" : "À payer"}
+          onUndo={() => {
+            const action = paidUndo.item;
+            paidUndo.cancel();
+            if (action) update(action.key, { paid: action.previous }, false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function LineBody({
+  line,
+  drafts,
+  setDrafts,
+  update,
+  persist,
+  setLines,
+}: {
+  line: BudgetRow;
+  drafts: Record<string, string>;
+  setDrafts: Dispatch<SetStateAction<Record<string, string>>>;
+  update: (key: string, patch: Partial<BudgetRow>, save?: boolean) => void;
+  persist: (next: BudgetRow) => Promise<void>;
+  setLines: Dispatch<SetStateAction<BudgetRow[]>>;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{line.label}</span>
+        {line.trade ? <span className="block truncate text-xs text-muted">{line.trade}{line.paid ? " · payé" : ""}</span> : line.paid ? <span className="block text-xs text-muted">Payé</span> : null}
+      </span>
+      <input
+        inputMode="decimal"
+        aria-label={`Montant ${line.label}`}
+        value={drafts[line.key] ?? formatBudgetEuros(Math.round(line.euros * 100))}
+        onFocus={() => setDrafts((current) => ({ ...current, [line.key]: String(line.euros) }))}
+        onChange={(event) => {
+          const raw = event.target.value;
+          setDrafts((current) => ({ ...current, [line.key]: raw }));
+          update(line.key, { euros: readEuros(raw) }, false);
+        }}
+        onBlur={(event) => {
+          const euros = readEuros(event.currentTarget.value);
+          const next = { ...line, euros };
+          setLines((current) => current.map((item) => (item.key === line.key ? next : item)));
+          setDrafts((current) => {
+            const copy = { ...current };
+            delete copy[line.key];
+            return copy;
+          });
+          void persist(next);
+        }}
+        className="w-28 shrink-0 bg-transparent text-right text-sm outline-none"
+      />
     </div>
   );
 }
