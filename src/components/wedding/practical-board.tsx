@@ -8,6 +8,7 @@ import { SavedMark } from "@/components/ui/autosave";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { SwipeRow } from "@/components/ui/swipe-row";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
 import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical } from "@/server/actions/sheets";
 import type { GuestRow, PhotoGroupRow, PracticalRow } from "@/server/data";
 
@@ -252,6 +253,13 @@ function Guests({
   const router = useRouter();
   const action = addGuest.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
+  const removed = useUndoable<GuestRow>((guest) => {
+    const form = new FormData();
+    form.set("id", guest.id);
+    form.set("wedding_id", weddingId);
+    void deleteGuest(form).then(() => router.refresh());
+  });
+  const shown = guests.filter((guest) => guest.id !== removed.item?.id);
   return (
     <section id={id} className="scroll-mt-24">
       {showHeading ? (
@@ -261,18 +269,10 @@ function Guests({
         </>
       ) : null}
       <ul className="grid gap-2 md:hidden">
-        {guests.map((guest) => (
+        {shown.map((guest) => (
           <li key={guest.id}>
             {canEdit ? (
-              <SwipeRow
-                label={guest.full_name}
-                onDelete={() => {
-                  const form = new FormData();
-                  form.set("id", guest.id);
-                  form.set("wedding_id", weddingId);
-                  void deleteGuest(form).then(() => router.refresh());
-                }}
-              >
+              <SwipeRow label={guest.full_name} onDelete={() => removed.arm(guest)}>
                 <GuestCard guest={guest} />
               </SwipeRow>
             ) : (
@@ -283,6 +283,7 @@ function Guests({
           </li>
         ))}
       </ul>
+      {removed.item ? <UndoToast message="Invité supprimé" onUndo={removed.cancel} /> : null}
       <div className="hidden overflow-x-auto rounded-2xl border border-line md:block">
         <table className="w-full min-w-0 text-left text-sm">
           <thead className="text-xs text-muted">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { SWIPE_ACTION_PX, swipeDecision, swipeRestOffset } from "@/lib/domain/swipe";
 
 export function SwipeRow({
   label,
@@ -15,7 +16,9 @@ export function SwipeRow({
   onDelete: () => void;
   children: ReactNode;
 }) {
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const shell = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number; origin: number } | null>(null);
+  const offsetRef = useRef(0);
   const timer = useRef<number | null>(null);
   const [offset, setOffset] = useState(0);
   const [menu, setMenu] = useState(false);
@@ -25,19 +28,61 @@ export function SwipeRow({
     timer.current = null;
   }
 
+  function moveTo(next: number) {
+    offsetRef.current = next;
+    setOffset(next);
+  }
+
   function act(kind: "paid" | "delete") {
     setMenu(false);
-    setOffset(0);
+    moveTo(0);
     if (kind === "paid") onPaid?.();
     else onDelete();
   }
 
+  function release(commit: boolean) {
+    clearTimer();
+    start.current = null;
+    const width = shell.current?.clientWidth ?? 0;
+    const decision = swipeDecision(offsetRef.current, width, Boolean(onPaid));
+    if (!commit && (decision === "commit-end" || decision === "commit-start")) {
+      moveTo(decision === "commit-end" ? -SWIPE_ACTION_PX : SWIPE_ACTION_PX);
+      return;
+    }
+    if (decision === "commit-end") {
+      act("delete");
+      return;
+    }
+    if (decision === "commit-start") {
+      act("paid");
+      return;
+    }
+    const rest = swipeRestOffset(decision);
+    moveTo(rest ?? 0);
+  }
+
   return (
-    <div className="relative overflow-hidden rounded-2xl">
-      {onPaid ? <div className="absolute inset-y-0 left-0 flex w-28 items-center bg-[#1f7a4d] pl-4 text-sm font-medium text-ivory">Payé</div> : null}
-      <div className="absolute inset-y-0 right-0 flex w-28 items-center justify-end bg-[#9f3a32] pr-4 text-sm font-medium text-ivory">Supprimer</div>
+    <div ref={shell} className="relative overflow-hidden rounded-2xl">
+      {onPaid ? (
+        <button
+          type="button"
+          className="absolute inset-y-0 left-0 z-0 flex w-28 items-center bg-[#1f7a4d] pl-4 text-sm font-medium text-ivory"
+          tabIndex={offset >= SWIPE_ACTION_PX ? 0 : -1}
+          onClick={() => act("paid")}
+        >
+          {paid ? "À payer" : "Payé"}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="absolute inset-y-0 right-0 z-0 flex w-28 items-center justify-end bg-[#9f3a32] pr-4 text-sm font-medium text-ivory"
+        tabIndex={offset <= -SWIPE_ACTION_PX ? 0 : -1}
+        onClick={() => act("delete")}
+      >
+        Supprimer
+      </button>
       <div
-        className="relative bg-paper touch-pan-y"
+        className="relative z-10 bg-paper touch-pan-y"
         style={{ transform: `translateX(${offset}px)` }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -46,7 +91,7 @@ export function SwipeRow({
           } catch {
             /* the pointer can already be gone */
           }
-          start.current = { x: event.clientX, y: event.clientY };
+          start.current = { x: event.clientX, y: event.clientY, origin: offsetRef.current };
           clearTimer();
           timer.current = window.setTimeout(() => {
             start.current = null;
@@ -60,25 +105,18 @@ export function SwipeRow({
           if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)) {
             start.current = null;
             clearTimer();
-            setOffset(0);
+            moveTo(0);
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             return;
           }
           if (Math.abs(dx) > 8) clearTimer();
-          setOffset(Math.max(-112, Math.min(112, dx)));
+          const width = shell.current?.clientWidth ?? 0;
+          const limit = width > 0 ? width : SWIPE_ACTION_PX;
+          const next = Math.max(-limit, Math.min(onPaid ? limit : 0, start.current.origin + dx));
+          moveTo(next);
         }}
-        onPointerUp={() => {
-          clearTimer();
-          start.current = null;
-          if (onPaid && offset > 72) act("paid");
-          else if (offset < -72) act("delete");
-          else setOffset(0);
-        }}
-        onPointerCancel={() => {
-          clearTimer();
-          start.current = null;
-          setOffset(0);
-        }}
+        onPointerUp={() => release(true)}
+        onPointerCancel={() => release(false)}
         onContextMenu={(event) => {
           event.preventDefault();
           setMenu(true);

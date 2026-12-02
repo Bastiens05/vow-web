@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { SwipeRow } from "@/components/ui/swipe-row";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
 import { removeBudgetLine, saveBudgetLine, saveBudgetTotal } from "@/server/actions/budget";
 import { budgetBalance, shownPaidCents } from "@/lib/domain/budget-commit";
 import { formatBudgetEuros } from "@/lib/domain/money";
@@ -73,6 +74,14 @@ export function BudgetBoard({
   const ratio = cents > 0 ? Math.min(1, engaged / cents) : 0;
 
   const labels = useMemo(() => new Set(lines.map((line) => line.label)), [lines]);
+  const removed = useUndoable<BudgetRow>((line) => {
+    if (line.id) void removeBudgetLine(weddingId, line.id).then((result) => setNote(result.error ?? ""));
+  });
+  const paidUndo = useUndoable<{ key: string; paid: boolean; previous: boolean }>((action) => {
+    const row = lines.find((line) => line.key === action.key);
+    if (row) void persist({ ...row, paid: action.paid });
+  });
+  const shown = lines.filter((line) => line.key !== removed.item?.key);
 
   async function persist(next: BudgetRow) {
     const result = await saveBudgetLine(weddingId, {
@@ -171,16 +180,29 @@ export function BudgetBoard({
         ))}
       </div> : null}
       <ul className="grid gap-2">
-        {lines.map((line) => (
+        {shown.map((line) => (
           <li key={line.key}>
             {line.id ? (
               <SwipeRow
                 label={line.label}
-                paid={line.paid}
-                onPaid={() => update(line.key, { paid: !line.paid })}
+                paid={paidUndo.item?.key === line.key ? paidUndo.item.paid : line.paid}
+                onPaid={() => {
+                  const previous = paidUndo.item?.key === line.key ? paidUndo.item.previous : line.paid;
+                  const next = !(paidUndo.item?.key === line.key ? paidUndo.item.paid : line.paid);
+                  update(line.key, { paid: next }, false);
+                  if (next === previous) {
+                    paidUndo.cancel();
+                    return;
+                  }
+                  if (paidUndo.item) paidUndo.cancel();
+                  paidUndo.arm({ key: line.key, paid: next, previous });
+                }}
                 onDelete={() => {
-                  void removeBudgetLine(weddingId, line.id as string);
-                  setLines((current) => current.filter((item) => item.key !== line.key));
+                  const pendingPaid = paidUndo.item?.key === line.key ? paidUndo.item : null;
+                  if (pendingPaid) paidUndo.cancel();
+                  const snapshot = pendingPaid ? { ...line, paid: pendingPaid.previous } : line;
+                  setLines((current) => current.filter((item) => item.key !== snapshot.key));
+                  removed.arm(snapshot);
                 }}
               >
                 <LineBody line={line} drafts={drafts} setDrafts={setDrafts} update={update} persist={persist} setLines={setLines} />
@@ -193,6 +215,26 @@ export function BudgetBoard({
           </li>
         ))}
       </ul>
+      {removed.item ? (
+        <UndoToast
+          message="Ligne supprimée"
+          onUndo={() => {
+            const line = removed.item;
+            removed.cancel();
+            if (!line) return;
+            setLines((current) => (current.some((item) => item.key === line.key) ? current : [...current, line]));
+          }}
+        />
+      ) : paidUndo.item ? (
+        <UndoToast
+          message={paidUndo.item.paid ? "Payé" : "À payer"}
+          onUndo={() => {
+            const action = paidUndo.item;
+            paidUndo.cancel();
+            if (action) update(action.key, { paid: action.previous }, false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

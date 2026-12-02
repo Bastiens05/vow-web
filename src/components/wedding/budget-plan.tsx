@@ -17,7 +17,8 @@ import {
 import { formatLongDate } from "@/lib/domain/format";
 import { formatBudgetEuros } from "@/lib/domain/money";
 import { SwipeRow } from "@/components/ui/swipe-row";
-import { addBudgetDeposit, addBudgetPost, markPostPaid, removeBudgetDeposit, removeBudgetPost, restoreBudgetPost, saveBudgetPost } from "@/server/actions/budget-posts";
+import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
+import { addBudgetDeposit, addBudgetPost, markPostPaid, removeBudgetDeposit, removeBudgetPost, saveBudgetPost } from "@/server/actions/budget-posts";
 
 export function BudgetPlanBoard({
   weddingId,
@@ -31,7 +32,12 @@ export function BudgetPlanBoard({
   const router = useRouter();
   const snapshot = budgetSnapshot(posts);
   const dues = openDues(posts);
-  const [undo, setUndo] = useState<BudgetPostView | null>(null);
+  const removed = useUndoable<BudgetPostView>((post) => {
+    void removeBudgetPost(weddingId, post.id).then((result) => {
+      if (!result.error) router.refresh();
+    });
+  });
+  const visible = posts.filter((post) => post.id !== removed.item?.id);
   return (
     <div className="grid min-w-0 max-w-full gap-4">
       <section className="min-w-0 rounded-3xl border border-line bg-paper p-5" aria-labelledby="budget-progress">
@@ -80,30 +86,15 @@ export function BudgetPlanBoard({
         </div>
       ) : null}
       <ul className="grid min-w-0 gap-3">
-        {posts.map((post) => (
+        {visible.map((post) => (
           <li key={postKey(post)}>
-            <PostCard weddingId={weddingId} post={post} onRemoved={setUndo} />
+            <PostCard weddingId={weddingId} post={post} onRemoved={(item) => removed.arm(item)} />
           </li>
         ))}
       </ul>
-      {posts.length === 0 ? <p className="text-sm text-muted">Ajoutez un poste, ou invitez un prestataire pour le préremplir.</p> : null}
+      {visible.length === 0 ? <p className="text-sm text-muted">Ajoutez un poste, ou invitez un prestataire pour le préremplir.</p> : null}
       <AddCustom weddingId={weddingId} />
-      {undo ? (
-        <div className="fixed inset-x-4 bottom-24 z-50 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-ivory md:bottom-8 md:left-auto md:right-8 md:w-96" role="status">
-          <p>Poste supprimé</p>
-          <button
-            type="button"
-            className="min-h-11"
-            onClick={() => {
-              const snapshot = undo;
-              setUndo(null);
-              void restoreBudgetPost(weddingId, snapshot).then(() => router.refresh());
-            }}
-          >
-            Annuler
-          </button>
-        </div>
-      ) : null}
+      {removed.item ? <UndoToast message="Poste supprimé" onUndo={removed.cancel} /> : null}
     </div>
   );
 }
@@ -148,27 +139,28 @@ function PostCard({ weddingId, post, onRemoved }: { weddingId: string; post: Bud
   }
 
   const settled = rest === 0 && (post.plannedCents > 0 || post.actualCents > 0 || paid > 0);
+  const paidUndo = useUndoable<{ paid: boolean }>((action) => {
+    void markPostPaid(weddingId, post.id, action.paid).then((result) => {
+      setNote(result.error ?? "");
+      if (!result.error) router.refresh();
+    });
+  });
+  const viewSettled = paidUndo.item ? paidUndo.item.paid : settled;
   return (
+    <>
     <SwipeRow
       label={post.label}
-      paid={settled}
-      onPaid={() => {
-        void markPostPaid(weddingId, post.id, !settled).then((result) => {
-          setNote(result.error ?? "");
-          if (!result.error) router.refresh();
-        });
-      }}
+      paid={viewSettled}
+      onPaid={() => paidUndo.arm({ paid: !viewSettled })}
       onDelete={() => {
-        void removeBudgetPost(weddingId, post.id).then((result) => {
-          setNote(result.error ?? "");
-          if (!result.error) onRemoved(post);
-        });
+        paidUndo.cancel();
+        onRemoved(post);
       }}
     >
       <p className="truncate text-sm font-medium">{post.label}</p>
       <p className="truncate text-xs text-muted">
         {formatBudgetEuros(commitmentCents(post))}
-        {settled ? " · payé" : paid > 0 ? ` · versé ${formatBudgetEuros(paid)}` : ""}
+        {viewSettled ? " · payé" : paid > 0 ? ` · versé ${formatBudgetEuros(paid)}` : ""}
       </p>
       <details className="mt-2">
         <summary className="cursor-pointer text-xs text-muted">Modifier</summary>
@@ -235,6 +227,8 @@ function PostCard({ weddingId, post, onRemoved }: { weddingId: string; post: Bud
         </div>
       </details>
     </SwipeRow>
+    {paidUndo.item ? <UndoToast message={paidUndo.item.paid ? "Payé" : "À payer"} onUndo={paidUndo.cancel} /> : null}
+    </>
   );
 }
 
