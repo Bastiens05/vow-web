@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
+import { BackControl } from "@/components/layout/back-control";
 import { appSectionTitle } from "@/lib/domain/home-apps";
+import { backTarget } from "@/lib/domain/chrome";
 import { weddingHeaderMode, weddingHomeLink } from "@/lib/domain/wedding-header";
 
 export function WeddingChrome({
@@ -28,6 +30,9 @@ export function WeddingChrome({
   const path = usePathname() ?? "";
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
+  const root = path === `/mariage/${id}` || path === `/mariage/${id}/`;
+  const showIdentity = root && !coupleView;
+  const deskBack = showIdentity ? backTarget(path, "vendor", false) : null;
   const section = path.slice(`/mariage/${id}/`.length).split("/")[0]?.split("?")[0] ?? "";
   const sectionTitle = appSectionTitle(section) ?? title;
   const homeLink = home && mode !== "thread" ? (
@@ -45,7 +50,12 @@ export function WeddingChrome({
         ]}
       />
       {homeLink}
-      {mode === "thread" || mode === "quiet" ? null : (
+      {deskBack ? (
+        <div className="mb-4 hidden md:block">
+          <BackControl href={deskBack.href} label={deskBack.label} />
+        </div>
+      ) : null}
+      {mode === "thread" || (mode === "quiet" && !showIdentity) ? null : (
         <header className="mb-8">
           <p className="text-[11px] uppercase tracking-[0.22em] text-accent">{dateLabel}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{title}</h1>

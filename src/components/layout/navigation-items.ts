@@ -16,8 +16,8 @@ export function vendorWeddingSection(path: string, names: Record<string, string>
   if (!id) return null;
   return {
     title: names[id] || "Ce mariage",
-    backHref: "/mariages",
-    backLabel: "Retour à tous les mariages",
+    backHref: "/espace",
+    backLabel: "Accueil",
   };
 }
 

@@ -7,10 +7,10 @@ import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
-import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
+import { preferredCoupleWedding } from "@/lib/domain/access";
 import { vendorAccess } from "@/lib/domain/billing";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
-import { coupleHeroTitle, todayIso, weddingTitle } from "@/lib/domain/format";
+import { coupleHeroTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
 import { loadQuickReplies } from "@/server/actions/quick-replies";
 import { isVendorCategory } from "@/lib/domain/categories";
@@ -77,7 +77,6 @@ export async function MobileChrome() {
             signedIn={Boolean(session)}
             role={session?.profile.role ?? null}
             actingAsCouple={context.actingAsCouple}
-            switcher={context.switcher}
           />
           {trialDays !== null ? (
             <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-line bg-accent-soft px-2 py-1 text-[11px] leading-none text-ink no-underline">
@@ -123,19 +122,11 @@ async function navContext(session: SessionProfile | null) {
       openedWeddingName: null as string | null,
       weddingNames: {} as Record<string, string>,
       weddingDate: null as string | null,
-      switcher: null as { currentId: string; weddings: { id: string; title: string; date: string; isDemo: boolean }[] } | null,
     };
   }
   const match = /^\/mariage\/([^/]+)/.exec(path);
   const weddings = await listMyWeddings(session.userId);
-  const dated = weddings.map((wedding) => ({
-    ...wedding,
-    weddingDate: wedding.wedding_date,
-    isDemo: wedding.is_demo,
-  }));
-  const { upcoming, past } = partitionWeddings(dated, todayIso());
-  const primary = upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null;
-  const coupleWedding = preferredCoupleWedding(dated, session.userId);
+  const coupleWedding = preferredCoupleWedding(weddings, session.userId);
   let actingAsCouple = false;
   if (match) {
     const space = await getWeddingSpace(match[1]);
@@ -144,22 +135,8 @@ async function navContext(session: SessionProfile | null) {
   const coupleId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : actingAsCouple && match ? match[1] : null;
   const opened = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
   const inWedding = Boolean(match) && session.profile.role === "vendor" && !actingAsCouple;
-  const named = coupleWedding ?? opened;
-    const focus = session.profile.role === "vendor" ? (primary ?? named) : named;
-  const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : (primary?.id ?? null);
-  const weddingHome = Boolean(match) && (path === `/mariage/${match?.[1]}` || path.startsWith(`/mariage/${match?.[1]}?`));
-  const switcher =
-    session.profile.role === "vendor" && !actingAsCouple && weddingHome && match
-      ? {
-          currentId: match[1],
-          weddings: weddings.map((wedding) => ({
-            id: wedding.id,
-            title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
-            date: wedding.wedding_date,
-            isDemo: wedding.is_demo,
-          })),
-        }
-      : null;
+  const focus = coupleWedding ?? opened;
+  const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : null;
   return {
     primaryWeddingId,
     actingAsCouple,
@@ -190,6 +167,5 @@ async function navContext(session: SessionProfile | null) {
     openedWeddingName: opened ? coupleHeroTitle(opened.partner_one_name, opened.partner_two_name) : null,
     weddingNames: Object.fromEntries(weddings.map((wedding) => [wedding.id, coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name)])),
     weddingDate: focus?.wedding_date ?? null,
-    switcher,
   };
 }

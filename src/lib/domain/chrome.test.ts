@@ -21,8 +21,8 @@ describe("backTarget", () => {
     }
   });
 
-  it("sends a wedding home back to the list, and a sheet back to that wedding", () => {
-    expect(backTarget("/mariage/abc", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
+  it("sends a vendor wedding home back to the vendor home, and a sheet back to that wedding", () => {
+    expect(backTarget("/mariage/abc", "vendor", false)).toEqual({ label: "Accueil", href: "/espace" });
     expect(backTarget("/mariage/abc", "couple", true)).toBeNull();
     expect(backTarget("/mariage/abc/devis", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
     expect(backTarget("/mariage/abc/documents", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });

@@ -43,7 +43,7 @@ export function backTarget(
       if (!section) return null;
       return { label: "Accueil", href: `/mariage/${id}` };
     }
-    if (!section) return { label: "Mariages", href: "/mariages" };
+    if (!section) return { label: "Accueil", href: "/espace" };
     return { label: "Accueil", href: `/mariage/${id}` };
   }
   if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };

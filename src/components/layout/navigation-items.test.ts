@@ -37,8 +37,8 @@ describe("navigation prestataire", () => {
     expect(vendorWeddingSection("/espace/mariages/nouveau", names)).toBeNull();
     expect(vendorWeddingSection(`/mariage/${weddingId}`, names)).toEqual({
       title: "Mariage de Bastien et Lorène",
-      backHref: "/mariages",
-      backLabel: "Retour à tous les mariages",
+      backHref: "/espace",
+      backLabel: "Accueil",
     });
     expect(vendorWeddingSection(`/mariage/${weddingId}/jour`, names)?.title).toBe("Mariage de Bastien et Lorène");
   });

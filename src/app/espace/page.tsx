@@ -31,15 +31,12 @@ export const metadata: Metadata = { title: "Accueil" };
 export default async function DashboardPage() {
   const session = await requireSession();
   const weddings = await listMyWeddings(session.userId);
-  const { upcoming, past } = partitionWeddings(
+  const { upcoming } = partitionWeddings(
     weddings.map((wedding) => ({ ...wedding, weddingDate: wedding.wedding_date, isDemo: wedding.is_demo })),
     todayIso(),
   );
   const isVendor = session.profile.role === "vendor";
-  const coupleWedding = preferredCoupleWedding(weddings, session.userId);
-  const primary = isVendor
-    ? (upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null)
-    : coupleWedding;
+  const primary = isVendor ? null : preferredCoupleWedding(weddings, session.userId);
   const focus = !isVendor && primary ? await getCoupleFocus(primary.id) : null;
   const countdown = primary ? daysUntil(primary.wedding_date, todayIso()) : null;
   const actions = focus && primary ? coupleNextActions({ weddingId: primary.id, ...focus }) : [];
@@ -134,15 +131,6 @@ export default async function DashboardPage() {
           </ButtonLink>
         </div>
       ) : null}
-      {isVendor ? (
-        <section className="mb-8 grid grid-cols-2 gap-3 sm:gap-4">
-          <Link href="/tresorerie" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
-            <SignalCard icon={Wallet} label="Encaissé cette année" value={formatEuros(ledger?.finance.collectedThisYearCents ?? 0)} detail="Paiements enregistrés" balanced />
-          </Link>
-          <SignalCard icon={CalendarRange} label="Mariages à venir" value={String(upcoming.filter((wedding) => !wedding.isDemo).length)} detail="Hors mariages de démonstration" balanced />
-        </section>
-      ) : null}
-      {isVendor ? <VendorTodoList items={home.todos} /> : null}
       {!isVendor && !primary ? <CoupleCreateForm /> : null}
       {!isVendor && primary ? (
         <AppHome
@@ -169,34 +157,6 @@ export default async function DashboardPage() {
           weddingId={primary.id}
         />
       ) : null}
-      {isVendor && primary && session.vendor ? (
-        <div className="mb-10">
-          <AppHome
-            days={countdown}
-            next={
-              firstRun.find((step) => !step.done) ??
-              nextHomeAction({
-                weddingId: primary.id,
-                role: "vendor",
-                days: countdown,
-                hasPlace: (counts?.places ?? 0) > 0,
-                hasTimeline: true,
-                pendingSign: false,
-              })
-            }
-            weather={weatherLine(countdown, false)}
-            apps={homeApps({
-              role: "vendor",
-              category: session.vendor.category,
-              weddingId: primary.id,
-              details: counts ? homeDetails(counts) : undefined,
-              attention: counts ? homeAttention(counts) : undefined,
-            })}
-            quick={quick ?? undefined}
-            weddingId={primary.id}
-          />
-        </div>
-      ) : null}
       {isVendor && realWeddings.length === 0 ? (
         <section className="mb-8">
           <h2 className="mb-3 text-sm font-medium text-muted">Pour commencer</h2>
@@ -221,7 +181,23 @@ export default async function DashboardPage() {
           </EmptyState>
         </div>
       ) : null}
-      {isVendor ? <WeddingDirectory weddings={weddings} upcomingTitle="Prochains mariages" steps={home.steps} places={placeLines} /> : null}
+      {isVendor ? (
+        <WeddingDirectory
+          weddings={weddings}
+          upcomingTitle="Prochains mariages"
+          steps={home.steps}
+          places={placeLines}
+          middle={<VendorTodoList items={home.todos} />}
+        />
+      ) : null}
+      {isVendor ? (
+        <section className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
+          <Link href="/tresorerie" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+            <SignalCard icon={Wallet} label="Encaissé cette année" value={formatEuros(ledger?.finance.collectedThisYearCents ?? 0)} detail="Paiements enregistrés" balanced />
+          </Link>
+          <SignalCard icon={CalendarRange} label="Mariages à venir" value={String(upcoming.filter((wedding) => !wedding.isDemo).length)} detail="Hors mariages de démonstration" balanced />
+        </section>
+      ) : null}
       {isVendor && (newLeads ?? 0) > 0 ? (
         <Link href="/demandes" className="mt-8 block">
           <SignalCard icon={Bell} label="Nouvelles demandes de contact" value={String(newLeads)} detail={newLeads === 1 ? "1 demande à lire" : `${newLeads} demandes à lire`} />

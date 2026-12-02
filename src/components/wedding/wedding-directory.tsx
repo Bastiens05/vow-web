@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -13,11 +14,13 @@ export function WeddingDirectory({
   upcomingTitle = "À venir",
   steps,
   places,
+  middle = null,
 }: {
   weddings: WeddingCard[];
   upcomingTitle?: string;
   steps?: Record<string, WeddingStep[]>;
   places?: Record<string, string | null>;
+  middle?: ReactNode;
 }) {
   const today = todayIso();
   const dated = weddings.map((wedding) => ({
@@ -29,6 +32,7 @@ export function WeddingDirectory({
   return (
     <div className="space-y-8">
       <WeddingGroup title={upcomingTitle} items={upcoming} today={today} empty="Aucun mariage à venir." steps={steps} places={places} />
+      {middle}
       <WeddingGroup title="Passés" items={past} today={today} empty="Aucun mariage passé." steps={steps} places={places} />
     </div>
   );
