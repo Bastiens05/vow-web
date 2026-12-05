@@ -68,54 +68,95 @@ function Band({
   );
 }
 
+function Reflections({ reduce }: { reduce: boolean }) {
+  const scene = useThree((state) => state.scene);
+  const light = useRef<THREE.DirectionalLight>(null);
+  const spin = useRef(0);
+
+  useFrame((_, delta) => {
+    if (reduce) return;
+    const step = Math.min(delta, 1 / 30);
+    spin.current += step * 0.7;
+    scene.environmentRotation?.set(0.15, spin.current, 0);
+    if (!light.current) return;
+    const angle = spin.current * 1.35;
+    light.current.position.set(Math.cos(angle) * 4.4, 2.6 + Math.sin(angle * 0.5) * 0.8, Math.sin(angle) * 4.4);
+  });
+
+  return <directionalLight ref={light} intensity={2.1} color="#fff4e4" />;
+}
+
 function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   const group = useRef<THREE.Group>(null);
   const platinum = useRef<THREE.Mesh>(null);
   const gold = useRef<THREE.Mesh>(null);
   const shown = useRef(0);
+  const idle = useRef(0);
   const look = useRef({ x: 0, y: 0 });
-  const spin = useRef(0);
-  const radial = mobile ? 24 : 40;
-  const tubular = mobile ? 84 : 144;
-  const restY = mobile ? 0.42 : 0.58;
-  const restScale = mobile ? 0.46 : 0.54;
-  const apartRest = mobile ? 0.16 : 0.46;
+  const getThree = useThree((state) => state.get);
   const invalidate = useThree((state) => state.invalidate);
+  const radial = mobile ? 24 : 40;
+  const tubular = mobile ? 80 : 128;
+  const restY = mobile ? 0.42 : 0.58;
+  const restScale = mobile ? 0.44 : 0.52;
+  const baseZ = mobile ? 7.15 : 6.4;
 
   useLayoutEffect(() => {
-    platinum.current?.position.set(-apartRest, 0, 0);
-    platinum.current?.rotation.set(1.12, 0.18, 0.2);
-    gold.current?.position.set(apartRest, 0, 0);
-    gold.current?.rotation.set(1.08, 1.18, -0.12);
+    platinum.current?.position.set(-0.62, 0, 0);
+    platinum.current?.rotation.set(1.05, 0.05, 0.12);
+    gold.current?.position.set(0.62, 0, 0);
+    gold.current?.rotation.set(1.02, 0.28, -0.08);
     if (group.current) {
       group.current.position.set(0, restY, 0);
       group.current.scale.setScalar(restScale);
+      group.current.rotation.set(0, 0, 0);
     }
+    getThree().camera.position.set(0, 0.12, baseZ);
     invalidate();
-  }, [apartRest, invalidate, restScale, restY]);
+  }, [baseZ, getThree, invalidate, restScale, restY]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (reduce || !group.current || !platinum.current || !gold.current) return;
-    spin.current += delta * 0.12;
-    shown.current = THREE.MathUtils.damp(shown.current, ringMotion.progress, 2.6, delta);
-    look.current.x = THREE.MathUtils.damp(look.current.x, ringMotion.px, 2.2, delta);
-    look.current.y = THREE.MathUtils.damp(look.current.y, ringMotion.py, 2.2, delta);
+    const step = Math.min(delta, 1 / 30);
+    idle.current += step * 0.38;
+    shown.current = THREE.MathUtils.damp(shown.current, ringMotion.progress, 5.5, step);
+    look.current.x = THREE.MathUtils.damp(look.current.x, ringMotion.dragging ? 0 : ringMotion.px, 3.2, step);
+    look.current.y = THREE.MathUtils.damp(look.current.y, ringMotion.dragging ? 0 : ringMotion.py, 3.2, step);
+    if (!ringMotion.dragging) {
+      if (Math.abs(ringMotion.velocity) > 0.35) {
+        ringMotion.dragYaw += ringMotion.velocity * step;
+        ringMotion.velocity *= Math.exp(-1.7 * step);
+      } else {
+        ringMotion.velocity = THREE.MathUtils.damp(ringMotion.velocity, 0, 4, step);
+        ringMotion.dragYaw = THREE.MathUtils.damp(ringMotion.dragYaw, 0, 1.7, step);
+      }
+    }
+
     const unite = smoothstep(shown.current);
-    const breathe = Math.sin(spin.current * 1.4) * 0.045 * (1 - unite);
-    const apart = THREE.MathUtils.lerp(apartRest, 0.04, unite);
+    const apart = THREE.MathUtils.lerp(0.62, 0.02, unite);
+    const link = THREE.MathUtils.lerp(0.28, 1.68, unite);
+    const scrollTurn = shown.current * Math.PI * 1.45;
+    const breathe = Math.sin(idle.current * 1.6) * 0.03 * (1 - unite);
+
     platinum.current.position.set(-apart, breathe, 0);
     gold.current.position.set(apart, -breathe, 0);
-    platinum.current.rotation.set(1.12, 0.18 + breathe, 0.2);
-    gold.current.rotation.set(1.08, THREE.MathUtils.lerp(1.18, 1.48, unite), -0.12);
-    group.current.scale.setScalar(THREE.MathUtils.lerp(restScale, restScale * 0.86, unite));
-    group.current.position.set(0, restY, 0);
-    const yaw = mobile ? Math.sin(spin.current * 0.35) * 0.12 : spin.current * 0.55;
-    group.current.rotation.y = yaw + look.current.x * (mobile ? 0.05 : 0.2);
-    group.current.rotation.x = look.current.y * (mobile ? 0.04 : 0.1);
+    platinum.current.rotation.set(1.05, 0.08, 0.12);
+    gold.current.rotation.set(1.02 + unite * 0.22, link, -0.08);
+    group.current.position.set(look.current.x * 0.08, restY, 0);
+    group.current.scale.setScalar(restScale);
+    group.current.rotation.y = idle.current + scrollTurn + ringMotion.dragYaw + look.current.x * 0.28;
+    group.current.rotation.x = look.current.y * 0.2;
+    group.current.rotation.z = look.current.x * -0.08;
+
+    const zoom = THREE.MathUtils.lerp(1, 0.78, unite);
+    const camera = state.camera;
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, baseZ * zoom, 4, step);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, look.current.x * 0.18, 3, step);
+    camera.lookAt(0, restY * 0.35, 0);
   });
 
   return (
-    <group ref={group} position={[0, 1.05, 0]} scale={0.64}>
+    <group ref={group} position={[0, restY, 0]} scale={restScale}>
       <Band color="#E4E1DA" roughness={0.14} radial={radial} tubular={tubular} meshRef={platinum} />
       <Band color="#C9A96E" roughness={0.22} radial={radial} tubular={tubular} meshRef={gold} />
     </group>
@@ -140,7 +181,7 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
   const mobile = useMediaQuery(MOBILE_QUERY);
   const [shown, setShown] = useState(false);
   if (!webglAvailable()) return null;
-  const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
   return (
     <GlBoundary>
       <Canvas
@@ -165,9 +206,8 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
         }}
       >
         <ambientLight intensity={0.22} />
-        <directionalLight position={[3.2, 4.2, 4.5]} intensity={1.7} color="#fff6ea" />
-        <directionalLight position={[-4.2, 1.2, 3]} intensity={0.55} color="#d5dde8" />
-        <directionalLight position={[0.4, -2.4, 3.2]} intensity={0.28} color="#e6d3ae" />
+        <Reflections reduce={reduce} />
+        <directionalLight position={[-4.2, 1.2, 3]} intensity={0.45} color="#d5dde8" />
         <LinkedRings reduce={reduce} mobile={mobile} />
         <Environment frames={1} resolution={mobile ? 128 : 256} environmentIntensity={1.15}>
           <Lightformer form="rect" intensity={3.4} color="#fff8ef" position={[0, 2.2, 3]} scale={[6, 3, 1]} />
