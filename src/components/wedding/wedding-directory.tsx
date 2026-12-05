@@ -88,9 +88,16 @@ function WeddingGroup({
               </div>
               {steps?.[wedding.id] ? <WeddingSteps steps={steps[wedding.id] ?? []} /> : null}
             </div>
-            <ButtonLink href={`/mariage/${wedding.id}`} variant="secondary" className="w-full sm:mt-6 sm:w-auto">
-              Ouvrir l&apos;espace
-            </ButtonLink>
+            <div className="flex w-full flex-col gap-2 sm:mt-6 sm:w-auto">
+              {wedding.memberRole === "vendor" && !wedding.coupleJoined ? (
+                <ButtonLink href={`/mariage/${wedding.id}/inviter`} className="w-full">
+                  Inviter le couple
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href={`/mariage/${wedding.id}`} variant="secondary" className="w-full">
+                Ouvrir l&apos;espace
+              </ButtonLink>
+            </div>
           </Card>
         ))}
       </div>

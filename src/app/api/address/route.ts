@@ -5,12 +5,14 @@ const cache = new Map<string, { at: number; suggestions: AddressSuggestion[] }>(
 const TTL = 5 * 60 * 1000;
 
 export async function GET(request: Request) {
-  const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
+  const params = new URL(request.url).searchParams;
+  const query = params.get("q")?.trim() ?? "";
+  const kind = params.get("kind") === "municipality" ? "municipality" : "place";
   if (query.length < 3) return Response.json({ suggestions: [] });
-  const key = query.toLocaleLowerCase("fr");
+  const key = `${kind}:${query.toLocaleLowerCase("fr")}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return Response.json({ suggestions: hit.suggestions });
-  const suggestions = await searchPlaces(query);
+  const suggestions = kind === "municipality" ? await searchMunicipalities(query) : await searchPlaces(query);
   cache.set(key, { at: Date.now(), suggestions });
   return Response.json({ suggestions });
 }
@@ -36,6 +38,24 @@ async function fromPhoton(query: string): Promise<AddressSuggestion[]> {
   } catch {
     return [];
   }
+}
+
+async function searchMunicipalities(query: string): Promise<AddressSuggestion[]> {
+  const sources = [
+    `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&type=municipality&autocomplete=1&limit=5`,
+    `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&type=municipality&autocomplete=1&limit=5`,
+  ];
+  for (const source of sources) {
+    try {
+      const response = await fetch(source, { cache: "no-store" });
+      if (!response.ok) continue;
+      const suggestions = suggestionsFromBan(await response.json());
+      if (suggestions.length > 0) return suggestions;
+    } catch {
+      // The next public endpoint is the fallback.
+    }
+  }
+  return [];
 }
 
 async function fromBan(query: string): Promise<AddressSuggestion[]> {

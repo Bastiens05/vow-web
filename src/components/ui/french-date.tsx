@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type MouseEvent } from "react";
 import { fieldClass } from "@/components/ui/field";
 import { formatFrenchDateInput, frenchDateToIso, isoToFrench, weddingDateMessage } from "@/lib/domain/french-date";
 import { todayIso } from "@/lib/domain/format";
@@ -53,19 +53,16 @@ export function FrenchDateInput({
     return "";
   }
 
-  function openPicker() {
-    const picker = document.getElementById(pickerId);
-    if (!(picker instanceof HTMLInputElement)) return;
-    if (typeof picker.showPicker === "function") {
-      try {
-        picker.showPicker();
-        return;
-      } catch {
-        picker.click();
-        return;
-      }
+  function openOnDesktop(event: MouseEvent<HTMLInputElement>) {
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine) return;
+    const picker = event.currentTarget;
+    if (typeof picker.showPicker !== "function") return;
+    try {
+      picker.showPicker();
+    } catch {
+      // The transparent field still receives the click.
     }
-    picker.click();
   }
 
   const iso = frenchDateToIso(shown) ?? "";
@@ -87,26 +84,24 @@ export function FrenchDateInput({
           onChange={(event) => apply(event.target.value, shown)}
           onBlur={() => setError(messageFor(shown))}
         />
-        <button
-          type="button"
-          className="inline-flex h-11 shrink-0 items-center rounded-full border border-line px-3 text-sm text-ink"
-          onClick={openPicker}
-        >
-          Calendrier
-        </button>
-        <input
-          id={pickerId}
-          type="date"
-          tabIndex={-1}
-          aria-hidden
-          value={iso}
-          className="sr-only"
-          onChange={(event) => {
-            const next = event.target.value ? isoToFrench(event.target.value) : "";
-            publish(next);
-            setError(messageFor(next));
-          }}
-        />
+        <span className="relative inline-flex h-11 shrink-0">
+          <span className="inline-flex h-11 items-center rounded-full border border-line px-3 text-sm text-ink" aria-hidden>
+            Calendrier
+          </span>
+          <input
+            id={pickerId}
+            type="date"
+            aria-label="Ouvrir le calendrier"
+            value={iso}
+            className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+            onClick={openOnDesktop}
+            onChange={(event) => {
+              const next = event.target.value ? isoToFrench(event.target.value) : "";
+              publish(next);
+              setError(messageFor(next));
+            }}
+          />
+        </span>
       </div>
       <input type="hidden" name={name} value={iso || shown} />
       {error ? (

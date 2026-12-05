@@ -32,7 +32,12 @@ export function ChromeFrame({
       if (!nav) return;
       const hidden = getComputedStyle(nav).display === "none" || nav.getClientRects().length === 0;
       const height = hidden ? 0 : Math.ceil(nav.getBoundingClientRect().height);
-      document.documentElement.style.setProperty("--vow-tab-height", `${height}px`);
+      const root = document.documentElement;
+      root.style.setProperty("--vow-tab-height", `${height}px`);
+      root.style.setProperty(
+        "--vow-tab-clearance",
+        height === 0 ? "0px" : `calc(${height}px + env(safe-area-inset-bottom, 0px) + 12px)`,
+      );
     };
     const attach = () => {
       const found = document.querySelector("[data-vow-tabbar]");
@@ -66,7 +71,17 @@ export function ChromeFrame({
     const sync = () => {
       const viewport = window.visualViewport;
       const keyboard = viewport ? window.innerHeight - viewport.height > 80 : false;
-      root.toggleAttribute("data-keyboard", typing(document.activeElement) || keyboard);
+      const open = typing(document.activeElement) || keyboard;
+      root.toggleAttribute("data-keyboard", open);
+      if (open) {
+        root.style.setProperty("--vow-tab-clearance", "0px");
+        return;
+      }
+      const nav = document.querySelector("[data-vow-tabbar]");
+      if (!(nav instanceof HTMLElement) || nav.getClientRects().length === 0) return;
+      const height = Math.ceil(nav.getBoundingClientRect().height);
+      root.style.setProperty("--vow-tab-height", `${height}px`);
+      root.style.setProperty("--vow-tab-clearance", `calc(${height}px + env(safe-area-inset-bottom, 0px) + 12px)`);
     };
     document.addEventListener("focusin", sync);
     document.addEventListener("focusout", sync);

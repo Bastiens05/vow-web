@@ -14,6 +14,16 @@ describe("contraste de l'accueil", () => {
     expect(contrastRatio("#3e3933", "#f7f3ec")).toBeGreaterThanOrEqual(TEXT);
   });
 
+  it("rend l'onglet actif ivoire lisible sur la barre sombre", () => {
+    const bar = "#0A0A0A";
+    const active = "#F5F1EA";
+    const idle = "#d4cdc2";
+    expect(contrastRatio(active, bar)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(active, bar)).toBeGreaterThanOrEqual(LARGE);
+    expect(contrastRatio(idle, bar)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio("#c8a46a", "#f7f3ec")).toBeLessThan(LARGE);
+  });
+
   it("passe WCAG AA en mode sombre", () => {
     expect(contrastRatio("#f7f3ec", "#121110")).toBeGreaterThanOrEqual(TEXT);
     expect(contrastRatio("#f7f3ec", "#1b1a18")).toBeGreaterThanOrEqual(TEXT);

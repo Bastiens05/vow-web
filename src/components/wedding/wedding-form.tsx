@@ -27,13 +27,20 @@ export function WeddingForm() {
           onValueChange={setVenue}
           onPick={(item) => {
             setVenue(item.street || item.label);
-            if (item.city) setCity(item.city);
+            const cityLine = [item.postcode, item.city].filter(Boolean).join(" ");
+            if (cityLine) setCity(cityLine);
           }}
           placeholder="Château de la Louvière"
         />
       </Field>
       <Field label="Ville du lieu">
-        <TextInput name="venue_city" value={city} onChange={(event) => setCity(event.target.value)} placeholder="Léognan" />
+        <AddressInput
+          name="venue_city"
+          mode="city"
+          value={city}
+          onValueChange={setCity}
+          placeholder="Léognan"
+        />
       </Field>
       <Field label="E-mail du couple" hint="Facultatif. L'invitation part tout de suite.">
         <TextInput name="couple_email" type="email" placeholder="maries@exemple.fr" />

@@ -55,8 +55,8 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
-  --vow-tab-height: 4.25rem;
-  --vow-tab-clearance: calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 16px);
+  --vow-tab-height: 4.75rem;
+  --vow-tab-clearance: calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -89,6 +89,13 @@ body {
 .vow-tab-clearance {
   padding-bottom: var(--vow-tab-clearance);
   scroll-padding-bottom: var(--vow-tab-clearance);
+}
+
+.vow-tab-clearance input,
+.vow-tab-clearance textarea,
+.vow-tab-clearance select,
+.vow-tab-clearance button {
+  scroll-margin-bottom: var(--vow-tab-clearance);
 }
 
 h2.vow-group-title {

@@ -67,7 +67,7 @@ export function NavLink({
         variant === "side" && "flex min-h-12 items-center gap-3 rounded-full px-3 text-base transition",
         variant === "side" && (active ? "bg-accent-soft font-medium text-ink" : "text-ink hover:bg-ink/[0.04]"),
         variant === "tab" && "flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-xs font-medium leading-tight",
-        variant === "tab" && (active ? "text-accent" : "text-muted"),
+        variant === "tab" && (active ? "text-[#F5F1EA]" : "text-[#d4cdc2]"),
       )}
     >
       <NavBody label={label} icon={icon} tab={variant === "tab"} active={active} unread={unread} />
@@ -84,6 +84,7 @@ function NavBody({ label, icon, tab, active, unread }: { label: string; icon: Ic
         {unread ? <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent" aria-label="Non lu" /> : null}
       </span>
       <span className={tab ? "max-w-full truncate text-center text-xs leading-none" : undefined}>{label}</span>
+      {tab && active ? <span className="mt-0.5 h-0.5 w-4 rounded-full bg-[#F5F1EA]" aria-hidden /> : null}
       {pending ? <span className="sr-only">Chargement</span> : null}
       {active ? <span className="sr-only">Page actuelle</span> : null}
     </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { BackControl } from "@/components/layout/back-control";
@@ -16,6 +17,7 @@ export function WeddingChrome({
   dateLabel,
   venue,
   roleLine,
+  inviteHref = null,
   children,
 }: {
   id: string;
@@ -25,6 +27,7 @@ export function WeddingChrome({
   dateLabel: string;
   venue: string;
   roleLine: string;
+  inviteHref?: string | null;
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
@@ -61,6 +64,11 @@ export function WeddingChrome({
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{title}</h1>
           {venue ? <p className="mt-2 text-sm text-muted">{venue}</p> : null}
           {roleLine ? <p className="mt-3 text-sm font-medium">{roleLine}</p> : null}
+          {inviteHref && !path.startsWith(inviteHref) ? (
+            <Link href={inviteHref} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
+              Inviter le couple
+            </Link>
+          ) : null}
         </header>
       )}
       {children}

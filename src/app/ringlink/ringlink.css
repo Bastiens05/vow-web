@@ -12,6 +12,7 @@
   font-family: var(--font-ringlink), "Helvetica Neue", Arial, sans-serif;
   font-weight: 300;
   scrollbar-color: #2c2c2e transparent;
+  scroll-timeline: --ringlink block;
 }
 
 .ringlink-skip {
@@ -75,7 +76,7 @@
   top: 0;
   right: 0;
   left: 0;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -83,7 +84,30 @@
   min-height: 4.5rem;
   padding: max(0.85rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.85rem
     max(1.25rem, env(safe-area-inset-left));
+  background: #0a0a0a;
+  border-bottom: 1px solid transparent;
   pointer-events: none;
+  animation: ringlink-header-edge linear both;
+  animation-timeline: --ringlink;
+  animation-range: 0 32px;
+}
+
+.ringlink-header.is-scrolled {
+  background: rgba(10, 10, 10, 0.85);
+  border-bottom-color: rgba(245, 241, 234, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+@keyframes ringlink-header-edge {
+  from {
+    background-color: #0a0a0a;
+    border-bottom-color: transparent;
+  }
+  to {
+    background-color: rgba(10, 10, 10, 0.85);
+    border-bottom-color: rgba(245, 241, 234, 0.1);
+    backdrop-filter: blur(16px);
+  }
 }
 
 .ringlink-header a,
@@ -126,13 +150,19 @@
   position: relative;
   z-index: 1;
   display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 4rem max(1.35rem, env(safe-area-inset-right)) 4rem max(1.35rem, env(safe-area-inset-left));
+}
+
+.ringlink-hero {
   min-height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  box-sizing: border-box;
-  flex-direction: column;
   justify-content: flex-end;
-  padding: 0 max(1.35rem, env(safe-area-inset-right)) 13vh max(1.35rem, env(safe-area-inset-left));
+  padding-top: 0;
+  padding-bottom: 13vh;
 }
 
 .ringlink-break {
@@ -189,9 +219,10 @@
   text-align: center;
 }
 
-.ringlink-explain {
+.ringlink-section.ringlink-explain {
   justify-content: flex-start;
-  padding-top: 50vh;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
 }
 
 .ringlink-kicker {
@@ -427,7 +458,15 @@
   .ringlink-section {
     padding-right: 8vw;
     padding-left: 8vw;
+  }
+
+  .ringlink-hero {
     padding-bottom: 11vh;
+  }
+
+  .ringlink-section:not(.ringlink-hero) {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
   }
 
   .ringlink h1,
@@ -437,8 +476,9 @@
     font-size: clamp(2.6rem, 4.3vw, 4.5rem);
   }
 
-  .ringlink-explain {
-    padding-top: 58vh;
+  .ringlink-section.ringlink-explain {
+    padding-top: 7.5rem;
+    padding-bottom: 7.5rem;
   }
 
   .ringlink-point-title {

@@ -39,10 +39,18 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
     root.style.backgroundColor = "#0A0A0A";
     body.style.backgroundColor = "#0A0A0A";
     const node = scroller.current;
+    const header = node?.querySelector(".ringlink-header");
+    const onScroll = () => {
+      if (!(header instanceof HTMLElement) || !node) return;
+      header.classList.toggle("is-scrolled", node.scrollTop > 8);
+    };
     const detach = node ? attachRinglinkMotion(node) : null;
+    node?.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
       root.style.backgroundColor = previousRoot;
       body.style.backgroundColor = previousBody;
+      node?.removeEventListener("scroll", onScroll);
       detach?.();
     };
   }, []);

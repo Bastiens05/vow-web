@@ -98,6 +98,9 @@ export default async function DashboardPage() {
         .eq("status", "nouvelle")
     : { count: 0 };
 
+  const inviteWedding = weddings.find((wedding) => wedding.memberRole === "vendor" && !wedding.coupleJoined && !wedding.is_demo)
+    ?? weddings.find((wedding) => wedding.memberRole === "vendor" && !wedding.coupleJoined);
+
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 py-8">
       {isVendor ? (
@@ -116,6 +119,11 @@ export default async function DashboardPage() {
       )}
       {isVendor ? (
         <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {inviteWedding ? (
+            <ButtonLink href={`/mariage/${inviteWedding.id}/inviter`} className={actionClass}>
+              Inviter le couple
+            </ButtonLink>
+          ) : null}
           <ButtonLink href="/espace/mariages/nouveau" className={actionClass}>
             <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             Nouveau mariage

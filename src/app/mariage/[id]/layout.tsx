@@ -54,6 +54,7 @@ export default async function WeddingLayout({
       dateLabel={formatLongDate(space.wedding.wedding_date)}
       venue={venue}
       roleLine={roleLine}
+      inviteHref={!coupleView && vendor && !space.members.some((member) => member.role === "couple") ? `/mariage/${id}/inviter` : null}
     >
       {children}
     </WeddingChrome>

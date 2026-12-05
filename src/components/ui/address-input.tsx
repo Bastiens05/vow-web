@@ -55,7 +55,8 @@ export function AddressInput({
     const handle = window.setTimeout(() => {
       const id = request.current + 1;
       request.current = id;
-      void fetch(`/api/address?q=${encodeURIComponent(query)}`)
+      const kind = mode === "city" ? "municipality" : "place";
+      void fetch(`/api/address?q=${encodeURIComponent(query)}&kind=${kind}`)
         .then((response) => (response.ok ? response.json() : { suggestions: [] }))
         .then((body: { suggestions?: AddressSuggestion[] }) => {
           if (id !== request.current) return;
@@ -71,7 +72,7 @@ export function AddressInput({
         });
     }, 300);
     return () => window.clearTimeout(handle);
-  }, [text, disabled]);
+  }, [text, disabled, mode]);
 
   useEffect(() => {
     if (!open) return;
