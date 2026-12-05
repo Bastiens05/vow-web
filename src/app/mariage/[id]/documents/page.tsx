@@ -11,7 +11,7 @@ import { isVendorCategory } from "@/lib/domain/categories";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { getPracticalSheet, getWeddingSpace, listDocuments } from "@/server/data";
+import { getPracticalSheet, getWeddingSpace, listVisibleDocuments } from "@/server/data";
 
 export const metadata: Metadata = { title: "Documents" };
 
@@ -24,7 +24,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     const [{ data }, { data: quotes }, documents, { data: requests }, { data: vaultItems }] = await Promise.all([
       supabase.rpc("wedding_directory", { p_wedding_id: id }),
       supabase.from("quote_intakes").select("id, email, business_name, file_name, storage_path, status").eq("wedding_id", id).eq("status", "sent"),
-      listDocuments(id),
+      listVisibleDocuments(id, space.session.userId, true),
       supabase.from("signature_requests").select("*").eq("wedding_id", id),
       supabase.from("vault_items").select("id, label, file_name").eq("wedding_id", id),
     ]);
@@ -99,14 +99,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
       </div>
     );
   }
-  const documents = await listDocuments(id);
-  const sharedWithMe = await (supabase.from("document_shares" as never) as unknown as {
-    select: (columns: string) => { eq: (column: string, value: string) => Promise<{ data: { document_id: string }[] | null }> };
-  }).select("document_id").eq("vendor_user_id", space.session.userId);
-  const sharedDocumentIds = new Set((sharedWithMe.data ?? []).map((row) => row.document_id));
-  const visibleDocuments = documents.filter(
-    (document) => document.uploaded_by === space.session.userId || sharedDocumentIds.has(document.id),
-  );
+  const visibleDocuments = await listVisibleDocuments(id, space.session.userId, false);
   const { data: requests } = await supabase.from("signature_requests").select("*").eq("wedding_id", id);
   const { data: vaultFiles } = space.session.vendor
     ? await supabase

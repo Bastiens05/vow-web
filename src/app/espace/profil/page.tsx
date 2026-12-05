@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { AccountNav } from "@/components/layout/account-nav";
 import { ContactFormLink } from "@/components/account/contact-form-link";
@@ -8,6 +9,7 @@ import { ProfileForm } from "@/components/vendor/profile-form";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ButtonLink } from "@/components/ui/button";
+import { factsFromVendor, profileScore, sectionComplete } from "@/lib/domain/onboarding";
 import { getVendorEditor } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { siteUrl } from "@/lib/env";
@@ -18,6 +20,9 @@ export default async function ProfilePage() {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
   const { vendor, offers, photos } = await getVendorEditor(session.userId);
+  const facts = factsFromVendor(vendor, photos.length);
+  const score = facts ? profileScore(facts) : null;
+  const sections = facts ? sectionComplete(facts) : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -34,36 +39,52 @@ export default async function ProfilePage() {
           ) : null
         }
       />
-      {vendor ? (
+      {score ? (
         <Card className="mb-6">
-          <h2 className="text-lg font-semibold tracking-tight">Lien pour votre bio</h2>
-          <div className="mt-3">
-            <ContactFormLink url={`${siteUrl()}/demande/${vendor.slug}`} />
-          </div>
-          <div className="mt-4">
-            <ButtonLink href="/demandes" variant="ghost">
-              Voir les demandes
-            </ButtonLink>
-          </div>
+          <p className="text-sm text-muted">Profil complet à {score.percent} %</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">{score.next?.action ?? "Votre profil est complet"}</h2>
+          {score.next ? (
+            <div className="mt-4">
+              <ButtonLink href={score.next.href}>{score.next.button}</ButtonLink>
+            </div>
+          ) : null}
         </Card>
       ) : null}
-      <Card>
+      <Fold title="Identité" done={Boolean(sections?.identite)}>
         <ProfileForm vendor={vendor} />
-      </Card>
-      {vendor ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Card>
-            <h2 className="font-semibold tracking-tight text-3xl">Offres</h2>
-            <p className="mt-1 mb-4 text-sm text-muted">Les formules affichées sur la page publique.</p>
-            <OffersEditor offers={offers} category={vendor?.category ?? null} />
-          </Card>
-          <Card>
-            <h2 className="font-semibold tracking-tight text-3xl">Portfolio</h2>
-            <p className="mt-1 mb-4 text-sm text-muted">JPG, PNG ou WebP, 8 Mo maximum.</p>
-            <PhotoManager vendorId={vendor.id} userId={session.userId} photos={photos} />
-          </Card>
-        </div>
-      ) : null}
+      </Fold>
+      <Fold title="Zone" done={Boolean(sections?.zone)}>
+        <p className="text-sm text-muted">La ville et la zone se règlent dans Identité. Il n&apos;existe pas de colonne « rayon ».</p>
+      </Fold>
+      <Fold title="Photos" done={Boolean(sections?.photos)}>
+        {vendor ? <PhotoManager vendorId={vendor.id} userId={session.userId} photos={photos} /> : <p className="text-sm text-muted">Enregistrez d&apos;abord le nom commercial.</p>}
+      </Fold>
+      <Fold title="Tarifs" done={Boolean(sections?.tarifs)}>
+        {vendor ? <OffersEditor offers={offers} category={vendor.category} /> : <p className="text-sm text-muted">Le tarif de départ est dans Identité.</p>}
+      </Fold>
+      <Fold title="Contact" done={Boolean(sections?.contact)}>
+        {vendor ? <ContactFormLink url={`${siteUrl()}/demande/${vendor.slug}`} /> : <p className="text-sm text-muted">Le contact public se règle dans Identité.</p>}
+      </Fold>
+      <Fold title="Infos avancées" done={Boolean(sections?.avancees)}>
+        <p className="text-sm text-muted">Lien public, présentation, publication et demandes. Ces champs sont dans Identité, plus le lien ci-dessous.</p>
+        {vendor ? (
+          <div className="mt-3">
+            <ButtonLink href="/demandes" variant="ghost">Voir les demandes</ButtonLink>
+          </div>
+        ) : null}
+      </Fold>
     </div>
+  );
+}
+
+function Fold({ title, done, children }: { title: string; done: boolean; children: ReactNode }) {
+  return (
+    <details className="border-b border-line py-2">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-medium">
+        <span>{title}</span>
+        {done ? <span className="text-sm text-ok">✓</span> : null}
+      </summary>
+      <div className="pb-4 pt-2">{children}</div>
+    </details>
   );
 }

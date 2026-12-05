@@ -8,6 +8,7 @@ import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { parisClockMinutes } from "@/lib/domain/day";
 import { featureEnabled } from "@/lib/domain/plans";
 import { todayIso } from "@/lib/domain/format";
+import { daysUntil } from "@/lib/domain/next-actions";
 import { parseTemplateSlots } from "@/lib/domain/timeline-templates";
 import { createClient } from "@/lib/supabase/server";
 import { coupleSessionSlot, photoNames } from "@/lib/domain/photo-plan";
@@ -92,11 +93,13 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
     }));
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-6 lg:max-w-none">
-      <p className="text-sm leading-6 text-muted">
-        {couple || planner
-          ? "Le déroulé de la journée, partagé en direct avec les prestataires."
-          : "Le déroulé complet. Vos créneaux sont mis en avant."}
-      </p>
+      {slots.length > 0 ? (
+        <p className="text-sm leading-6 text-[#d4cdc2]">
+          {couple || planner
+            ? "Le déroulé de la journée, partagé en direct avec les prestataires."
+            : "Vos créneaux sont mis en avant."}
+        </p>
+      ) : null}
       {featureEnabled("vocal_briefing") ? (
         <Link href={`/mariage/${id}/briefing`} className="mt-4 inline-flex rounded-2xl bg-ink px-4 py-3 text-sm text-paper">
           Écouter le briefing
@@ -125,6 +128,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
               ? categoryLabel(space.session.vendor.category)
               : null
           }
+          daysLeft={daysUntil(space.wedding.wedding_date, todayIso())}
           weddingDay={space.wedding.wedding_date === todayIso()}
           nowMinutes={parisClockMinutes()}
           rainSlots={couple ? rainSlots : []}

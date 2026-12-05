@@ -31,6 +31,9 @@ export function WeddingChrome({
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
+  if (path.endsWith("/jour-j")) {
+    return <div className="min-h-dvh bg-[#0A0A0A] text-[#F5F1EA]">{children}</div>;
+  }
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
   const root = path === `/mariage/${id}` || path === `/mariage/${id}/`;
@@ -64,6 +67,11 @@ export function WeddingChrome({
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{title}</h1>
           {venue ? <p className="mt-2 text-sm text-muted">{venue}</p> : null}
           {roleLine ? <p className="mt-3 text-sm font-medium">{roleLine}</p> : null}
+          {!coupleView && !path.endsWith("/messages") ? (
+            <Link href={`/mariage/${id}/messages`} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink px-5 text-base font-medium text-ink sm:mr-2 sm:w-auto">
+              Message au couple
+            </Link>
+          ) : null}
           {inviteHref && !path.startsWith(inviteHref) ? (
             <Link href={inviteHref} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
               Inviter le couple

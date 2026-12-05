@@ -65,7 +65,7 @@ describe("grille d'apps", () => {
   it("ouvre l'app avec le lien et le panneau avec le bouton ou Maj+Entrée", async () => {
     const user = userEvent.setup();
     home("couple", null);
-    const day = screen.getByRole("link", { name: "Jour J" });
+    const day = screen.getByRole("link", { name: "Déroulé" });
     expect(day.getAttribute("href")).toBe(`/mariage/${weddingId}/jour`);
     expect(screen.queryByText(/Majuscule et Entrée/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Moment" })).toBeNull();
@@ -107,13 +107,13 @@ describe("grille d'apps", () => {
     expect(screen.getByText("4 régimes")).toBeTruthy();
     expect(screen.getByText("5 étapes")).toBeTruthy();
     expect(screen.getByText("1 document")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /^Messages/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /^Messages/ })).toBeTruthy();
     expect(screen.queryByText("…")).toBeNull();
   });
 
   it("ouvre le panneau avec un appui long sans suivre le lien", async () => {
     home("couple", null);
-    const day = screen.getByRole("link", { name: "Jour J" });
+    const day = screen.getByRole("link", { name: "Déroulé" });
     fireEvent.mouseDown(day);
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(screen.getByRole("dialog", { name: "Prochain moment" })).toBeTruthy();

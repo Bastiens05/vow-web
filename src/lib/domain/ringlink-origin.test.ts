@@ -10,7 +10,7 @@ describe("ringlinkSiteOrigin", () => {
         VERCEL_BRANCH_URL: "vow-web-git-branch.vercel.app",
         NEXT_PUBLIC_SITE_URL: "https://vow-web.vercel.app",
       }),
-    ).toBe("https://vow-preview.vercel.app");
+    ).toBe("https://vow-web-git-branch.vercel.app");
   });
 
   it("retombe sur l'alias de branche en preview si VERCEL_URL manque", () => {
@@ -33,14 +33,14 @@ describe("ringlinkSiteOrigin", () => {
     ).toBe("https://ringlink.fr");
   });
 
-  it("donne des images absolues du déploiement en preview", () => {
+  it("pointe les images de partage vers le site public, pas vers l'hôte de preview", () => {
     const images = ringlinkShareImages({
       VERCEL_ENV: "preview",
       VERCEL_URL: "vow-preview.vercel.app",
       NEXT_PUBLIC_SITE_URL: "https://vow-web.vercel.app",
     });
-    expect(images.openGraph).toBe("https://vow-preview.vercel.app/ringlink/opengraph-image");
-    expect(images.twitter).toBe("https://vow-preview.vercel.app/ringlink/twitter-image");
+    expect(images.openGraph).toBe("https://vow-web.vercel.app/ringlink/opengraph-image");
+    expect(images.twitter).toBe("https://vow-web.vercel.app/ringlink/twitter-image");
   });
 
   it("utilise VERCEL_URL quand aucun site n'est configuré", () => {

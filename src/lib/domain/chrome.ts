@@ -1,7 +1,11 @@
 const RINGLINK_QUIET = new Set(["/mentions-legales", "/confidentialite", "/cgu"]);
 
 export function isImmersivePath(pathname: string): boolean {
-  return pathname === "/" || pathname === "/ringlink" || pathname.startsWith("/ringlink/");
+  return pathname === "/" || pathname === "/ringlink" || pathname.startsWith("/ringlink/") || pathname.startsWith("/apercu/");
+}
+
+export function isDayModePath(pathname: string): boolean {
+  return /^\/mariage\/[^/]+\/jour-j\/?$/.test(pathname);
 }
 
 export function isRinglinkQuietPath(pathname: string): boolean {

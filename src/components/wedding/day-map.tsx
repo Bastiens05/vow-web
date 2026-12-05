@@ -220,8 +220,14 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     };
   }, [fill, points]);
 
-  if (places.every((place) => place.address.trim().length < 3)) {
-    return <p className="text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
+  if (!ready && places.some((place) => place.address.trim().length >= 3 || typeof place.latitude === "number")) {
+    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Recherche du lieu…</p>;
+  }
+  if (ready && points.length === 0) {
+    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
+  }
+  if (places.every((place) => place.address.trim().length < 3) && points.length === 0) {
+    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (fill) {
     return <div ref={node} className="h-full w-full" data-places={places.length} />;

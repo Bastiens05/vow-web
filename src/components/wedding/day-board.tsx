@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextInput } from "@/components/ui/field";
 import { ProgrammeStart } from "@/components/wedding/programme-start";
+import { DayFrieze } from "@/components/wedding/day-frieze";
 import { addMinutesToTime, compareWeddingTimes, programmeSpan, stepKind, stepPhases } from "@/lib/domain/day";
 import { DayNow, Itinerary, matchPlace, placeForStep, type DayPlace } from "@/components/wedding/day-now";
 import { formatSlotTime } from "@/lib/domain/format";
@@ -33,6 +34,7 @@ export function DayBoard({
   places = [],
   personalMinutes = {},
   viewerTrade = null,
+  daysLeft = null,
 }: {
   weddingId: string;
   slots: SlotView[];
@@ -47,6 +49,7 @@ export function DayBoard({
   places?: DayPlace[];
   personalMinutes?: Record<string, number>;
   viewerTrade?: string | null;
+  daysLeft?: number | null;
 }) {
   const router = useRouter();
   const [overrides, setOverrides] = useState<Record<string, string>>({});
@@ -242,7 +245,17 @@ export function DayBoard({
           {formatSlotTime(span.first).replace(":", "h")} – {formatSlotTime(span.last).replace(":", "h")} · {span.count} {span.count > 1 ? "étapes" : "étape"} · {Math.round(span.minutes / 60)} h
         </p>
       ) : null}
-      {version === "sun" && live.length === 0 ? <ProgrammeStart weddingId={weddingId} canApply={canControl} suggestion={suggestion} hasSteps={false} /> : null}
+      <DayFrieze
+        slots={shown}
+        names={names}
+        weddingDay={weddingDay && version === "sun"}
+        nowMinutes={nowMinutes}
+        daysLeft={daysLeft}
+        canAdd={canControl}
+        onAdd={() => document.getElementById("ajouter-moment")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        onEdit={canControl ? (slotId) => setEditingId(slotId) : undefined}
+      />
+      {version === "sun" && live.length === 0 ? <ProgrammeStart weddingId={weddingId} canApply={canControl} suggestion={suggestion} hasSteps={false} quiet /> : null}
       {live.length > 0 && !canControl ? (
         <div>
           <button type="button" className="text-sm underline active:opacity-70" onClick={() => setOfferTemplate((value) => !value)}>
@@ -256,7 +269,7 @@ export function DayBoard({
         </div>
       ) : null}
       {error ? <Alert>{error}</Alert> : null}
-      {version === "sun" && shown.length > 0 ? (
+      {false && version === "sun" && shown.length > 0 ? (
         <DayNow
           slots={shown}
           weddingDay={weddingDay}
@@ -272,7 +285,18 @@ export function DayBoard({
           {live.filter((slot) => slot.ready).length}/{live.length} {live.length > 1 ? "étapes prêtes" : "étape prête"}
         </p>
       ) : null}
-      {shown.length > 0 ? <ol className="relative">
+      {editingId ? (
+        <div className="rounded-2xl border border-[rgba(245,241,234,0.2)] p-4 text-[#F5F1EA]">
+          {(version === "rain" ? rainSlots : live).find((slot) => slot.id === editingId) ? (
+            version === "rain" ? (
+              <RainEditor weddingId={weddingId} slot={(rainSlots.find((slot) => slot.id === editingId) ?? live[0])!} />
+            ) : (
+              <StepEditor weddingId={weddingId} slot={live.find((slot) => slot.id === editingId)!} vendors={vendors} />
+            )
+          ) : null}
+        </div>
+      ) : null}
+      {false && shown.length > 0 ? <ol className="relative">
         <span className="absolute bottom-3 left-[7px] top-3 w-px bg-line" aria-hidden />
         <span className="absolute left-[7px] top-3 w-px bg-ink" style={{ height: `${fill}%` }} aria-hidden />
         {weddingDay && version === "sun" ? <span className="vow-now absolute left-[3px] z-10 h-2.5 w-2.5 rounded-full bg-ink" style={{ top: `calc(0.75rem + ${fill}% - 5px)` }} aria-label="Maintenant" /> : null}
@@ -487,7 +511,7 @@ function RainEditor({ weddingId, slot }: { weddingId: string; slot: SlotView }) 
 function AddStep({ weddingId }: { weddingId: string }) {
   const [state, action, pending] = useActionState(addTimelineSlot.bind(null, weddingId), {});
   return (
-    <form action={action} className="grid gap-3 rounded-3xl border border-line bg-paper p-4 sm:grid-cols-2">
+    <form id="ajouter-moment" action={action} className="grid gap-3 rounded-3xl border border-line bg-paper p-4 sm:grid-cols-2">
       <p className="text-sm font-medium sm:col-span-2">Ajouter une étape</p>
       <Field label="Étape">
         <TextInput name="title" required placeholder="Cérémonie" />

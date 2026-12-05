@@ -2,6 +2,7 @@ import { concernedDietCount } from "@/lib/domain/diets";
 import type { HomeCounts } from "@/lib/domain/home-apps";
 import { knownPlaces } from "@/lib/domain/known-places";
 import { createClient } from "@/lib/supabase/server";
+import { listVisibleDocuments } from "@/server/data";
 
 const empty: HomeCounts = {
   guests: 0,
@@ -20,7 +21,7 @@ const empty: HomeCounts = {
   vendors: 0,
 };
 
-export async function loadHomeCounts(weddingId: string, userId: string): Promise<HomeCounts> {
+export async function loadHomeCounts(weddingId: string, userId: string, couple = true): Promise<HomeCounts> {
   const supabase = await createClient();
   const [guests, tables, diets, budget, posts, lines, tasks, steps, songs, places, stops, practical, documents, questions, shots, beauty, messages, vendors, wedding] =
     await Promise.all([
@@ -36,7 +37,7 @@ export async function loadHomeCounts(weddingId: string, userId: string): Promise
       supabase.from("wedding_places").select("label").eq("wedding_id", weddingId),
       supabase.from("wedding_stops").select("label, address").eq("wedding_id", weddingId),
       supabase.from("wedding_practical").select("ceremony_address, reception_address").eq("wedding_id", weddingId).maybeSingle(),
-      supabase.from("documents").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId),
+      listVisibleDocuments(weddingId, userId, couple),
       supabase.from("questionnaires").select("id, questionnaire_items(id)").eq("wedding_id", weddingId),
       supabase.from("shot_items").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId),
       supabase.from("beauty_slots").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId),
@@ -78,7 +79,7 @@ export async function loadHomeCounts(weddingId: string, userId: string): Promise
     steps: steps.count ?? 0,
     songs: songs.count ?? 0,
     places: placeNames.length,
-    documents: documents.count ?? 0,
+    documents: documents.length,
     questions: questionCount,
     shots: shots.count ?? 0,
     beauty: beauty.error ? 0 : (beauty.count ?? 0),

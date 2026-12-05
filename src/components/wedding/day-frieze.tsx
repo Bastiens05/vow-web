@@ -127,7 +127,7 @@ function Empty({ canAdd, onAdd }: { canAdd: boolean; onAdd?: () => void }) {
   );
 }
 
-function PlaceLink({ label }: { label: string }) {
+export function PlaceLink({ label }: { label: string }) {
   const [point, setPoint] = useState<Point | null | undefined>(undefined);
   useEffect(() => {
     let active = true;

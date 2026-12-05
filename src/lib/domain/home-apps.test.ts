@@ -7,7 +7,7 @@ describe("homeApps", () => {
   it("montre au couple les apps du mariage, pas celles d'un métier seul", () => {
     const labels = homeApps({ role: "couple", category: null, weddingId }).map((app) => app.label);
     expect(labels).toEqual([
-      "Jour J",
+      "Déroulé",
       "Invités",
       "Tables",
       "Régimes",
@@ -16,6 +16,7 @@ describe("homeApps", () => {
       "Musique",
       "Lieux",
       "Documents",
+      "Messages",
       "Questions",
       "Prises",
       "Beauté",
@@ -25,7 +26,7 @@ describe("homeApps", () => {
 
   it("limite le photographe à ses apps", () => {
     const labels = homeApps({ role: "vendor", category: "photographer", weddingId }).map((app) => app.label);
-    expect(labels).toEqual(["Prises", "Jour J", "Lieux", "Documents", "Questions"]);
+    expect(labels).toEqual(["Prises", "Déroulé", "Messages", "Lieux", "Documents", "Questions"]);
     expect(labels).not.toContain("Régimes");
     expect(labels).not.toContain("Musique");
     expect(labels).not.toContain("Budget");
@@ -159,7 +160,7 @@ describe("sous-titres des tuiles", () => {
     expect(details.questions).toBeUndefined();
     expect(details.music).toBeUndefined();
     expect(details.beauty).toBeUndefined();
-    expect(homeAttention({ ...none, guests: 10 })).toEqual({ budget: "0", questions: "0", music: "0", beauty: "0", places: "Lieu", day: "Date" });
+    expect(homeAttention({ ...none, guests: 10 })).toEqual({ budget: "0", questions: "0", music: "0", beauty: "0", places: "Lieu" });
     expect(homeAttention({ ...none, budgetCents: 1200, questions: 2, songs: 3, beauty: 1, places: 2, steps: 5 })).toEqual({});
     expect(details.planning).toBeUndefined();
     expect(details.places).toBeUndefined();

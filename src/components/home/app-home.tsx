@@ -169,8 +169,8 @@ export function AppHome({
 }
 
 const GROUPS: { title: string; ids: HomeAppId[] }[] = [
-  { title: "Jour J", ids: ["day", "places", "shots", "beauty"] },
-  { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "questions", "vendors"] },
+  { title: "Le jour J", ids: ["day", "places", "shots", "beauty"] },
+  { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "messages", "questions", "vendors"] },
 ];
 
 function actionLabel(id: HomeAppId, quick: HomeQuick): string | null {

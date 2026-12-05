@@ -17,7 +17,7 @@ export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   const vercel = clean(source.VERCEL_URL);
   const branch = clean(source.VERCEL_BRANCH_URL);
   if (source.VERCEL_ENV === "preview") {
-    const host = vercel || branch;
+    const host = branch || vercel;
     return host ? `https://${host}` : undefined;
   }
   if (configured) return configured;
@@ -26,7 +26,9 @@ export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
 }
 
 export function ringlinkShareImages(env?: OriginEnv): { openGraph: string; twitter: string } {
-  const origin = ringlinkSiteOrigin(env);
+  const source = env ?? (process.env as OriginEnv);
+  const publicOrigin = clean(source.NEXT_PUBLIC_SITE_URL);
+  const origin = publicOrigin ?? ringlinkSiteOrigin(source);
   const openGraph = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
   const twitter = origin ? `${origin}/ringlink/twitter-image` : "/ringlink/twitter-image";
   return { openGraph, twitter };

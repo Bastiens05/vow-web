@@ -78,7 +78,7 @@ export function PlacesScreen({
         {canEdit ? (
           <button
             type="button"
-            className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center rounded-full border border-line bg-[#f7f3ec] px-4 text-sm font-medium text-ink shadow-[0_4px_14px_rgba(28,27,25,0.08)]"
+            className="absolute left-5 top-5 z-10 inline-flex min-h-11 items-center rounded-full border border-[rgba(245,241,234,0.28)] bg-[#0A0A0A] px-4 text-sm font-medium text-[#F5F1EA]"
             onClick={() => setAdding(true)}
           >
             Ajouter un lieu
@@ -86,7 +86,7 @@ export function PlacesScreen({
         ) : null}
       </div>
       <div
-        className="absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border border-line bg-[#f7f3ec] shadow-[0_-12px_40px_rgba(28,27,25,0.12)]"
+        className="absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border border-[rgba(245,241,234,0.2)] bg-[#0A0A0A] text-[#F5F1EA] shadow-[0_-12px_40px_rgba(0,0,0,0.4)]"
         style={{ height }}
       >
         <button
@@ -101,7 +101,7 @@ export function PlacesScreen({
           <span className="h-1 w-10 rounded-full bg-line" />
         </button>
         <div
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5"
           style={{ paddingBottom: "calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 16px)" }}
         >
           <WeddingPlaces weddingId={weddingId} places={stored} extras={extras} canEdit={canEdit} pending={pending} />
@@ -111,7 +111,7 @@ export function PlacesScreen({
       {adding
         ? createPortal(
             <div className="fixed inset-0 z-[80] flex items-end bg-black/40">
-              <div role="dialog" aria-label="Ajouter un lieu" className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl bg-[#f7f3ec] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+              <div role="dialog" aria-label="Ajouter un lieu" className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl bg-[#0A0A0A] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 text-[#F5F1EA]">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold">Ajouter un lieu</h2>
                   <button type="button" className="min-h-11 rounded-full px-3 text-sm" onClick={() => setAdding(false)}>

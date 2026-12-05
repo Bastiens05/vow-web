@@ -229,6 +229,22 @@ export async function listDocuments(weddingId: string) {
   return data ?? [];
 }
 
+/** Same rows as the Documents page: the couple sees every file, a vendor only their own and those shared with them. */
+export async function listVisibleDocuments(weddingId: string, userId: string, couple: boolean) {
+  const rows = await listDocuments(weddingId);
+  if (couple) return rows;
+  const supabase = await createClient();
+  const shared = await (supabase.from("document_shares" as never) as unknown as {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => Promise<{ data: { document_id: string }[] | null }>;
+    };
+  })
+    .select("document_id")
+    .eq("vendor_user_id", userId);
+  const sharedIds = new Set((shared.data ?? []).map((row) => row.document_id));
+  return rows.filter((row) => row.uploaded_by === userId || sharedIds.has(row.id));
+}
+
 export type CommentView = {
   id: string;
   body: string;

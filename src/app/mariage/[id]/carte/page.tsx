@@ -42,6 +42,10 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
     stops: stops.map((stop) => ({ label: stop.label, address: stop.address, time: stop.starts_at })),
   });
   const places = mergeStoredPlaces(stored.places, textPlaces);
+  const venueQuery = [space.wedding.venue_name, space.wedding.venue_city].map((value) => value.trim()).filter(Boolean).join(", ");
+  if (venueQuery.length >= 3 && !places.some((place) => place.address.toLowerCase().includes(venueQuery.toLowerCase()))) {
+    places.unshift({ label: space.wedding.venue_name.trim() || "Lieu", address: venueQuery });
+  }
   const hiddenKinds = pratiquePlaceLabels(ceremony, reception);
   const known = knownPlaces({
     venueName: space.wedding.venue_name,

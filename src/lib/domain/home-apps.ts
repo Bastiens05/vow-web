@@ -56,6 +56,7 @@ const COUPLE_ORDER: HomeAppId[] = [
   "music",
   "places",
   "documents",
+  "messages",
   "questions",
   "shots",
   "beauty",
@@ -68,7 +69,7 @@ const LABEL: Record<HomeAppId, string> = {
   diets: "Régimes",
   budget: "Budget",
   planning: "Planning",
-  day: "Jour J",
+  day: "Déroulé",
   music: "Musique",
   places: "Lieux",
   documents: "Documents",
@@ -138,22 +139,21 @@ export function homeAttention(counts: HomeCounts): Partial<Record<HomeAppId, str
   if (counts.songs < 1) labels.music = "0";
   if (counts.beauty < 1) labels.beauty = "0";
   if (counts.places < 1) labels.places = "Lieu";
-  if (counts.steps < 1) labels.day = "Date";
   return labels;
 }
 
 function vendorOrder(category: VendorCategory | null): HomeAppId[] {
   const role = "vendor" as const;
   if (category === "photographer" || category === "videographer") {
-    return ["shots", "day", "places", "documents", "questions"];
+    return ["shots", "day", "messages", "places", "documents", "questions"];
   }
-  if (category === "dj") return ["music", "day", "places", "documents"];
+  if (category === "dj") return ["music", "day", "messages", "places", "documents"];
   const ids: HomeAppId[] = ["day"];
   if (category === "caterer" || category === "venue" || category === "planner") ids.push("guests");
   if (canSeeSeating(role, category)) ids.push("seating");
   if (canSeeDiets(role, category)) ids.push("diets");
   if (canSeeMusicPlaylist(role, category)) ids.push("music");
-  ids.push("places", "documents", "questions");
+  ids.push("messages", "places", "documents", "questions");
   if (canSeeShots(role, category)) ids.push("shots");
   if (canSeeBeauty(role, category)) ids.push("beauty");
   return unique(ids);
@@ -236,7 +236,7 @@ export function nextHomeAction(input: {
   if (!input.hasTimeline && (input.role === "couple" || input.days === null || input.days > 0)) {
     return { label: "Poser le déroulé", href: `${base}/jour` };
   }
-  if (input.days !== null && input.days <= 1 && input.days >= 0) return { label: "Ouvrir le Jour J", href: `${base}/jour` };
+  if (input.days !== null && input.days <= 1 && input.days >= 0) return { label: "Ouvrir le Jour J", href: `${base}/jour-j` };
   return null;
 }
 

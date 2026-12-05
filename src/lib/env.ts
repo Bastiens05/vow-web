@@ -1,3 +1,5 @@
+import { ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
+
 export function hasPublicSupabaseEnv(): boolean {
   return Boolean(publicSupabaseUrl() && publicSupabaseKey());
 }
@@ -26,6 +28,5 @@ export function getPublicSupabaseEnv(): { url: string; key: string } {
 }
 
 export function siteUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
-  return configured.replace(/\/$/, "");
+  return ringlinkSiteOrigin() ?? "http://127.0.0.1:3000";
 }

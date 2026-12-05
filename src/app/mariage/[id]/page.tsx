@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHome, AppHomeSkeleton } from "@/components/home/app-home";
 import { Button } from "@/components/ui/button";
@@ -19,7 +21,7 @@ export const metadata: Metadata = { title: "Mariage" };
 
 export default function WeddingPage(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reco?: string }>;
+  searchParams: Promise<{ reco?: string; prep?: string }>;
 }) {
   return (
     <Suspense fallback={<AppHomeSkeleton />}>
@@ -33,7 +35,7 @@ async function WeddingOverviewPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reco?: string }>;
+  searchParams: Promise<{ reco?: string; prep?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -53,13 +55,14 @@ async function WeddingOverviewPage({
   const unanswered = (items.data ?? []).filter((row) => questionIds.has(row.questionnaire_id) && !row.answer.trim()).length;
   const viewerRole = space.role === "couple" || space.actingAsCouple ? "couple" : "vendor";
   const days = daysUntil(space.wedding.wedding_date, todayIso());
+  if (days === 0 && query.prep !== "1") redirect(`/mariage/${id}/jour-j`);
   const documentsDue = (requests.data ?? []).filter((row) => row.status === "needed" || row.status === "correction").length;
   const { count: weatherChecks } =
     days !== null && days >= 0 && days <= 14
       ? await supabase.from("weather_checks").select("wedding_id", { count: "exact", head: true }).eq("wedding_id", id)
       : { count: 0 };
   const category = space.actingAsCouple ? null : space.session.vendor?.category ?? null;
-  const counts = await loadHomeCounts(id, space.session.userId);
+  const counts = await loadHomeCounts(id, space.session.userId, viewerRole === "couple");
   const apps = homeApps({
     role: viewerRole,
     category,
@@ -77,18 +80,33 @@ async function WeddingOverviewPage({
     canToggleShot: canSeeShots(viewerRole, category),
     canAsk: viewerRole === "vendor" && category === "photographer",
   });
+  const next = nextHomeAction({
+    weddingId: id,
+    role: viewerRole,
+    days,
+    hasPlace: counts.places > 0,
+    hasTimeline: (slots.data ?? []).length > 0,
+    pendingSign: documentsDue > 0,
+  });
   return (
     <div className="grid min-w-0 gap-10">
+      <section className="rounded-3xl bg-[#0A0A0A] px-5 py-5 text-[#F5F1EA]">
+        <p className="text-sm text-[#d4cdc2]">Ce qu&apos;il reste à faire</p>
+        <h2 className="mt-2 text-2xl font-medium">{next?.label ?? "Rien d'urgent"}</h2>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          {next ? (
+            <Link href={next.href} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#F5F1EA] px-5 text-base text-[#0A0A0A]">
+              {next.label}
+            </Link>
+          ) : null}
+          <Link href={`/mariage/${id}/jour-j`} className="inline-flex min-h-12 items-center justify-center rounded-full border border-[rgba(245,241,234,0.35)] px-5 text-base text-[#F5F1EA]">
+            Mode Jour J
+          </Link>
+        </div>
+      </section>
       <AppHome
         days={days}
-        next={nextHomeAction({
-          weddingId: id,
-          role: viewerRole,
-          days,
-          hasPlace: counts.places > 0,
-          hasTimeline: (slots.data ?? []).length > 0,
-          pendingSign: false,
-        })}
+        next={next}
         weather={weatherLine(days, (weatherChecks ?? 0) > 0)}
         apps={apps}
         quick={quick}

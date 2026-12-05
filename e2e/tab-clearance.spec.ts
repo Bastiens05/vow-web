@@ -39,7 +39,7 @@ test("la barre du bas dégage le contenu, même chargé, et Pratique reste lisib
   expect(switcherBox.y + switcherBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 2);
   await expect(header.getByText(/Essai ·/)).toBeVisible();
   await assertPadding(page);
-  const jour = page.getByRole("list", { name: "Jour J" }).getByRole("link");
+  const jour = page.getByRole("list", { name: "Le jour J" }).getByRole("link");
   for (let index = 0; index < (await jour.count()); index += 1) await assertAboveBar(page, jour.nth(index));
   await assertClearsWhenScrolled(page, page.getByRole("link", { name: /Documents/ }).first());
   await page.screenshot({ path: "/opt/cursor/artifacts/accueil-photographe-390.png" });
@@ -67,7 +67,7 @@ test("la barre du bas dégage le contenu, même chargé, et Pratique reste lisib
   await couplePage.goto(`/mariage/${coupleId}`);
   await expect(couplePage.getByRole("region", { name: "Aujourd'hui" })).toBeVisible();
   await expect(couplePage.getByText(/Prochain moment/)).toBeVisible();
-  const firstGroup = couplePage.getByRole("list", { name: "Jour J" }).getByRole("link");
+  const firstGroup = couplePage.getByRole("list", { name: "Le jour J" }).getByRole("link");
   for (let index = 0; index < (await firstGroup.count()); index += 1) await assertAboveBar(couplePage, firstGroup.nth(index));
   await assertClearsWhenScrolled(couplePage, couplePage.getByLabel("Apps").getByRole("link").nth(6));
   await couplePage.screenshot({ path: "/opt/cursor/artifacts/accueil-couple-390.png", fullPage: true });

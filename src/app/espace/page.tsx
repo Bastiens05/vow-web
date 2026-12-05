@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Bell, CalendarRange, ChevronRight, Clock, FileText, Folder, Lock, MessageCircle, Plus, Shield, Wallet, type LucideIcon } from "lucide-react";
 import { QuoteShortcut } from "@/components/account/quote-shortcut";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -24,12 +25,21 @@ import { moderateReview } from "@/server/actions/ledger";
 import { getCoupleFocus, listMyWeddings } from "@/server/data";
 import { loadVendorFinance } from "@/server/finance";
 import { loadVendorHome } from "@/server/vendor-home";
+import { cookies } from "next/headers";
+import { factsFromVendor, GUIDE_COOKIE, guideShouldOpen, initialGuideStep } from "@/lib/domain/onboarding";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Accueil" };
 
 export default async function DashboardPage() {
   const session = await requireSession();
+  if (session.profile.role === "vendor") {
+    const guideCookie = (await cookies()).get(GUIDE_COOKIE)?.value ?? null;
+    const facts = factsFromVendor(session.vendor, 0);
+    if (guideShouldOpen({ cookie: guideCookie, facts, now: Date.now() })) {
+      redirect(`/bienvenue?etape=${initialGuideStep(guideCookie, null, facts)}`);
+    }
+  }
   const weddings = await listMyWeddings(session.userId);
   const { upcoming } = partitionWeddings(
     weddings.map((wedding) => ({ ...wedding, weddingDate: wedding.wedding_date, isDemo: wedding.is_demo })),
@@ -66,7 +76,7 @@ export default async function DashboardPage() {
     date: wedding.wedding_date,
   }));
   const devisTarget = quoteTarget(quoteWeddings);
-  const counts = primary ? await loadHomeCounts(primary.id, session.userId) : null;
+  const counts = primary ? await loadHomeCounts(primary.id, session.userId, !isVendor) : null;
   const placeLines = isVendor ? await loadPlaceLines(weddings) : {};
   const quick = primary
     ? await loadHomeQuick({
