@@ -186,7 +186,7 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
 
   return (
     <group ref={group} position={[0, restY, 0]} scale={restScale}>
-      <Band color="#E4E1DA" roughness={0.14} radial={radial} tubular={tubular} meshRef={platinum} />
+      <Band color="#121417" roughness={0.28} radial={radial} tubular={tubular} meshRef={platinum} />
       <Band color="#1F4E79" roughness={0.22} radial={radial} tubular={tubular} meshRef={gold} />
     </group>
   );
@@ -219,13 +219,16 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
         frameloop={reduce ? "demand" : "always"}
         gl={{
           antialias: true,
-          alpha: false,
+          alpha: true,
+          premultipliedAlpha: true,
           stencil: false,
           powerPreference: mobile ? "low-power" : "high-performance",
         }}
         camera={{ position: [0, 0.15, mobile ? 7.1 : 6.35], fov: mobile ? 32 : 30 }}
+        style={{ background: "transparent" }}
         onCreated={({ gl }) => {
-          gl.setClearColor("#0B0B0C", 1);
+          gl.setClearColor(0, 0, 0, 0);
+          gl.domElement.style.background = "transparent";
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.08;
           queueMicrotask(() => {

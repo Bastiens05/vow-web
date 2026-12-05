@@ -8,7 +8,7 @@
   scroll-snap-type: y proximity;
   background: #F4F5F7;
   color: #121417;
-  color-scheme: light;
+  color-scheme: light only;
   font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
   scrollbar-color: #3E4651 transparent;
@@ -37,7 +37,8 @@
 }
 
 .ringlink-stage.is-away {
-  opacity: 0.14;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .ringlink-fallback {
@@ -64,6 +65,7 @@
   inset: 0;
   width: 100% !important;
   height: 100% !important;
+  background: transparent !important;
   opacity: 0;
 }
 
@@ -92,8 +94,13 @@
   animation-range: 0 32px;
 }
 
+.ringlink-header,
 .ringlink-header.is-scrolled {
-  background: rgba(10, 10, 10, 0.85);
+  color: #121417;
+}
+
+.ringlink-header.is-scrolled {
+  background: #FFFFFF;
   border-bottom-color: rgba(18, 20, 23, 0.08);
   backdrop-filter: blur(16px);
 }
@@ -104,9 +111,8 @@
     border-bottom-color: transparent;
   }
   to {
-    background-color: rgba(10, 10, 10, 0.85);
+    background-color: #FFFFFF;
     border-bottom-color: rgba(18, 20, 23, 0.08);
-    backdrop-filter: blur(16px);
   }
 }
 
@@ -130,7 +136,7 @@
   gap: 0.7rem;
   color: #121417;
   font-size: 0.72rem;
-  font-weight: 200;
+  font-weight: 400;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -144,6 +150,11 @@
   width: 2.35rem;
   height: auto;
   display: block;
+}
+
+.ringlink-hero,
+.ringlink-section:not(.ringlink-hero) {
+  background: #F4F5F7;
 }
 
 .ringlink-section {
@@ -179,7 +190,7 @@
   margin: 0 auto;
   max-width: min(16em, 100%);
   font-family: inherit;
-  font-weight: 200;
+  font-weight: 400;
   font-size: clamp(1.7rem, 7vw, 4.25rem);
   letter-spacing: 0.12em;
   line-height: 1.18;
@@ -259,7 +270,7 @@
 .ringlink-day {
   color: #3E4651;
   font-size: 0.72rem;
-  font-weight: 200;
+  font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }

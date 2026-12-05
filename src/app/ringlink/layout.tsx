@@ -10,7 +10,8 @@ const jost = Jost({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B0C",
+  themeColor: "#F4F5F7",
+  colorScheme: "light",
 };
 
 export default function RinglinkLayout({ children }: { children: React.ReactNode }) {

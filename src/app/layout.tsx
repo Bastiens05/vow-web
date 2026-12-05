@@ -28,6 +28,7 @@ const display = Space_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "
 
 export const viewport: Viewport = {
   themeColor: "#F4F5F7",
+  colorScheme: "light",
   viewportFit: "cover",
 };
 
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   title: { default: "Ringlink", template: "%s · Ringlink" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const landingOnly = process.env.LANDING_ONLY === "1";
   return (
-    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} style={{ colorScheme: "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
           landingOnly={landingOnly}

@@ -342,23 +342,3 @@ html[data-keyboard] {
   }
 }
 
-@media (prefers-color-scheme: dark) and (max-width: 1023px) {
-  .auth-screen {
-    background: var(--vow-paper);
-    color: var(--vow-ink);
-  }
-
-  .auth-field,
-  .auth-chip {
-    background: var(--vow-paper);
-    color: var(--vow-ink);
-    border-color: var(--vow-line);
-  }
-
-  .auth-choice,
-  .auth-primary,
-  .auth-chip-on {
-    background: var(--vow-ink);
-    color: var(--vow-bg);
-  }
-}
