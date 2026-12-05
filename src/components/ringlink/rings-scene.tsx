@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -115,43 +115,55 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
     invalidate();
   }, [baseZ, getThree, invalidate, restScale, restY]);
 
+  useEffect(() => {
+    const poke = () => invalidate();
+    ringMotion.onScroll = poke;
+    poke();
+    return () => {
+      if (ringMotion.onScroll === poke) ringMotion.onScroll = null;
+    };
+  }, [invalidate]);
+
   useFrame((state, delta) => {
-    if (reduce || !group.current || !platinum.current || !gold.current) return;
+    if (!group.current || !platinum.current || !gold.current) return;
     const step = Math.min(delta, 1 / 30);
-    idle.current += step * 0.38;
-    shown.current = THREE.MathUtils.damp(shown.current, ringMotion.progress, 5.5, step);
-    look.current.x = THREE.MathUtils.damp(look.current.x, ringMotion.dragging ? 0 : ringMotion.px, 3.2, step);
-    look.current.y = THREE.MathUtils.damp(look.current.y, ringMotion.dragging ? 0 : ringMotion.py, 3.2, step);
-    if (!ringMotion.dragging) {
-      if (Math.abs(ringMotion.velocity) > 0.35) {
+    const progress = reduce ? ringMotion.progress : (shown.current = THREE.MathUtils.damp(shown.current, ringMotion.progress, 5.5, step));
+    if (!reduce) {
+      idle.current += step * 0.38;
+      look.current.x = THREE.MathUtils.damp(look.current.x, ringMotion.dragging ? 0 : ringMotion.px, 3.2, step);
+      look.current.y = THREE.MathUtils.damp(look.current.y, ringMotion.dragging ? 0 : ringMotion.py, 3.2, step);
+      if (!ringMotion.dragging) {
         ringMotion.dragYaw += ringMotion.velocity * step;
-        ringMotion.velocity *= Math.exp(-1.7 * step);
-      } else {
-        ringMotion.velocity = THREE.MathUtils.damp(ringMotion.velocity, 0, 4, step);
-        ringMotion.dragYaw = THREE.MathUtils.damp(ringMotion.dragYaw, 0, 1.7, step);
+        ringMotion.velocity *= Math.exp(-0.45 * step);
+        if (Math.abs(ringMotion.velocity) < 0.015) ringMotion.velocity = 0;
       }
     }
-
-    const unite = smoothstep(shown.current);
+    const unite = smoothstep(progress);
     const apart = THREE.MathUtils.lerp(0.62, 0.02, unite);
     const link = THREE.MathUtils.lerp(0.28, 1.68, unite);
-    const scrollTurn = shown.current * Math.PI * 1.45;
-    const breathe = Math.sin(idle.current * 1.6) * 0.03 * (1 - unite);
+    const breathe = reduce ? 0 : Math.sin(idle.current * 1.6) * 0.03 * (1 - unite);
+    const lookX = reduce ? 0 : look.current.x;
+    const lookY = reduce ? 0 : look.current.y;
 
+    const lift = reduce ? smoothstep(Math.min(1, progress / 0.18)) * 0.95 : 0;
     platinum.current.position.set(-apart, breathe, 0);
     gold.current.position.set(apart, -breathe, 0);
     platinum.current.rotation.set(1.05, 0.08, 0.12);
     gold.current.rotation.set(1.02 + unite * 0.22, link, -0.08);
-    group.current.position.set(look.current.x * 0.08, restY, 0);
+    group.current.position.set(lookX * 0.08, restY + lift, 0);
     group.current.scale.setScalar(restScale);
-    group.current.rotation.y = idle.current + scrollTurn + ringMotion.dragYaw + look.current.x * 0.28;
-    group.current.rotation.x = look.current.y * 0.2;
-    group.current.rotation.z = look.current.x * -0.08;
+    group.current.rotation.y = (reduce ? 0 : idle.current) + progress * Math.PI * 1.45 + ringMotion.dragYaw + lookX * 0.28;
+    group.current.rotation.x = lookY * 0.2;
+    group.current.rotation.z = lookX * -0.08;
 
     const zoom = THREE.MathUtils.lerp(1, 0.78, unite);
     const camera = state.camera;
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, baseZ * zoom, 4, step);
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, look.current.x * 0.18, 3, step);
+    if (reduce) {
+      camera.position.set(0, 0.12, baseZ * zoom);
+    } else {
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, baseZ * zoom, 4, step);
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, lookX * 0.18, 3, step);
+    }
     camera.lookAt(0, restY * 0.35, 0);
   });
 

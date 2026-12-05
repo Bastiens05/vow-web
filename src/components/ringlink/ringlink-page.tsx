@@ -6,19 +6,20 @@ import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
 
 const SELLIER = "https://bastiensellier.com";
+const NBSP = "\u00A0";
 
 const POINTS = [
   {
-    title: "Espace prestataire de mariage",
-    text: "Devis, messages, documents.",
+    title: "Pilotez chaque mariage",
+    text: "Devis, messages et documents au même endroit. Fini les e-mails éparpillés.",
   },
   {
-    title: "Gratuit pour les couples",
-    text: null,
+    title: `100${NBSP}% gratuit pour les mariés`,
+    text: "Les couples retrouvent tous leurs prestataires sans payer un centime.",
   },
   {
-    title: "Tout le mariage au même endroit",
-    text: null,
+    title: "Un seul planning pour le jour J",
+    text: "Chaque prestataire suit le même déroulé, minute par minute.",
   },
 ] as const;
 
@@ -59,6 +60,7 @@ export function RinglinkPage() {
       <main>
         <section id="hero" className="ringlink-section ringlink-hero">
           <h1>Une alliance. Tous les liens.</h1>
+          <p className="ringlink-lead">La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.</p>
           <p className="ringlink-soon">Bientôt disponible</p>
         </section>
 
@@ -72,7 +74,7 @@ export function RinglinkPage() {
                 <span className="ringlink-index">{String(index + 1).padStart(2, "0")}</span>
                 <div>
                   <p className="ringlink-point-title">{point.title}</p>
-                  {point.text ? <p className="ringlink-point-text">{point.text}</p> : null}
+                  <p className="ringlink-point-text">{point.text}</p>
                 </div>
               </li>
             ))}
@@ -80,19 +82,24 @@ export function RinglinkPage() {
         </section>
 
         <section id="prestataires" className="ringlink-section" aria-labelledby="prestataires-title">
-          <h2 id="prestataires-title">Un lien. Tous vos mariages.</h2>
-          <p className="ringlink-lead">Devis, documents, messages et le planning du jour J.</p>
+          <h2 id="prestataires-title">
+            <span className="ringlink-break">Un lien.</span>
+            <span className="ringlink-break">Tous vos mariages.</span>
+          </h2>
+          <p className="ringlink-lead">
+            Un seul lien à envoyer à vos mariés. Devis, documents, messages et planning, tout y est. Vous gagnez du temps sur chaque dossier.
+          </p>
           <p className="ringlink-trades">{TRADES.join("  ·  ")}</p>
         </section>
 
         <section id="couples" className="ringlink-section" aria-labelledby="couples-title">
-          <h2 id="couples-title">Gratuit pour les couples.</h2>
-          <p className="ringlink-lead">Tous les prestataires, au même endroit.</p>
+          <h2 id="couples-title">Vos prestataires, enfin réunis.</h2>
+          <p className="ringlink-lead">Gratuit pour les mariés, sans limite.</p>
         </section>
 
         <section id="jour" className="ringlink-section" aria-labelledby="jour-title">
-          <h2 id="jour-title">Le jour J.</h2>
-          <p className="ringlink-lead">Toute l&apos;équipe suit le même planning.</p>
+          <h2 id="jour-title">Le jour J, toute l&apos;équipe est synchro.</h2>
+          <p className="ringlink-lead">{`Photographe, traiteur, DJ${NBSP}: chacun voit le même planning, à jour pour tous.`}</p>
           <ol className="ringlink-day">
             {DAY.map((step) => (
               <li key={step}>{step}</li>
@@ -101,14 +108,14 @@ export function RinglinkPage() {
         </section>
 
         <section id="bientot" className="ringlink-section ringlink-close" aria-labelledby="bientot-title">
-          <h2 id="bientot-title">Bientôt disponible.</h2>
+          <h2 id="bientot-title">Bientôt disponible pour les prestataires de mariage.</h2>
           <p className="ringlink-signature">
-            Une application imaginée par{" "}
+            Imaginée par{" "}
             <a href={SELLIER} target="_blank" rel="noopener noreferrer">
               Bastien Sellier
               <span className="sr-only"> (nouvelle fenêtre)</span>
             </a>
-            , photographe de mariage.
+            , photographe de mariage, pour les prestataires qu&apos;il croise chaque week-end.
           </p>
           <ul className="ringlink-footer">
             <li>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Conditions d'utilisation" };
+export const metadata: Metadata = { title: { absolute: "Conditions d'utilisation · Ringlink" } };
 
 export default function TermsPage() {
   return (

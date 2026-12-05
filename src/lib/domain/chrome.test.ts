@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backTarget, isImmersivePath, isPublicPath, isTopLevelPath } from "./chrome";
+import { backTarget, isImmersivePath, isPublicPath, isRinglinkQuietPath, isTopLevelPath } from "./chrome";
 
 describe("isPublicPath", () => {
   it("keeps marketing, auth, showcase and quote requests public", () => {
@@ -11,6 +11,8 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/ringlink")).toBe(true);
     expect(isPublicPath("/ringlinking")).toBe(false);
     expect(isImmersivePath("/ringlink")).toBe(true);
+    expect(isRinglinkQuietPath("/mentions-legales")).toBe(true);
+    expect(isRinglinkQuietPath("/ringlink")).toBe(false);
     expect(isPublicPath("/espace")).toBe(false);
     expect(isPublicPath("/mariages")).toBe(false);
   });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Confidentialité" };
+export const metadata: Metadata = { title: { absolute: "Confidentialité · Ringlink" } };
 
 export default function PrivacyPage() {
   return (

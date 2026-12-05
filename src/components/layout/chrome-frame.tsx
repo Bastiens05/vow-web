@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { isImmersivePath, isPublicPath } from "@/lib/domain/chrome";
+import { isImmersivePath, isPublicPath, isRinglinkQuietPath } from "@/lib/domain/chrome";
 
 export function ChromeFrame({
   publicHeader,
@@ -55,7 +55,7 @@ export function ChromeFrame({
     };
   }, [path]);
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
-  if (isImmersivePath(path)) {
+  if (isImmersivePath(path) || isRinglinkQuietPath(path)) {
     return <main className="min-w-0">{children}</main>;
   }
   if (pub) {
