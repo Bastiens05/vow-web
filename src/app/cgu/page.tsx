@@ -57,6 +57,7 @@ export default function TermsPage() {
         (<a className="underline" href="https://www.mediateur-consommation-smp.fr">mediateur-consommation-smp.fr</a>).
         Contact : <a className="underline" href="mailto:contact@bastiensellier.com">contact@bastiensellier.com</a>.
       </p>
+      <p>Dernière mise à jour{"\u00A0"}: 5 décembre 2026.</p>
     </LegalPage>
   );
 }

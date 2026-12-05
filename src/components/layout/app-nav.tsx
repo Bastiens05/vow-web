@@ -25,7 +25,7 @@ export async function DesktopNav() {
   const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
-      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="VOW">
+      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="Ringlink">
         <Logo />
       </Link>
       <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />

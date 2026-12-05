@@ -50,7 +50,7 @@ export function PublicHeader() {
               : "sticky top-0 h-16 border-b border-line bg-[var(--vow-glass)] text-ink backdrop-blur-md"
       }`}
     >
-      <Link href="/" aria-label="VOW" className="shrink-0">
+      <Link href="/" aria-label="Ringlink" className="shrink-0">
         <Logo variant={overlay ? "white" : "ink"} />
       </Link>
       <nav className="flex items-center gap-1 text-base sm:gap-3">

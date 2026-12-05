@@ -40,9 +40,12 @@ export const metadata: Metadata = {
     apple: [{ url: "/icon-192.png", sizes: "192x192" }],
   },
   openGraph: {
-    title: "VOW",
+    title: "Ringlink",
     description: "L'espace commun des prestataires et des mariés.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    title: "Ringlink",
   },
 };
 
