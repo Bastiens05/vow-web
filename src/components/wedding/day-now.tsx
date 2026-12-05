@@ -102,7 +102,7 @@ export function DayNow({
       <p className="text-sm uppercase tracking-[0.14em] text-ink/70">{pair.current ? "En ce moment" : "Prochain moment"}</p>
       <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{formatSlotTime(focus.startsAt).replace(":", "h")}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-tight">{focus.title}</h2>
-      {writtenPlace ? <p className="mt-2 text-lg text-[#d9d4cc]">{writtenPlace}</p> : null}
+      {writtenPlace ? <p className="mt-2 text-lg text-muted">{writtenPlace}</p> : null}
       {weddingDay ? <p className="mt-4 text-2xl font-medium tabular-nums">{countdown === "C'est l'heure" ? countdown : `Dans ${countdown}`}</p> : null}
       {pair.current && pair.next ? (
         <p className="mt-2 text-lg text-ink/80">

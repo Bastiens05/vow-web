@@ -112,14 +112,14 @@ export function AppHome({
               Prochain moment · {moment.time} {moment.title}
             </p>
           ) : (
-            <p className="mt-1 text-base text-[#d9d4cc]">Le déroulé n&apos;a pas encore de moment.</p>
+            <p className="mt-1 text-base text-muted">Le déroulé n&apos;a pas encore de moment.</p>
           )}
         </div>
         <div className="mt-1 min-w-0 lg:mt-0">
         {next ? (
           <Link
             href={next.href}
-            className="mt-2 inline-flex min-h-11 items-center rounded-full bg-white/15 px-4 text-base font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7f3ec]"
+            className="mt-2 inline-flex min-h-11 items-center rounded-[12px] bg-ink px-4 text-base font-medium text-ivory no-underline"
           >
             {next.label}
           </Link>
@@ -160,7 +160,7 @@ export function AppHome({
         <p className="sr-only" aria-live="polite">
           {shotNote}
         </p>
-        {weather ? <p className="mt-2 text-sm text-[#d9d4cc] md:mt-4 md:text-base">{weather}</p> : null}
+        {weather ? <p className="mt-2 text-sm text-muted md:mt-4 md:text-base">{weather}</p> : null}
         </div>
       </section>
       <AppGrid weddingId={weddingId} apps={apps} quick={quick} />

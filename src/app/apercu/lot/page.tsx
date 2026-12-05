@@ -9,6 +9,7 @@ import { JourPanel } from "@/components/wedding/jour-panel";
 import { PlacesScreen } from "@/components/wedding/places-screen";
 import { slicesForTrade } from "@/lib/domain/circle";
 import { homeApps } from "@/lib/domain/home-apps";
+import { daysUntil } from "@/lib/domain/next-actions";
 import type { SlotView } from "@/server/data";
 
 export const metadata: Metadata = { title: "Aperçu du lot" };
@@ -32,6 +33,7 @@ const contacts = [
   { id: "a", name: "Atelier Lumière", trade: "Photographe", phone: "+33600000001" },
   { id: "b", name: "Table & Vin", trade: "Traiteur", phone: "+33600000002" },
   { id: "c", name: "Studio Nord", trade: "DJ / Musicien", phone: "" },
+  { id: "d", name: "Mairie de Léognan", trade: "Officiant", phone: "+33556000000" },
 ];
 
 export default async function LotPreview({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
@@ -97,7 +99,10 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
         <section className="mt-6 rounded-3xl border border-line px-5 py-5">
           <p className="text-sm text-muted">Ce qu&apos;il reste à faire</p>
           <h2 className="mt-2 text-2xl">Poser le déroulé</h2>
-          <Link href="/apercu/lot?vue=jour-couple" className="mt-4 inline-flex min-h-12 items-center rounded-full border border-line px-5">
+          <Link href="/apercu/lot?vue=deroule" className="mt-4 inline-flex min-h-12 items-center rounded-[12px] bg-ink px-5 text-ivory">
+            Poser le déroulé
+          </Link>
+          <Link href="/apercu/lot?vue=jour-couple" className="mt-2 inline-flex min-h-12 items-center rounded-[12px] border border-line px-5">
             Mode Jour J
           </Link>
         </section>
@@ -105,7 +110,7 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
           Inviter le couple
         </Link>
         <div className="mt-6">
-          <AppHome weddingId="apercu" days={67} next={{ label: "Poser le déroulé", href: "/apercu/lot?vue=deroule" }} weather={null} apps={apps} />
+          <AppHome weddingId="apercu" days={daysUntil("2027-06-19", "2026-12-05")} next={null} weather={null} apps={apps} />
         </div>
         <Dock active="Accueil" />
       </div>
@@ -146,21 +151,17 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
           />
         </div>
         <ul className="mt-4 grid gap-3">
-          <li className="flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-3">
-            <span>
-              <span className="block">Table &amp; Vin</span>
-              <span className="text-sm text-muted">Traiteur</span>
-              <span className="mt-1 block text-xs uppercase tracking-[0.12em] text-muted">À jour</span>
-            </span>
-            <span className="text-right">
-              <p className="text-xs text-muted">Ce que voit ce prestataire</p>
-              <ul className="mt-1 text-sm text-muted">
-                {slicesForTrade("caterer").map((slice) => (
-                  <li key={slice}>{slice}</li>
-                ))}
-              </ul>
-              <span className="mt-2 inline-flex min-h-11 items-center rounded-full border border-line px-3 text-sm">Retirer</span>
-            </span>
+          <li className="rounded-2xl border border-line px-3 py-3 text-left">
+            <span className="block">Table &amp; Vin</span>
+            <span className="text-sm text-muted">Traiteur</span>
+            <span className="mt-1 block text-xs uppercase tracking-[0.12em] text-muted">À jour</span>
+            <p className="mt-3 text-sm">Ce que voit ce prestataire</p>
+            <ul className="mt-1 grid gap-1 text-left text-sm text-muted">
+              {slicesForTrade("caterer").map((slice) => (
+                <li key={slice}>{slice}</li>
+              ))}
+            </ul>
+            <span className="mt-2 inline-flex min-h-11 items-center rounded-[12px] border border-line px-3 text-sm">Retirer</span>
           </li>
           <li className="rounded-2xl border border-line px-3 py-3">
             <span className="block">Mairie de Léognan</span>
@@ -190,7 +191,7 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
         backHref="/apercu/lot?vue=fiche"
         slots={slots}
         names={names}
-        daysLeft={67}
+        daysLeft={daysUntil("2027-06-19", "2026-12-05")}
         nowMinutes={0}
         contacts={contacts}
         venue="Château de la Louvière, Léognan"
@@ -204,7 +205,7 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
       <p className="text-sm text-muted">Déroulé éditable</p>
       <h1 className="mt-1 text-3xl font-medium">Léa & Hugo</h1>
       <div className="mt-4">
-        <DayBoard weddingId="apercu" slots={slots} canControl userId="couple" daysLeft={67} vendors={[{ userId: "a", fullName: "Atelier Lumière" }, { userId: "b", fullName: "Traiteur" }]} />
+        <DayBoard weddingId="apercu" slots={slots} canControl userId="couple" daysLeft={daysUntil("2027-06-19", "2026-12-05")} vendors={[{ userId: "a", fullName: "Atelier Lumière" }, { userId: "b", fullName: "Traiteur" }]} />
       </div>
     </div>
   );

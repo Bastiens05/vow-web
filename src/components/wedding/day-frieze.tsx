@@ -68,13 +68,13 @@ export function DayFrieze({
         <Empty canAdd={canAdd} onAdd={onAdd} />
       ) : (
         <ol className="relative mt-8">
-          <span className="absolute bottom-2 left-[4.6rem] top-2 w-px bg-[rgba(245,241,234,0.28)]" aria-hidden />
+          <span className="absolute bottom-2 left-[6.25rem] top-2 w-px bg-line" aria-hidden />
           {ordered.map((slot, index) => {
             const label = index === focusIndex ? (currentIndex >= 0 ? "Maintenant" : "Ensuite") : null;
             const people = slot.assigneeIds.map((id) => names.get(id)).filter((name): name is string => Boolean(name));
             return (
-              <li key={slot.id} className="relative grid grid-cols-[4.2rem_1fr] gap-4 pb-7">
-                <p className="pt-3 text-right text-3xl font-normal tabular-nums text-ink">{formatFrenchClock(slot.startsAt.slice(0, 5))}</p>
+              <li key={slot.id} className="relative grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-0 pb-5">
+                <p className="pt-3 text-right text-2xl font-normal tabular-nums text-ink">{formatFrenchClock(slot.startsAt.slice(0, 5))}</p>
                 <article
                   className={`rounded-2xl border px-4 py-3 ${
                     label ? "border-accent" : "border-line"

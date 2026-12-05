@@ -109,7 +109,7 @@ export function WeddingPlaces({
         ))}
         {extras.map((label) => (
           <li key={label} className="min-w-0 rounded-2xl border border-line bg-paper px-3 py-3">
-            <p className="break-words text-sm">{label}</p>
+            <p className="break-words text-sm text-ink">{label}</p>
           </li>
         ))}
       </ul>

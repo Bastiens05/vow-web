@@ -5,9 +5,9 @@ import "@/app/ringlink/ringlink.css";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#0B0B0C] text-[#F7F5F0]">
+    <div className="min-h-dvh bg-ivory text-ink">
       <header className="flex h-16 items-center px-5">
-        <Link href="/ringlink" aria-label="Ringlink" className="text-[#F7F5F0]">
+        <Link href="/ringlink" aria-label="Ringlink" className="text-ink">
           <RinglinkLogo />
         </Link>
       </header>

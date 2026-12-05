@@ -58,18 +58,14 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
       </div>
       <ul className="mt-6 grid gap-3">
         {people.map((person) => (
-          <li key={person.userId} className="flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-3">
-            <span>
-              <span className="block">{person.name}</span>
-              <span className="text-sm text-muted">{person.trade}</span>
-              <span className="mt-1 block text-xs uppercase tracking-[0.12em] text-muted">
-                {confirmed[person.userId] ? "À jour" : "Pas encore confirmé"}
-              </span>
+          <li key={person.userId} className="rounded-2xl border border-line px-3 py-3 text-left">
+            <span className="block">{person.name}</span>
+            <span className="text-sm text-muted">{person.trade}</span>
+            <span className="mt-1 block text-xs uppercase tracking-[0.12em] text-muted">
+              {confirmed[person.userId] ? "À jour" : "Pas encore confirmé"}
             </span>
-            <span className="text-right">
-              {couple ? <SeenBy trade={vendors.find((row) => row.user_id === person.userId)?.category ?? null} /> : null}
-              {couple ? <RemoveVendorButton weddingId={id} vendorUserId={person.userId} name={person.name} /> : null}
-            </span>
+            {couple ? <SeenBy trade={vendors.find((row) => row.user_id === person.userId)?.category ?? null} /> : null}
+            {couple ? <RemoveVendorButton weddingId={id} vendorUserId={person.userId} name={person.name} /> : null}
           </li>
         ))}
         {extras.map((contact) => (

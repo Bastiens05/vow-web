@@ -111,7 +111,7 @@ async function WeddingOverviewPage({
       ) : null}
       <AppHome
         days={days}
-        next={next}
+        next={null}
         weather={weatherLine(days, (weatherChecks ?? 0) > 0)}
         apps={apps}
         quick={quick}

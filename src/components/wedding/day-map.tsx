@@ -42,6 +42,10 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
 
   useEffect(() => {
     let cancel = false;
+    const timer = window.setTimeout(() => {
+      if (cancel) return;
+      setReady(true);
+    }, 7000);
     void (async () => {
       const resolved: Point[] = [];
       for (const place of placesRef.current) {
@@ -87,6 +91,7 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     });
     return () => {
       cancel = true;
+      window.clearTimeout(timer);
     };
   }, [key]);
 
@@ -237,17 +242,31 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
     };
   }, [fill, points]);
 
-  if (!ready && places.some((place) => place.address.trim().length >= 3 || typeof place.latitude === "number")) {
-    return <p className="px-5 pt-16 text-sm text-muted">Recherche du lieu…</p>;
+  const named = places.filter((place) => place.address.trim().length >= 3 || typeof place.latitude === "number");
+  if (fill && (points.length === 0 || !ready)) {
+    return (
+      <div className="flex h-full flex-col bg-mist px-5 pt-16 text-ink" data-places={places.length}>
+        <p className="text-sm text-muted">{ready ? "La carte n'a pas pu être chargée." : "Recherche du lieu…"}</p>
+        <ul className="mt-4 grid gap-3">
+          {named.map((place) => (
+            <li key={`${place.label}-${place.address}`}>
+              <p className="font-medium text-ink">{place.label}</p>
+              <p className="text-sm text-ink">{place.address}</p>
+              <a className="mt-1 inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(place.address)} target="_blank" rel="noreferrer">
+                Itinéraire
+              </a>
+            </li>
+          ))}
+        </ul>
+        {named.length === 0 ? <p className="mt-4 text-sm text-muted">Ajoutez une adresse pour afficher la carte.</p> : null}
+      </div>
+    );
   }
-  if (ready && points.length === 0) {
-    return <p className="px-5 pt-16 text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
-  }
-  if (places.every((place) => place.address.trim().length < 3) && points.length === 0) {
+  if (!fill && named.length === 0) {
     return <p className="px-5 pt-16 text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (fill) {
-    return <div ref={node} className="h-full w-full" data-places={places.length} />;
+    return <div ref={node} className="h-full w-full bg-mist" data-places={places.length} />;
   }
   return (
     <div className="grid gap-3">
