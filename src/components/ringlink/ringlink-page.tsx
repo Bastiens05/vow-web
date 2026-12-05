@@ -58,7 +58,7 @@ export function RinglinkPage() {
       </header>
       <main>
         <section id="hero" className="ringlink-section ringlink-hero">
-          <h1>Tous vos prestataires. Un seul lien.</h1>
+          <h1>Une alliance. Tous les liens.</h1>
           <p className="ringlink-soon">Bientôt disponible</p>
         </section>
 
@@ -80,7 +80,7 @@ export function RinglinkPage() {
         </section>
 
         <section id="prestataires" className="ringlink-section" aria-labelledby="prestataires-title">
-          <h2 id="prestataires-title">Un espace par métier.</h2>
+          <h2 id="prestataires-title">Un lien. Tous vos mariages.</h2>
           <p className="ringlink-lead">Devis, documents, messages et le planning du jour J.</p>
           <p className="ringlink-trades">{TRADES.join("  ·  ")}</p>
         </section>

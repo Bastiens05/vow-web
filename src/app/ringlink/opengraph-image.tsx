@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Ringlink — Tous vos prestataires. Un seul lien. Bientôt disponible.";
+export const alt = "Ringlink — Une alliance. Tous les liens. Bientôt disponible.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -28,8 +28,8 @@ export default function Image() {
           <span style={{ marginLeft: 22 }}>LINK</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 68, fontWeight: 300, lineHeight: 1.12, letterSpacing: -1 }}>
-          <span>Tous vos prestataires.</span>
-          <span>Un seul lien.</span>
+          <span>Une alliance.</span>
+          <span>Tous les liens.</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 22 }}>
           <span style={{ color: "#C9A96E", letterSpacing: 4 }}>BIENTÔT DISPONIBLE</span>

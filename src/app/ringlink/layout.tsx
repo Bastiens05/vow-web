@@ -9,9 +9,9 @@ const jost = Jost({
   variable: "--font-ringlink",
 });
 
-const title = "Ringlink — Tous vos prestataires. Un seul lien.";
+const title = "Ringlink — Une alliance. Tous les liens.";
 const description =
-  "Ringlink, l'espace des prestataires de mariage : devis, messages et documents. Gratuit pour les couples. Tout le mariage au même endroit. Bientôt disponible.";
+  "Une alliance. Tous les liens. Ringlink, l'espace des prestataires de mariage : devis, messages et documents. Gratuit pour les couples. Tout le mariage au même endroit. Bientôt disponible.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
