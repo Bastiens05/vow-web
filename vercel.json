@@ -1,5 +1,12 @@
 {
   "regions": ["cdg1"],
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "cursor/*": true
+    }
+  },
+  "ignoreCommand": "node scripts/vercel-ignore.mjs",
   "crons": [
     { "path": "/api/cron/reminders", "schedule": "0 6 * * *" },
     { "path": "/api/cron/deposits", "schedule": "0 6 * * *" },
