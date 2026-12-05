@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
-import { ringlinkShareImages, ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
+import { legalSiteOrigin } from "@/lib/domain/ringlink-origin";
 
 const shareTitle = "Confidentialité · Ringlink";
-const origin = ringlinkSiteOrigin();
-const share = ringlinkShareImages();
+const origin = legalSiteOrigin();
+const image = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
 
 export const metadata: Metadata = {
   title: { absolute: shareTitle },
   metadataBase: origin ? new URL(origin) : undefined,
-  openGraph: { title: shareTitle, images: [{ url: share.openGraph, width: 1200, height: 630 }] },
-  twitter: { card: "summary_large_image", title: shareTitle, images: [share.twitter] },
+  openGraph: { title: shareTitle, images: [{ url: image, width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: shareTitle, images: [image] },
 };
 
 export default function PrivacyPage() {

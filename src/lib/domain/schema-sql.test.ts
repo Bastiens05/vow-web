@@ -348,6 +348,17 @@ describe("migration", () => {
     expect(sql).toContain("security definer");
   });
 
+  it("limits wedding documents to the couple, the uploader and explicit recipients", () => {
+    const file = readFileSync("supabase/migrations/20261205234500_document_recipients.sql", "utf8");
+    expect(file).toContain("policy documents_select");
+    expect(file).toContain("drop policy if exists documents_staff_select");
+    expect(file).toContain("public.can_read_document(id)");
+    expect(file).toContain("public.can_read_wedding_file(name)");
+    expect(file).toContain("s.vendor_user_id = (select auth.uid())");
+    expect(file).not.toContain("insert into public.document_shares");
+    expect(file).not.toContain("is_wedding_member");
+  });
+
   it("keeps signup notices readable only by admins and off the realtime feed", () => {
     const file = readFileSync("supabase/migrations/20261205233000_admin_notices_admin_only.sql", "utf8");
     expect(file).toContain("policy admin_notices_select");

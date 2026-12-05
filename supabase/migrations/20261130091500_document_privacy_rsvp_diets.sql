@@ -165,20 +165,8 @@ create trigger documents_need_storage_gone_row
   before delete on public.documents
   for each row execute function public.documents_need_storage_gone();
 
--- Les documents déjà déposés par le couple restent lisibles par les prestataires
--- déjà membres (les devis du mariage démo 70a98cad, entre autres).
--- Un document créé ensuite n'est partagé que si le couple le fait.
-insert into public.document_shares (document_id, vendor_user_id, shared_by)
-select d.id, vendor.user_id, d.uploaded_by
-from public.documents d
-join public.wedding_members uploader
-  on uploader.wedding_id = d.wedding_id
- and uploader.user_id = d.uploaded_by
- and uploader.member_role = 'couple'
-join public.wedding_members vendor
-  on vendor.wedding_id = d.wedding_id
- and vendor.member_role = 'vendor'
-on conflict (document_id, vendor_user_id) do nothing;
+-- Pas de partage automatique : un document du couple n'est lisible par un
+-- prestataire que si le couple l'ajoute dans document_shares.
 
 create or replace function public.submit_rsvp(
   p_token text,

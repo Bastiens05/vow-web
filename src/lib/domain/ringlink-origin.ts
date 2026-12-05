@@ -25,6 +25,12 @@ export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   return undefined;
 }
 
+/** Pages légales : uniquement NEXT_PUBLIC_SITE_URL, jamais l'hôte Vercel. */
+export function legalSiteOrigin(env?: OriginEnv): string | undefined {
+  const source = env ?? (process.env as OriginEnv);
+  return clean(source.NEXT_PUBLIC_SITE_URL);
+}
+
 export function ringlinkShareImages(env?: OriginEnv): { openGraph: string; twitter: string } {
   const source = env ?? (process.env as OriginEnv);
   const publicOrigin = clean(source.NEXT_PUBLIC_SITE_URL);

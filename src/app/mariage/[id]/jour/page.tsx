@@ -93,6 +93,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
     }));
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-6 lg:max-w-none">
+      <script src="/jour-cache.js" />
       {slots.length > 0 ? (
         <p className="text-sm leading-6 text-muted">
           {couple || planner

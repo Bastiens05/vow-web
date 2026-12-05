@@ -60,6 +60,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const couple = space.role === "couple" || space.actingAsCouple;
   return (
     <div className="grid gap-4">
+      <script src="/jour-cache.js" />
       <h1 className="sr-only">{rain?.active ? "Carte · plan pluie" : "Carte du jour"}</h1>
       <PlacesScreen
         mapPlaces={places}

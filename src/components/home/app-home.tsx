@@ -105,7 +105,6 @@ export function AppHome({
     <div className="w-full">
       <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-ivory px-4 pb-2 pt-2 text-ink md:rounded-[28px] md:px-6 md:pb-6 md:pt-5 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.9fr)] lg:items-center lg:gap-8 lg:rounded-[32px] lg:px-8 lg:py-6">
         <div className="min-w-0">
-          <p className="font-serif text-2xl font-normal tracking-tight text-ink lg:text-3xl">Jour J</p>
           <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums lg:text-6xl">{countdownLabel(days)}</p>
           {moment ? (
             <p className="mt-1 text-base font-medium lg:text-lg">
@@ -169,7 +168,7 @@ export function AppHome({
 }
 
 const GROUPS: { title: string; ids: HomeAppId[] }[] = [
-  { title: "Le jour J", ids: ["day", "places", "shots", "beauty"] },
+  { title: "Sur place", ids: ["day", "places", "shots", "beauty"] },
   { title: "Préparer", ids: ["guests", "seating", "diets", "budget", "planning", "music", "documents", "messages", "questions", "vendors"] },
 ];
 

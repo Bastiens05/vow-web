@@ -22,6 +22,8 @@ function relationMissing(error: { code?: string; message?: string } | null): boo
 }
 
 export async function listGuestDiets(weddingId: string): Promise<{ rows: DietGuest[]; pending: boolean }> {
+  const space = await getWeddingSpace(weddingId);
+  if (!(space.role === "couple" || space.actingAsCouple)) return { rows: [], pending: false };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("guest_diets")

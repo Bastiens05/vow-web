@@ -37,6 +37,7 @@ export function JourPanel({
 }) {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg bg-ivory px-5 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink">
+      <script src="/jour-cache.js" />
       <p className="text-sm text-muted">{audience}</p>
       <Link href={backHref} className="inline-flex min-h-11 items-center text-sm text-muted underline">
         Retour à la préparation
