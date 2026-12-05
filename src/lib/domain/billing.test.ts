@@ -105,6 +105,7 @@ describe("subscriptionGate", () => {
     expect(subscriptionGate("/reglages")).toBe(false);
     expect(subscriptionGate("/coffre-fort")).toBe(false);
     expect(subscriptionGate("/")).toBe(false);
+    expect(subscriptionGate("/ringlink")).toBe(false);
     expect(subscriptionGate("/invitation/abc")).toBe(false);
   });
 });

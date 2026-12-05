@@ -56,6 +56,7 @@ const OPEN = [
   "/cgu",
   "/confidentialite",
   "/mentions-legales",
+  "/ringlink",
 ];
 
 export function subscriptionGate(pathname: string): boolean {
