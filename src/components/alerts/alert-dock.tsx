@@ -36,10 +36,11 @@ export function AlertDock({
   const timer = useRef<number | null>(null);
   const [userId, setUserId] = useState<string | null>(initialToast ? "known" : null);
   const [unread, setUnread] = useState(initialUnread);
-  const [toast, setToast] = useState<string | null>(inApp ? initialToast : null);
-  const [toastHref, setToastHref] = useState<string | null>(inApp ? initialToastHref : null);
-  const [toastId, setToastId] = useState<string | null>(inApp ? initialToastId : null);
-  const [toastSource, setToastSource] = useState<"wedding" | "grant" | "admin" | null>(inApp ? initialToastSource : null);
+  const blocked = initialToastSource === "admin";
+  const [toast, setToast] = useState<string | null>(inApp && !blocked ? initialToast : null);
+  const [toastHref, setToastHref] = useState<string | null>(inApp && !blocked ? initialToastHref : null);
+  const [toastId, setToastId] = useState<string | null>(inApp && !blocked ? initialToastId : null);
+  const [toastSource, setToastSource] = useState<"wedding" | "grant" | "admin" | null>(inApp && !blocked ? initialToastSource : null);
   const [open, setOpen] = useState(false);
   const [invites, setInvites] = useState<{ token: string; invited_role: string; title: string }[]>([]);
 
@@ -56,6 +57,7 @@ export function AlertDock({
   }
 
   function showToast(body: string, href: string | null, id: string | null = null, source: "wedding" | "grant" | "admin" | null = null) {
+    if (source === "admin") return;
     if (timer.current) window.clearTimeout(timer.current);
     setToast(presentStoredBrand(body));
     setToastHref(href);
@@ -74,7 +76,7 @@ export function AlertDock({
   }
 
   useEffect(() => {
-    if (!initialToastId || !initialToastSource) return;
+    if (!initialToastId || !initialToastSource || initialToastSource === "admin") return;
     sessionStorage.setItem("vow-dismissed", initialToastId);
     void dismissNotice(initialToastId, initialToastSource);
   }, [initialToastId, initialToastSource]);
@@ -92,23 +94,16 @@ export function AlertDock({
       if (session.session?.access_token) {
         await supabase.realtime.setAuth(session.session.access_token);
       }
-      const [{ data: notes }, { data: offers }, { data: signups }, { data: pendingInvites }] = await Promise.all([
+      const [{ data: notes }, { data: offers }, { data: pendingInvites }] = await Promise.all([
         supabase
           .from("wedding_notifications")
           .select("id, body, created_at, author_id, wedding_id, kind")
           .order("created_at", { ascending: false })
           .limit(30),
         supabase.from("grant_notices").select("id, body, seen_at, activated_at").is("activated_at", null),
-        supabase.from("admin_notices").select("id, body, href").order("created_at", { ascending: false }).limit(10),
         supabase.rpc("my_pending_invitations"),
       ]);
       setInvites(pendingInvites ?? []);
-      const signupIds = (signups ?? []).map((notice) => notice.id);
-      const { data: seenSignups } = signupIds.length
-        ? await supabase.from("admin_notice_reads").select("notice_id").in("notice_id", signupIds)
-        : { data: [] };
-      const seenSignupIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
-      const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id));
       const { data: memberships } = await supabase.from("wedding_members").select("wedding_id, created_at").eq("user_id", currentUserId);
       const joinedAt = new Map((memberships ?? []).map((row) => [row.wedding_id, row.created_at]));
       const others = (notes ?? []).filter((note) =>
@@ -129,19 +124,19 @@ export function AlertDock({
       const fresh = others.filter((note) => !seen.has(note.id));
       const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at);
       if (!active) return;
-      setUnread(fresh.length + pendingOffers.length + freshSignups.length + (pendingInvites ?? []).length);
-      const latestSignup = freshSignups[0];
+      setUnread(fresh.length + pendingOffers.length + (pendingInvites ?? []).length);
       const latestOffer = pendingOffers[0];
       const latestNote = fresh[0];
-      const latest = latestSignup ?? latestOffer ?? latestNote;
+      const latest = latestOffer ?? latestNote;
       if (inApp && announce && latest && sessionStorage.getItem("vow-toast") !== latest.id) {
         sessionStorage.setItem("vow-toast", latest.id);
-        const href = latestSignup
-          ? latestSignup.href
-          : latestNote && !latestSignup && !latestOffer && latestNote.kind === "message"
+        const href =
+          latestNote && !latestOffer && latestNote.kind === "message"
             ? `/mariage/${latestNote.wedding_id}/messages?avec=${latestNote.author_id}`
-            : null;
-        const source = latestSignup ? "admin" : latestOffer ? "grant" : "wedding";
+            : latestOffer
+              ? "/nouveautes"
+              : null;
+        const source = latestOffer ? "grant" : "wedding";
         showToast(latest.body, href, latest.id, source);
       }
     }
@@ -175,16 +170,6 @@ export function AlertDock({
             })) return;
             const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
             showToast(row.body, href, typeof payload.new === "object" && payload.new && "id" in payload.new ? String((payload.new as { id?: string }).id ?? "") : null, "wedding");
-            setUnread((count) => count + 1);
-          },
-        )
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "admin_notices" },
-          (payload) => {
-            const row = payload.new as { body?: string; href?: string };
-            if (!inApp || !row.body) return;
-            showToast(row.body, row.href || "/admin", typeof payload.new === "object" && payload.new && "id" in payload.new ? String((payload.new as { id?: string }).id ?? "") : null, "admin");
             setUnread((count) => count + 1);
           },
         )
@@ -300,9 +285,9 @@ export function AlertDock({
         </div>
       </div>
       {toast ? (
-        <div role="status" className="mx-4 mb-2 mt-3 max-w-sm rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:mx-auto md:mt-4 md:max-w-[1200px]">
-          {toastHref ? <Link href={toastHref} className="block text-ivory">{toast}</Link> : <p>{toast}</p>}
-          <button type="button" className="mt-2 text-xs text-ivory/80" onClick={hideToast}>
+        <div role="status" className="mx-4 mb-2 mt-3 max-w-sm rounded-[12px] border border-line bg-paper px-4 py-4 text-sm leading-6 text-ink shadow-[0_8px_24px_rgba(18,20,23,0.06)] md:mx-auto md:mt-4 md:max-w-[1200px]">
+          {toastHref ? <Link href={toastHref} className="block text-ink">{toast}</Link> : <p>{toast}</p>}
+          <button type="button" className="mt-2 min-h-11 text-sm text-muted" onClick={hideToast}>
             Fermer
           </button>
         </div>

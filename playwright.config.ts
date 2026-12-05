@@ -15,7 +15,7 @@ function pointsAtProduction(): boolean {
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: pointsAtProduction() ? /desktop-home\.spec\.ts/ : undefined,
+  testMatch: pointsAtProduction() ? ["**/desktop-home.spec.ts", "**/messages-tab.spec.ts"] : undefined,
   timeout: 180_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,

@@ -7,6 +7,7 @@ import type { VendorCategory } from "@/lib/domain/categories";
 import { LineIcon } from "@/components/ui/line-icon";
 import { NavLink } from "@/components/ui/nav-link";
 import { navigationItems, type NavItem } from "@/components/layout/navigation-items";
+import { messagesListHref, messagesTabShouldReplace } from "@/lib/domain/messages-nav";
 import { signOut } from "@/server/actions/auth";
 
 type Item = NavItem;
@@ -62,12 +63,12 @@ export function NavMenu({
     : [];
   const openedWedding = path.match(/^\/mariage\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i)?.[1] ?? null;
   const homeHref = couple && primaryWeddingId ? `/mariage/${primaryWeddingId}` : "/espace";
-  const messageHref =
-    couple && primaryWeddingId
-      ? `/mariage/${primaryWeddingId}/messages`
-      : !couple && openedWedding
-        ? `/mariage/${openedWedding}/messages`
-        : "/messages";
+  const messageHref = messagesListHref({
+    role,
+    actingAsCouple,
+    primaryWeddingId,
+    openedWeddingId: openedWedding,
+  });
   const shown = dock
     ? [
         { href: homeHref, label: "Accueil", icon: "home" as const },
@@ -108,6 +109,16 @@ export function NavMenu({
           onQuick={
             item.label === "Messages" && openedWedding && role === "vendor" && !actingAsCouple && quickReplies.length > 0
               ? () => setRepliesOpen(true)
+              : undefined
+          }
+          onActivate={
+            item.label === "Messages"
+              ? (event) => {
+                  if (messagesTabShouldReplace(path, window.location.search, item.href)) {
+                    event.preventDefault();
+                    router.push(item.href);
+                  }
+                }
               : undefined
           }
         />

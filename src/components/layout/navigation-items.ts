@@ -58,7 +58,7 @@ export function navigationItems(
     const base = `/mariage/${currentWedding}`;
     const sheet = pratiqueLabel(view, actingAsCouple ? null : category);
     const items: NavItem[] = [
-      { href: `${base}/messages`, label: "Messages", icon: "message" },
+      { href: "/messages", label: "Messages", icon: "message" },
       { href: `${base}/jour`, label: "Jour J", icon: "clock" },
       { href: `${base}/brief`, label: "Brief", icon: "file" },
       { href: `${base}/documents`, label: "Documents", icon: "file" },

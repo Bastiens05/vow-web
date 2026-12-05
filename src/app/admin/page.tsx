@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminNoticeBell } from "@/components/admin/admin-notice-bell";
 import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { TesterOfferBoard, type TesterGrantRow } from "@/components/admin/tester-offer-board";
@@ -21,12 +22,13 @@ export default async function AdminPage({
   const session = await requireSession();
   if (!session.isAdmin) redirect("/espace");
   const supabase = await createClient();
-  const [{ data: vendors }, { data: bills }, { data: profiles }, { data: grants }, { data: notices }] = await Promise.all([
+  const [{ data: vendors }, { data: bills }, { data: profiles }, { data: grants }, { data: notices }, { data: signups }] = await Promise.all([
     supabase.from("vendor_profiles").select("id, business_name, category, city, user_id, weddings_per_year").order("business_name"),
     supabase.from("vendor_billing").select("vendor_id, status, trial_ends_at, tester_until, plan, comped"),
     supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: false }),
     supabase.from("tester_grants").select("id, email, first_name, last_name, trade, plan, free_until, discount_percent, grant_type, status, token, created_at").order("created_at", { ascending: false }),
     supabase.from("grant_notices").select("grant_id, activated_at"),
+    supabase.from("admin_notices").select("id, body").order("created_at", { ascending: false }).limit(12),
   ]);
   const pendingGrants = new Set((notices ?? []).filter((notice) => !notice.activated_at).map((notice) => notice.grant_id));
   const billByVendor = new Map((bills ?? []).map((bill) => [bill.vendor_id, bill]));
@@ -37,8 +39,13 @@ export default async function AdminPage({
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8">
       <AccountNav admin />
-      <p className="text-xs font-medium text-gold-deep">Administration</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">Prestataires</h1>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium text-gold-deep">Administration</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Prestataires</h1>
+        </div>
+        <AdminNoticeBell notices={signups ?? []} />
+      </div>
       <p className="mt-2 text-sm text-muted">Essais, abonnements et invitations.</p>
       <ul className="mt-8 grid gap-3 md:hidden">
         {(vendors ?? []).map((vendor) => {
@@ -103,7 +110,7 @@ export default async function AdminPage({
       <section className="mt-8">
         <h2 className="text-lg font-semibold tracking-tight">Inscriptions récentes</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Chaque nouveau compte apparaît ici et dans la cloche. Inviter, réservé aux prestataires, ouvre le formulaire avec l&apos;e-mail déjà rempli. La formule proposée est Essentiel, sauf si une autre est déjà en place.
+          Chaque nouveau compte apparaît dans la cloche de cette page, pas dans l&apos;espace prestataire. Inviter, réservé aux prestataires, ouvre le formulaire avec l&apos;e-mail déjà rempli. La formule proposée est Essentiel, sauf si une autre est déjà en place.
         </p>
         <ul className="mt-4 grid gap-3 md:hidden">
           {recent.map((person) => {

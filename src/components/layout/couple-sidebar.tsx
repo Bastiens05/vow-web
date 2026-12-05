@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { signOut } from "@/server/actions/auth";
 import { LineIcon } from "@/components/ui/line-icon";
 import type { IconName } from "@/components/ui/nav-link";
 import { navigationItems, vendorSpaceMenuLabels, vendorWeddingSection } from "@/components/layout/navigation-items";
+import { messagesTabShouldReplace } from "@/lib/domain/messages-nav";
 import type { VendorCategory } from "@/lib/domain/categories";
 
 type Item = { href: string; label: string; icon: IconName };
@@ -217,11 +218,19 @@ export function CoupleSidebar({
 }
 
 function RailLink({ item, active, collapsed, unread = false }: { item: Item; active: boolean; collapsed: boolean; unread?: boolean }) {
+  const router = useRouter();
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={item.label}
+      onClick={(event) => {
+        if (item.label !== "Messages") return;
+        if (messagesTabShouldReplace(window.location.pathname, window.location.search, item.href)) {
+          event.preventDefault();
+          router.push(item.href);
+        }
+      }}
       className={`relative flex min-h-12 items-center gap-3 rounded-full px-3 text-base transition ${
         collapsed ? "justify-center px-0" : ""
       } ${active ? "bg-accent-soft font-medium text-ink" : "text-ink hover:bg-ink/[0.04]"}`}

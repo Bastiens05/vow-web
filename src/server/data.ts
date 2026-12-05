@@ -429,23 +429,7 @@ export async function getDashboardSignals(weddingIds: string[]) {
 
 export const latestUnreadAlert = cache(async (userId: string) => {
   const supabase = await createClient();
-  const { data: signups } = await supabase
-    .from("admin_notices")
-    .select("id, body, href")
-    .order("created_at", { ascending: false })
-    .limit(10);
-  if (signups && signups.length > 0) {
-    const { data: seenSignups } = await supabase
-      .from("admin_notice_reads")
-      .select("notice_id")
-      .in(
-        "notice_id",
-        signups.map((notice) => notice.id),
-      );
-    const seenIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
-    const freshSignup = signups.find((notice) => !seenIds.has(notice.id));
-    if (freshSignup) return { id: freshSignup.id, body: freshSignup.body, href: freshSignup.href, source: "admin" as const };
-  }
+  // Les avis d'inscription (admin_notices) restent sur /admin. Jamais ici, même pour un admin.
   const { data: offers } = await supabase
     .from("grant_notices")
     .select("id, body")

@@ -9,6 +9,7 @@ import { ThreadFrame } from "@/components/wedding/thread-frame";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { formatParisClock } from "@/lib/domain/format";
 import { threadHasUnread } from "@/lib/domain/message-reads";
+import { threadBackHref } from "@/lib/domain/messages-nav";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMessages, messageReadIds } from "@/server/data";
@@ -149,9 +150,13 @@ export default async function MessagesPage({
         <ThreadFrame>
           <header className="flex shrink-0 items-center gap-2 border-b border-line bg-ivory px-1 pt-[env(safe-area-inset-top)] md:pt-0">
             <Link
-              href={couple ? `/mariage/${id}/messages` : `/mariage/${id}`}
+              href={threadBackHref({
+                role: couple ? "couple" : "vendor",
+                actingAsCouple: space.actingAsCouple,
+                weddingId: id,
+              })}
               className="inline-flex h-11 w-11 items-center justify-center text-ink"
-              aria-label={couple ? "Messages" : "Mariage"}
+              aria-label="Retour aux messages"
             >
               <ChevronLeft className="h-6 w-6" aria-hidden />
             </Link>

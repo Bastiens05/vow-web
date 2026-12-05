@@ -45,7 +45,7 @@ describe("navigation prestataire", () => {
 
   it("réserve le menu du mariage aux routes /mariage/<id>", () => {
     const wedding = navigationItems(`/mariage/${weddingId}`, "vendor", "photographer", true, weddingId, false, true);
-    expect(wedding[0]?.label).toBe("Messages");
+    expect(wedding[0]).toEqual({ href: "/messages", label: "Messages", icon: "message" });
     expect(wedding.map((item) => item.label)).toEqual(
       expect.arrayContaining(["Jour J", "Brief", "Documents", "Groupes", "Mon dossier", "Invitations", "Admin"]),
     );

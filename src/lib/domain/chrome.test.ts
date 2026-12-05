@@ -32,6 +32,7 @@ describe("backTarget", () => {
     expect(backTarget("/mariage/abc/devis", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
     expect(backTarget("/mariage/abc/documents", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
     expect(backTarget("/mariage/abc/budget", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/messages", "vendor", false)).toEqual({ label: "Messages", href: "/messages" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Accueil", href: "/mariage/abc" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariage/abc/devis");
   });

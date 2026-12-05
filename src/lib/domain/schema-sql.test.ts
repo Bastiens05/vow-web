@@ -348,6 +348,15 @@ describe("migration", () => {
     expect(sql).toContain("security definer");
   });
 
+  it("keeps signup notices readable only by admins and off the realtime feed", () => {
+    const file = readFileSync("supabase/migrations/20261205233000_admin_notices_admin_only.sql", "utf8");
+    expect(file).toContain("policy admin_notices_select");
+    expect(file).toContain("using (public.is_admin())");
+    expect(file).toContain("user_id = auth.uid() and public.is_admin()");
+    expect(file).toContain("alter publication supabase_realtime drop table public.admin_notices");
+    expect(file).toContain("revoke insert, update, delete on table public.admin_notices from authenticated");
+  });
+
   it("does not embed a shared access code", () => {
     expect(sql.toLowerCase()).not.toContain("access_code");
     expect(sql).not.toMatch(/password\s+text/i);

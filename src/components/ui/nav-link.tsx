@@ -16,6 +16,7 @@ export function NavLink({
   variant,
   unread = false,
   onQuick,
+  onActivate,
 }: {
   href: string;
   label: string;
@@ -24,6 +25,7 @@ export function NavLink({
   variant: "side" | "tab";
   unread?: boolean;
   onQuick?: () => void;
+  onActivate?: (event: { preventDefault: () => void }) => void;
 }) {
   const timer = useRef<number | null>(null);
   const held = useRef(false);
@@ -55,7 +57,9 @@ export function NavLink({
         if (held.current) {
           event.preventDefault();
           held.current = false;
+          return;
         }
+        onActivate?.(event);
       }}
       onKeyDown={(event) => {
         if (onQuick && event.key === "Enter" && event.shiftKey) {

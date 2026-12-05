@@ -58,6 +58,7 @@ export function backTarget(
       if (!section) return null;
       return { label: "Accueil", href: `/mariage/${id}` };
     }
+    if (section === "messages") return { label: "Messages", href: "/messages" };
     if (!section) return { label: "Accueil", href: "/espace" };
     return { label: "Accueil", href: `/mariage/${id}` };
   }
