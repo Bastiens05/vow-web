@@ -1,0 +1,26 @@
+function clean(value: string | undefined): string | undefined {
+  const trimmed = value?.trim().replace(/\/$/, "");
+  return trimmed ? trimmed : undefined;
+}
+
+type OriginEnv = {
+  VERCEL_ENV?: string;
+  VERCEL_URL?: string;
+  VERCEL_BRANCH_URL?: string;
+  NEXT_PUBLIC_SITE_URL?: string;
+};
+
+/** Origine publique de Ringlink. En preview, l'URL du déploiement prime sur le site de production. */
+export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
+  const source = env ?? (process.env as OriginEnv);
+  const configured = clean(source.NEXT_PUBLIC_SITE_URL);
+  const vercel = clean(source.VERCEL_URL);
+  const branch = clean(source.VERCEL_BRANCH_URL);
+  if (source.VERCEL_ENV === "preview") {
+    const host = vercel || branch;
+    return host ? `https://${host}` : undefined;
+  }
+  if (configured) return configured;
+  if (vercel) return `https://${vercel}`;
+  return undefined;
+}

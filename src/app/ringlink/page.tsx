@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
 import { RinglinkPage } from "@/components/ringlink/ringlink-page";
+import { ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
 
 const title = "Ringlink — Une alliance. Tous les liens.";
 const description = "La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.";
 const imageAlt = "Ringlink — Une alliance. Tous les liens. Bientôt disponible.";
 
-function siteOrigin(): string | undefined {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
-  if (configured) return configured;
-  const vercel = process.env.VERCEL_URL?.trim().replace(/\/$/, "");
-  if (vercel) return `https://${vercel}`;
-  return undefined;
-}
-
-const origin = siteOrigin();
+const origin = ringlinkSiteOrigin();
 const landingOnly = process.env.LANDING_ONLY === "1";
 const openGraphImage = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
 const twitterImage = origin ? `${origin}/ringlink/twitter-image` : "/ringlink/twitter-image";
