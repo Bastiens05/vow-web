@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
-import { legalSiteOrigin } from "@/lib/domain/ringlink-origin";
+import { legalMetadataBase, legalShareImage } from "@/lib/domain/ringlink-origin";
 
 const shareTitle = "Conditions d'utilisation · Ringlink";
-const origin = legalSiteOrigin();
-const image = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
+const origin = legalMetadataBase();
+const image = legalShareImage();
 
 export const metadata: Metadata = {
   title: { absolute: shareTitle },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { legalSiteOrigin, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
+import { legalShareImage, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
 
 describe("ringlinkSiteOrigin", () => {
   it("prend l'URL du déploiement en preview, même si le site de production est défini", () => {
@@ -43,15 +43,14 @@ describe("ringlinkSiteOrigin", () => {
     expect(images.twitter).toBe("https://vow-web.vercel.app/ringlink/twitter-image");
   });
 
-  it("prend l'image légale dans NEXT_PUBLIC_SITE_URL, pas dans l'hôte Vercel", () => {
+  it("sert l'image légale du déploiement de preview, un fichier statique", () => {
     expect(
-      legalSiteOrigin({
-        VERCEL_ENV: "production",
-        VERCEL_URL: "vow-web.vercel.app",
-        NEXT_PUBLIC_SITE_URL: "https://ringlink.fr/",
+      legalShareImage({
+        VERCEL_ENV: "preview",
+        VERCEL_URL: "vow-preview.vercel.app",
+        NEXT_PUBLIC_SITE_URL: "https://vow-web.vercel.app",
       }),
-    ).toBe("https://ringlink.fr");
-    expect(legalSiteOrigin({ VERCEL_URL: "vow-web.vercel.app" })).toBeUndefined();
+    ).toBe("https://vow-preview.vercel.app/og.png");
   });
 
   it("utilise VERCEL_URL quand aucun site n'est configuré", () => {

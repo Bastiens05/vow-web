@@ -25,10 +25,25 @@ export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   return undefined;
 }
 
-/** Pages légales : uniquement NEXT_PUBLIC_SITE_URL, jamais l'hôte Vercel. */
-export function legalSiteOrigin(env?: OriginEnv): string | undefined {
+/**
+ * Pages légales. En preview, l'image est celle de CE déploiement (VERCEL_URL + /og.png).
+ * On n'envoie pas vers vow-web.vercel.app/ringlink/opengraph-image : cette route n'y est pas.
+ */
+export function legalMetadataBase(env?: OriginEnv): string | undefined {
   const source = env ?? (process.env as OriginEnv);
-  return clean(source.NEXT_PUBLIC_SITE_URL);
+  if (source.VERCEL_ENV === "preview") {
+    const host = clean(source.VERCEL_URL);
+    return host ? `https://${host}` : undefined;
+  }
+  const configured = clean(source.NEXT_PUBLIC_SITE_URL);
+  if (configured) return configured;
+  const vercel = clean(source.VERCEL_URL);
+  return vercel ? `https://${vercel}` : undefined;
+}
+
+export function legalShareImage(env?: OriginEnv): string {
+  const origin = legalMetadataBase(env);
+  return origin ? `${origin}/og.png` : "/og.png";
 }
 
 export function ringlinkShareImages(env?: OriginEnv): { openGraph: string; twitter: string } {
