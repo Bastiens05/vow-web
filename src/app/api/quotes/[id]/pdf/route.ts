@@ -18,7 +18,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name)
     : "";
   const pdf = textPdf([
-    "VOW",
+    "RINGLINK",
     `Devis ${documentNumber("D", year, quote.number)}`,
     names,
     quote.title,

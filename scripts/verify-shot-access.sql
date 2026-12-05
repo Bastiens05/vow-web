@@ -16,7 +16,7 @@ begin;
 do $$
 begin
   if exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'weddings') then
-    raise exception 'Refus : base VOW déjà présente.';
+    raise exception 'Refus : schéma déjà présent.';
   end if;
 end $$;
 

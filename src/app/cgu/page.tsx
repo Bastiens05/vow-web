@@ -7,7 +7,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Conditions d'utilisation">
       <p>
-        Les présentes conditions régissent l&apos;accès au service VOW, un espace en ligne qui relie un prestataire de mariage
+        Les présentes conditions régissent l&apos;accès au service Ringlink, un espace en ligne qui relie un prestataire de mariage
         et les mariés autour d&apos;un même mariage : messages, documents, devis et factures. Elles sont proposées par Bastien Sellier,
         entrepreneur individuel (micro-entrepreneur), 45 Route de Cagnac, 33460 Arcins, France, SIRET 934 683 624 00019.
         TVA non applicable, article 293 B du CGI.
@@ -21,9 +21,9 @@ export default function TermsPage() {
       <h2 className="pt-4 text-xl font-semibold">Contenu et factures</h2>
       <p>
         Chacun reste responsable des informations qu&apos;il dépose. Une facture émise est figée : son numéro, son montant,
-        l&apos;identité du vendeur et le nom du client ne sont plus modifiés. VOW conserve ces factures le temps exigé par la loi,
+        l&apos;identité du vendeur et le nom du client ne sont plus modifiés. Ringlink conserve ces factures le temps exigé par la loi,
         même après la suppression du compte. Le paiement de l&apos;abonnement, lorsqu&apos;il est ouvert, est traité par Stripe Payments Europe, Limited.
-        VOW ne prélève pas de commission sur les prestations convenues entre le prestataire et les mariés.
+        Ringlink ne prélève pas de commission sur les prestations convenues entre le prestataire et les mariés.
       </p>
       <h2 className="pt-4 text-xl font-semibold">Suppression et fin</h2>
       <p>

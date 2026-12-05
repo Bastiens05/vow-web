@@ -9,12 +9,12 @@ export default function PrivacyPage() {
       <p>
         Le responsable du traitement est Bastien Sellier, entrepreneur individuel (micro-entrepreneur), 45 Route de Cagnac, 33460 Arcins, France,
         joignable à <a className="underline" href="mailto:contact@bastiensellier.com">contact@bastiensellier.com</a>.
-        VOW traite des données pour créer les comptes, faire fonctionner l&apos;espace de mariage et, lorsque le paiement est ouvert, encaisser l&apos;abonnement.
+        Ringlink traite des données pour créer les comptes, faire fonctionner l&apos;espace de mariage et, lorsque le paiement est ouvert, encaisser l&apos;abonnement.
       </p>
       <h2 className="pt-4 text-xl font-semibold">Données utilisées</h2>
       <p>
         Identité et contact (nom, e-mail, téléphone), informations du mariage (prénoms, date, lieu), messages, fichiers déposés,
-        devis, factures et paiements enregistrés, données de connexion. Le mot de passe n&apos;est pas lisible par VOW : il est géré par le service d&apos;authentification.
+        devis, factures et paiements enregistrés, données de connexion. Le mot de passe n&apos;est pas lisible par Ringlink : il est géré par le service d&apos;authentification.
       </p>
       <h2 className="pt-4 text-xl font-semibold">Sous-traitants</h2>
       <p>

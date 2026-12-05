@@ -25,8 +25,8 @@ export const UNGIFTED_BILLING: BillingState = {
 /** The sentence shown on the in-app card. */
 export function grantOfferBody(input: { plan: VendorPlan; grantType: GrantType; discountPercent: number | null }): string {
   const label = planLabel(input.plan);
-  if (input.grantType === "lifetime") return `VOW vous offre ${label} pour toujours.`;
-  return `VOW vous offre ${label} pendant un an, puis -${input.discountPercent ?? 0} % à vie.`;
+  if (input.grantType === "lifetime") return `Ringlink vous offre ${label} pour toujours.`;
+  return `Ringlink vous offre ${label} pendant un an, puis -${input.discountPercent ?? 0} % à vie.`;
 }
 
 function plusOneYear(now: Date): string {

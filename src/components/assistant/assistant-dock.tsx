@@ -52,7 +52,7 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
     <>
       <button
         type="button"
-        aria-label="Assistant VOW"
+        aria-label="Assistant Ringlink"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className="vow-fab inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-ink transition hover:bg-ink/[0.05] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -62,12 +62,12 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
       {open ? (
         <div
           role="dialog"
-          aria-label="Assistant VOW"
+          aria-label="Assistant Ringlink"
           className="vow-fab-panel pointer-events-auto fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl border border-line bg-paper shadow-lg md:inset-auto md:h-[32rem] md:w-[24rem] md:rounded-3xl"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div>
-              <p className="text-sm font-medium">Assistant VOW</p>
+              <p className="text-sm font-medium">Assistant Ringlink</p>
               <p className="text-xs text-muted">Rien n&apos;est envoyé ni enregistré sans vous.</p>
             </div>
             <button type="button" className="min-h-11 px-2 text-sm" onClick={() => setOpen(false)}>

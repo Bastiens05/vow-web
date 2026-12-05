@@ -17,7 +17,7 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
   return new Response(renderIcs(events), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": "inline; filename=vow.ics",
+      "Content-Disposition": "inline; filename=ringlink.ics",
       "Cache-Control": "private, max-age=300",
     },
   });

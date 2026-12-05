@@ -48,7 +48,7 @@ export function GalleryManager({
     }
     const prepared = file.type.startsWith("image/") ? await compressImage(file) : file;
     if (prepared.type.startsWith("image/") && prepared.size > 8 * 1024 * 1024) {
-      setError("La photo dépasse 8 Mo après compression. VOW ne garde pas les originaux pleine résolution.");
+      setError("La photo dépasse 8 Mo après compression. Ringlink ne garde pas les originaux pleine résolution.");
       return;
     }
     const check = validateUpload(prepared, "delivery");
@@ -111,7 +111,7 @@ export function GalleryManager({
     <Card>
       <h2 className="text-lg font-semibold">Déposer les fichiers</h2>
       <p className="mt-1 text-sm leading-6 text-muted">
-        Les photos sont réduites ici, dans le navigateur (côté le plus long 1 600 px). VOW ne stocke pas les fichiers pleine résolution. Vidéo et PDF restent dans la limite de 50 Mo.
+        Les photos sont réduites ici, dans le navigateur (côté le plus long 1 600 px). Ringlink ne stocke pas les fichiers pleine résolution. Vidéo et PDF restent dans la limite de 50 Mo.
       </p>
       <form onSubmit={onSubmit} className="mt-3 grid gap-3">
         <Field label="Titre">
