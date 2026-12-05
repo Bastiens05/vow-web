@@ -108,7 +108,10 @@ export function RinglinkPage() {
         </section>
 
         <section id="bientot" className="ringlink-section ringlink-close" aria-labelledby="bientot-title">
-          <h2 id="bientot-title">Bientôt disponible pour les prestataires de mariage.</h2>
+          <h2 id="bientot-title">
+            <span className="ringlink-close-line">Bientôt disponible</span>{" "}
+            <span className="ringlink-close-line">pour les prestataires de mariage.</span>
+          </h2>
           <p className="ringlink-signature">
             Imaginée par{" "}
             <a href={SELLIER} target="_blank" rel="noopener noreferrer">

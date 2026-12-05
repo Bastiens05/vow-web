@@ -22,6 +22,7 @@ function siteOrigin(): string | undefined {
 }
 
 const origin = siteOrigin();
+const landingOnly = process.env.LANDING_ONLY === "1";
 const metadataBase = origin ? new URL(origin) : undefined;
 const openGraphImage = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
 const twitterImage = origin ? `${origin}/ringlink/twitter-image` : "/ringlink/twitter-image";
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   applicationName: "Ringlink",
   authors: [{ name: "Bastien Sellier", url: "https://bastiensellier.com" }],
   creator: "Bastien Sellier",
-  alternates: { canonical: "/ringlink" },
+  alternates: { canonical: landingOnly ? "/" : "/ringlink" },
   robots: { index: true, follow: true },
   openGraph: {
     title,
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     type: "website",
     siteName: "Ringlink",
-    url: "/ringlink",
+    url: landingOnly ? "/" : "/ringlink",
     images: [{ url: openGraphImage, width: 1200, height: 630, alt: imageAlt }],
   },
   twitter: {

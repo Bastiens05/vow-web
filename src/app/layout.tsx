@@ -47,28 +47,36 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const landingOnly = process.env.LANDING_ONLY === "1";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
-          publicHeader={<PublicHeader />}
+          landingOnly={landingOnly}
+          publicHeader={landingOnly ? null : <PublicHeader />}
           mobile={
-            <Suspense fallback={<MobileBarFallback />}>
-              <MobileChrome />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<MobileBarFallback />}>
+                <MobileChrome />
+              </Suspense>
+            )
           }
           desktop={
-            <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-              <DesktopNav />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                <DesktopNav />
+              </Suspense>
+            )
           }
           alerts={
-            <Suspense fallback={null}>
-              <AlertSlot />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={null}>
+                <AlertSlot />
+              </Suspense>
+            )
           }
         >
-          <BillingGate>{children}</BillingGate>
+          {landingOnly ? children : <BillingGate>{children}</BillingGate>}
         </ChromeFrame>
       </body>
     </html>

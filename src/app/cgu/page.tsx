@@ -31,12 +31,31 @@ export default function TermsPage() {
         qui y sont attachés. Le prestataire peut aussi cesser d&apos;utiliser une formule à tout moment. Le service peut être suspendu
         en cas d&apos;usage frauduleux ou d&apos;atteinte aux autres membres.
       </p>
+      <h2 className="pt-4 text-xl font-semibold">Propriété intellectuelle</h2>
+      <p>
+        Le site, le nom Ringlink, les textes de présentation et l&apos;interface appartiennent à l&apos;éditeur, ou sont utilisés avec l&apos;autorisation de leur auteur.
+        Chacun conserve ses droits sur les contenus qu&apos;il dépose.
+      </p>
+      <h2 className="pt-4 text-xl font-semibold">Responsabilité</h2>
+      <p>
+        Le service est proposé selon sa disponibilité. Aucune continuité ininterrompue n&apos;est garantie.
+        Ringlink n&apos;est pas partie aux contrats conclus entre un prestataire et les mariés{"\u00A0"}: il ne négocie pas ces prestations et n&apos;encaisse pas leur prix.
+      </p>
+      <h2 className="pt-4 text-xl font-semibold">Couples et prestataires</h2>
+      <p>
+        Les mariés utilisent le service en qualité de consommateurs. Les prestataires l&apos;utilisent dans le cadre de leur activité professionnelle.
+      </p>
+      <h2 className="pt-4 text-xl font-semibold">Acceptation et modification</h2>
+      <p>
+        Les présentes conditions entrent en vigueur le 5 décembre 2026. Créer un compte ou utiliser le service vaut acceptation.
+        L&apos;éditeur peut les modifier. La date de mise à jour figure sur cette page. L&apos;usage du service après cette date vaut acceptation de la version modifiée.
+      </p>
       <h2 className="pt-4 text-xl font-semibold">Droit applicable</h2>
       <p>
         Les conditions sont soumises au droit français. À défaut d&apos;accord amiable, les tribunaux compétents sont déterminés selon les règles légales,
-        sous réserve des règles protectrices du consommateur. Pour un litige de consommation non résolu, le médiateur est Médiation Professionnelle - Médiateur de la Consommation - Alteritae,
-        5 rue Salvaing, 12000 Rodez (<a className="underline" href="https://alteritae.com">alteritae.com</a>).
-        Contact : <a className="underline" href="mailto:contact@bastiensellier.com">contact@bastiensellier.com</a>, 06 89 11 80 12.
+        sous réserve des règles protectrices du consommateur. Pour un litige de consommation non résolu, le médiateur est SAS Médiation Professionnelle
+        (<a className="underline" href="https://www.mediateur-consommation-smp.fr">mediateur-consommation-smp.fr</a>).
+        Contact : <a className="underline" href="mailto:contact@bastiensellier.com">contact@bastiensellier.com</a>.
       </p>
     </LegalPage>
   );

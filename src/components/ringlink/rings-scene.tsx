@@ -116,13 +116,14 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   }, [baseZ, getThree, invalidate, restScale, restY]);
 
   useEffect(() => {
+    if (!reduce) return;
     const poke = () => invalidate();
     ringMotion.onScroll = poke;
     poke();
     return () => {
       if (ringMotion.onScroll === poke) ringMotion.onScroll = null;
     };
-  }, [invalidate]);
+  }, [invalidate, reduce]);
 
   useFrame((state, delta) => {
     if (!group.current || !platinum.current || !gold.current) return;
@@ -145,7 +146,9 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
     const lookX = reduce ? 0 : look.current.x;
     const lookY = reduce ? 0 : look.current.y;
 
-    const lift = reduce ? smoothstep(Math.min(1, progress / 0.18)) * 0.95 : 0;
+    const lift =
+      (reduce ? smoothstep(Math.min(1, progress / 0.18)) * 0.95 : 0) +
+      (mobile ? 0 : smoothstep(Math.max(0, (progress - 0.68) / 0.2)) * 1.05);
     platinum.current.position.set(-apart, breathe, 0);
     gold.current.position.set(apart, -breathe, 0);
     platinum.current.rotation.set(1.05, 0.08, 0.12);
@@ -193,7 +196,7 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
   const mobile = useMediaQuery(MOBILE_QUERY);
   const [shown, setShown] = useState(false);
   if (!webglAvailable()) return null;
-  const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   return (
     <GlBoundary>
       <Canvas

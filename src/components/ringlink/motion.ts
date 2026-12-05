@@ -8,11 +8,15 @@ export const ringMotion = {
   onScroll: null as null | (() => void),
 };
 
+let stageAway = false;
+
 function paintStage() {
   const stage = document.querySelector(".ringlink-stage");
   if (!(stage instanceof HTMLElement)) return;
-  const away = Math.min(1, Math.max(0, (ringMotion.progress - 0.02) / 0.08));
-  stage.style.opacity = String(1 - away * 0.88);
+  const away = ringMotion.progress > 0.08;
+  if (away === stageAway) return;
+  stageAway = away;
+  stage.classList.toggle("is-away", away);
 }
 
 const DRAG_SLOP = 10;
@@ -25,7 +29,7 @@ export function attachRinglinkMotion(scroller: HTMLElement) {
     const max = scroller.scrollHeight - scroller.clientHeight;
     ringMotion.progress = max > 0 ? scroller.scrollTop / max : 0;
     paintStage();
-    ringMotion.onScroll?.();
+    if (reduced()) ringMotion.onScroll?.();
   };
 
   const onDown = (event: PointerEvent) => {

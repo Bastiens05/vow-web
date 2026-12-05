@@ -35,6 +35,10 @@
   pointer-events: none;
 }
 
+.ringlink-stage.is-away {
+  opacity: 0.14;
+}
+
 .ringlink-fallback {
   position: absolute;
   inset: 0;
@@ -275,6 +279,23 @@
 
 .ringlink-close {
   padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+}
+
+.ringlink-close-line {
+  display: inline;
+}
+
+@media (min-width: 900px) {
+  .ringlink-close-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  #bientot-title {
+    max-width: none;
+    font-size: clamp(1.65rem, 2.45vw, 3rem);
+    letter-spacing: 0.08em;
+  }
 }
 
 .ringlink-signature {
