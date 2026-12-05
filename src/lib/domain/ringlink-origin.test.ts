@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { legalShareImage, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
+import { publicMetadataBase, publicOgImage, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
 
 describe("ringlinkSiteOrigin", () => {
   it("prend l'URL du déploiement en preview, même si le site de production est défini", () => {
@@ -43,14 +43,24 @@ describe("ringlinkSiteOrigin", () => {
     expect(images.twitter).toBe("https://vow-web.vercel.app/ringlink/twitter-image");
   });
 
-  it("sert l'image légale du déploiement de preview, un fichier statique", () => {
+  it("résout l'og:image publique sans jamais utiliser VERCEL_URL", () => {
+    const preview = {
+      VERCEL_ENV: "preview",
+      VERCEL_URL: "vow-llnvkoagg-selliers-projects.vercel.app",
+      VERCEL_PROJECT_PRODUCTION_URL: "vow-web.vercel.app",
+      NEXT_PUBLIC_SITE_URL: "https://vow-web.vercel.app",
+    };
+    expect(publicMetadataBase(preview)).toBe("https://vow-web.vercel.app");
+    expect(publicOgImage(preview)).toBe("https://vow-web.vercel.app/og.png");
+    expect(publicOgImage(preview)).not.toContain("selliers-projects");
     expect(
-      legalShareImage({
+      publicMetadataBase({
         VERCEL_ENV: "preview",
         VERCEL_URL: "vow-preview.vercel.app",
-        NEXT_PUBLIC_SITE_URL: "https://vow-web.vercel.app",
+        VERCEL_PROJECT_PRODUCTION_URL: "vow-web.vercel.app/",
       }),
-    ).toBe("https://vow-preview.vercel.app/og.png");
+    ).toBe("https://vow-web.vercel.app");
+    expect(publicMetadataBase({ VERCEL_URL: "vow-preview.vercel.app" })).toBeUndefined();
   });
 
   it("utilise VERCEL_URL quand aucun site n'est configuré", () => {

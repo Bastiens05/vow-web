@@ -21,7 +21,10 @@ import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
+import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
 import "./globals.css";
+
+const metadataBase = publicMetadataBase();
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter" });
 const display = Space_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "--font-space" });
@@ -33,6 +36,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: metadataBase ? new URL(metadataBase) : undefined,
   title: { default: "Ringlink", template: "%s · Ringlink" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
@@ -52,6 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     title: "Ringlink",
+    images: ["/og.png"],
   },
 };
 
