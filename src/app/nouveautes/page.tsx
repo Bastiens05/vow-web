@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-header";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { markAlertsRead } from "@/server/actions/day";
+import { presentStoredBrand } from "@/lib/domain/brand";
 import { formatDateTime } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
@@ -71,7 +72,7 @@ export default async function AlertsPage() {
         ))}
         {signupNotes.map((notice) => (
           <li key={notice.id} className="rounded-3xl border border-line bg-paper px-4 py-4">
-            <p className="text-sm leading-6">{notice.body}</p>
+            <p className="text-sm leading-6">{presentStoredBrand(notice.body)}</p>
             <Link href={notice.href} className="mt-2 inline-flex min-h-11 items-center text-sm text-accent">
               Ouvrir l&apos;administration
             </Link>
@@ -89,7 +90,7 @@ export default async function AlertsPage() {
         ) : null}
         {notes.map((note) => (
           <li key={note.id} className="rounded-3xl border border-line bg-paper px-4 py-4">
-            <p className="text-sm leading-6">{couple ? coupleNote(note.kind, note.body, note.author_id === session.userId) : note.body}</p>
+            <p className="text-sm leading-6">{presentStoredBrand(couple ? coupleNote(note.kind, note.body, note.author_id === session.userId) : note.body)}</p>
             <p className="mt-2 text-xs text-muted">
               {formatDateTime(note.created_at)}
               {note.author_id === session.userId ? " · vous" : ""}

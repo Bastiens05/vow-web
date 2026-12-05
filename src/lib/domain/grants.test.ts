@@ -14,7 +14,7 @@ describe("grant delivery", () => {
     expect(tester.status).toBe("invited");
     expect(tester.billing).toEqual(current);
     expect(tester.billing.comped).toBe(false);
-    expect(tester.notice).toBe("VOW vous offre Pro pendant un an, puis -40 % à vie.");
+    expect(tester.notice).toBe("Ringlink vous offre Pro pendant un an, puis -40 % à vie.");
 
     const lifetime = receiveGrant({
       hasVendorAccount: true,

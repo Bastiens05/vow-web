@@ -100,7 +100,7 @@ export function AuthFlow({
       <div className="auth-screen auth-step flex min-h-dvh w-full flex-col justify-center px-5 py-8 md:min-h-dvh lg:justify-start lg:px-16 lg:py-12">
         <div className="mx-auto my-auto flex w-full max-w-md flex-col">
           {notice ? <div className="mb-6">{notice}</div> : null}
-          <p className="sr-only">VOW</p>
+          <p className="sr-only">Ringlink</p>
           <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 text-base leading-7 text-muted">{intro}</p>
 

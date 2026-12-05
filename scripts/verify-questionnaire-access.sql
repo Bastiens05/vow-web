@@ -20,7 +20,7 @@ begin;
 do $$
 begin
   if exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'weddings') then
-    raise exception 'Refus : cette base a déjà le schéma VOW. Utilisez une base vide.';
+    raise exception 'Refus : cette base a déjà le schéma. Utilisez une base vide.';
   end if;
 end $$;
 

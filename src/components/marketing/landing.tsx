@@ -94,7 +94,7 @@ export function Landing() {
         <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
           Ce qui compte, du premier contact au jour J.
         </h2>
-        <div className="mt-8 flex rounded-full border border-line bg-paper p-1 text-sm lg:hidden" role="group" aria-label="À qui s'adresse VOW">
+        <div className="mt-8 flex rounded-full border border-line bg-paper p-1 text-sm lg:hidden" role="group" aria-label="À qui s'adresse Ringlink">
           <AudienceButton current={audience} value="couples" onSelect={setAudience}>
             Mariés
           </AudienceButton>

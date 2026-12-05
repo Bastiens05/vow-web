@@ -43,7 +43,7 @@ async function fanOut(note: { id: string; weddingId: string; body: string }, aut
     for (const [userId, rows] of byUser) {
       const body = personalShiftNote(rows);
       await supabase.rpc("notify_shift_personal", { p_wedding: note.weddingId, p_user: userId, p_body: body });
-      await notifyWedding([userId], { title: "VOW · Jour J", body, url: `/mariage/${note.weddingId}/jour` });
+      await notifyWedding([userId], { title: "Ringlink · Jour J", body, url: `/mariage/${note.weddingId}/jour` });
       const { data: profile } = await supabase.from("profiles").select("email, notify_email").eq("id", userId).maybeSingle();
       if (profile?.notify_email && profile.email) {
         await sendProductEmail({ to: profile.email, subject: "Jour J · vos horaires", text: body });
@@ -57,7 +57,7 @@ async function fanOut(note: { id: string; weddingId: string; body: string }, aut
     .neq("user_id", authorId);
   const ids = (members ?? []).map((member) => member.user_id);
   await notifyWedding(ids, {
-    title: "VOW · Jour J",
+    title: "Ringlink · Jour J",
     body: note.body,
     url: `/mariage/${note.weddingId}/jour`,
   });

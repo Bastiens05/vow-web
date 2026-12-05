@@ -47,14 +47,14 @@ export async function GET() {
     const reader = createClient<Database>(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: members } = await reader.from("wedding_members").select("user_id").eq("wedding_id", row.wedding_id);
     const ids = (members ?? []).map((member) => member.user_id);
-    await notifyWedding(ids, { title: "VOW · Météo", body, url: `/mariage/${row.wedding_id}/pluie` });
+    await notifyWedding(ids, { title: "Ringlink · Météo", body, url: `/mariage/${row.wedding_id}/pluie` });
     const { data: profiles } = ids.length
       ? await reader.from("profiles").select("email").in("id", ids)
       : { data: [] };
     await Promise.all(
       (profiles ?? [])
         .filter((profile) => profile.email)
-        .map((profile) => sendProductEmail({ to: profile.email, subject: "Météo · VOW", text: body })),
+        .map((profile) => sendProductEmail({ to: profile.email, subject: "Météo · Ringlink", text: body })),
     );
   }
   return Response.json({ ok: true, sent });
