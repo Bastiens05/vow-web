@@ -20,7 +20,7 @@ export default function LegalNoticePage() {
       </p>
       <p>
         Paiement de l&apos;abonnement, lorsqu&apos;il est ouvert : Stripe Payments Europe, Limited, One Wilton Park, Wilton Place, Dublin 2, D02 FX04, Irlande.
-        VOW n&apos;encaisse pas les prestations convenues entre le prestataire et les mariés.
+        Ringlink n&apos;encaisse pas les prestations convenues entre le prestataire et les mariés.
       </p>
       <p>
         Médiateur de la consommation : Médiation Professionnelle - Médiateur de la Consommation - Alteritae, 5 rue Salvaing, 12000 Rodez.
