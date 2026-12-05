@@ -1,5 +1,5 @@
-/** Numéro public de Ringlink. Laisser vide tant qu'il n'est pas attribué. */
-export const LEGAL_PHONE = "";
+/** Numéro affiché dans les mentions légales. À remplacer ici le jour où Ringlink a le sien. */
+export const LEGAL_PHONE = "06 89 11 80 12";
 
 const LEGAL_PHONE_PENDING = "Numéro communiqué prochainement";
 
