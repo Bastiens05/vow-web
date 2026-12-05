@@ -28,6 +28,7 @@ describe("routes", () => {
     expect(isProtectedPath("/mariage/1/messages")).toBe(true);
     expect(isProtectedPath("/p/atelier-lumiere")).toBe(false);
     expect(isProtectedPath("/connexion")).toBe(false);
+    expect(isProtectedPath("/ringlink")).toBe(false);
     expect(isProtectedPath("/invitation/abc")).toBe(false);
   });
 });

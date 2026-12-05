@@ -19,7 +19,7 @@ export function AppBarLeading({
   const back = backTarget(path, role, actingAsCouple);
   if (back) return <BackControl href={back.href} label={back.label} />;
   return (
-    <Link href={signedIn ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
+    <Link href={signedIn ? "/espace" : "/"} className="shrink-0" aria-label="Ringlink">
       <Logo />
     </Link>
   );

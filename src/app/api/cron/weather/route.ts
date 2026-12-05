@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { isLandingOnly } from "@/lib/domain/landing-only";
 import { weatherBreach } from "@/lib/domain/weather";
 import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
 import { sendProductEmail } from "@/server/mail";
@@ -9,6 +10,7 @@ import { forecastFor, geocodePlace, weatherAlertsEnabled } from "@/server/weathe
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (isLandingOnly()) return Response.json({ ok: true, skipped: true });
   if (!weatherAlertsEnabled()) return Response.json({ ok: true, skipped: true });
   const url = publicSupabaseUrl();
   const key = publicSupabaseKey();
