@@ -9,6 +9,7 @@ export function landingDecision(pathname: string): "rewrite" | "allow" | "redire
   if (pathname === "/ringlink" || pathname.startsWith("/ringlink/")) return "allow";
   if (EXACT.has(pathname)) return "allow";
   if (pathname.startsWith("/_next/")) return "allow";
+  if (pathname.startsWith("/api/cron/")) return "allow";
   if (/\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/i.test(pathname)) return "allow";
   return "redirect";
 }

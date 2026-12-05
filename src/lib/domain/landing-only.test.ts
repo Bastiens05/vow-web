@@ -14,6 +14,9 @@ describe("landingDecision", () => {
     expect(landingDecision("/robots.txt")).toBe("allow");
     expect(landingDecision("/sitemap.xml")).toBe("allow");
     expect(landingDecision("/icon-192.png")).toBe("allow");
+    expect(landingDecision("/api/cron/reminders")).toBe("allow");
+    expect(landingDecision("/api/cron/deposits")).toBe("allow");
+    expect(landingDecision("/api/cron/weather")).toBe("allow");
   });
 
   it("sends the app elsewhere back to the home", () => {

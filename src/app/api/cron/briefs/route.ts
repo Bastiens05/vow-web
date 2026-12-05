@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { isLandingOnly } from "@/lib/domain/landing-only";
 import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
 import { siteUrl } from "@/lib/env";
 import { sendProductEmail } from "@/server/mail";
@@ -8,6 +9,7 @@ import { notifyWedding } from "@/server/push";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (isLandingOnly()) return Response.json({ ok: true, skipped: true });
   const url = publicSupabaseUrl();
   const key = publicSupabaseKey();
   if (!url || !key) return Response.json({ ok: false }, { status: 500 });
