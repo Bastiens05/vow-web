@@ -1649,6 +1649,9 @@ export type Database = {
         Returns: string;
       };
       my_profile_slice: { Args: { p_wedding: string }; Returns: Json };
+      remove_circle_vendor: { Args: { p_wedding: string; p_vendor: string }; Returns: undefined };
+      confirm_circle_facts: { Args: { p_wedding: string }; Returns: undefined };
+      circle_status: { Args: { p_wedding: string }; Returns: { user_id: string; confirmed_at: string }[] };
       notify_shift_personal: { Args: { p_wedding: string; p_user: string; p_body: string }; Returns: string };
       due_day_briefs: { Args: { p_day: string }; Returns: { wedding_id: string; user_id: string; email: string }[] };
       rebuild_cashflow: { Args: Record<string, never>; Returns: undefined };

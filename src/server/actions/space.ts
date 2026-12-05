@@ -29,6 +29,28 @@ export async function sendMessage(
   return {};
 }
 
+export async function sendCircleNote(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  const parsed = validateMessage(String(formData.get("body") ?? ""));
+  if (!parsed.ok) return { error: parsed.error };
+  const supabase = await createClient();
+  const { error } = await supabase.from("messages").insert({
+    wedding_id: weddingId,
+    author_id: session.userId,
+    vendor_user_id: null,
+    body: parsed.value,
+  });
+  if (error) {
+    const message = messageFromError(error);
+    if (/row-level|policy|permission|42501/i.test(message)) {
+      return { error: "Le fil Équipe du mariage s'ouvrira après la mise à jour de la base." };
+    }
+    return { error: message };
+  }
+  revalidatePath(`/mariage/${weddingId}/cercle`);
+  return { success: "Message envoyé au cercle." };
+}
+
 export async function deleteDocument(formData: FormData): Promise<{ error?: string }> {
   const session = await requireSession();
   const id = String(formData.get("id") ?? "");

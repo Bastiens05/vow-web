@@ -286,7 +286,7 @@ export function DayBoard({
         </p>
       ) : null}
       {editingId ? (
-        <div className="rounded-2xl border border-[rgba(245,241,234,0.2)] p-4 text-[#F5F1EA]">
+        <div className="rounded-2xl border border-line p-4 text-ink">
           {(version === "rain" ? rainSlots : live).find((slot) => slot.id === editingId) ? (
             version === "rain" ? (
               <RainEditor weddingId={weddingId} slot={(rainSlots.find((slot) => slot.id === editingId) ?? live[0])!} />

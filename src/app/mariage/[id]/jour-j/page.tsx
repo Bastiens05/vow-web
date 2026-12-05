@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { DayFrieze, PlaceLink } from "@/components/wedding/day-frieze";
+import { JourPanel } from "@/components/wedding/jour-panel";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { CIRCLE_CONTACTS, parseCircleContacts } from "@/lib/domain/circle";
+import { factsFromJson } from "@/lib/domain/profile";
 import { parisClockMinutes } from "@/lib/domain/day";
 import { todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
@@ -25,57 +26,37 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
     }),
   );
   const venue = [space.wedding.venue_name, space.wedding.venue_city].map((value) => value.trim()).filter(Boolean).join(", ");
-  const days = daysUntil(space.wedding.wedding_date, todayIso());
+  const factRow = couple
+    ? await supabase.from("wedding_profile").select("facts").eq("wedding_id", id).maybeSingle()
+    : null;
+  const slice = couple ? null : await supabase.rpc("my_profile_slice", { p_wedding: id });
+  const extras = parseCircleContacts(factsFromJson(couple ? factRow?.data?.facts : slice?.data)[CIRCLE_CONTACTS]);
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-lg bg-[#0A0A0A] px-5 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))] text-[#F5F1EA]">
-      <Link href={`/mariage/${id}?prep=1`} className="inline-flex min-h-11 items-center text-sm text-[#d4cdc2] underline">
-        Retour à la préparation
-      </Link>
-      <div className="mt-4">
-        <DayFrieze
-          slots={slots}
-          names={names}
-          weddingDay={days === 0}
-          nowMinutes={parisClockMinutes()}
-          daysLeft={days}
-          canAdd={false}
-        />
-      </div>
-      <section className="mt-8">
-        <h2 className="text-sm uppercase tracking-[0.16em] text-[#d4cdc2]">Contacts</h2>
-        <ul className="mt-3 grid gap-2">
-          {contacts.length === 0 ? <li className="text-sm text-[#d4cdc2]">Aucun téléphone enregistré.</li> : null}
-          {contacts.map((person) => {
-            const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
-            const label = person.business_name || person.full_name || trade;
-            const phone = person.phone?.replace(/\s/g, "") ?? "";
-            return (
-              <li key={person.user_id} className="flex min-h-11 items-center justify-between gap-3">
-                <span>
-                  <span className="block">{label}</span>
-                  <span className="text-sm text-[#d4cdc2]">{trade}</span>
-                </span>
-                {phone ? (
-                  <a className="inline-flex min-h-11 items-center rounded-full border border-[rgba(245,241,234,0.35)] px-4" href={`tel:${phone}`}>
-                    Appeler
-                  </a>
-                ) : (
-                  <span className="text-sm text-[#d4cdc2]">Pas de numéro</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      {venue ? (
-        <section className="mt-8">
-          <h2 className="text-sm uppercase tracking-[0.16em] text-[#d4cdc2]">Lieu</h2>
-          <PlaceLink label={venue} />
-        </section>
-      ) : null}
-      <Link href={`/mariage/${id}/messages`} className="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#F5F1EA] text-base text-[#0A0A0A]">
-        {couple ? "Écrire un message" : "Message au couple"}
-      </Link>
-    </div>
+    <JourPanel
+      weddingId={id}
+      audience={couple ? "Espace mariés" : "Espace prestataire"}
+      backHref={`/mariage/${id}?prep=1`}
+      slots={slots}
+      names={names}
+      daysLeft={daysUntil(space.wedding.wedding_date, todayIso())}
+      nowMinutes={parisClockMinutes()}
+      contacts={contacts.map((person) => {
+        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+        return {
+          id: person.user_id,
+          name: person.business_name || person.full_name || trade,
+          trade,
+          phone: person.phone?.replace(/\s/g, "") ?? "",
+        };
+      }).concat(extras.map((contact) => ({
+        id: contact.id,
+        name: contact.name,
+        trade: contact.trade,
+        phone: contact.phone.replace(/\s/g, ""),
+      })))}
+      venue={venue}
+      messageHref={`/mariage/${id}/messages`}
+      messageLabel={couple ? "Écrire un message" : "Message au couple"}
+    />
   );
 }

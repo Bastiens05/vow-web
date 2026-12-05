@@ -16,6 +16,17 @@ export type MapPlace = {
 type Point = { label: string; longitude: number; latitude: number };
 type Leg = { from: string; to: string; minutes: number };
 
+async function geocodeAddress(address: string): Promise<AddressSuggestion | null> {
+  try {
+    const response = await fetch(`/api/address?q=${encodeURIComponent(address)}`, { signal: AbortSignal.timeout(9000) });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { suggestions?: AddressSuggestion[] };
+    return body.suggestions?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const TILES =
   "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
 
@@ -25,13 +36,15 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
   const [legs, setLegs] = useState<Leg[]>([]);
   const [ready, setReady] = useState(false);
   const [moments, setMoments] = useState<string[] | null>(null);
-  const key = places.map((place) => `${place.label}|${place.address}`).join("\n");
+  const key = places.map((place) => `${place.label}|${place.address}|${place.latitude ?? ""}|${place.longitude ?? ""}`).join("\n");
+  const placesRef = useRef(places);
+  placesRef.current = places;
 
   useEffect(() => {
     let cancel = false;
     void (async () => {
       const resolved: Point[] = [];
-      for (const place of places) {
+      for (const place of placesRef.current) {
         const address = place.address.trim();
         const latitude = place.latitude;
         const longitude = place.longitude;
@@ -46,10 +59,7 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
           continue;
         }
         if (address.length < 3) continue;
-        const response = await fetch(`/api/address?q=${encodeURIComponent(address)}`);
-        if (!response.ok) continue;
-        const body = (await response.json()) as { suggestions?: AddressSuggestion[] };
-        const first = body.suggestions?.[0];
+        const first = await geocodeAddress(address);
         if (!first) continue;
         resolved.push({ label: place.label, longitude: first.longitude, latitude: first.latitude });
       }
@@ -58,7 +68,9 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
         const from = resolved[index - 1];
         const to = resolved[index];
         if (!from || !to) continue;
-        const response = await fetch(`/api/itineraire?start=${from.longitude},${from.latitude}&end=${to.longitude},${to.latitude}`);
+        const response = await fetch(`/api/itineraire?start=${from.longitude},${from.latitude}&end=${to.longitude},${to.latitude}`, {
+          signal: AbortSignal.timeout(4000),
+        });
         if (!response.ok) continue;
         const body = (await response.json()) as { minutes?: number | null };
         if (typeof body.minutes === "number") nextLegs.push({ from: from.label, to: to.label, minutes: body.minutes });
@@ -67,11 +79,16 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
       setPoints(resolved);
       setLegs(nextLegs);
       setReady(true);
-    })();
+    })().catch(() => {
+      if (cancel) return;
+      setPoints([]);
+      setLegs([]);
+      setReady(true);
+    });
     return () => {
       cancel = true;
     };
-  }, [key, places]);
+  }, [key]);
 
   useEffect(() => {
     if (!node.current || points.length === 0) return;
@@ -221,13 +238,13 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
   }, [fill, points]);
 
   if (!ready && places.some((place) => place.address.trim().length >= 3 || typeof place.latitude === "number")) {
-    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Recherche du lieu…</p>;
+    return <p className="px-5 pt-16 text-sm text-muted">Recherche du lieu…</p>;
   }
   if (ready && points.length === 0) {
-    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
+    return <p className="px-5 pt-16 text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (places.every((place) => place.address.trim().length < 3) && points.length === 0) {
-    return <p className="px-5 pt-16 text-sm text-[#d4cdc2]">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
+    return <p className="px-5 pt-16 text-sm text-muted">Ajoutez une adresse pour afficher la carte et les temps de trajet.</p>;
   }
   if (fill) {
     return <div ref={node} className="h-full w-full" data-places={places.length} />;

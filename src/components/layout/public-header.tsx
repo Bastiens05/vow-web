@@ -42,7 +42,7 @@ export function PublicHeader() {
       data-public-header
       className={`z-30 flex items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5 ${
         overlay
-          ? "fixed inset-x-0 top-0 h-16 border-0 bg-transparent text-[#f7f3ec]"
+          ? "fixed inset-x-0 top-0 h-16 border-0 bg-transparent text-ink"
           : solidHome
             ? "fixed inset-x-0 top-0 h-16 border-b border-line bg-paper text-ink"
             : pinned

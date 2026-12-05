@@ -39,8 +39,8 @@ export function DietBoard({
           <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Régimes</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
             {canEdit
-              ? "Un régime et les allergènes par invité. Le traiteur et le pâtissier de ce mariage lisent la liste. Les autres métiers ne la voient pas."
-              : "Lecture seule. Le nom, le régime et les allergènes. Pas de contact."}
+              ? "Les noms restent chez vous. Le traiteur ne reçoit des totaux que si vous cochez l'accord."
+              : "Totaux seulement. Aucun nom d'invité."}
           </p>
         </div>
         <DietCsvButton rows={guests} />

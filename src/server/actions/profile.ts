@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { PROFILE_FIELDS, type ProfileFacts } from "@/lib/domain/profile";
+import { DIET_SHARE } from "@/lib/domain/diets";
+import { PROFILE_FIELDS, factsFromJson, type ProfileFacts } from "@/lib/domain/profile";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -12,11 +13,17 @@ export async function saveWeddingProfile(weddingId: string, _prev: ActionState, 
   await requireSession();
   const space = await getWeddingSpace(weddingId);
   if (!(space.role === "couple" || space.actingAsCouple)) return { error: "Réservé aux mariés." };
-  const facts: ProfileFacts = {};
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("wedding_profile").select("facts").eq("wedding_id", weddingId).maybeSingle();
+  const previous = factsFromJson(existing?.facts);
+  const facts: ProfileFacts = { ...previous };
   for (const field of PROFILE_FIELDS) {
     facts[field.key] = String(formData.get(field.key) ?? "").trim().slice(0, 2000);
   }
-  const supabase = await createClient();
+  if (previous[DIET_SHARE] === "oui") {
+    facts[DIET_SHARE] = "oui";
+    facts.diets = previous.diets ?? "";
+  }
   const { error } = await supabase.from("wedding_profile").upsert({
     wedding_id: weddingId,
     facts,

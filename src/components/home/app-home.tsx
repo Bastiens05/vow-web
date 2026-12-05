@@ -30,7 +30,7 @@ import { saveWeddingPlace } from "@/server/actions/places";
 import { saveGuestFamily } from "@/server/actions/shots";
 import { addGuest } from "@/server/actions/sheets";
 import { createInvitation } from "@/server/actions/weddings";
-import { VENDOR_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
 import { MUSIC_MOMENTS, musicMomentLabel } from "@/lib/domain/music";
 import { PLACE_KINDS, placeKindLabel } from "@/lib/domain/places";
 import { messageFromError } from "@/lib/errors";
@@ -103,9 +103,9 @@ export function AppHome({
   const moment = quick.nextMoment;
   return (
     <div className="w-full">
-      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-[#121110] px-4 pb-2 pt-2 text-[#f7f3ec] md:rounded-[28px] md:px-6 md:pb-6 md:pt-5 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.9fr)] lg:items-center lg:gap-8 lg:rounded-[32px] lg:px-8 lg:py-6">
+      <section aria-label="Aujourd'hui" className="vow-hero rounded-[24px] bg-ivory px-4 pb-2 pt-2 text-ink md:rounded-[28px] md:px-6 md:pb-6 md:pt-5 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.9fr)] lg:items-center lg:gap-8 lg:rounded-[32px] lg:px-8 lg:py-6">
         <div className="min-w-0">
-          <p className="font-serif text-2xl font-normal tracking-tight text-[#f7f3ec] lg:text-3xl">Jour J</p>
+          <p className="font-serif text-2xl font-normal tracking-tight text-ink lg:text-3xl">Jour J</p>
           <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums lg:text-6xl">{countdownLabel(days)}</p>
           {moment ? (
             <p className="mt-1 text-base font-medium lg:text-lg">
@@ -642,7 +642,7 @@ function InviteForm({ weddingId }: { weddingId: string }) {
       <label className="grid gap-2 text-sm" htmlFor="invite-trade">
         Métier
         <select id="invite-trade" name="invitee_trade" required className="min-h-11 rounded-2xl border border-line bg-paper px-3">
-          {VENDOR_CATEGORIES.map((category) => (
+          {OFFERED_CATEGORIES.map((category) => (
             <option key={category} value={category}>{categoryLabel(category)}</option>
           ))}
         </select>

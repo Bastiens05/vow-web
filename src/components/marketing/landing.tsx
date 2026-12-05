@@ -68,15 +68,15 @@ export function Landing() {
   const [audience, setAudience] = useState<Audience>("couples");
   return (
     <div>
-      <section id="vow-hero" className="relative flex min-h-[640px] items-end overflow-hidden bg-[#121110] text-[#f7f3ec] lg:min-h-[700px]">
+      <section id="vow-hero" className="relative flex min-h-[640px] items-end overflow-hidden bg-ivory text-ink lg:min-h-[700px]">
         <HeroPhoto src="/hero/venue-golden.jpg" position="75% 58%" positionFromMd="center 62%" priority sizes="100vw" />
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-8 pt-24 md:pb-28 lg:pb-36 lg:pt-28">
-          <h1 className="max-w-4xl font-serif text-6xl font-normal leading-[0.95] tracking-tight text-[#f7f3ec] sm:text-7xl lg:text-8xl">
+          <h1 className="max-w-4xl font-serif text-6xl font-normal leading-[0.95] tracking-tight text-ink sm:text-7xl lg:text-8xl">
             Le mariage, orchestré.
           </h1>
-          <p className="mt-6 max-w-xl text-xl leading-8 text-[#f7f3ec]">L&apos;espace commun des prestataires et des mariés.</p>
+          <p className="mt-6 max-w-xl text-xl leading-8 text-ink">L&apos;espace commun des prestataires et des mariés.</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/inscription?role=vendor" className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#1c1b19] px-7 text-base font-medium text-[#f7f3ec]">
+            <Link href="/inscription?role=vendor" className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#1c1b19] px-7 text-base font-medium text-ink">
               Je suis prestataire
             </Link>
             <Link href="/inscription?role=couple" className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#fbf8f3] px-7 text-base font-medium text-[#1c1b19]">

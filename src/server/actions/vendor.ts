@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { messageFromError } from "@/lib/errors";
+import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { validateOffer, validateVendorProfile } from "@/lib/domain/validation";
 import { emptyPromo, parsePromo } from "@/lib/domain/promo";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,9 @@ export async function saveVendorProfile(_prev: ActionState, formData: FormData):
     published: formData.get("published") === "on",
   });
   if (!parsed.ok) return { error: parsed.error };
+  if (!tradeCanBeSaved(parsed.value.category, session.vendor?.category)) {
+    return { error: "Choisissez un métier de la liste." };
+  }
 
   const supabase = await createClient();
   const payload = {

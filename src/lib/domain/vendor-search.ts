@@ -1,3 +1,5 @@
+import { categoriesMatchingFilter } from "@/lib/domain/categories";
+
 export type VendorSearchHit = {
   businessName: string;
   personName: string;
@@ -12,7 +14,7 @@ export function vendorSearchQuery(raw: string): string {
 
 export function matchesVendorSearch(vendor: VendorSearchHit, query: string, category: string): boolean {
   if (!vendor.discoverable) return false;
-  if (category && vendor.category !== category) return false;
+  if (category && !categoriesMatchingFilter(category).includes(vendor.category)) return false;
   const needle = vendorSearchQuery(query).toLocaleLowerCase("fr");
   if (!needle) return true;
   return (

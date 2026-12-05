@@ -114,6 +114,30 @@ export function dietNoteIssue(note: string): string | null {
   return null;
 }
 
+/** Accord du couple avant d'envoyer des totaux au traiteur. Jamais de noms. */
+export const DIET_SHARE = "diet_share";
+
+const DIET_PLURAL: Record<Diet, string> = {
+  none: "sans régime particulier",
+  vegetarian: "végétariens",
+  vegan: "végans",
+  no_pork: "sans porc",
+  halal: "halal",
+  kosher: "casher",
+  child: "enfants",
+};
+
+/** Totaux seulement. Aucun nom, aucune précision libre. */
+export function sharedDietSummary(rows: readonly { diet: Diet; allergens: readonly Allergen[] }[]): string {
+  const diets = dietTotals(rows).filter((row) => row.diet !== "none");
+  const allergens = allergenTotals(rows);
+  const parts = [
+    ...diets.map((row) => `${row.count} ${row.count > 1 ? DIET_PLURAL[row.diet] : dietLabel(row.diet).toLocaleLowerCase("fr")}`),
+    ...allergens.map((row) => `${row.count} sans ${row.label.toLocaleLowerCase("fr")}`),
+  ];
+  return parts.join(", ");
+}
+
 export function dietTotals(rows: readonly { diet: Diet }[]): { diet: Diet; label: string; count: number }[] {
   return DIETS.map((diet) => ({
     diet,

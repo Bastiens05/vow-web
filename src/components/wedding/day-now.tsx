@@ -59,7 +59,7 @@ export function Itinerary({
 }) {
   const point = { latitude, longitude };
   const className = light
-    ? "inline-flex min-h-12 items-center rounded-full bg-white/10 px-4 text-base text-[#f7f3ec]"
+    ? "inline-flex min-h-12 items-center rounded-full bg-white/10 px-4 text-base text-ink"
     : "inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm";
   return (
     <div className="mt-3 flex flex-wrap gap-2">
@@ -98,14 +98,14 @@ export function DayNow({
   const target = pair.current && pair.next ? pair.next.startsAt : focus.startsAt;
   const countdown = countdownLabel(nowMinutes, target);
   return (
-    <section className="max-w-xl rounded-[28px] bg-[#121110] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#f7f3ec]">
-      <p className="text-sm uppercase tracking-[0.14em] text-[#f7f3ec]/70">{pair.current ? "En ce moment" : "Prochain moment"}</p>
+    <section className="max-w-xl rounded-[28px] bg-ivory px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-ink">
+      <p className="text-sm uppercase tracking-[0.14em] text-ink/70">{pair.current ? "En ce moment" : "Prochain moment"}</p>
       <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{formatSlotTime(focus.startsAt).replace(":", "h")}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-tight">{focus.title}</h2>
       {writtenPlace ? <p className="mt-2 text-lg text-[#d9d4cc]">{writtenPlace}</p> : null}
       {weddingDay ? <p className="mt-4 text-2xl font-medium tabular-nums">{countdown === "C'est l'heure" ? countdown : `Dans ${countdown}`}</p> : null}
       {pair.current && pair.next ? (
-        <p className="mt-2 text-lg text-[#f7f3ec]/80">
+        <p className="mt-2 text-lg text-ink/80">
           Ensuite · {formatSlotTime(pair.next.startsAt).replace(":", "h")} {pair.next.title}
         </p>
       ) : null}

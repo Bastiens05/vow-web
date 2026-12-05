@@ -7,7 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
-import { VENDOR_CATEGORIES, categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { invitationPath } from "@/lib/domain/paths";
 import { siteUrl } from "@/lib/env";
 import { createInvitation, resendInvitation, revokeInvitation } from "@/server/actions/weddings";
@@ -106,7 +106,7 @@ export function LinkInvite({
           <Field label="Métier" hint="Facultatif.">
             <SelectInput name="invitee_trade" defaultValue="">
               <option value="">À préciser</option>
-              {VENDOR_CATEGORIES.map((category) => (
+              {OFFERED_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
                   {categoryLabel(category)}
                 </option>

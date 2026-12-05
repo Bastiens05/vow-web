@@ -187,7 +187,7 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   return (
     <group ref={group} position={[0, restY, 0]} scale={restScale}>
       <Band color="#E4E1DA" roughness={0.14} radial={radial} tubular={tubular} meshRef={platinum} />
-      <Band color="#C9A96E" roughness={0.22} radial={radial} tubular={tubular} meshRef={gold} />
+      <Band color="#1F4E79" roughness={0.22} radial={radial} tubular={tubular} meshRef={gold} />
     </group>
   );
 }

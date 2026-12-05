@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -23,14 +23,11 @@ import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter" });
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "--font-space" });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f3ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
-  ],
+  themeColor: "#F4F5F7",
   viewportFit: "cover",
 };
 
@@ -60,7 +57,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const landingOnly = process.env.LANDING_ONLY === "1";
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
           landingOnly={landingOnly}

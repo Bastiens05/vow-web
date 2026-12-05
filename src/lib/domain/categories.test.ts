@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { VENDOR_CATEGORIES, categoryLabel, isMusicKind, isVendorCategory, musicKindLabel } from "./categories";
+import { OFFERED_CATEGORIES, VENDOR_CATEGORIES, categoryLabel, isMusicKind, isOfferedCategory, isVendorCategory, musicKindLabel, tradeCanBeSaved } from "./categories";
 
 describe("categories", () => {
   it("names the person or the trade, in French", () => {
@@ -10,12 +10,32 @@ describe("categories", () => {
     expect(categoryLabel("photographer")).toBe("Photographe");
     expect(categoryLabel("dj")).toBe("DJ / Musicien");
     expect(categoryLabel("decor")).toBe("Décorateur");
-    expect(categoryLabel("hair")).toBe("Coiffeur");
-    expect(categoryLabel("makeup")).toBe("Maquilleur");
+    expect(categoryLabel("hair")).toBe("Coiffure et maquillage");
+    expect(categoryLabel("makeup")).toBe("Coiffure et maquillage");
     expect(categoryLabel("attire")).toBe("Créateur de robes et costumes");
     expect(categoryLabel("stationery")).toBe("Papetier");
     expect(categoryLabel("transport")).toBe("Transport avec chauffeur");
-    expect(categoryLabel("beauty")).toBe("Coiffeur et maquilleur");
+    expect(categoryLabel("other")).toBe("Autre");
+    expect(categoryLabel("beauty")).toBe("Coiffure et maquillage");
+    expect(OFFERED_CATEGORIES).toEqual([
+      "venue",
+      "caterer",
+      "photographer",
+      "videographer",
+      "dj",
+      "planner",
+      "florist",
+      "hair",
+      "attire",
+    ]);
+    expect(isOfferedCategory("other")).toBe(false);
+    expect(isOfferedCategory("cake")).toBe(false);
+    expect(isVendorCategory("other")).toBe(true);
+    expect(isVendorCategory("cake")).toBe(true);
+    expect(tradeCanBeSaved("hair", null)).toBe(true);
+    expect(tradeCanBeSaved("other", null)).toBe(false);
+    expect(tradeCanBeSaved("cake", "cake")).toBe(true);
+    expect(tradeCanBeSaved("other", "other")).toBe(true);
     for (const category of VENDOR_CATEGORIES) {
       expect(categoryLabel(category).length).toBeGreaterThan(1);
     }

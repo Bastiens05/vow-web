@@ -94,7 +94,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-6 lg:max-w-none">
       {slots.length > 0 ? (
-        <p className="text-sm leading-6 text-[#d4cdc2]">
+        <p className="text-sm leading-6 text-muted">
           {couple || planner
             ? "Le déroulé de la journée, partagé en direct avec les prestataires."
             : "Vos créneaux sont mis en avant."}

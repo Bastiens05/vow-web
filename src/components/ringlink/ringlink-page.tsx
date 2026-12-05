@@ -36,8 +36,8 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
     const body = document.body;
     const previousRoot = root.style.backgroundColor;
     const previousBody = body.style.backgroundColor;
-    root.style.backgroundColor = "#0A0A0A";
-    body.style.backgroundColor = "#0A0A0A";
+    root.style.backgroundColor = "#F4F5F7";
+    body.style.backgroundColor = "#F4F5F7";
     const node = scroller.current;
     const header = node?.querySelector(".ringlink-header");
     const onScroll = () => {

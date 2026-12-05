@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Json } from "@/lib/database.types";
+import { isOfferedCategory } from "@/lib/domain/categories";
 import { messageFromError } from "@/lib/errors";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { normalizeEmail, validateWedding } from "@/lib/domain/validation";
@@ -85,6 +86,8 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
   if (emails.some((email) => email === session.profile.email.toLowerCase())) {
     return { error: "Vous ne pouvez pas vous inviter vous-même." };
   }
+  const trade = String(formData.get("invitee_trade") ?? "").trim().slice(0, 40);
+  if (trade && !isOfferedCategory(trade)) return { error: "Choisissez un métier de la liste." };
   const supabase = await createClient();
   const { data: wedding } = await supabase
     .from("weddings")
@@ -102,7 +105,7 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
       p_role: role,
       p_token: generateInvitationToken(),
       p_invitee_name: String(formData.get("invitee_name") ?? "").trim().slice(0, 120),
-      p_invitee_trade: String(formData.get("invitee_trade") ?? "").trim().slice(0, 40),
+      p_invitee_trade: trade,
     });
     if (error) return { error: messageFromError(error) };
     const token = readToken(data);

@@ -5,7 +5,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
-import { MUSIC_KINDS, VENDOR_CATEGORIES, categoryLabel, isMusicKind, isVendorCategory, musicKindLabel } from "@/lib/domain/categories";
+import { MUSIC_KINDS, isMusicKind, musicKindLabel } from "@/lib/domain/categories";
+import { TradeCombobox } from "@/components/ui/trade-combobox";
 import type { Tables } from "@/lib/database.types";
 import type { ActionState } from "@/server/actions/auth";
 import { saveVendorProfile } from "@/server/actions/vendor";
@@ -27,18 +28,8 @@ export function ProfileForm({ vendor }: { vendor: Tables<"vendor_profiles"> | nu
         <Field label="Lien public" hint="Lettres, chiffres et tirets. Laissé vide, il est déduit du nom.">
           <TextInput name="slug" defaultValue={vendor?.slug ?? ""} placeholder="atelier-lumiere" />
         </Field>
-        <Field label="Catégorie">
-          <SelectInput name="category" defaultValue={vendor?.category ?? ""} required onChange={(event) => setCategory(event.target.value)}>
-            <option value="">Choisir un métier</option>
-            {vendor?.category && isVendorCategory(vendor.category) && !(VENDOR_CATEGORIES as readonly string[]).includes(vendor.category) ? (
-              <option value={vendor.category}>{categoryLabel(vendor.category)}</option>
-            ) : null}
-            {VENDOR_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {categoryLabel(category)}
-              </option>
-            ))}
-          </SelectInput>
+        <Field label="Métier">
+          <TradeCombobox value={category} onChange={setCategory} />
         </Field>
         {category === "dj" ? (
           <Field label="Type de musique" hint="DJ, groupe, orchestre ou chorale.">

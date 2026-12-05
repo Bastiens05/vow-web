@@ -32,7 +32,7 @@ export function WeddingChrome({
 }) {
   const path = usePathname() ?? "";
   if (path.endsWith("/jour-j")) {
-    return <div className="min-h-dvh bg-[#0A0A0A] text-[#F5F1EA]">{children}</div>;
+    return <div className="min-h-dvh bg-ivory text-ink">{children}</div>;
   }
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
@@ -72,7 +72,7 @@ export function WeddingChrome({
               Message au couple
             </Link>
           ) : null}
-          {inviteHref && !path.startsWith(inviteHref) ? (
+          {inviteHref && !root && !path.startsWith(inviteHref) ? (
             <Link href={inviteHref} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
               Inviter le couple
             </Link>

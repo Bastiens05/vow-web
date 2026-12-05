@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { isOfferedCategory } from "@/lib/domain/categories";
 import { isVendorPlan, planLabel, testerInviteHref } from "@/lib/domain/plans";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { siteUrl } from "@/lib/env";
@@ -41,7 +41,7 @@ async function createEmailInvite(
   const lastName = String(formData.get("last_name") ?? "").trim();
   const trade = String(formData.get("trade") ?? "photographer");
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Indiquez un e-mail valide." };
-  if (!isVendorCategory(trade)) return { error: "Choisissez un métier." };
+  if (!isOfferedCategory(trade)) return { error: "Choisissez un métier de la liste." };
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc("create_tester_grant", {
     p_email: email,

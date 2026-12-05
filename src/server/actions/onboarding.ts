@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { GUIDE_COOKIE, type GuideScreen } from "@/lib/domain/onboarding";
 import { parseEurosToCents } from "@/lib/domain/price";
 import { slugify } from "@/lib/domain/slug";
@@ -22,7 +22,7 @@ export async function saveGuideStep(formData: FormData): Promise<{ error?: strin
     return {};
   }
   if (!skip) {
-    const saved = await writeStep(session.userId, session.vendor?.id ?? null, formData);
+    const saved = await writeStep(session.userId, session.vendor?.id ?? null, session.vendor?.category ?? null, formData);
     if (saved.error) return saved;
   }
   if (next) jar.set(GUIDE_COOKIE, next, { path: "/", maxAge: 60 * 60 * 24 * 400, sameSite: "lax" });
@@ -32,7 +32,7 @@ export async function saveGuideStep(formData: FormData): Promise<{ error?: strin
   return {};
 }
 
-async function writeStep(userId: string, vendorId: string | null, formData: FormData): Promise<{ error?: string }> {
+async function writeStep(userId: string, vendorId: string | null, currentTrade: string | null, formData: FormData): Promise<{ error?: string }> {
   const step = String(formData.get("step") ?? "");
   const supabase = await createClient();
   const category = String(formData.get("category") ?? "");
@@ -40,7 +40,7 @@ async function writeStep(userId: string, vendorId: string | null, formData: Form
   const city = String(formData.get("city") ?? "").trim();
   const zone = String(formData.get("zone") ?? "").trim();
   if (!vendorId) {
-    if (businessName.length < 2 || !isVendorCategory(category)) return {};
+    if (businessName.length < 2 || !tradeCanBeSaved(category, null)) return {};
     const { error } = await supabase.from("vendor_profiles").insert({
       user_id: userId,
       business_name: businessName,
@@ -56,7 +56,7 @@ async function writeStep(userId: string, vendorId: string | null, formData: Form
   const { error } = await supabase
     .from("vendor_profiles")
     .update({
-      ...(step === "metier" && isVendorCategory(category) ? { category } : {}),
+      ...(step === "metier" && tradeCanBeSaved(category, currentTrade) ? { category } : {}),
       ...(step === "activite" && businessName.length >= 2 ? { business_name: businessName, city, zone } : {}),
       ...(price && price.ok ? { starting_price_cents: price.cents } : {}),
       ...(step === "contact"

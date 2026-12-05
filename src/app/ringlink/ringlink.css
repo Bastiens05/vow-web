@@ -6,12 +6,12 @@
   overflow-y: auto;
   overscroll-behavior: none;
   scroll-snap-type: y proximity;
-  background: #0a0a0a;
-  color: #f5f1ea;
-  color-scheme: dark;
-  font-family: var(--font-ringlink), "Helvetica Neue", Arial, sans-serif;
-  font-weight: 300;
-  scrollbar-color: #2c2c2e transparent;
+  background: #F4F5F7;
+  color: #121417;
+  color-scheme: light;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  scrollbar-color: #3E4651 transparent;
   scroll-timeline: --ringlink block;
 }
 
@@ -20,8 +20,8 @@
   left: 1rem;
   top: -4rem;
   z-index: 5;
-  background: #f5f1ea;
-  color: #0a0a0a;
+  background: #121417;
+  color: #F4F5F7;
   padding: 0.6rem 0.9rem;
 }
 
@@ -84,7 +84,7 @@
   min-height: 4.5rem;
   padding: max(0.85rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.85rem
     max(1.25rem, env(safe-area-inset-left));
-  background: #0a0a0a;
+  background: #F4F5F7;
   border-bottom: 1px solid transparent;
   pointer-events: none;
   animation: ringlink-header-edge linear both;
@@ -94,18 +94,18 @@
 
 .ringlink-header.is-scrolled {
   background: rgba(10, 10, 10, 0.85);
-  border-bottom-color: rgba(245, 241, 234, 0.1);
+  border-bottom-color: rgba(18, 20, 23, 0.08);
   backdrop-filter: blur(16px);
 }
 
 @keyframes ringlink-header-edge {
   from {
-    background-color: #0a0a0a;
+    background-color: #F4F5F7;
     border-bottom-color: transparent;
   }
   to {
     background-color: rgba(10, 10, 10, 0.85);
-    border-bottom-color: rgba(245, 241, 234, 0.1);
+    border-bottom-color: rgba(18, 20, 23, 0.08);
     backdrop-filter: blur(16px);
   }
 }
@@ -117,9 +117,9 @@
 
 .ringlink-header-soon {
   margin: 0;
-  color: #f5f1ea;
+  color: #121417;
   font-size: 0.68rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.28em;
   text-transform: uppercase;
 }
@@ -128,7 +128,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  color: #f5f1ea;
+  color: #121417;
   font-size: 0.72rem;
   font-weight: 200;
   line-height: 1;
@@ -197,12 +197,12 @@
 .ringlink-point-text {
   text-transform: none;
   letter-spacing: 0;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .ringlink-soon {
   margin: 1.75rem 0 0;
-  color: #f5f1ea;
+  color: #121417;
   font-size: 0.78rem;
   letter-spacing: 0.32em;
   text-align: center;
@@ -213,7 +213,7 @@
 .ringlink-lead {
   margin: 1.1rem auto 0;
   max-width: 26rem;
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 1.05rem;
   line-height: 1.55;
   text-align: center;
@@ -227,7 +227,7 @@
 
 .ringlink-kicker {
   margin: 0 0 1.25rem;
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   text-align: center;
@@ -246,18 +246,18 @@
   grid-template-columns: 2.4rem 1fr;
   gap: 0.85rem;
   align-items: baseline;
-  border-top: 1px solid rgba(245, 241, 234, 0.28);
+  border-top: 1px solid rgba(18, 20, 23, 0.12);
   padding: 1.05rem 0;
 }
 
 .ringlink-points li:last-child {
-  border-bottom: 1px solid rgba(245, 241, 234, 0.28);
+  border-bottom: 1px solid rgba(18, 20, 23, 0.12);
 }
 
 .ringlink-index,
 .ringlink-trades,
 .ringlink-day {
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 0.72rem;
   font-weight: 200;
   letter-spacing: 0.22em;
@@ -272,7 +272,7 @@
 
 .ringlink-point-text {
   margin: 0.3rem 0 0;
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 0.95rem;
   line-height: 1.45;
 }
@@ -305,7 +305,7 @@
 .ringlink-day li::before {
   content: counter(day, decimal-leading-zero);
   margin-right: 0.55rem;
-  color: #f5f1ea;
+  color: #121417;
 }
 
 .ringlink-close {
@@ -332,7 +332,7 @@
 .ringlink-signature {
   margin: 1.5rem auto 0;
   max-width: 22rem;
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 0.98rem;
   line-height: 1.6;
   text-align: center;
@@ -347,7 +347,7 @@
 }
 
 .ringlink a:focus-visible {
-  outline: 1px solid rgba(245, 241, 234, 0.55);
+  outline: 1px solid rgba(18, 20, 23, 0.28);
   outline-offset: 4px;
 }
 
@@ -366,9 +366,9 @@
   align-items: center;
   min-height: 44px;
   padding: 0 0.4rem;
-  color: #c8c4ba;
+  color: #3E4651;
   font-size: 0.68rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.16em;
   text-decoration: none;
   text-transform: uppercase;
@@ -497,9 +497,9 @@
   align-items: center;
   min-height: 44px;
   padding: 0 0.7rem;
-  color: #f5f1ea;
+  color: #121417;
   font-size: 0.68rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.16em;
   text-decoration: none;
   text-transform: uppercase;
@@ -520,35 +520,35 @@
   align-items: center;
   justify-content: center;
   padding: 0 1.35rem;
-  border: 1px solid rgba(245, 241, 234, 0.35);
-  border-radius: 999px;
-  color: #f5f1ea;
+  border: 1px solid rgba(18, 20, 23, 0.16);
+  border-radius: 12px;
+  color: #121417;
   font-size: 0.92rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.02em;
   text-decoration: none;
 }
 
 .ringlink-action-solid {
-  background: #f5f1ea;
-  color: #0a0a0a;
-  border-color: #f5f1ea;
+  background: #121417;
+  color: #F4F5F7;
+  border-color: #121417;
 }
 
 .ringlink-band {
-  background: #f5f1ea;
-  color: #0a0a0a;
+  background: #FFFFFF;
+  color: #121417;
 }
 
 .ringlink-band .ringlink-kicker,
 .ringlink-band .ringlink-point-text,
 .ringlink-band .ringlink-index {
-  color: rgba(10, 10, 10, 0.72);
+  color: #3E4651;
 }
 
 .ringlink-band .ringlink-points li,
 .ringlink-band .ringlink-points li:last-child {
-  border-color: rgba(10, 10, 10, 0.22);
+  border-color: rgba(18, 20, 23, 0.12);
 }
 
 @media (min-width: 720px) {

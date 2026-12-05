@@ -90,20 +90,25 @@ async function WeddingOverviewPage({
   });
   return (
     <div className="grid min-w-0 gap-10">
-      <section className="rounded-3xl bg-[#0A0A0A] px-5 py-5 text-[#F5F1EA]">
-        <p className="text-sm text-[#d4cdc2]">Ce qu&apos;il reste à faire</p>
+      <section className="rounded-3xl bg-ivory px-5 py-5 text-ink">
+        <p className="text-sm text-muted">Ce qu&apos;il reste à faire</p>
         <h2 className="mt-2 text-2xl font-medium">{next?.label ?? "Rien d'urgent"}</h2>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           {next ? (
-            <Link href={next.href} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#F5F1EA] px-5 text-base text-[#0A0A0A]">
+            <Link href={next.href} className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-base text-ivory">
               {next.label}
             </Link>
           ) : null}
-          <Link href={`/mariage/${id}/jour-j`} className="inline-flex min-h-12 items-center justify-center rounded-full border border-[rgba(245,241,234,0.35)] px-5 text-base text-[#F5F1EA]">
+          <Link href={`/mariage/${id}/jour-j`} className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5 text-base text-ink">
             Mode Jour J
           </Link>
         </div>
       </section>
+      {viewerRole === "vendor" && !space.members.some((member) => member.role === "couple") ? (
+        <Link href={`/mariage/${id}/inviter`} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
+          Inviter le couple
+        </Link>
+      ) : null}
       <AppHome
         days={days}
         next={next}

@@ -6,7 +6,8 @@ import { FileDrop } from "@/components/ui/file-drop";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
-import { VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
+import type { VendorCategory } from "@/lib/domain/categories";
+import { TradeCombobox } from "@/components/ui/trade-combobox";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { saveDiscoverable } from "@/server/actions/vendor-search";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
@@ -79,21 +80,14 @@ export function BusinessForm({
   phone: string;
 }) {
   const [state, action, pending] = useActionState(saveBusinessBasics, {});
+  const [trade, setTrade] = useState<VendorCategory | "">(category ?? "");
   return (
     <form action={action} className="space-y-3">
       <Field label="Nom commercial">
         <TextInput name="business_name" required defaultValue={businessName} />
       </Field>
       <Field label="Métier">
-        <SelectInput name="category" defaultValue={category ?? ""} required>
-          <option value="">Choisir un métier</option>
-          {category && !(VENDOR_CATEGORIES as readonly string[]).includes(category) ? <option value={category}>{categoryLabel(category)}</option> : null}
-          {VENDOR_CATEGORIES.map((value) => (
-            <option key={value} value={value}>
-              {categoryLabel(value)}
-            </option>
-          ))}
-        </SelectInput>
+        <TradeCombobox value={trade} onChange={setTrade} />
       </Field>
       <Field label="Téléphone">
         <TextInput name="contact_phone" defaultValue={phone} />

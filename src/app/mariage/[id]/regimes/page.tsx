@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { DietBoard } from "@/components/wedding/diet-board";
+import { DietShareForm } from "@/components/wedding/diet-share";
 import { Card } from "@/components/ui/card";
-import type { DietGuest } from "@/lib/domain/diets";
+import { DIET_SHARE, type DietGuest } from "@/lib/domain/diets";
+import { factsFromJson } from "@/lib/domain/profile";
 import { canSeeDiets } from "@/lib/domain/trades";
 import { createClient } from "@/lib/supabase/server";
 import { listGuestDiets } from "@/server/actions/diets";
@@ -25,9 +27,36 @@ export default async function DietsPage({ params }: { params: Promise<{ id: stri
     );
   }
 
+  if (!couple) {
+    const { data: slice } = await createClient().then((supabase) => supabase.rpc("my_profile_slice", { p_wedding: id }));
+    const shared = factsFromJson(slice).diets?.trim() ?? "";
+    return (
+      <Card>
+        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">Régimes</h1>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Totaux seulement. Les noms des invités ne sont pas transmis.
+        </p>
+        {shared ? (
+          <p className="mt-4 text-lg">{shared}</p>
+        ) : (
+          <p className="mt-4 text-sm text-muted">Le couple n&apos;a pas encore autorisé le partage de ces totaux.</p>
+        )}
+      </Card>
+    );
+  }
+
   const diets = await listGuestDiets(id);
-  const guests = couple ? await coupleGuests(id, diets.rows) : diets.rows;
-  return <DietBoard weddingId={id} guests={guests} canEdit={couple} pending={diets.pending} />;
+  const guests = await coupleGuests(id, diets.rows);
+  const { data: profile } = await createClient().then((supabase) =>
+    supabase.from("wedding_profile").select("facts").eq("wedding_id", id).maybeSingle(),
+  );
+  const shared = factsFromJson(profile?.facts)[DIET_SHARE] === "oui";
+  return (
+    <div className="grid gap-6">
+      <DietShareForm weddingId={id} shared={shared} />
+      <DietBoard weddingId={id} guests={guests} canEdit pending={diets.pending} />
+    </div>
+  );
 }
 
 async function coupleGuests(weddingId: string, diets: DietGuest[]): Promise<DietGuest[]> {

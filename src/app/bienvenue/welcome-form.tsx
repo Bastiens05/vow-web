@@ -7,11 +7,12 @@ import { Logo } from "@/components/brand/logo";
 import { AddressInput } from "@/components/ui/address-input";
 import { Alert } from "@/components/ui/alert";
 import { LogoField } from "@/components/account/settings-forms";
-import { VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, type VendorCategory } from "@/lib/domain/categories";
+import { TradeCombobox } from "@/components/ui/trade-combobox";
 import { completeVendor } from "@/server/actions/auth";
 
 export function WelcomeForm({ logo, userId, logoPath }: { logo: boolean; userId: string; logoPath: string | null }) {
-  const [category, setCategory] = useState<VendorCategory>(VENDOR_CATEGORIES[0]);
+  const [category, setCategory] = useState<VendorCategory>(OFFERED_CATEGORIES[0]);
   const [state, action, pending] = useActionState(completeVendor, {});
   if (logo) {
     return (
@@ -40,19 +41,7 @@ export function WelcomeForm({ logo, userId, logoPath }: { logo: boolean; userId:
       <h1 className="mt-6 text-4xl font-semibold tracking-tight">Votre activité</h1>
       <p className="mt-2 text-base leading-7 text-muted">Le nom, le métier et la ville. Le reste viendra après.</p>
       <form action={action} className="mt-8 grid gap-4">
-        <div className="flex flex-wrap gap-2">
-          {VENDOR_CATEGORIES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={value === category ? "auth-chip auth-chip-on" : "auth-chip"}
-              onClick={() => setCategory(value)}
-            >
-              {categoryLabel(value)}
-            </button>
-          ))}
-        </div>
-        <input type="hidden" name="category" value={category} />
+        <TradeCombobox value={category} onChange={setCategory} />
         <label className="grid gap-2 text-sm">
           Nom de l&apos;activité
           <input

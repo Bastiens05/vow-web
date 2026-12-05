@@ -5,6 +5,7 @@ import {
   dietLabel,
   dietNoteIssue,
   dietTotals,
+  sharedDietSummary,
   dietsCsv,
   parseAllergens,
   concernedDietCount,
@@ -52,6 +53,17 @@ describe("régimes et allergènes", () => {
     const rows = [camille, { ...camille, guestId: "2", fullName: "Lina", diet: "child" as const, allergens: ["milk" as const] }];
     expect(dietTotals(rows).map((row) => `${row.label}:${row.count}`)).toEqual(["Végétarien:1", "Enfant:1"]);
     expect(allergenTotals(rows).map((row) => `${row.label}:${row.count}`)).toEqual(["Gluten:1", "Lait:2"]);
+  });
+
+  it("partage des totaux, jamais un nom", () => {
+    const rows = [
+      ...Array.from({ length: 8 }, () => ({ diet: "vegetarian" as const, allergens: [] as const })),
+      { diet: "none" as const, allergens: ["gluten"] as const, fullName: "Camille Martin" },
+      { diet: "none" as const, allergens: ["gluten"] as const, fullName: "Adam Bernard" },
+    ];
+    const summary = sharedDietSummary(rows);
+    expect(summary).toBe("8 végétariens, 2 sans gluten");
+    expect(summary).not.toMatch(/Camille|Adam/);
   });
 
   it("refuse un e-mail ou un téléphone dans la précision", () => {

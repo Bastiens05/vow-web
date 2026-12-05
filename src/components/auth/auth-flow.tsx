@@ -5,11 +5,12 @@ import Link from "next/link";
 import { AuthDesktopFrame } from "@/components/auth/auth-frame";
 import { LoginForm } from "@/components/auth/auth-forms";
 import { AddressInput } from "@/components/ui/address-input";
+import { TradeCombobox } from "@/components/ui/trade-combobox";
 import { FrenchDateInput } from "@/components/ui/french-date";
 import { Alert } from "@/components/ui/alert";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
-import { MUSIC_KINDS, VENDOR_CATEGORIES, categoryLabel, musicKindLabel, type MusicKind, type VendorCategory } from "@/lib/domain/categories";
+import { MUSIC_KINDS, OFFERED_CATEGORIES, isVendorCategory, musicKindLabel, type MusicKind, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signupMissing, type SignupIntent } from "@/lib/domain/signup-intent";
 import { signUp, type ActionState } from "@/server/actions/auth";
@@ -56,7 +57,7 @@ export function AuthFlow({
   );
   const [email, setEmail] = useState(initialEmail);
   const [category, setCategory] = useState<VendorCategory | null>(
-    initialCategory && (VENDOR_CATEGORIES as readonly string[]).includes(initialCategory) ? initialCategory : (VENDOR_CATEGORIES[0] ?? null),
+    initialCategory && isVendorCategory(initialCategory) ? initialCategory : OFFERED_CATEGORIES[0],
   );
   const [businessName, setBusinessName] = useState(initialBusinessName);
   const [city, setCity] = useState("");
@@ -140,19 +141,7 @@ export function AuthFlow({
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
               <RoleChoice selected="vendor" />
-              <input type="hidden" name="category" value={category ?? ""} />
-              <div className="flex flex-wrap gap-2">
-                {VENDOR_CATEGORIES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={value === category ? "auth-chip auth-chip-on" : "auth-chip"}
-                    onClick={() => setCategory(value)}
-                  >
-                    {categoryLabel(value)}
-                  </button>
-                ))}
-              </div>
+              <TradeCombobox value={category ?? ""} onChange={setCategory} />
               <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
               <label className="grid gap-2 text-sm">
                 Ville

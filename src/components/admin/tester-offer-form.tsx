@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
-import { VENDOR_CATEGORIES, categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, categoryLabel, isOfferedCategory, isVendorCategory } from "@/lib/domain/categories";
 import { PLAN_OFFERS, isVendorPlan } from "@/lib/domain/plans";
 import type { ActionState } from "@/server/actions/auth";
 import { createInvite } from "@/server/actions/tester-grants";
@@ -18,7 +18,7 @@ export function TesterOfferForm({
 }) {
   const [state, action, pending] = useActionState(createInvite, initial);
   const [kind, setKind] = useState("tester");
-  const trade = prefill?.trade && isVendorCategory(prefill.trade) ? prefill.trade : "photographer";
+  const trade = prefill?.trade && isOfferedCategory(prefill.trade) ? prefill.trade : "photographer";
   const plan = prefill?.plan && isVendorPlan(prefill.plan) ? prefill.plan : "essentiel";
   return (
     <form action={action} className="grid gap-4">
@@ -67,7 +67,7 @@ export function TesterOfferForm({
         </div>
         <Field label="Métier">
           <SelectInput name="trade" defaultValue={trade}>
-            {VENDOR_CATEGORIES.map((value) => (
+            {OFFERED_CATEGORIES.map((value) => (
               <option key={value} value={value}>
                 {categoryLabel(value)}
               </option>

@@ -94,7 +94,7 @@ export function NavMenu({
       data-vow-tabbar={variant === "tab" ? "" : undefined}
       className={
         variant === "tab"
-          ? "fixed inset-x-0 bottom-0 z-[70] flex overflow-x-auto border-t border-[rgba(245,241,234,0.15)] bg-[#0A0A0A] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[#d4cdc2] md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-[70] flex overflow-x-auto border-t border-line bg-ivory px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-muted md:hidden"
           : "mt-8 flex flex-1 flex-col gap-1"
       }
     >
@@ -204,7 +204,7 @@ function MoreTab({
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition active:scale-95 ${active || open ? "text-[#F5F1EA]" : "text-[#d4cdc2]"}`}
+        className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition active:scale-95 ${active || open ? "text-ink" : "text-muted"}`}
         onClick={() => setOpen(true)}
       >
         <LineIcon name="more" />

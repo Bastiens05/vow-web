@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isVendorCategory, categoryLabel } from "@/lib/domain/categories";
+import { categoriesMatchingFilter, isVendorCategory, categoryLabel } from "@/lib/domain/categories";
 import { vendorSearchQuery } from "@/lib/domain/vendor-search";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { messageFromError } from "@/lib/errors";
@@ -30,15 +30,28 @@ export async function searchDiscoverableVendors(
 ): Promise<{ vendors: VendorSearchResult[]; unavailable: boolean }> {
   await requireSession();
   const trade = category && isVendorCategory(category) ? category : "";
+  const keys = trade ? categoriesMatchingFilter(trade) : [""];
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_discoverable_vendors", {
-    p_query: vendorSearchQuery(query),
-    p_category: trade,
-  });
-  if (error || !data) return { vendors: [], unavailable: Boolean(error) };
-  return {
-    unavailable: false,
-    vendors: data.map((row) => ({
+  const batches = await Promise.all(
+    keys.map((key) =>
+      supabase.rpc("search_discoverable_vendors", {
+        p_query: vendorSearchQuery(query),
+        p_category: key,
+      }),
+    ),
+  );
+  if (batches.some((batch) => batch.error || !batch.data)) return { vendors: [], unavailable: true };
+  const seen = new Set<string>();
+  const vendors = batches
+    .flatMap((batch) => batch.data ?? [])
+    .filter((row) => {
+      if (seen.has(row.user_id)) return false;
+      seen.add(row.user_id);
+      return true;
+    })
+    .sort((a, b) => a.business_name.localeCompare(b.business_name, "fr"))
+    .slice(0, 12)
+    .map((row) => ({
       userId: row.user_id,
       businessName: row.business_name,
       personName: row.person_name,
@@ -46,8 +59,8 @@ export async function searchDiscoverableVendors(
       trade: isVendorCategory(row.category) ? categoryLabel(row.category) : "Prestataire",
       city: row.city,
       logoUrl: row.logo_path ? publicObjectUrl("vendor-media", row.logo_path) : null,
-    })),
-  };
+    }));
+  return { vendors, unavailable: false };
 }
 
 export async function inviteDiscoveredVendor(weddingId: string, vendorUserId: string): Promise<ActionState> {

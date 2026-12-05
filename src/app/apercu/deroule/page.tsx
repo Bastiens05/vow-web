@@ -30,7 +30,7 @@ export default async function DeroulePreview({ searchParams }: { searchParams: P
   if (process.env.NODE_ENV === "production") notFound();
   const empty = (await searchParams).vide === "1";
   return (
-    <div className="min-h-dvh bg-[#0A0A0A] px-4 py-6 text-[#F5F1EA]">
+    <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
       <DayBoard
         weddingId={weddingId}
         slots={empty ? [] : sample}

@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { dietNoteIssue, isDiet, parseAllergens, type Allergen, type Diet, type DietGuest } from "@/lib/domain/diets";
+import { DIET_SHARE, dietNoteIssue, isDiet, parseAllergens, sharedDietSummary, type Allergen, type Diet, type DietGuest } from "@/lib/domain/diets";
+import { factsFromJson, type ProfileFacts } from "@/lib/domain/profile";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -87,4 +88,23 @@ export async function saveGuestDiet(weddingId: string, _prev: ActionState, formD
   if (error) return { error: relationMissing(error) ? PENDING : messageFromError(error) };
   revalidatePath(`/mariage/${weddingId}/regimes`);
   return { success: "Enregistré." };
+}
+
+export async function setDietShare(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await coupleClient(weddingId);
+  if (!supabase) return { error: "Réservé aux mariés." };
+  const share = formData.get("diet_share") === "on";
+  const listed = await listGuestDiets(weddingId);
+  const summary = share ? sharedDietSummary(listed.rows) : "";
+  const { data: existing } = await supabase.from("wedding_profile").select("facts").eq("wedding_id", weddingId).maybeSingle();
+  const facts: ProfileFacts = { ...factsFromJson(existing?.facts), [DIET_SHARE]: share ? "oui" : "", diets: summary };
+  const { error } = await supabase.from("wedding_profile").upsert({
+    wedding_id: weddingId,
+    facts,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return { error: messageFromError(error) };
+  revalidatePath(`/mariage/${weddingId}/regimes`);
+  revalidatePath(`/mariage/${weddingId}/pratique`);
+  return { success: share ? "Les totaux sont partagés avec le traiteur. Aucun nom n'est envoyé." : "Le partage des régimes est retiré." };
 }

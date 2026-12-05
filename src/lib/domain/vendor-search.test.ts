@@ -22,6 +22,10 @@ describe("vendor search", () => {
   it("filters by trade", () => {
     expect(matchesVendorSearch(studio, "", "photographer")).toBe(true);
     expect(matchesVendorSearch(studio, "camille", "florist")).toBe(false);
+    expect(matchesVendorSearch({ ...studio, category: "makeup" }, "", "hair")).toBe(true);
+    expect(matchesVendorSearch({ ...studio, category: "beauty" }, "", "hair")).toBe(true);
+    expect(matchesVendorSearch({ ...studio, category: "other" }, "", "hair")).toBe(false);
+    expect(matchesVendorSearch({ ...studio, category: "cake" }, "", "")).toBe(true);
   });
 
   it("does not let a percent sign widen the query", () => {

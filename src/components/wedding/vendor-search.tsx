@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { VENDOR_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
 import { inviteDiscoveredVendor, searchDiscoverableVendors, type VendorSearchResult } from "@/server/actions/vendor-search";
 
 export function VendorSearch({ weddingId, memberIds }: { weddingId: string; memberIds: string[] }) {
@@ -53,7 +53,7 @@ export function VendorSearch({ weddingId, memberIds }: { weddingId: string; memb
         <TradeChip active={trade === ""} onClick={() => { setTrade(""); void look(query, ""); }}>
           Tous
         </TradeChip>
-        {VENDOR_CATEGORIES.map((category) => (
+        {OFFERED_CATEGORIES.map((category) => (
           <TradeChip
             key={category}
             active={trade === category}

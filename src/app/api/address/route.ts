@@ -31,12 +31,17 @@ async function fromPhoton(query: string): Promise<AddressSuggestion[]> {
   url.searchParams.set("limit", "8");
   url.searchParams.set("lat", String(GIRONDE.lat));
   url.searchParams.set("lon", String(GIRONDE.lon));
+  const body = await fetchJson(url, 3500);
+  return body ? suggestionsFromPhoton(body) : [];
+}
+
+async function fetchJson(url: string | URL, timeoutMs: number): Promise<unknown | null> {
   try {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) return [];
-    return suggestionsFromPhoton(await response.json());
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    if (!response.ok) return null;
+    return await response.json();
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -46,32 +51,26 @@ async function searchMunicipalities(query: string): Promise<AddressSuggestion[]>
     `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&type=municipality&autocomplete=1&limit=5`,
   ];
   for (const source of sources) {
-    try {
-      const response = await fetch(source, { cache: "no-store" });
-      if (!response.ok) continue;
-      const suggestions = suggestionsFromBan(await response.json());
-      if (suggestions.length > 0) return suggestions;
-    } catch {
-      // The next public endpoint is the fallback.
-    }
+    const body = await fetchJson(source, 3500);
+    const suggestions = body ? suggestionsFromBan(body) : [];
+    if (suggestions.length > 0) return suggestions;
   }
   return [];
 }
 
 async function fromBan(query: string): Promise<AddressSuggestion[]> {
+  const city = query.split(",").map((part) => part.trim()).filter((part) => part.length >= 3).at(-1) ?? "";
   const sources = [
     `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&autocomplete=1&limit=5&lat=${GIRONDE.lat}&lon=${GIRONDE.lon}`,
     `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&autocomplete=1&limit=5`,
-  ];
+    city && city !== query.trim()
+      ? `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(city)}&type=municipality&limit=1`
+      : "",
+  ].filter(Boolean);
   for (const source of sources) {
-    try {
-      const response = await fetch(source, { cache: "no-store" });
-      if (!response.ok) continue;
-      const suggestions = suggestionsFromBan(await response.json());
-      if (suggestions.length > 0) return suggestions;
-    } catch {
-      // The next public endpoint is the fallback.
-    }
+    const body = await fetchJson(source, 3500);
+    const suggestions = body ? suggestionsFromBan(body) : [];
+    if (suggestions.length > 0) return suggestions;
   }
   return [];
 }

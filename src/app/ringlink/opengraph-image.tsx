@@ -14,16 +14,16 @@ export default function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0B0B0C",
-          color: "#F7F5F0",
+          background: "#F4F5F7",
+          color: "#121417",
           padding: "76px 84px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 28, letterSpacing: 10, fontWeight: 300 }}>
           <span style={{ marginRight: 22 }}>RING</span>
           <svg width="78" height="44" viewBox="14 22 58 36" fill="none">
-            <circle cx="32" cy="40" r="16" stroke="#F7F5F0" strokeWidth="1.6" />
-            <circle cx="54" cy="40" r="16" stroke="#C9A96E" strokeWidth="1.6" />
+            <circle cx="32" cy="40" r="16" stroke="#121417" strokeWidth="1.6" />
+            <circle cx="54" cy="40" r="16" stroke="#1F4E79" strokeWidth="1.6" />
           </svg>
           <span style={{ marginLeft: 22 }}>LINK</span>
         </div>
@@ -32,8 +32,8 @@ export default function Image() {
           <span>Tous les liens.</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 22 }}>
-          <span style={{ color: "#C9A96E", letterSpacing: 4 }}>BIENTÔT DISPONIBLE</span>
-          <span style={{ color: "#C8C4BA" }}>Bastien Sellier</span>
+          <span style={{ color: "#1F4E79", letterSpacing: 4 }}>DU PREMIER DEVIS AU DERNIER SLOW</span>
+          <span style={{ color: "#3E4651" }}>Bastien Sellier</span>
         </div>
       </div>
     ),

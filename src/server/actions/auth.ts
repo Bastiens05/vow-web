@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { safeNextPath } from "@/lib/domain/paths";
 import { coupleIntentReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady, vendorInviteReady } from "@/lib/domain/signup-intent";
@@ -175,7 +175,7 @@ export async function completeVendor(_prev: ActionState, formData: FormData): Pr
   const category = String(formData.get("category") ?? "");
   const city = String(formData.get("city") ?? "").trim();
   if (businessName.length < 2 || businessName.length > 120) return { error: "Indiquez le nom de votre activité." };
-  if (!isVendorCategory(category)) return { error: "Choisissez votre métier." };
+  if (!tradeCanBeSaved(category, session.vendor?.category)) return { error: "Choisissez votre métier." };
   if (city.length < 2 || city.length > 120) return { error: "Indiquez votre ville." };
 
   const supabase = await createClient();
