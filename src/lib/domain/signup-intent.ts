@@ -101,7 +101,7 @@ export function coupleIntentReady(intent: SignupIntent): boolean {
       intent.partnerOneLast.length >= 2 &&
       intent.partnerTwo.length >= 2 &&
       intent.partnerTwoLast.length >= 2 &&
-      /^\d{4}-\d{2}-\d{2}$/.test(intent.weddingDate),
+      Boolean(frenchDateToIso(intent.weddingDate)),
   );
 }
 

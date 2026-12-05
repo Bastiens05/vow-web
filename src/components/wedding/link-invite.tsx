@@ -33,6 +33,8 @@ export function LinkInvite({
   withName = false,
   withTrade = false,
   quiet = false,
+  secondEmail = false,
+  summary,
 }: {
   weddingId: string;
   role: "vendor" | "couple";
@@ -44,6 +46,8 @@ export function LinkInvite({
   withName?: boolean;
   withTrade?: boolean;
   quiet?: boolean;
+  secondEmail?: boolean;
+  summary?: { title: string; date: string; venue: string };
 }) {
   const [state, action, pending] = useActionState(createInvitation, {});
   const [sentEmail, setSentEmail] = useState("");
@@ -60,6 +64,22 @@ export function LinkInvite({
       />
       <h3 className={quiet ? "text-base font-medium" : "text-lg font-semibold tracking-tight"}>{title}</h3>
       <p className="mt-1 text-sm leading-6 text-muted">{intro}</p>
+      {summary ? (
+        <dl className="mt-4 grid gap-1 text-sm">
+          <div>
+            <dt className="text-muted">Mariage</dt>
+            <dd className="font-medium">{summary.title}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Date</dt>
+            <dd>{summary.date}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Lieu</dt>
+            <dd>{summary.venue || "À préciser"}</dd>
+          </div>
+        </dl>
+      ) : null}
       <form
         action={async (formData) => {
           setSentEmail(String(formData.get("email") ?? ""));
@@ -70,8 +90,13 @@ export function LinkInvite({
         <input type="hidden" name="wedding_id" value={weddingId} />
         <input type="hidden" name="role" value={role} />
         <Field label={emailLabel}>
-          <TextInput name="email" type="email" required placeholder="prenom@exemple.fr" />
+          <TextInput name="email" type="email" required={!secondEmail} placeholder="prenom@exemple.fr" />
         </Field>
+        {secondEmail ? (
+          <Field label="Second e-mail" hint="Facultatif, pour l'autre partenaire.">
+            <TextInput name="email_two" type="email" placeholder="prenom@exemple.fr" />
+          </Field>
+        ) : null}
         {withName ? (
           <Field label="Nom" hint="Facultatif.">
             <TextInput name="invitee_name" placeholder="Atelier Lumière" />

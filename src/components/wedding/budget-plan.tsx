@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
-import { Field, TextInput, fieldClass } from "@/components/ui/field";
+import { Field, TextInput } from "@/components/ui/field";
+import { FrenchDateInput } from "@/components/ui/french-date";
 import {
   budgetSnapshot,
   commitmentCents,
@@ -267,7 +268,7 @@ function DepositForm({ weddingId, postId, label }: { weddingId: string; postId: 
         <TextInput name="euros" inputMode="decimal" required placeholder="0" />
       </Field>
       <Field label="Échéance">
-        <input type="date" name="due_on" className={fieldClass} />
+        <FrenchDateInput name="due_on" />
       </Field>
       <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
         <input type="checkbox" name="paid" className="h-4 w-4 accent-ink" />

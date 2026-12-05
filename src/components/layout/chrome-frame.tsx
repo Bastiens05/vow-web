@@ -56,6 +56,30 @@ export function ChromeFrame({
       window.removeEventListener("resize", apply);
     };
   }, [path]);
+  useEffect(() => {
+    const root = document.documentElement;
+    const typing = (node: EventTarget | null) => {
+      if (!(node instanceof HTMLElement)) return false;
+      const tag = node.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || node.isContentEditable;
+    };
+    const sync = () => {
+      const viewport = window.visualViewport;
+      const keyboard = viewport ? window.innerHeight - viewport.height > 80 : false;
+      root.toggleAttribute("data-keyboard", typing(document.activeElement) || keyboard);
+    };
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("scroll", sync);
+    return () => {
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("scroll", sync);
+      root.removeAttribute("data-keyboard");
+    };
+  }, [path]);
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (isImmersivePath(path) || isRinglinkQuietPath(path) || (landingOnly && path === "/")) {
     return <main className="min-w-0">{children}</main>;

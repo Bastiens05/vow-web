@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import "@/app/ringlink/ringlink.css";
 import { RinglinkLogo } from "./logo";
 import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
@@ -26,7 +27,8 @@ const POINTS = [
 const TRADES = ["Photographe", "Traiteur", "Fleuriste", "DJ", "Lieu"] as const;
 const DAY = ["Préparatifs", "Cérémonie", "Réception"] as const;
 
-export function RinglinkPage() {
+export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vitrine" | "app"; band?: boolean }) {
+  const app = entry === "app";
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,8 +36,8 @@ export function RinglinkPage() {
     const body = document.body;
     const previousRoot = root.style.backgroundColor;
     const previousBody = body.style.backgroundColor;
-    root.style.backgroundColor = "#0B0B0C";
-    body.style.backgroundColor = "#0B0B0C";
+    root.style.backgroundColor = "#0A0A0A";
+    body.style.backgroundColor = "#0A0A0A";
     const node = scroller.current;
     const detach = node ? attachRinglinkMotion(node) : null;
     return () => {
@@ -55,17 +57,35 @@ export function RinglinkPage() {
         <a href="#hero" aria-label="Ringlink">
           <RinglinkLogo />
         </a>
-        <p className="ringlink-header-soon">Bientôt disponible</p>
+        {app ? (
+          <nav className="ringlink-header-nav" aria-label="Compte">
+            <a href="/connexion">Connexion</a>
+            <a href="/inscription">Compte</a>
+          </nav>
+        ) : (
+          <p className="ringlink-header-soon">Bientôt disponible</p>
+        )}
       </header>
       <main>
         <section id="hero" className="ringlink-section ringlink-hero">
           <div className="ringlink-hero-slot" aria-hidden="true" />
           <h1>Une alliance. Tous les liens.</h1>
           <p className="ringlink-lead">La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.</p>
-          <p className="ringlink-soon">Bientôt disponible</p>
+          {app ? (
+            <div className="ringlink-actions">
+              <a className="ringlink-action ringlink-action-solid" href="/inscription?role=vendor">
+                Je suis prestataire
+              </a>
+              <a className="ringlink-action" href="/inscription?role=couple">
+                Nous nous marions
+              </a>
+            </div>
+          ) : (
+            <p className="ringlink-soon">Bientôt disponible</p>
+          )}
         </section>
 
-        <section id="application" className="ringlink-section ringlink-explain" aria-labelledby="application-title">
+        <section id="application" className={band ? "ringlink-section ringlink-explain ringlink-band" : "ringlink-section ringlink-explain"} aria-labelledby="application-title">
           <p id="application-title" className="ringlink-kicker">
             L&apos;application
           </p>

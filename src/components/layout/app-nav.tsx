@@ -71,15 +71,15 @@ export async function MobileChrome() {
       : [];
   return (
     <>
-      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-[#f7f3ec] px-3 pr-28 md:hidden">
-        <div className="flex h-12 items-center gap-2">
+      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] px-3 pr-28 text-ink md:hidden">
+        <div className="flex h-10 items-center gap-2">
           <AppBarLeading
             signedIn={Boolean(session)}
             role={session?.profile.role ?? null}
             actingAsCouple={context.actingAsCouple}
           />
           {trialDays !== null ? (
-            <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-line bg-accent-soft px-2 py-1 text-[11px] leading-none text-ink no-underline">
+            <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-accent px-2 py-1 text-[11px] leading-none text-accent no-underline">
               Essai · {trialDays} j
             </Link>
           ) : (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AuthDesktopFrame } from "@/components/auth/auth-frame";
 import { LoginForm } from "@/components/auth/auth-forms";
 import { AddressInput } from "@/components/ui/address-input";
+import { FrenchDateInput } from "@/components/ui/french-date";
 import { Alert } from "@/components/ui/alert";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
@@ -245,20 +246,13 @@ export function AuthFlow({
               <FieldLike label="Nom" name="partner_two_last" value={partnerTwoLast} onChange={setPartnerTwoLast} autoComplete="off" />
               <label className="grid gap-2 text-sm">
                 Date du mariage
-                <input
+                <FrenchDateInput
                   name="wedding_date"
-                  lang="fr"
-                  inputMode="numeric"
-                  placeholder="jj/mm/aaaa"
-                  autoComplete="off"
                   required
-                  pattern="\d{2}/\d{2}/\d{4}"
-                  title="jj/mm/aaaa"
-                  onInvalid={(event) => event.currentTarget.setCustomValidity("Indiquez la date au format jj/mm/aaaa.")}
-                  onInput={(event) => event.currentTarget.setCustomValidity("")}
+                  intent="wedding"
                   value={weddingDate}
-                  onChange={(event) => setWeddingDate(event.target.value)}
-                  className="auth-field min-h-14 rounded-2xl border border-line bg-paper px-4 text-lg text-ink outline-none focus:border-ink"
+                  onValueChange={setWeddingDate}
+                  className="auth-field min-h-14 rounded-2xl px-4 text-lg"
                 />
               </label>
               <label className="grid gap-2 text-sm">

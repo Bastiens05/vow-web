@@ -26,7 +26,7 @@ export function AddressInput({
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  mode?: "address" | "city";
+  mode?: "address" | "city" | "place";
   weddingId?: string;
   onPick?: (item: AddressSuggestion) => void;
   className?: string;
@@ -69,7 +69,7 @@ export function AddressInput({
           setItems([]);
           setOpen(false);
         });
-    }, 200);
+    }, 300);
     return () => window.clearTimeout(handle);
   }, [text, disabled]);
 
@@ -94,7 +94,7 @@ export function AddressInput({
   function choose(item: AddressSuggestion) {
     picked.current = true;
     request.current += 1;
-    commit(mode === "city" ? item.city || item.label : item.label);
+    commit(mode === "city" ? item.city || item.label : mode === "place" ? item.street || item.label : item.label);
     setOpen(false);
     setItems([]);
     onPick?.(item);

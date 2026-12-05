@@ -30,7 +30,7 @@ export function vendorSteps(input: {
     {
       id: "couple",
       label: "Inviter le couple",
-      href: "/mariages",
+      href: input.primaryWeddingId ? `/mariage/${input.primaryWeddingId}/inviter` : "/espace/mariages/nouveau",
       done: input.coupleJoined,
     },
     {

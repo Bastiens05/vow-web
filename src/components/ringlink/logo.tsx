@@ -35,15 +35,15 @@ function arc(center: Point, radius: number, start: number, end: number): string 
   return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius} ${radius} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
 
-export function InterlacedRings({ className, cutout = "#0B0B0C" }: { className?: string; cutout?: string }) {
+export function InterlacedRings({ className, cutout = "#0A0A0A" }: { className?: string; cutout?: string }) {
   const top = crossingAngle(LEFT, RIGHT, RADIUS, true);
   const overpass = arc(LEFT, RADIUS, top - 0.42, top + 0.42);
   return (
     <svg className={className} viewBox="14 22 58 36" fill="none" aria-hidden="true">
-      <circle cx={LEFT.x} cy={LEFT.y} r={RADIUS} stroke="#F7F5F0" strokeWidth="1.35" />
+      <circle cx={LEFT.x} cy={LEFT.y} r={RADIUS} stroke="#F5F1EA" strokeWidth="1.35" />
       <circle cx={RIGHT.x} cy={RIGHT.y} r={RADIUS} stroke="#C9A96E" strokeWidth="1.35" />
       <path d={overpass} stroke={cutout} strokeWidth="3.2" strokeLinecap="round" />
-      <path d={overpass} stroke="#F7F5F0" strokeWidth="1.35" strokeLinecap="round" />
+      <path d={overpass} stroke="#F5F1EA" strokeWidth="1.35" strokeLinecap="round" />
     </svg>
   );
 }

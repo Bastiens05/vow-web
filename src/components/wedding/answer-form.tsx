@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
+import { FrenchDateInput } from "@/components/ui/french-date";
 import { isQuestionField, type QuestionFieldType } from "@/lib/domain/questions";
 import { saveAnswers } from "@/server/actions/daypack";
 
@@ -84,7 +85,7 @@ function QuestionControl({ item }: { item: AnswerItem }) {
   if (field === "date") {
     return (
       <Field label={item.prompt}>
-        <TextInput name={item.id} type="date" defaultValue={value} />
+        <FrenchDateInput name={item.id} defaultValue={value} />
       </Field>
     );
   }

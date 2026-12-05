@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SavedMark, useDebouncedSubmit } from "@/components/ui/autosave";
+import { FrenchDateInput } from "@/components/ui/french-date";
 import { formatLongDate } from "@/lib/domain/format";
 import { addDays, retroPeriod, retroProgress, type RetroPeriod } from "@/lib/domain/retro";
 import { addRetroTask, removeRetroTask, toggleRetroTask, updateRetroTask, type RetroTask } from "@/server/actions/retro";
@@ -49,7 +50,7 @@ export function RetroBoard({ weddingId, tasks, today, pending }: { weddingId: st
         <h2 className="text-sm font-semibold">Ajouter une tâche</h2>
         <input type="hidden" name="wedding_id" value={weddingId} />
         <input name="title" required minLength={2} maxLength={160} placeholder="Titre" aria-label="Titre" className="w-full min-w-0 rounded-2xl border border-line bg-paper px-3 py-3 text-base" />
-        <input name="due_on" type="date" required defaultValue={addDays(today, 7)} aria-label="Date" className="w-full min-w-0 rounded-2xl border border-line bg-paper px-3 py-3 text-base" />
+        <FrenchDateInput name="due_on" required defaultValue={addDays(today, 7)} ariaLabel="Date" />
         {adding.error ? <Alert>{adding.error}</Alert> : null}
         {adding.success ? <Alert tone="success">{adding.success}</Alert> : null}
         <Button type="submit" disabled={addPending} className="w-fit">
@@ -84,7 +85,7 @@ function TaskRow({ weddingId, task, late }: { weddingId: string; task: RetroTask
               <input type="hidden" name="wedding_id" value={weddingId} />
               <input type="hidden" name="id" value={task.id} />
               <input name="title" required minLength={2} maxLength={160} defaultValue={task.title} aria-label="Titre" className="w-full min-w-0 rounded-2xl border border-line px-3 py-2 text-base" />
-              <input name="due_on" type="date" required defaultValue={task.dueOn} aria-label="Date" className="w-full min-w-0 rounded-2xl border border-line px-3 py-2 text-base" />
+              <FrenchDateInput name="due_on" required defaultValue={task.dueOn} ariaLabel="Date" />
               {state.error ? <Alert>{state.error}</Alert> : null}
               <SavedMark text={pending ? "Enregistrement…" : state.success ? "Enregistré" : ""} />
               <Button type="button" variant="ghost" onClick={() => setEditing(false)}>

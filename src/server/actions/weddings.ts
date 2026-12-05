@@ -75,43 +75,55 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
   const session = await requireSession();
   const weddingId = String(formData.get("wedding_id") ?? "");
   const role = readRole(formData.get("role")) ?? "couple";
-  const email = normalizeEmail(String(formData.get("email") ?? ""));
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  const emails = [String(formData.get("email") ?? ""), String(formData.get("email_two") ?? "")]
+    .map((value) => normalizeEmail(value))
+    .filter(Boolean);
+  if (emails.length === 0) return { error: "Indiquez au moins un e-mail." };
+  if (emails.some((email) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
     return { error: "Indiquez un e-mail valide." };
   }
-  if (email === session.profile.email.toLowerCase()) {
+  if (emails.some((email) => email === session.profile.email.toLowerCase())) {
     return { error: "Vous ne pouvez pas vous inviter vous-même." };
   }
-
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_invitation", {
-    p_wedding_id: weddingId,
-    p_email: email,
-    p_role: role,
-    p_token: generateInvitationToken(),
-    p_invitee_name: String(formData.get("invitee_name") ?? "").trim().slice(0, 120),
-    p_invitee_trade: String(formData.get("invitee_trade") ?? "").trim().slice(0, 40),
-  });
-  if (error) return { error: messageFromError(error) };
-  const token = readToken(data);
-  if (!token) return { error: "L'invitation n'a pas pu être créée." };
   const { data: wedding } = await supabase
     .from("weddings")
     .select("partner_one_name, partner_two_name")
     .eq("id", weddingId)
     .maybeSingle();
   const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-  const fallback = `${siteUrl()}/invitation/${token}`;
-  const url = await magicInvitationUrl({ email, role, token, fallback });
-  await sendInvitationEmail({ to: email, title, url, role });
+  const sent: string[] = [];
+  let firstUrl = "";
+  let copied = false;
+  for (const email of emails) {
+    const { data, error } = await supabase.rpc("create_invitation", {
+      p_wedding_id: weddingId,
+      p_email: email,
+      p_role: role,
+      p_token: generateInvitationToken(),
+      p_invitee_name: String(formData.get("invitee_name") ?? "").trim().slice(0, 120),
+      p_invitee_trade: String(formData.get("invitee_trade") ?? "").trim().slice(0, 40),
+    });
+    if (error) return { error: messageFromError(error) };
+    const token = readToken(data);
+    if (!token) return { error: "L'invitation n'a pas pu être créée." };
+    const fallback = `${siteUrl()}/invitation/${token}`;
+    const url = await magicInvitationUrl({ email, role, token, fallback });
+    await sendInvitationEmail({ to: email, title, url, role });
+    sent.push(email);
+    if (!firstUrl) {
+      firstUrl = url;
+      copied = url === fallback;
+    }
+  }
   revalidatePath(`/mariage/${weddingId}`, "layout");
   revalidatePath("/espace");
   revalidatePath(`/mariage/${weddingId}/inviter`);
+  const who = sent.join(" et ");
   return {
-    success:
-      url === fallback
-        ? `Invitation créée pour ${email}. Copiez le lien ci-dessous. L'e-mail part si l'envoi est configuré. ${url}`
-        : `Invitation envoyée à ${email}. Le lien magique ouvre le mariage. Il reste aussi affiché ci-dessous. ${url}`,
+    success: copied
+      ? `Invitation créée pour ${who}. Copiez le lien ci-dessous. L'e-mail part si l'envoi est configuré. ${firstUrl}`
+      : `Invitation envoyée à ${who}. Le lien magique ouvre le mariage. Il reste aussi affiché ci-dessous. ${firstUrl}`,
   };
 }
 

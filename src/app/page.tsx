@@ -1,15 +1,8 @@
-import { Landing } from "@/components/marketing/landing";
-import { Pricing } from "@/components/marketing/pricing";
-import { SiteFooter } from "@/components/marketing/site-footer";
+import { RinglinkPage } from "@/components/ringlink/ringlink-page";
 import { redirectSignedInHome } from "@/server/signed-in-home";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ bande?: string }> }) {
   await redirectSignedInHome();
-  return (
-    <>
-      <Landing />
-      <Pricing />
-      <SiteFooter />
-    </>
-  );
+  const { bande } = await searchParams;
+  return <RinglinkPage entry="app" band={bande === "ivoire"} />;
 }

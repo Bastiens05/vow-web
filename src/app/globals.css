@@ -138,6 +138,15 @@ a {
   text-underline-offset: 3px;
 }
 
+html[data-keyboard] [data-vow-tabbar] {
+  display: none;
+}
+
+html[data-keyboard] {
+  --vow-tab-height: 0px;
+  --vow-tab-clearance: 0px;
+}
+
 @media (min-width: 768px) {
   html {
     --vow-tab-clearance: 0px;

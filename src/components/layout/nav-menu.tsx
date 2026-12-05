@@ -94,7 +94,7 @@ export function NavMenu({
       data-vow-tabbar={variant === "tab" ? "" : undefined}
       className={
         variant === "tab"
-          ? "fixed inset-x-0 bottom-0 z-[70] flex overflow-x-auto border-t border-line bg-[#f7f3ec] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-[70] flex overflow-x-auto border-t border-line bg-ivory px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-ink md:hidden"
           : "mt-8 flex flex-1 flex-col gap-1"
       }
     >

@@ -13,6 +13,8 @@ export async function InviteBlock({
   withName = false,
   withTrade = false,
   quiet = false,
+  secondEmail = false,
+  summary,
 }: {
   weddingId: string;
   role: "vendor" | "couple";
@@ -23,6 +25,8 @@ export async function InviteBlock({
   withName?: boolean;
   withTrade?: boolean;
   quiet?: boolean;
+  secondEmail?: boolean;
+  summary?: { title: string; date: string; venue: string };
 }) {
   const session = await requireSession();
   const invitations = (await listInvitations(weddingId))
@@ -55,6 +59,8 @@ export async function InviteBlock({
       withName={withName}
       withTrade={withTrade}
       quiet={quiet}
+      secondEmail={secondEmail}
+      summary={summary}
     />
   );
 }
@@ -74,15 +80,23 @@ export function AddVendorInvite({ weddingId }: { weddingId: string }) {
   );
 }
 
-export function InviteCoupleBlock({ weddingId }: { weddingId: string }) {
+export function InviteCoupleBlock({
+  weddingId,
+  summary,
+}: {
+  weddingId: string;
+  summary: { title: string; date: string; venue: string };
+}) {
   return (
     <InviteBlock
       weddingId={weddingId}
       role="couple"
       title="Inviter le couple"
-      intro="Un e-mail. S'ils ont déjà un compte, ils rejoignent le mariage en un geste après la connexion."
+      intro="Le mariage est déjà créé. Indiquez un ou deux e-mails : chacun reçoit son invitation."
       emailLabel="E-mail du couple"
       submitLabel="Envoyer l'invitation"
+      secondEmail
+      summary={summary}
     />
   );
 }
