@@ -27,10 +27,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
+  title: { default: "Ringlink", template: "%s · Ringlink" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "VOW", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/icon-192.png", sizes: "192x192" }],
   },
   openGraph: {
-    title: "VOW",
+    title: "Ringlink",
     description: "L'espace commun des prestataires et des mariés.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },

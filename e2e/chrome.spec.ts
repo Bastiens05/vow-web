@@ -31,7 +31,7 @@ test("les onglets n'ont pas de retour vers eux-mêmes, le mariage si", async ({ 
   await page.goto("/mariages");
   await expect(page.getByRole("heading", { name: "Mariages" })).toBeVisible();
   await expect(page.getByRole("button", { name: "‹ Mariages" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "VOW" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ringlink" })).toBeVisible();
 
   await page.goto("/mariage/44444444-4444-4444-8444-444444444444");
   await expect(page.getByRole("heading", { name: "Votre métier" })).toBeVisible();

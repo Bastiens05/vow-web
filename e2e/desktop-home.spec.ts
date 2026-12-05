@@ -55,7 +55,7 @@ async function measureHome(page: Page) {
     .locator("header")
     .filter({ has: page.getByRole("button", { name: "Nouveautés" }) })
     .boundingBox();
-  const fab = await page.getByRole("button", { name: "Assistant VOW" }).boundingBox();
+  const fab = await page.getByRole("button", { name: "Assistant Ringlink" }).boundingBox();
   if (!tileBox || !iconBox || !headerBox || !fab) throw new Error("mesures absentes");
   const columns =
     Math.abs(first.y - sixth.y) < 8 && seventh.y > first.y + 40

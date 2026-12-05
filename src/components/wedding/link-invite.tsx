@@ -135,7 +135,7 @@ function PendingInvite({ weddingId, invitation }: { weddingId: string; invitatio
         {!invitation.concealContact ? (
           <a
             className="rounded-full border border-line bg-paper px-3 py-2 text-sm"
-            href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace VOW")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
+            href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace Ringlink")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
           >
             Écrire
           </a>

@@ -99,7 +99,7 @@ async function snapshot(space: WeddingSpace): Promise<string> {
 
 function instructions(audience: Audience): string {
   return [
-    "Tu es l'assistant VOW. Tu vouvoies, en français, avec des phrases courtes et un ton calme.",
+    "Tu es l'assistant Ringlink. Tu vouvoies, en français, avec des phrases courtes et un ton calme.",
     "Tu ne vois que le contexte déjà filtré pour cette personne. Tu n'inventes aucun fait.",
     "Tu n'envoies aucun message et tu n'enregistres rien. Une proposition reste une proposition.",
     audience === "couple"

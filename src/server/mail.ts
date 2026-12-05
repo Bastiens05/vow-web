@@ -63,7 +63,7 @@ export async function sendProductEmail(message: { to: string; subject: string; t
         text: message.text,
         html:
           message.html ??
-          `<div style="font-family:Helvetica,Arial,sans-serif;color:#1c1c1c"><p style="letter-spacing:.28em;font-weight:700">VOW</p><p>${message.text}</p></div>`,
+          `<div style="font-family:Helvetica,Arial,sans-serif;color:#1c1c1c"><p style="letter-spacing:.28em;font-weight:300">RINGLINK</p><p>${message.text}</p></div>`,
       }),
     });
     return response.ok;

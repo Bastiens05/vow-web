@@ -10,7 +10,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-ivory">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 VOW</p>
+        <p>© 2026 Ringlink</p>
         <nav aria-label="Informations légales" className="flex flex-wrap items-center gap-x-2 gap-y-2">
           {links.map((link, index) => (
             <span key={link.href} className="inline-flex items-center gap-2">

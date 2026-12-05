@@ -247,7 +247,7 @@ export function NotificationForm({
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" name="notify_email" defaultChecked={email} className="h-5 w-5" />
-        Recevoir les e-mails de VOW
+        Recevoir les e-mails de Ringlink
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" name="notify_reminders" defaultChecked={reminders} className="h-5 w-5" />
