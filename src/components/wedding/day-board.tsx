@@ -642,7 +642,7 @@ function PushToggle() {
   if (!key) {
     return (
       <p className="text-sm text-muted">
-        Les nouveautés s&apos;affichent dans VOW. Les notifications du téléphone s&apos;activent quand les clés sont configurées.
+        Les nouveautés s&apos;affichent dans Ringlink. Les notifications du téléphone s&apos;activent quand les clés sont configurées.
       </p>
     );
   }
@@ -650,7 +650,7 @@ function PushToggle() {
     <div>
       {ios ? (
         <p className="mb-3 text-sm leading-6 text-muted">
-          Sur iPhone, ajoutez VOW à l&apos;écran d&apos;accueil : Partager, puis Sur l&apos;écran d&apos;accueil. Les notifications n&apos;arrivent qu&apos;ensuite.
+          Sur iPhone, ajoutez Ringlink à l&apos;écran d&apos;accueil : Partager, puis Sur l&apos;écran d&apos;accueil. Les notifications n&apos;arrivent qu&apos;ensuite.
         </p>
       ) : null}
       <Button
@@ -664,7 +664,7 @@ function PushToggle() {
           }
           const permission = await Notification.requestPermission();
           if (permission !== "granted") {
-            setStatus("Notifications refusées. Le fil VOW reste actif.");
+            setStatus("Notifications refusées. Le fil Ringlink reste actif.");
             return;
           }
           const registration = await navigator.serviceWorker.register("/sw.js");

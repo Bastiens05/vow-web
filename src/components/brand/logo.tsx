@@ -1,31 +1,40 @@
 import { cn } from "@/lib/cn";
 
-const star = "M0 -6.2 L1.15 -1.35 L6.1 -1.15 L1.9 1.55 L3.15 6.2 L0 3.35 L-3.15 6.2 L-1.9 1.55 L-6.1 -1.15 L-1.15 -1.35 Z";
-
+/**
+ * Logo texte provisoire. Tout le mot RINGLINK et les deux alliances vivent ici :
+ * remplacer ce fichier par le logo définitif.
+ * Monochrome : les traits suivent currentColor.
+ */
 export function Logo({ variant = "ink", className }: { variant?: "ink" | "white"; className?: string }) {
-  const ink = variant === "white" ? "#F7F3EC" : "#1C1B19";
   return (
-    <svg viewBox="0 0 108 40" className={cn("h-[38px] w-[102.6px] shrink-0", variant === "white" && "drop-shadow-[0_1px_2px_rgba(18,17,16,0.55)]", className)} role="img" aria-label="Ringlink">
-      <path d="M1 8 15 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M29 8 15 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx="44" cy="22" r="10.5" fill="none" stroke={ink} strokeWidth="2.3" />
-      <path d={star} fill="#C8A46A" transform="translate(44 7.2) scale(0.62)" />
-      <path d="M59 8 69 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M79 8 70 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M79 8 89 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M99 8 90 34" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    <span
+      role="img"
+      aria-label="Ringlink"
+      className={cn(
+        "inline-flex max-w-full items-center whitespace-nowrap text-[12.5px] font-light leading-none tracking-[0.42em] text-current",
+        variant === "white" && "drop-shadow-[0_1px_2px_rgba(18,17,16,0.55)]",
+        className,
+      )}
+      style={{ fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif", fontWeight: 300 }}
+    >
+      <span aria-hidden="true">RING</span>
+      <WeddingRings />
+      <span aria-hidden="true" className="-mr-[0.42em]">
+        LINK
+      </span>
+    </span>
   );
 }
 
-export function LogoMark({ variant = "ink", className }: { variant?: "ink" | "white"; className?: string }) {
-  const ground = variant === "white" ? "#F7F3EC" : "#1C1B19";
-  const ring = variant === "white" ? "#1C1B19" : "#F7F3EC";
+/** Deux alliances fines entrelacées, entre RING et LINK. */
+function WeddingRings() {
   return (
-    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="Ringlink">
-      <rect width="32" height="32" rx="7" fill={ground} />
-      <circle cx="16" cy="17.2" r="7.2" fill="none" stroke={ring} strokeWidth="1.15" />
-      <path d={star} fill="#C8A46A" transform="translate(16 8.4) scale(0.42)" />
+    <svg viewBox="5 2 26 17.5" className="-ml-[0.18em] mr-[0.32em] h-[1.28em] w-[1.9em] shrink-0" aria-hidden="true" fill="none">
+      <g stroke="currentColor" strokeWidth="1.15">
+        <circle cx="22.8" cy="11" r="7.15" />
+        <circle cx="13.2" cy="11" r="7.15" />
+        <path d="M15.92 9.05A7.15 7.15 0 0 1 21.54 3.96" />
+      </g>
     </svg>
   );
 }

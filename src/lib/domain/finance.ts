@@ -163,7 +163,7 @@ export function invoiceDocumentLines(input: {
   settled: boolean;
 }): string[] {
   return [
-    "VOW",
+    "RINGLINK",
     `Facture ${input.numberLabel}`,
     `Date d'émission : ${input.issuedOn}`,
     `Émetteur : ${input.sellerName || "-"}`,

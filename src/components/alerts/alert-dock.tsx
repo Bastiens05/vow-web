@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
 import { Logo } from "@/components/brand/logo";
 import { createClient } from "@/lib/supabase/client";
+import { presentStoredBrand } from "@/lib/domain/brand";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
 
@@ -56,7 +57,7 @@ export function AlertDock({
 
   function showToast(body: string, href: string | null, id: string | null = null, source: "wedding" | "grant" | "admin" | null = null) {
     if (timer.current) window.clearTimeout(timer.current);
-    setToast(body);
+    setToast(presentStoredBrand(body));
     setToastHref(href);
     setToastId(id);
     setToastSource(source);

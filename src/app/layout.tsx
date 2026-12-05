@@ -27,7 +27,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
+  title: { default: "Ringlink", template: "%s · Ringlink" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "black-translucent" },

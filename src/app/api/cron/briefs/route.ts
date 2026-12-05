@@ -21,7 +21,7 @@ export async function GET() {
   for (const row of data ?? []) {
     const path = `/mariage/${row.wedding_id}/brief`;
     const body = `Votre brief du jour est prêt. ${siteUrl()}${path}`;
-    await notifyWedding([row.user_id], { title: "VOW · Brief du jour", body: "Votre brief du jour est prêt.", url: path });
+    await notifyWedding([row.user_id], { title: "Ringlink · Brief du jour", body: "Votre brief du jour est prêt.", url: path });
     if (row.email) await sendProductEmail({ to: row.email, subject: "Votre brief du jour", text: body });
     await supabase.rpc("mark_brief_sent", { p_wedding: row.wedding_id, p_user: row.user_id, p_day: tomorrow });
     sent += 1;

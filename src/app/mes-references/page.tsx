@@ -35,7 +35,7 @@ export default async function ReferencesPage() {
             <p className="text-sm text-muted">{row.month} · {row.venue_name}{row.town ? `, ${row.town}` : ""}</p>
             <h2 className="mt-1 text-xl font-semibold">{publicCoupleName(row.couple_public_name)}</h2>
             <p className="mt-2 text-sm">{row.review || "Avis en attente."}</p>
-            <p className="mt-2 text-xs text-muted">{row.confirmed ? "Vérifié par VOW" : "En attente du couple"} · {row.published ? "Publié" : "Masqué"}</p>
+            <p className="mt-2 text-xs text-muted">{row.confirmed ? "Vérifié par Ringlink" : "En attente du couple"} · {row.published ? "Publié" : "Masqué"}</p>
           </article>
         ))}
         {rows.length === 0 ? <p className="text-sm text-muted">Aucune référence pour le moment.</p> : null}
