@@ -77,21 +77,22 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   const spin = useRef(0);
   const radial = mobile ? 24 : 40;
   const tubular = mobile ? 84 : 144;
-  const restY = mobile ? 0.9 : 0.58;
-  const restScale = mobile ? 0.58 : 0.54;
+  const restY = mobile ? 0.42 : 0.58;
+  const restScale = mobile ? 0.46 : 0.54;
+  const apartRest = mobile ? 0.16 : 0.46;
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
-    platinum.current?.position.set(-0.46, 0, 0);
+    platinum.current?.position.set(-apartRest, 0, 0);
     platinum.current?.rotation.set(1.12, 0.18, 0.2);
-    gold.current?.position.set(0.46, 0, 0);
+    gold.current?.position.set(apartRest, 0, 0);
     gold.current?.rotation.set(1.08, 1.18, -0.12);
     if (group.current) {
-      group.current.position.y = restY;
+      group.current.position.set(0, restY, 0);
       group.current.scale.setScalar(restScale);
     }
     invalidate();
-  }, [invalidate, restScale, restY]);
+  }, [apartRest, invalidate, restScale, restY]);
 
   useFrame((_, delta) => {
     if (reduce || !group.current || !platinum.current || !gold.current) return;
@@ -101,15 +102,16 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
     look.current.y = THREE.MathUtils.damp(look.current.y, ringMotion.py, 2.2, delta);
     const unite = smoothstep(shown.current);
     const breathe = Math.sin(spin.current * 1.4) * 0.045 * (1 - unite);
-    const apart = THREE.MathUtils.lerp(0.46, 0.04, unite);
+    const apart = THREE.MathUtils.lerp(apartRest, 0.04, unite);
     platinum.current.position.set(-apart, breathe, 0);
     gold.current.position.set(apart, -breathe, 0);
     platinum.current.rotation.set(1.12, 0.18 + breathe, 0.2);
     gold.current.rotation.set(1.08, THREE.MathUtils.lerp(1.18, 1.48, unite), -0.12);
     group.current.scale.setScalar(THREE.MathUtils.lerp(restScale, restScale * 0.86, unite));
-    group.current.position.y = restY;
-    group.current.rotation.y = spin.current * 0.55 + look.current.x * 0.2;
-    group.current.rotation.x = look.current.y * 0.1;
+    group.current.position.set(0, restY, 0);
+    const yaw = mobile ? Math.sin(spin.current * 0.35) * 0.12 : spin.current * 0.55;
+    group.current.rotation.y = yaw + look.current.x * (mobile ? 0.05 : 0.2);
+    group.current.rotation.x = look.current.y * (mobile ? 0.04 : 0.1);
   });
 
   return (
@@ -151,7 +153,7 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
           stencil: false,
           powerPreference: mobile ? "low-power" : "high-performance",
         }}
-        camera={{ position: [0, 0.15, 6.35], fov: mobile ? 34 : 30 }}
+        camera={{ position: [0, 0.15, mobile ? 7.1 : 6.35], fov: mobile ? 32 : 30 }}
         onCreated={({ gl }) => {
           gl.setClearColor("#0B0B0C", 1);
           gl.toneMapping = THREE.ACESFilmicToneMapping;
