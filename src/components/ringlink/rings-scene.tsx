@@ -227,7 +227,7 @@ export function RingsScene({ onReady }: { onReady: () => void }) {
         camera={{ position: [0, 0.15, mobile ? 7.1 : 6.35], fov: mobile ? 32 : 30 }}
         style={{ background: "transparent" }}
         onCreated={({ gl }) => {
-          gl.setClearColor(0, 0, 0, 0);
+          gl.setClearColor(0x000000, 0);
           gl.domElement.style.background = "transparent";
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.08;
