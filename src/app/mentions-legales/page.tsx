@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 import { legalPhoneDisplay } from "@/lib/domain/legal";
+import { ringlinkShareImages, ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
 
-export const metadata: Metadata = { title: { absolute: "Mentions légales · Ringlink" } };
+const shareTitle = "Mentions légales · Ringlink";
+const origin = ringlinkSiteOrigin();
+const share = ringlinkShareImages();
+
+export const metadata: Metadata = {
+  title: { absolute: shareTitle },
+  metadataBase: origin ? new URL(origin) : undefined,
+  openGraph: { title: shareTitle, images: [{ url: share.openGraph, width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: shareTitle, images: [share.twitter] },
+};
 
 export default function LegalNoticePage() {
   return (

@@ -24,3 +24,10 @@ export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   if (vercel) return `https://${vercel}`;
   return undefined;
 }
+
+export function ringlinkShareImages(env?: OriginEnv): { openGraph: string; twitter: string } {
+  const origin = ringlinkSiteOrigin(env);
+  const openGraph = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
+  const twitter = origin ? `${origin}/ringlink/twitter-image` : "/ringlink/twitter-image";
+  return { openGraph, twitter };
+}
