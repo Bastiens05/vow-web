@@ -1,5 +1,10 @@
+export function isImmersivePath(pathname: string): boolean {
+  return pathname === "/ringlink" || pathname.startsWith("/ringlink/");
+}
+
 export function isPublicPath(pathname: string): boolean {
   return (
+    isImmersivePath(pathname) ||
     pathname === "/" ||
     pathname === "/connexion" ||
     pathname === "/inscription" ||
