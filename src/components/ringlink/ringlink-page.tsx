@@ -59,6 +59,7 @@ export function RinglinkPage() {
       </header>
       <main>
         <section id="hero" className="ringlink-section ringlink-hero">
+          <div className="ringlink-hero-slot" aria-hidden="true" />
           <h1>Une alliance. Tous les liens.</h1>
           <p className="ringlink-lead">La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.</p>
           <p className="ringlink-soon">Bientôt disponible</p>

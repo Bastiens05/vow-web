@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { ringMotion } from "./motion";
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
-const MOBILE_QUERY = "(max-width: 768px)";
+const MOBILE_QUERY = "(max-width: 899px)";
 
 function subscribeMedia(query: string, onChange: () => void) {
   const media = window.matchMedia(query);
@@ -86,6 +86,17 @@ function Reflections({ reduce }: { reduce: boolean }) {
   return <directionalLight ref={light} intensity={2.1} color="#fff4e4" />;
 }
 
+function heroSlotWorldY(distance: number, fov: number, lookY: number, fallback: number) {
+  const slot = document.querySelector(".ringlink-hero-slot");
+  const scroller = document.querySelector(".ringlink");
+  if (!(slot instanceof HTMLElement) || !(scroller instanceof HTMLElement) || slot.offsetHeight < 8) return fallback;
+  const scrollerTop = scroller.getBoundingClientRect().top;
+  const center = slot.getBoundingClientRect().top - scrollerTop + scroller.scrollTop + slot.offsetHeight * 0.42;
+  const ndcY = 1 - (2 * center) / window.innerHeight;
+  const half = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * distance;
+  return lookY + ndcY * half;
+}
+
 function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   const group = useRef<THREE.Group>(null);
   const platinum = useRef<THREE.Mesh>(null);
@@ -97,9 +108,10 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
   const radial = mobile ? 24 : 40;
   const tubular = mobile ? 80 : 128;
-  const restY = mobile ? 0.42 : 0.58;
-  const restScale = mobile ? 0.44 : 0.52;
+  const restY = mobile ? 0.95 : 0.58;
+  const restScale = mobile ? 0.36 : 0.52;
   const baseZ = mobile ? 7.15 : 6.4;
+  const lookY = mobile ? 0.08 : restY * 0.35;
 
   useLayoutEffect(() => {
     platinum.current?.position.set(-0.62, 0, 0);
@@ -112,8 +124,9 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
       group.current.rotation.set(0, 0, 0);
     }
     getThree().camera.position.set(0, 0.12, baseZ);
+    getThree().camera.lookAt(0, lookY, 0);
     invalidate();
-  }, [baseZ, getThree, invalidate, restScale, restY]);
+  }, [baseZ, getThree, invalidate, lookY, restScale, restY]);
 
   useEffect(() => {
     if (!reduce) return;
@@ -149,11 +162,12 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
     const lift =
       (reduce ? smoothstep(Math.min(1, progress / 0.18)) * 0.95 : 0) +
       (mobile ? 0 : smoothstep(Math.max(0, (progress - 0.68) / 0.2)) * 1.05);
+    const anchorY = mobile ? heroSlotWorldY(baseZ, 32, lookY, restY) : restY;
     platinum.current.position.set(-apart, breathe, 0);
     gold.current.position.set(apart, -breathe, 0);
     platinum.current.rotation.set(1.05, 0.08, 0.12);
     gold.current.rotation.set(1.02 + unite * 0.22, link, -0.08);
-    group.current.position.set(lookX * 0.08, restY + lift, 0);
+    group.current.position.set(lookX * 0.08, anchorY + lift, 0);
     group.current.scale.setScalar(restScale);
     group.current.rotation.y = (reduce ? 0 : idle.current) + progress * Math.PI * 1.45 + ringMotion.dragYaw + lookX * 0.28;
     group.current.rotation.x = lookY * 0.2;
@@ -167,7 +181,7 @@ function LinkedRings({ reduce, mobile }: { reduce: boolean; mobile: boolean }) {
       camera.position.z = THREE.MathUtils.damp(camera.position.z, baseZ * zoom, 4, step);
       camera.position.x = THREE.MathUtils.damp(camera.position.x, lookX * 0.18, 3, step);
     }
-    camera.lookAt(0, restY * 0.35, 0);
+    camera.lookAt(0, lookY, 0);
   });
 
   return (
