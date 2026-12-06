@@ -16,6 +16,7 @@ export function AddressInput({
   disabled,
   mode = "address",
   weddingId,
+  onPick,
   className,
 }: {
   name: string;
@@ -25,8 +26,9 @@ export function AddressInput({
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  mode?: "address" | "city";
+  mode?: "address" | "city" | "place";
   weddingId?: string;
+  onPick?: (item: AddressSuggestion) => void;
   className?: string;
 }) {
   const listId = useId();
@@ -36,30 +38,50 @@ export function AddressInput({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const picked = useRef(false);
+  const touched = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  const request = useRef(0);
 
   useEffect(() => {
-    if (picked.current) {
+    if (!touched.current || picked.current) {
       picked.current = false;
       return;
     }
     const query = text.trim();
-    if (query.length < 3 || disabled) return;
+    if (query.length < 3 || disabled) {
+      request.current += 1;
+      return;
+    }
     const handle = window.setTimeout(() => {
-      void fetch(`/api/address?q=${encodeURIComponent(query)}`)
+      const id = request.current + 1;
+      request.current = id;
+      const kind = mode === "city" ? "municipality" : "place";
+      void fetch(`/api/address?q=${encodeURIComponent(query)}&kind=${kind}`)
         .then((response) => (response.ok ? response.json() : { suggestions: [] }))
         .then((body: { suggestions?: AddressSuggestion[] }) => {
+          if (id !== request.current) return;
           const next = body.suggestions ?? [];
           setItems(next);
           setOpen(next.length > 0);
           setActive(0);
         })
         .catch(() => {
+          if (id !== request.current) return;
           setItems([]);
           setOpen(false);
         });
-    }, 280);
+    }, 300);
     return () => window.clearTimeout(handle);
-  }, [text, disabled]);
+  }, [text, disabled, mode]);
+
+  useEffect(() => {
+    if (!open) return;
+    function close(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
 
   function commit(next: string) {
     setDraft(next);
@@ -72,14 +94,16 @@ export function AddressInput({
 
   function choose(item: AddressSuggestion) {
     picked.current = true;
-    commit(mode === "city" ? item.city || item.label : item.label);
+    request.current += 1;
+    commit(mode === "city" ? item.city || item.label : mode === "place" ? item.street || item.label : item.label);
     setOpen(false);
     setItems([]);
+    onPick?.(item);
     if (weddingId) void rememberVenuePoint(weddingId, item.latitude, item.longitude);
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={root}>
       <input
         name={name}
         value={text}
@@ -92,7 +116,10 @@ export function AddressInput({
         aria-controls={listId}
         aria-autocomplete="list"
         className={cn(fieldClass, "min-h-11", className)}
-        onChange={(event) => commit(event.target.value)}
+        onChange={(event) => {
+          touched.current = true;
+          commit(event.target.value);
+        }}
         onKeyDown={(event) => {
           if (!open || items.length === 0) return;
           if (event.key === "ArrowDown") {

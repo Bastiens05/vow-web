@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { BillingControls, PlanPicker } from "@/app/abonnement/offer";
-import { vendorAccess } from "@/lib/domain/billing";
-import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { trialEndIso } from "@/lib/domain/billing";
+import { effectiveVendorPlan, FOUNDER_OFFER, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { formatLongDate } from "@/lib/domain/format";
+import { sessionAccess } from "@/server/access";
 import { categoryLabel } from "@/lib/domain/categories";
 import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
@@ -20,24 +22,26 @@ export default async function SubscriptionPage({
   if (session.profile.role !== "vendor") redirect("/espace");
   const plan = effectiveVendorPlan(session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
-  const access = vendorAccess({
-    role: "vendor",
-    isAdmin: session.isAdmin,
-    status: session.billing?.status ?? null,
-    trialEndsAt: session.billing?.trial_ends_at ?? null,
-    testerUntil: session.billing?.tester_until ?? null,
-  });
+  const access = sessionAccess(session);
+  const trialEnd = trialEndIso(session.vendor?.created_at ?? session.profile.created_at);
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
       <AccountNav admin={session.isAdmin} />
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
+      <h1 className="mt-2 text-4xl font-semibold tracking-tight">Les formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        Studio comprend Pro, qui comprend Essentiel. Les mariés ne paient jamais. Aucune commission.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}
+        Gratuit, puis Pro à 19 €/mois ou 190 €/an, et Équipe à 39 €/mois. Les couples restent gratuits, sans commission.{" "}
+        {stripeEnabled() ? "Carte et prélèvement SEPA, en mode test." : "Le paiement en ligne reste fermé."}
       </p>
+      {access.reason === "trial" ? (
+        <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
+      ) : null}
+      {access.reason === "gratuit" ? (
+        <p className="mt-4 text-sm">L&apos;essai est terminé. La formule Gratuit garde un mariage actif. Les autres restent consultables.</p>
+      ) : null}
+      {access.reason === "complimentary" ? <p className="mt-4 text-sm">Accès offert à vie. Pro complet, sans limite.</p> : null}
       <div className="mt-8">
         <PlanPicker
           current={plan}
@@ -61,7 +65,11 @@ export default async function SubscriptionPage({
             {comped
               ? "Cette formule vous est offerte, sans paiement ni date de fin."
               : access.reason === "trial" && access.daysLeft !== null
-                ? `Il vous reste ${access.daysLeft} jour${access.daysLeft > 1 ? "s" : ""} d'essai.`
+                ? `Essai Pro : ${access.daysLeft} jour${access.daysLeft > 1 ? "s" : ""} restant${access.daysLeft > 1 ? "s" : ""}. Fin le ${formatLongDate(trialEnd)}.`
+                : access.reason === "gratuit"
+                  ? "Formule Gratuit : un mariage actif. Les autres restent en lecture seule."
+                : access.reason === "complimentary"
+                  ? "Accès offert à vie."
                 : access.reason === "tester"
                   ? "Accès test, sans date de fin."
                   : access.reason === "active"
@@ -78,6 +86,7 @@ export default async function SubscriptionPage({
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>
         ) : null}
         {query.regle === "1" ? <p className="mt-3 text-sm">Moyen de paiement enregistré.</p> : null}
+        <p className="mt-4 text-sm leading-6">Tarif fondateur : {FOUNDER_OFFER.text}</p>
         <div className="mt-6">
           <BillingControls
             enabled={stripeEnabled()}

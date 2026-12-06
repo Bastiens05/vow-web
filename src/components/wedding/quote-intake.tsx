@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
-import { VENDOR_CATEGORIES, categoryLabel } from "@/lib/domain/categories";
+import { OFFERED_CATEGORIES, categoryLabel, isOfferedCategory } from "@/lib/domain/categories";
 import type { QuoteDraft } from "@/lib/domain/quote-extract";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
@@ -67,8 +67,11 @@ export function QuoteIntake({ weddingId, userId }: { weddingId: string; userId: 
             <TextInput name="business_name" required defaultValue={draft.businessName} />
           </Field>
           <Field label="Métier">
-            <SelectInput name="category" defaultValue={draft.category}>
-              {VENDOR_CATEGORIES.map((category) => (
+            <SelectInput name="category" defaultValue={draft.category === "makeup" || draft.category === "beauty" ? "hair" : isOfferedCategory(draft.category) ? draft.category : ""} required>
+              {draft.category === "makeup" || draft.category === "beauty" || isOfferedCategory(draft.category) ? null : (
+                <option value="">Choisir un métier</option>
+              )}
+              {OFFERED_CATEGORIES.map((category) => (
                 <option key={category} value={category}>{categoryLabel(category)}</option>
               ))}
             </SelectInput>

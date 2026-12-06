@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#F4F5F7">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="L'app qui relie les couples et leurs prestataires de mariage, du premier devis au dernier slow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ringlink.fr/presentation">
+<meta property="og:title" content="Ringlink · Du premier devis au dernier slow">
+<meta property="og:description" content="L'app qui relie les couples et leurs prestataires de mariage, du premier devis au dernier slow.">
+<meta property="og:image" content="https://ringlink.fr/presentation/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ringlink · Du premier devis au dernier slow">
+<meta name="twitter:description" content="L'app qui relie les couples et leurs prestataires de mariage, du premier devis au dernier slow.">
+<meta name="twitter:image" content="https://ringlink.fr/presentation/og.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ringlink">
+<link rel="icon" href="/presentation/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/presentation/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/presentation/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/presentation/manifest.webmanifest">
+<title>Ringlink · Du premier devis au dernier slow</title>
+<style>@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/presentation/fonts/inter-400.woff2') format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/presentation/fonts/inter-500.woff2') format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300;font-display:swap;src:url('/presentation/fonts/spacegrotesk-300.woff2') format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url('/presentation/fonts/spacegrotesk-400.woff2') format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url('/presentation/fonts/spacegrotesk-500.woff2') format('woff2')}/* Charte Ringlink — docs/BRAND.md */
+:root{--bg:#F4F5F7;--paper:#FFFFFF;--ink:#121417;--mute:#3E4651;--line:rgba(18,20,23,.10);--rule:rgba(18,20,23,.22);--acc:#1F4E79;--acc-soft:#E6EEF5;--mist:#EEF0F3;--shadow:0 8px 24px rgba(18,20,23,.06);--r:12px;--u:8px;--pad:clamp(24px,5vw,88px);
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:pan-y}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.xs{width:16px;height:16px}
+.rings{display:block;height:auto;flex:none}
+/* chrome */
+.top{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px var(--pad);font-size:12px;pointer-events:none}
+.wm{display:flex;align-items:center;gap:8px;letter-spacing:.32em;font-weight:500;transition:opacity .5s}
+.rings.sm{width:28px}
+.top .count{letter-spacing:.16em;color:var(--mute);font-variant-numeric:tabular-nums}.top .count b{color:var(--ink);font-weight:500}
+body.first .top .wm{opacity:0}
+.prog{position:fixed;left:var(--pad);right:var(--pad);bottom:24px;height:1px;background:var(--line);z-index:5}
+.prog i{display:block;height:100%;width:10%;background:var(--acc);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.nav{position:fixed;right:var(--pad);bottom:40px;z-index:6;display:flex;gap:8px}
+.nav button{width:44px;height:44px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);cursor:pointer;display:grid;place-items:center;transition:border-color .2s}
+.nav button:hover{border-color:var(--ink)}
+.nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.5}
+.nav button:disabled{opacity:.35;cursor:default}
+.pf{display:none}
+/* slides */
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:96px var(--pad);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s linear .7s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.slide.before{transform:translateY(-16px)}
+.static .slide,.static .prog i{transition:none!important}
+.inner{width:100%;max-width:1240px;display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:center}
+.inner.wide{grid-template-columns:1fr;gap:56px;align-content:center}
+.kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);font-weight:500;margin-bottom:24px}
+h2{font-family:var(--head);font-weight:400;font-size:clamp(32px,3.5vw,54px);line-height:1.08;letter-spacing:-.02em}
+h3{font-family:var(--head);font-weight:400}
+.lead{margin-top:24px;font-size:clamp(16px,1.3vw,19px);line-height:1.55;color:var(--mute);font-weight:400;max-width:36ch}
+.vis{display:flex;justify-content:center;align-items:center;min-width:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+/* cover — marge libre >= hauteur du signe */
+.cover{text-align:center;display:flex;flex-direction:column;align-items:center}
+.wordmark{display:flex;align-items:center;gap:clamp(24px,2.6vw,40px);color:var(--ink);padding:clamp(48px,5vw,72px)}
+.wordmark .w{font-family:var(--head);font-weight:300;font-size:clamp(36px,4.4vw,64px);letter-spacing:.34em;margin-right:-.34em;line-height:1}
+.wordmark .rings{width:clamp(80px,7.6vw,112px)}
+.hair{width:48px;height:1px;background:var(--acc);margin:0 0 32px}
+.slogan{font-family:var(--head);font-size:clamp(24px,2.2vw,32px);font-weight:400;letter-spacing:-.01em}
+.sub{margin-top:16px;font-size:clamp(15px,1.1vw,17px);color:var(--mute)}
+.hint{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+/* 2 scatter */
+.scatter{display:grid;grid-template-columns:1fr 1fr;gap:32px;width:100%}
+.side{position:relative;border-top:1px solid var(--ink);padding-top:24px;display:flex;flex-direction:column;gap:16px}
+.tag{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
+.frag{display:flex;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;font-size:14px;color:var(--ink)}
+.frag .ic{color:var(--mute)}
+.f1{transform:rotate(-1.5deg)}.f2{transform:translateX(16px) rotate(1deg)}.f3{transform:rotate(-.6deg) translateX(-8px)}
+.f4{transform:rotate(1.2deg) translateX(8px)}.f5{transform:rotate(-1deg)}.f6{transform:translateX(16px) rotate(.8deg);border-color:var(--acc)}
+/* 3 circle */
+.circle{width:100%;max-width:640px;height:auto;overflow:visible}
+.orbit{fill:none;stroke:var(--rule);stroke-width:1}
+.orbit2{fill:none;stroke:var(--rule);stroke-width:1;stroke-dasharray:2 6}
+.spoke{stroke:var(--rule);stroke-width:1;stroke-dasharray:3 5}
+.node{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.nic{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.nlab{font-size:19px;fill:var(--ink);font-weight:400;font-family:var(--sans)}
+.center{fill:var(--paper);stroke:var(--acc);stroke-width:1.2}
+.clab{font-size:14px;letter-spacing:.2em;fill:var(--ink);font-weight:500;font-family:var(--sans)}
+/* 4 flow */
+.flow{display:grid;grid-template-columns:1fr 72px 1.05fr;align-items:center;width:100%}
+.src{padding:24px 24px 8px}
+.ch{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;margin-bottom:16px}
+.ch .rings{width:28px}
+.src ul{list-style:none}
+.src li{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+.src li i{height:8px;width:40%;border-radius:4px;background:var(--mist)}
+.fan{width:100%;height:296px;fill:none;stroke:var(--acc);stroke-width:1.2}
+.fan path,.fanv path{vector-effect:non-scaling-stroke}
+.fanv{display:none}
+.targets{display:flex;flex-direction:column;gap:24px}
+.tg{display:flex;gap:16px;align-items:flex-start;padding:16px 24px}
+.tg .ic{color:var(--acc)}
+.tg b{display:block;font-weight:500;font-size:15px;margin-bottom:4px}.tg span{font-size:14px;color:var(--mute);line-height:1.4}
+/* 5 phone */
+.phones{gap:48px;align-items:center}
+.phone{position:relative;width:304px;border:1px solid var(--ink);border-radius:40px;padding:48px 16px 24px;background:var(--paper);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.notch{position:absolute;top:16px;left:50%;width:72px;height:16px;margin-left:-36px;border-radius:8px;border:1px solid var(--ink)}
+.ph-head{display:flex;gap:16px;align-items:center;padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);display:grid;place-items:center}
+.av .ic{width:20px;height:20px}
+.ph-head b{display:block;font-weight:500;font-size:15px}
+.ph-head small{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--acc);font-weight:500;margin-top:4px}
+.ph-head small .ic{width:14px;height:14px}
+.doc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:14px}
+.doc .ic{width:18px;height:18px;color:var(--mute)}
+.doc em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.bub{display:flex;flex-direction:column;gap:8px;max-width:72%;padding:12px;border-radius:var(--r);background:var(--mist)}
+.bub i{display:block;height:6px;border-radius:3px;background:rgba(18,20,23,.14);width:120px}.bub i.s{width:72px}
+.bub.r{align-self:flex-end;background:var(--acc-soft)}
+.bub.r i{background:rgba(31,78,121,.35)}
+.ph-in{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-top:8px}
+.ph-in i{flex:1;height:6px;border-radius:3px;background:var(--mist)}
+.ph-in .ic{color:var(--acc)}
+.others{display:flex;flex-direction:column;gap:16px;font-size:14px;color:var(--mute);max-width:176px}
+.others p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500}
+.o{display:flex;align-items:center;gap:8px;width:72px;height:48px;justify-content:center;border:1px dashed var(--rule);border-radius:var(--r);color:var(--mute)}
+.o .ic{width:20px;height:20px}.o .ic.xs{width:14px;height:14px}
+.others small{font-size:14px}
+/* 6 timeline */
+.feats{list-style:none;margin-top:32px;display:flex;flex-direction:column;gap:16px}
+.feats li{display:flex;gap:16px;align-items:center;font-size:16px}
+.feats .ic{color:var(--acc)}
+.phone.tall{width:320px}
+.ph-title{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ph-title b{font-family:var(--head);font-weight:400;font-size:22px}
+.ph-title small{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--acc);font-weight:500}
+.ph-title small .ic{width:14px;height:14px}
+.tl{list-style:none;position:relative;padding:8px 0}
+.tl:before{content:"";position:absolute;left:7px;top:24px;bottom:32px;width:1px;background:var(--rule)}
+.tl li{position:relative;display:grid;grid-template-columns:32px 1fr;padding:12px 0}
+.tl .dot{grid-row:1/3;width:16px;height:16px;border-radius:50%;border:1px solid var(--ink);background:var(--paper);margin-top:2px;position:relative;z-index:1}
+.tl .t{font-size:16px}.tl .w{font-size:13px;color:var(--mute);margin-top:4px}
+.tl li.on .dot{background:var(--acc);border-color:var(--acc)}
+.tl li.on .t{font-weight:500}
+.ph-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ph-act span{display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;font-size:13px}
+.ph-act .ic{color:var(--acc)}
+/* 7 tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+.tile{display:flex;flex-direction:column;gap:16px;padding:24px;min-height:136px;font-size:15px;line-height:1.35;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tile .ic{width:28px;height:28px;color:var(--acc)}
+/* 8 cols */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.col{padding:32px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.col .ic{width:28px;height:28px;color:var(--acc)}
+.col h3{font-size:clamp(20px,1.6vw,24px);margin:24px 0 16px}
+.col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.col li{font-size:16px;color:var(--mute);padding-left:24px;position:relative;line-height:1.45}
+.col li:before{content:"";position:absolute;left:0;top:.72em;width:12px;height:1px;background:var(--acc)}
+/* 9 road */
+.road{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.road:before{content:"";position:absolute;left:0;right:0;top:39px;height:1px;background:var(--rule)}
+.road li{position:relative;padding-right:32px;display:flex;flex-direction:column}
+.road .n{font-size:12px;letter-spacing:.2em;color:var(--mute);font-weight:500;height:32px}
+.road .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--ink);background:var(--bg);margin:0 0 24px;position:relative;z-index:1}
+.road b{font-family:var(--head);font-weight:400;font-size:clamp(19px,1.5vw,23px);line-height:1.25}
+.road .d{margin-top:8px;font-size:15px;color:var(--mute);line-height:1.45}
+.road em{font-style:normal;margin-top:16px;align-self:flex-start;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:500;background:var(--acc-soft);border-radius:var(--r);padding:8px 12px}
+.road li.now .dot{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 6px var(--acc-soft)}
+/* 10 end */
+.end{text-align:center;display:flex;flex-direction:column;align-items:center}
+.rings.mark{width:88px;margin-bottom:56px}
+.end h2{font-size:clamp(36px,4vw,60px)}
+.end .lead{margin-left:auto;margin-right:auto}
+.btns{display:flex;gap:16px;margin-top:48px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;gap:16px;align-items:center;justify-content:center;min-width:256px;min-height:56px;padding:16px 32px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);font-size:15px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--acc);border-color:var(--acc)}
+.contact{margin-top:56px;font-size:14px;color:var(--mute);line-height:1.5}
+.contact .cl{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:8px}
+/* ---------- mobile ---------- */
+@media (max-width:760px){
+ .top{padding:16px var(--pad)}
+ .rings.sm{width:24px}
+ .slide{padding:72px var(--pad) 96px;align-items:safe center}
+ .inner,.inner.wide{grid-template-columns:1fr;gap:24px;align-content:start}
+ .kicker{margin-bottom:16px}
+ h2{font-size:30px}
+ .lead{margin-top:16px;font-size:16px;line-height:1.5}
+ .nav{bottom:40px}
+ .prog{bottom:24px}
+ .hint{bottom:104px}
+ .wordmark{gap:16px;padding:40px 0}
+ .wordmark .w{font-size:30px;letter-spacing:.24em;margin-right:-.24em}
+ .wordmark .rings{width:64px}
+ .slogan{font-size:22px}
+ .scatter{grid-template-columns:1fr;gap:16px}
+ .side{padding-top:16px;gap:8px}
+ .frag{padding:8px 12px;font-size:13px;gap:12px}
+ .frag .ic{width:20px;height:20px}
+ .f2,.f6{transform:translateX(12px) rotate(.8deg)}.f4{transform:translateX(8px) rotate(1deg)}
+ .circle{width:100%;max-width:none}
+ .nlab{font-size:27px}.clab{font-size:24px;letter-spacing:.1em}
+ .flow{grid-template-columns:1fr;gap:0}
+ .fan{display:none}.fanv{display:block;width:100%;height:32px;fill:none;stroke:var(--acc);stroke-width:1.2}
+ .src{padding:16px 16px 8px}.ch{margin-bottom:8px}
+ .src ul{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+ .src li{padding:8px 0;font-size:13px}.src li i{display:none}
+ .targets{gap:8px}
+ .tg{padding:12px 16px;gap:12px}.tg .ic{width:22px;height:22px}
+ .tg b{font-size:14px;margin-bottom:0}.tg span{font-size:13px}
+ .phones{gap:16px;align-items:flex-start;justify-content:flex-start}
+ .phone{width:224px;border-radius:32px;padding:40px 12px 16px;gap:8px}
+ .notch{top:12px;width:56px;height:14px;margin-left:-28px}
+ .ph-head{padding-bottom:8px;gap:8px;margin-bottom:0}.av{width:32px;height:32px}.av .ic{width:16px;height:16px}
+ .ph-head b{font-size:14px}
+ .doc{padding:8px;font-size:13px}
+ .bub{padding:8px}.bub i{width:88px}.bub i.s{width:48px}
+ .others{max-width:none;flex:1;font-size:13px;gap:8px;padding-top:8px}
+ .others p{letter-spacing:.12em}
+ .o{width:56px;height:40px}.others small{font-size:13px}
+ .feats{margin-top:16px;flex-direction:row;gap:8px 16px;flex-wrap:wrap}
+ .feats li{font-size:13px;gap:8px;white-space:nowrap}.feats .ic{width:20px;height:20px}
+ .phone.tall{width:100%;max-width:336px}
+ .ph-title b{font-size:18px}
+ .tl{padding:8px 0 0}.tl li{padding:8px 0}.tl .t{font-size:15px}.tl .w{font-size:12px}
+ .tl:before{top:16px;bottom:24px}
+ .ph-act span{padding:8px;font-size:13px}
+ .tiles{gap:8px}
+ .tile{padding:16px 12px;gap:12px;min-height:128px;font-size:13px}
+ .tile .ic{width:26px;height:26px}
+ .cols{grid-template-columns:1fr;gap:8px}
+ .col{padding:16px;display:grid;grid-template-columns:32px 1fr;column-gap:8px}
+ .col .ic{width:22px;height:22px;grid-row:1/3}
+ .col h3{margin:0 0 8px;font-size:17px}
+ .col ul{gap:4px}.col li{font-size:14px;padding-left:16px}.col li:before{width:8px}
+ .road{grid-template-columns:1fr;gap:0}
+ .road:before{left:7px;right:auto;top:12px;bottom:48px;width:1px;height:auto}
+ .road li{display:grid;grid-template-columns:32px 1fr;padding:0 0 24px}
+ .road .n{display:none}
+ .road .dot{grid-row:1/4;margin:4px 0 0}
+ .road b{font-size:18px;grid-column:2}.road .d{grid-column:2;margin-top:4px;font-size:14px}
+ .road em{grid-column:2;justify-self:start;margin-top:8px;padding:4px 8px}
+ .rings.mark{width:64px;margin-bottom:40px}
+ .end h2{font-size:32px}
+ .btns{flex-direction:column;gap:16px;margin-top:40px;width:100%}
+ .btn{min-width:0;width:100%;padding:16px 24px;font-size:15px}
+ .contact{margin-top:40px;font-size:13px;max-width:32ch}
+}
+@media (max-width:760px) and (max-height:700px){h2{font-size:26px}.lead{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none!important}}
+/* ---------- impression : une slide par page A4 paysage ---------- */
+@page{size:A4 landscape;margin:0}
+
+html{color-scheme:light only}
+.pdf-dl{position:fixed;z-index:6;left:var(--pad);bottom:40px;display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-decoration:none;background:transparent;border:0;padding:8px 0;cursor:pointer}
+.pdf-dl:hover,.pdf-dl:focus-visible{color:var(--ink)}
+.pdf-dl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.pdf-dl{letter-spacing:.08em;bottom:40px}}
+@page{size:A4 landscape;margin:0}
+
+@media print{
+ .pdf-dl{display:none!important}
+
+ html,body{height:auto;overflow:visible;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .top,.nav,.prog,.hint{display:none!important}
+ .deck{position:static}
+ .slide{position:relative;inset:auto;width:297mm;height:210mm;opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important;padding:20mm 16mm;break-after:page;page-break-after:always;overflow:hidden;background:var(--bg)}
+ .slide:last-child{break-after:auto;page-break-after:auto}
+ .pf{display:flex;justify-content:space-between;position:absolute;left:16mm;right:16mm;bottom:9mm;font-size:9pt;letter-spacing:.2em;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+ .pf span:first-child{color:var(--ink);font-weight:500;letter-spacing:.32em}
+ .inner{max-width:none;gap:48px;grid-template-columns:5fr 7fr}
+ .inner.wide{grid-template-columns:1fr}
+ h2{font-size:36px}.end h2{font-size:48px}
+ .circle{width:auto;max-width:100%;height:150mm}
+ .flow{grid-template-columns:1.15fr 56px 1fr}
+ .src li i{width:20%}
+ .card,.frag,.tile,.col,.phone{box-shadow:none}
+}
+
+.deck-bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#F4F5F7;border-top:1px solid var(--line);padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+.deck-bar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.deck-bar .pdf-dl,.deck-bar .nav,.deck-bar .prog{position:static!important;bottom:auto!important;left:auto!important;right:auto!important}
+.deck-bar .nav{flex:none}
+.deck-bar .prog{width:auto}
+.legal-links{display:flex;gap:14px;margin:0;font-size:12px}
+.legal-links a{color:var(--mute);text-decoration:none}
+.legal-links a:hover{color:var(--ink)}
+.slide{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.slide .inner{max-height:none;overflow:visible}
+.notify{margin-top:16px}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;pointer-events:none;background:var(--paper);color:var(--mute);border-color:var(--line)}
+.btn.primary:disabled,.btn.primary[aria-disabled="true"]{background:var(--paper);color:var(--mute);border-color:var(--line)}
+.soon{margin-top:20px;font-size:13px;line-height:1.5;color:var(--mute)}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:28px;width:100%}
+.price{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:12px 14px;text-align:left}
+.price b{display:block;font-size:14px;font-weight:500}
+.price span{display:block;margin-top:4px;color:var(--mute);font-size:13px;line-height:1.4}
+.contact a{color:var(--ink)}
+@media (max-width:760px){.prices{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top"><span class="wm"><svg class="rings sm" viewBox="12 18.4 40 27.2" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#F4F5F7" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></svg><span>RINGLINK</span></span><span class="count"><b id="cur">01</b> / <span id="tot">10</span></span></header>
+<main class="deck" id="deck"><section class="slide s-cover" data-title="Ringlink">
+<div class="cover">
+<h1 class="sr">Ringlink</h1>
+<span class="wordmark" role="img" aria-label="RINGLINK"><span class="w" aria-hidden="true">RING</span><svg class="rings" viewBox="12 18.4 40 27.2" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#F4F5F7" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></svg><span class="w" aria-hidden="true">LINK</span></span>
+<div class="hair"></div>
+<p class="slogan">Du premier devis au dernier slow</p>
+<p class="sub">L'app qui relie les couples et leurs prestataires de mariage.</p>
+</div>
+<p class="hint">Flèches, clic ou glisser pour avancer</p>
+<footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>01 / 10</span></footer></section><section class="slide" data-title="Le problème">
+<div class="inner">
+<div class="txt"><p class="kicker">01 — Le problème</p>
+<h2>Des infos éparpillées.<br>Un jour J à plusieurs versions.</h2>
+<p class="lead">SMS, e-mails, fichiers : le couple relance, les prestataires recoupent. Et chacun arrive le jour J avec sa propre version.</p></div>
+<div class="vis scatter">
+<div class="side"><span class="tag">Couple</span>
+<div class="frag f1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>« On a changé l'heure du vin d'honneur ? »</span></div>
+<div class="frag f2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Re: Re: Fwd: planning</span></div>
+<div class="frag f3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>planning_v2.pdf</span></div></div>
+<div class="side"><span class="tag">Prestataires</span>
+<div class="frag f4"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>planning_final.pdf</span></div>
+<div class="frag f5"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>« Combien de végétariens, déjà ? »</span></div>
+<div class="frag f6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>planning_final_OK.pdf</span></div></div>
+</div></div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>02 / 10</span></footer></section><section class="slide" data-title="Le Cercle">
+<div class="inner">
+<div class="txt"><p class="kicker">02 — L'idée</p>
+<h2>Le Cercle.</h2>
+<p class="lead">Le couple au centre, ses prestataires autour. C'est le couple qui ajoute chacun d'eux à son Cercle.</p></div>
+<div class="vis"><svg class="circle" viewBox="-118 -14 836 628" role="img" aria-label="Le couple au centre, ses neuf prestataires autour"><g class="all"><circle cx="300" cy="300" r="212" class="orbit"/><circle cx="300" cy="300" r="142" class="orbit2"/><line x1="300.0" y1="204.0" x2="300.0" y2="120.0" class="spoke"/><line x1="361.7" y1="226.5" x2="415.7" y2="162.1" class="spoke"/><line x1="394.5" y1="283.3" x2="477.3" y2="268.7" class="spoke"/><line x1="383.1" y1="348.0" x2="455.9" y2="390.0" class="spoke"/><line x1="332.8" y1="390.2" x2="361.6" y2="469.1" class="spoke"/><line x1="267.2" y1="390.2" x2="238.4" y2="469.1" class="spoke"/><line x1="216.9" y1="348.0" x2="144.1" y2="390.0" class="spoke"/><line x1="205.5" y1="283.3" x2="122.7" y2="268.7" class="spoke"/><line x1="238.3" y1="226.5" x2="184.3" y2="162.1" class="spoke"/><circle cx="300.0" cy="88.0" r="31" class="node"/><g class="nic" transform="translate(286.8 74.8) scale(1.1)"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/></g><text x="300.0" y="42.0" text-anchor="middle" class="nlab">Lieu</text><circle cx="436.3" cy="137.6" r="31" class="node"/><g class="nic" transform="translate(423.1 124.4) scale(1.1)"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10.5 9h3"/></g><text x="463.3" y="106.8" text-anchor="start" class="nlab">Traiteur</text><circle cx="508.8" cy="263.2" r="31" class="node"/><g class="nic" transform="translate(495.6 250.0) scale(1.1)"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></g><text x="550.1" y="260.9" text-anchor="start" class="nlab">Photo</text><circle cx="483.6" cy="406.0" r="31" class="node"/><g class="nic" transform="translate(470.4 392.8) scale(1.1)"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3"/></g><text x="520.0" y="436.0" text-anchor="start" class="nlab">Vidéo</text><circle cx="372.5" cy="499.2" r="31" class="node"/><g class="nic" transform="translate(359.3 486.0) scale(1.1)"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></g><text x="388.9" y="556.3" text-anchor="middle" class="nlab">DJ · Musique</text><circle cx="227.5" cy="499.2" r="31" class="node"/><g class="nic" transform="translate(214.3 486.0) scale(1.1)"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 12.5l2 2 4-4"/></g><text x="211.1" y="556.3" text-anchor="middle" class="nlab">Planner</text><circle cx="116.4" cy="406.0" r="31" class="node"/><g class="nic" transform="translate(103.2 392.8) scale(1.1)"><path d="M12 21v-8M12 13c-3 0-5-2.5-5-6.5 2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 0 4-2 6.5-5 6.5zM12 18c-1.4-1.6-3.3-2.1-5-1.7M12 18c1.4-1.6 3.3-2.1 5-1.7"/></g><text x="80.0" y="436.0" text-anchor="end" class="nlab">Fleurs</text><circle cx="91.2" cy="263.2" r="31" class="node"/><g class="nic" transform="translate(78.0 250.0) scale(1.1)"><circle cx="11" cy="9" r="5.5"/><path d="M11 14.5V21M8 21h6M18.5 3.5v3M17 5h3"/></g><text x="49.9" y="260.9" text-anchor="end" class="nlab">Beauté</text><circle cx="163.7" cy="137.6" r="31" class="node"/><g class="nic" transform="translate(150.5 124.4) scale(1.1)"><path d="M12 8a2 2 0 1 1 2-2M12 8v1.5L3 17h18l-9-7.5"/></g><text x="136.7" y="106.8" text-anchor="end" class="nlab">Tenues</text><circle cx="300" cy="300" r="92" class="center"/><g transform="translate(236 222) scale(2)"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#FFFFFF" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></g><text x="300" y="344" text-anchor="middle" class="clab">LE COUPLE</text></g></svg></div>
+</div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>03 / 10</span></footer></section><section class="slide" data-title="Saisie unique">
+<div class="inner">
+<div class="txt"><p class="kicker">03 — Saisie unique</p>
+<h2>Renseigné une fois.<br>Reçu par chacun.</h2>
+<p class="lead">Le couple saisit tout une seule fois. Chaque prestataire reçoit ce qui concerne son métier.</p></div>
+<div class="vis flow">
+<div class="card src"><p class="ch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Le couple renseigne</p><ul><li><span>Invités</span><i></i></li><li><span>Photos de groupe</span><i></i></li><li><span>Horaires</span><i></i></li><li><span>Musiques</span><i></i></li><li><span>Ouverture du bal</span><i></i></li></ul></div>
+<svg class="fan" viewBox="0 0 80 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 C40 150 40 50 80 50M0 150H80M0 150 C40 150 40 250 80 250"/></svg>
+<svg class="fanv" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0 C150 20 50 20 50 40M150 0V40M150 0 C150 20 250 20 250 40"/></svg>
+<div class="targets">
+<div class="card tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10.5 9h3"/></svg><div><b>Traiteur</b><span>Nombre d'invités, totaux par régime</span></div></div>
+<div class="card tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg><div><b>Photographe</b><span>Photos de groupe, horaires</span></div></div>
+<div class="card tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><div><b>DJ</b><span>Musiques, ouverture du bal</span></div></div>
+</div></div></div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>04 / 10</span></footer></section><section class="slide" data-title="Échanges privés">
+<div class="inner">
+<div class="txt"><p class="kicker">04 — Échanges privés</p>
+<h2>En tête-à-tête,<br>avec chaque prestataire.</h2>
+<p class="lead">Devis, contrats, acomptes et messages restent entre le couple et le prestataire concerné. Invisibles des autres.</p></div>
+<div class="vis phones">
+<div class="phone"><div class="notch"></div>
+<div class="ph-head"><span class="av"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg></span><div><b>Photographe</b><small><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé · couple et vous</small></div></div>
+<div class="doc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Devis</span><em>à valider</em></div>
+<div class="doc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Contrat</span><em>signé</em></div>
+<div class="doc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Acompte</span><em>réglé</em></div>
+<div class="bub l"><i></i><i class="s"></i></div>
+<div class="bub r"><i></i></div>
+<div class="bub l"><i class="s"></i></div>
+<div class="ph-in"><i></i><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+</div>
+<div class="others"><p>Les autres prestataires</p>
+<div class="o"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10.5 9h3"/></svg><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="o"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="o"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c-3 0-5-2.5-5-6.5 2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 0 4-2 6.5-5 6.5zM12 18c-1.4-1.6-3.3-2.1-5-1.7M12 18c1.4-1.6 3.3-2.1 5-1.7"/></svg><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<small>ne voient pas cet échange</small></div>
+</div></div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>05 / 10</span></footer></section><section class="slide" data-title="Le jour J">
+<div class="inner">
+<div class="txt"><p class="kicker">05 — Le jour J</p>
+<h2>Le jour J,<br>une seule version.</h2>
+<p class="lead">Une frise commune à tout le Cercle. Lisible même sans réseau.</p>
+<ul class="feats"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Contacts en un geste</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Itinéraire</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-3.2-2.1M2 8.8a15 15 0 0 1 4.5-2.9M22 8.8A15 15 0 0 0 11 5.1"/><circle cx="12" cy="20" r=".6"/></svg><span>Sans réseau</span></li></ul></div>
+<div class="vis"><div class="phone tall"><div class="notch"></div>
+<div class="ph-title"><b>Jour J</b><small><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-3.2-2.1M2 8.8a15 15 0 0 1 4.5-2.9M22 8.8A15 15 0 0 0 11 5.1"/><circle cx="12" cy="20" r=".6"/></svg>Disponible hors ligne</small></div>
+<ol class="tl"><li class=""><span class="dot"></span><span class="t">Préparatifs</span><span class="w">Coiffure · Photo</span></li><li class="on"><span class="dot"></span><span class="t">Cérémonie</span><span class="w">Lieu · Vidéo</span></li><li class=""><span class="dot"></span><span class="t">Vin d'honneur</span><span class="w">Traiteur · DJ</span></li><li class=""><span class="dot"></span><span class="t">Dîner</span><span class="w">Traiteur · Lieu</span></li><li class=""><span class="dot"></span><span class="t">Ouverture du bal</span><span class="w">DJ · Photo</span></li></ol>
+<div class="ph-act"><span><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>Appeler</span><span><svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Itinéraire</span></div></div></div>
+</div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>06 / 10</span></footer></section><section class="slide" data-title="Les 9 métiers">
+<div class="inner">
+<div class="txt"><p class="kicker">06 — Les métiers</p>
+<h2>9 métiers,<br>chacun son espace.</h2>
+<p class="lead">Chaque prestataire dispose d'un espace dédié, pensé pour son métier.</p></div>
+<div class="vis"><div class="tiles"><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/></svg><span>Lieu de réception</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10.5 9h3"/></svg><span>Traiteur</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg><span>Photographe</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3"/></svg><span>Vidéaste</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><span>DJ / Musicien</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 12.5l2 2 4-4"/></svg><span>Wedding planner</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c-3 0-5-2.5-5-6.5 2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 0 4-2 6.5-5 6.5zM12 18c-1.4-1.6-3.3-2.1-5-1.7M12 18c1.4-1.6 3.3-2.1 5-1.7"/></svg><span>Fleuriste</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="9" r="5.5"/><path d="M11 14.5V21M8 21h6M18.5 3.5v3M17 5h3"/></svg><span>Coiffure et maquillage</span></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 1 2-2M12 8v1.5L3 17h18l-9-7.5"/></svg><span>Créateur de robes et costumes</span></div></div></div>
+</div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>07 / 10</span></footer></section><section class="slide" data-title="Pour chacun">
+<div class="inner wide">
+<div class="txt"><p class="kicker">07 — Pour chacun</p>
+<h2>Pour chacun.</h2>
+<p class="lead">Une même app, et ce que chacun y gagne.</p></div>
+<div class="cols"><div class="col"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><h3>Couples</h3><ul><li>Gratuit</li><li>Tout au même endroit</li><li>Sérénité jusqu'au jour J</li></ul></div><div class="col"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg><h3>Prestataires</h3><ul><li>Moins d'allers-retours</li><li>Des infos fiables</li><li>Une coordination le jour J</li></ul></div><div class="col"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="19.5" cy="18" r="1.8"/><path d="M6 7.2l4 3.2M18 7.2l-4 3.2M6 16.8l4-3.2M18 16.8l-4-3.2"/></svg><h3>Investisseurs et partenaires</h3><ul><li>Un réseau qui grandit par les couples</li><li>Chaque mariage fait entrer plusieurs prestataires</li></ul></div></div>
+<div class="prices" aria-label="Tarifs"><div class="price"><b>Gratuit</b><span>0 € · un mariage actif</span></div><div class="price"><b>Pro</b><span>19 €/mois ou 190 €/an</span></div><div class="price"><b>Équipe</b><span>39 €/mois</span></div><div class="price"><b>Fondateur</b><span>9 €/mois pendant 12 mois, pour les 30 premiers prestataires. Les couples restent gratuits, sans commission.</span></div></div></div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>08 / 10</span></footer></section><section class="slide" data-title="Feuille de route">
+<div class="inner wide">
+<div class="txt"><p class="kicker">08 — Feuille de route</p>
+<h2>Feuille de route.</h2>
+<p class="lead">Une progression par étapes, depuis le terrain.</p></div>
+<ol class="road"><li class="now"><span class="n">01</span><span class="dot"></span><b>MVP en test</b><span class="d">L'app web, en cours de test.</span><em>Aujourd&#39;hui</em></li><li class=""><span class="n">02</span><span class="dot"></span><b>Cercle et espaces métier</b><span class="d">Le cœur du produit, métier par métier.</span></li><li class=""><span class="n">03</span><span class="dot"></span><b>Lancement en Gironde</b><span class="d">Là où Ringlink est né.</span></li><li class=""><span class="n">04</span><span class="dot"></span><b>France</b><span class="d">Puis partout en France.</span></li></ol>
+</div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>09 / 10</span></footer></section><section class="slide s-end" data-title="Rejoindre Ringlink">
+<div class="end">
+<svg class="rings mark" viewBox="12 18.4 40 27.2" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#F4F5F7" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></svg>
+<p class="kicker">Rejoindre Ringlink</p>
+<h2>Entrez dans le Cercle.</h2>
+<p class="lead">Du premier devis au dernier slow</p>
+<div class="btns"><button type="button" class="btn primary" data-signup disabled aria-disabled="true">Je suis prestataire<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn" data-signup disabled aria-disabled="true">Nous nous marions<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<p class="soon">Bientôt disponible · inscriptions sur invitation</p>
+<a class="btn notify" href="mailto:{{CONTACT_EMAIL}}?subject=Ringlink%20-%20Me%20pr%C3%A9venir&body=Bonjour%2C%20je%20souhaite%20%C3%AAtre%20pr%C3%A9venu(e)%20de%20l%27ouverture%20de%20Ringlink.%20Je%20suis%20%3A%20futur%20mari%C3%A9%20%2F%20prestataire%20(m%C3%A9tier%20%3A%20...).">Me prévenir de l'ouverture</a>
+<p class="contact"><span class="cl">Contact</span>Bastien Sellier — fondateur de Ringlink, photographe de mariage près de Bordeaux<br><a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
+</div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>10 / 10</span></footer></section></main>
+<div class="deck-bar"><div class="deck-bar-row"><a class="pdf-dl" href="/presentation/ringlink-presentation.pdf" download="ringlink-presentation.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg>Télécharger le PDF</a><nav class="nav" aria-label="Navigation"><button type="button" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav></div><div class="prog"><i id="bar"></i></div>
+<p class="legal-links"><a href="/cgu">CGU</a><a href="/confidentialite">Confidentialité</a></p></div>
+<script>var SIGNUPS_OPEN=false;(function(){if(!SIGNUPS_OPEN)return;var hrefs=["/inscription?role=vendor","/inscription?role=couple"];var note=document.querySelector(".soon");if(note)note.hidden=true;document.querySelectorAll("[data-signup]").forEach(function(btn,n){btn.disabled=false;btn.setAttribute("aria-disabled","false");btn.addEventListener("click",function(){location.href=hrefs[n]})})})();</script>
+<script>(function(){
+var S=[].slice.call(document.querySelectorAll('.slide')),n=S.length,i=0,cur=document.getElementById('cur'),bar=document.getElementById('bar');
+document.getElementById('tot').textContent=String(n).padStart(2,'0');
+if(/static/.test(location.search))document.documentElement.classList.add('static');
+function go(k,push){k=Math.max(0,Math.min(n-1,k));i=k;
+ S.forEach(function(s,j){s.classList.toggle('active',j===k);s.classList.toggle('before',j<k);s.setAttribute('aria-hidden',j!==k);if(j===k)s.scrollTop=0});
+ cur.textContent=String(k+1).padStart(2,'0');bar.style.width=((k+1)/n*100)+'%';
+ document.body.classList.toggle('first',k===0);
+ document.getElementById('prev').disabled=k===0;document.getElementById('next').disabled=k===n-1;
+ if(push!==false)history.replaceState(null,'','#'+(k+1));}
+function fromHash(){var h=parseInt(location.hash.slice(1),10);return isNaN(h)?0:h-1}
+go(fromHash(),false);
+window.addEventListener('hashchange',function(){go(fromHash(),false)});
+document.getElementById('prev').onclick=function(e){e.stopPropagation();go(i-1)};
+document.getElementById('next').onclick=function(e){e.stopPropagation();go(i+1)};
+document.addEventListener('keydown',function(e){
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>-1){e.preventDefault();go(i+1)}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>-1){e.preventDefault();go(i-1)}
+ else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(n-1)}});
+document.getElementById('deck').addEventListener('click',function(e){
+ if(e.target.closest('button,a'))return;
+ if(window.getSelection&&String(window.getSelection()).length)return;
+ go(e.clientX<window.innerWidth*0.3?i-1:i+1)});
+var x0=null,y0=null,t0=0;
+window.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+window.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?i+1:i-1);
+ x0=null},{passive:true});
+if(!window.matchMedia('(max-width:760px)').matches){var wl=0;window.addEventListener('wheel',function(e){var t=Date.now();if(t-wl<700||Math.abs(e.deltaY)<20)return;wl=t;go(e.deltaY>0?i+1:i-1)},{passive:true});}
+})();
+(function(){function fit(){document.querySelectorAll('svg.circle').forEach(function(s){var sl=s.closest('.slide'),hid=!sl.classList.contains('active');
+ if(hid){sl.style.visibility='visible'}var b=s.querySelector('g.all').getBBox(),p=6;s.setAttribute('viewBox',(b.x-p)+' '+(b.y-p)+' '+(b.width+2*p)+' '+(b.height+2*p));if(hid)sl.style.visibility=''})}
+ fit();if(document.fonts)document.fonts.ready.then(fit);window.addEventListener('resize',fit);window.addEventListener('beforeprint',fit)})();
+</script>
+</body></html>

@@ -37,15 +37,15 @@ describe("navigation prestataire", () => {
     expect(vendorWeddingSection("/espace/mariages/nouveau", names)).toBeNull();
     expect(vendorWeddingSection(`/mariage/${weddingId}`, names)).toEqual({
       title: "Mariage de Bastien et Lorène",
-      backHref: "/mariages",
-      backLabel: "Retour à tous les mariages",
+      backHref: "/espace",
+      backLabel: "Accueil",
     });
     expect(vendorWeddingSection(`/mariage/${weddingId}/jour`, names)?.title).toBe("Mariage de Bastien et Lorène");
   });
 
   it("réserve le menu du mariage aux routes /mariage/<id>", () => {
     const wedding = navigationItems(`/mariage/${weddingId}`, "vendor", "photographer", true, weddingId, false, true);
-    expect(wedding[0]?.label).toBe("Messages");
+    expect(wedding[0]).toEqual({ href: "/messages", label: "Messages", icon: "message" });
     expect(wedding.map((item) => item.label)).toEqual(
       expect.arrayContaining(["Jour J", "Brief", "Documents", "Groupes", "Mon dossier", "Invitations", "Admin"]),
     );
@@ -57,8 +57,37 @@ describe("navigation prestataire", () => {
     expect(dj).toContain("Musique");
     expect(dj).not.toContain("Groupes");
     expect(caterer).toContain("Invités");
+    expect(caterer).toContain("Régimes");
+    expect(dj).not.toContain("Régimes");
+    expect(wedding.map((item) => item.label)).not.toContain("Régimes");
+    const cake = navigationItems(`/mariage/${weddingId}`, "vendor", "cake", true, weddingId, false, false).map((item) => item.label);
+    expect(cake).toContain("Régimes");
+    const couple = navigationItems("/espace", "couple", null, true, weddingId, false, false).map((item) => item.label);
+    expect(couple).toContain("Régimes");
+    expect(couple).toContain("Budget");
     expect(florist).toContain("Infos");
+    expect(florist).not.toContain("Régimes");
+    expect(florist).not.toContain("Tables");
     expect(florist).not.toContain("Groupes");
     expect(florist).not.toContain("Galerie");
+    const venue = navigationItems(`/mariage/${weddingId}`, "vendor", "venue", true, weddingId, false, false).map((item) => item.label);
+    const planner = navigationItems(`/mariage/${weddingId}`, "vendor", "planner", true, weddingId, false, false).map((item) => item.label);
+    expect(venue).toContain("Tables");
+    expect(planner).toContain("Tables");
+    expect(caterer).toContain("Tables");
+    expect(cake).not.toContain("Tables");
+    expect(dj).not.toContain("Tables");
+    expect(wedding.map((item) => item.label)).not.toContain("Tables");
+    expect(couple).toContain("Tables");
+    expect(couple).toContain("Questions");
+    expect(couple).toContain("Prises");
+    expect(couple).toContain("Beauté");
+    expect(dj).not.toContain("Beauté");
+    expect(wedding.map((item) => item.label)).toContain("Beauté");
+    expect(dj).toContain("Questions");
+    expect(dj).not.toContain("Prises");
+    expect(wedding.map((item) => item.label)).toContain("Prises");
+    expect(florist).toContain("Questions");
+    expect(florist).not.toContain("Prises");
   });
 });

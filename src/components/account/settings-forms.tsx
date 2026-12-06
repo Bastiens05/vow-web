@@ -6,8 +6,10 @@ import { FileDrop } from "@/components/ui/file-drop";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
-import { VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
+import type { VendorCategory } from "@/lib/domain/categories";
+import { TradeCombobox } from "@/components/ui/trade-combobox";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
+import { saveDiscoverable } from "@/server/actions/vendor-search";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
 import { publicObjectUrl } from "@/lib/storage";
@@ -78,20 +80,14 @@ export function BusinessForm({
   phone: string;
 }) {
   const [state, action, pending] = useActionState(saveBusinessBasics, {});
+  const [trade, setTrade] = useState<VendorCategory | "">(category ?? "");
   return (
     <form action={action} className="space-y-3">
       <Field label="Nom commercial">
         <TextInput name="business_name" required defaultValue={businessName} />
       </Field>
       <Field label="Métier">
-        <SelectInput name="category" defaultValue={category ?? ""} required>
-          <option value="">Choisir un métier</option>
-          {VENDOR_CATEGORIES.map((value) => (
-            <option key={value} value={value}>
-              {categoryLabel(value)}
-            </option>
-          ))}
-        </SelectInput>
+        <TradeCombobox value={trade} onChange={setTrade} />
       </Field>
       <Field label="Téléphone">
         <TextInput name="contact_phone" defaultValue={phone} />
@@ -245,7 +241,7 @@ export function NotificationForm({
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" name="notify_email" defaultChecked={email} className="h-5 w-5" />
-        Recevoir les e-mails de VOW
+        Recevoir les e-mails de Ringlink
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" name="notify_reminders" defaultChecked={reminders} className="h-5 w-5" />
@@ -255,6 +251,27 @@ export function NotificationForm({
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Enregistrement…" : calm ? "Enregistrer" : "Enregistrer les alertes"}
+      </Button>
+    </form>
+  );
+}
+
+export function DiscoverableForm({ enabled, available }: { enabled: boolean; available: boolean }) {
+  const [state, action, pending] = useActionState(saveDiscoverable, {});
+  return (
+    <form action={action} className="space-y-3">
+      <label className="flex min-h-11 items-start gap-3 text-sm">
+        <input type="checkbox" name="discoverable" defaultChecked={enabled} disabled={!available} className="mt-0.5 h-5 w-5" />
+        <span>
+          Apparaître dans la recherche des mariés
+          <span className="mt-1 block text-xs leading-5 text-muted">Désactivé tant que vous ne le cochez pas. Un mariage peut vous inviter, et vous pouvez refuser.</span>
+        </span>
+      </label>
+      {!available ? <p className="text-sm text-muted">Ce réglage s&apos;ouvrira après la mise à jour de la base.</p> : null}
+      {state.error ? <Alert>{state.error}</Alert> : null}
+      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <Button type="submit" variant="secondary" disabled={pending || !available}>
+        {pending ? "Enregistrement…" : "Enregistrer"}
       </Button>
     </form>
   );

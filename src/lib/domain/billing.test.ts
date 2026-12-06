@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createSubscriptionCheckout } from "@/server/stripe";
-import { PLAN_CENTS, subscriptionGate, vendorAccess } from "./billing";
+import { PLAN_CENTS, subscriptionGate, vendorAccess, writableWeddingIds } from "./billing";
 
 const now = new Date("2026-11-11T12:00:00.000Z");
-const future = "2026-11-18T12:00:00.000Z";
 const past = "2026-11-01T12:00:00.000Z";
 
 describe("vendorAccess", () => {
@@ -32,19 +31,20 @@ describe("vendorAccess", () => {
     expect(decision).toMatchObject({ allowed: true, reason: "admin" });
   });
 
-  it("counts the remaining trial days", () => {
+  it("counts fourteen days from the account creation date", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
-      status: "trialing",
-      trialEndsAt: future,
+      status: "expired",
+      trialEndsAt: past,
       testerUntil: null,
+      createdAt: "2026-11-04T12:00:00.000Z",
       now,
     });
-    expect(decision).toMatchObject({ allowed: true, reason: "trial", daysLeft: 7 });
+    expect(decision).toMatchObject({ allowed: true, reason: "trial", daysLeft: 7, weddingLimit: null });
   });
 
-  it("gates a vendor once the trial is over", () => {
+  it("applies the free plan once the trial is over", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
@@ -53,7 +53,20 @@ describe("vendorAccess", () => {
       testerUntil: null,
       now,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: true, reason: "gratuit", weddingLimit: 1 });
+  });
+
+  it("keeps a complimentary vendor on Pro without a banner limit", () => {
+    const decision = vendorAccess({
+      role: "vendor",
+      isAdmin: false,
+      status: "expired",
+      trialEndsAt: past,
+      testerUntil: null,
+      complimentary: true,
+      now,
+    });
+    expect(decision).toMatchObject({ allowed: true, reason: "complimentary", weddingLimit: null });
   });
 
   it("keeps a tester with no end date", () => {
@@ -68,7 +81,7 @@ describe("vendorAccess", () => {
     expect(decision).toMatchObject({ allowed: true, reason: "tester" });
   });
 
-  it("gates a tester after the access date", () => {
+  it("ramène un testeur expiré sur Gratuit", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
@@ -77,7 +90,7 @@ describe("vendorAccess", () => {
       testerUntil: past,
       now,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: true, reason: "gratuit", weddingLimit: 1 });
   });
 
   it("keeps an active subscription", () => {
@@ -92,8 +105,25 @@ describe("vendorAccess", () => {
     expect(decision.reason).toBe("active");
   });
 
-  it("prices the single plan at 29 €", () => {
-    expect(PLAN_CENTS).toBe(2900);
+  it("prices Pro at 19 €/mois", () => {
+    expect(PLAN_CENTS).toBe(1900);
+  });
+});
+
+describe("writableWeddingIds", () => {
+  it("garde un seul mariage à venir en écriture", () => {
+    const ids = writableWeddingIds(
+      [
+        { id: "past", weddingDate: "2026-01-01", isDemo: false },
+        { id: "soon", weddingDate: "2026-12-20", isDemo: false },
+        { id: "later", weddingDate: "2027-06-01", isDemo: false },
+        { id: "demo", weddingDate: "2026-12-01", isDemo: true },
+      ],
+      1,
+      "2026-12-06",
+    );
+    expect([...(ids ?? [])]).toEqual(["soon"]);
+    expect(writableWeddingIds([], null, "2026-12-06")).toBeNull();
   });
 });
 
@@ -105,6 +135,8 @@ describe("subscriptionGate", () => {
     expect(subscriptionGate("/reglages")).toBe(false);
     expect(subscriptionGate("/coffre-fort")).toBe(false);
     expect(subscriptionGate("/")).toBe(false);
+    expect(subscriptionGate("/ringlink")).toBe(false);
+    expect(subscriptionGate("/tarifs")).toBe(false);
     expect(subscriptionGate("/invitation/abc")).toBe(false);
   });
 });

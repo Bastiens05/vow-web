@@ -37,7 +37,7 @@ export async function createSubscriptionCheckout(input: {
 }): Promise<{ url: string | null }> {
   return createVendorCheckout({
     ...input,
-    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null },
+    decision: { mode: "subscription", lookupKey: "vow_pro", trialEnd: null, coupon: null },
     customerId: null,
     vendorId: "",
   });

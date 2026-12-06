@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { draftFromModelText, type QuoteDraft } from "@/lib/domain/quote-extract";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { isOfferedCategory } from "@/lib/domain/categories";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -76,12 +76,13 @@ export async function confirmQuoteInvite(weddingId: string, _prev: ActionState, 
   if (!supabase) return { error: "Réservé aux mariés." };
   const id = String(formData.get("intake_id") ?? "");
   const business = String(formData.get("business_name") ?? "").trim();
-  const category = String(formData.get("category") ?? "other");
+  const rawCategory = String(formData.get("category") ?? "");
+  const category = rawCategory === "makeup" || rawCategory === "beauty" ? "hair" : rawCategory;
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
   const euros = Number(String(formData.get("amount") ?? "").replace(",", "."));
   if (business.length < 2) return { error: "Indiquez le nom." };
-  if (!isVendorCategory(category)) return { error: "Choisissez un métier." };
+  if (!isOfferedCategory(category)) return { error: "Choisissez un métier de la liste." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Indiquez un e-mail valide." };
   const invite = new FormData();
   invite.set("wedding_id", weddingId);

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateInvitationToken } from "@/lib/domain/token";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -19,11 +19,11 @@ async function mailAndPush(userIds: string[], title: string, body: string, path:
   await Promise.all(
     (profiles ?? [])
       .filter((profile) => profile.email)
-      .map((profile) =>
+      .map(async (profile) =>
         sendProductEmail({
           to: profile.email,
           subject: title,
-          text: `${body}\n${siteUrl()}${path}`,
+          text: `${body}\n${await requestSiteUrl()}${path}`,
         }),
       ),
   );
@@ -55,7 +55,7 @@ export async function markReady(formData: FormData) {
   const note = data as { wedding_id?: string; body?: string; user_ids?: string[] };
   const weddingId = note.wedding_id ?? "";
   const ids = Array.isArray(note.user_ids) ? note.user_ids.filter((id) => id !== session.userId) : [];
-  await mailAndPush(ids, "VOW · Relais", note.body ?? "", `/mariage/${weddingId}/jour`);
+  await mailAndPush(ids, "Ringlink · Relais", note.body ?? "", `/mariage/${weddingId}/jour`);
   revalidatePath(`/mariage/${weddingId}/jour`);
   revalidatePath("/nouveautes");
 }
@@ -70,7 +70,7 @@ export async function toggleRain(formData: FormData) {
   if (!error && data) {
     const { data: members } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "vendor");
     const ids = (members ?? []).map((member) => member.user_id);
-    await mailAndPush(ids, "VOW · Plan pluie", data, `/mariage/${weddingId}/carte`);
+    await mailAndPush(ids, "Ringlink · Plan pluie", data, `/mariage/${weddingId}/carte`);
   }
   revalidatePath(`/mariage/${weddingId}/pluie`);
   revalidatePath(`/mariage/${weddingId}/carte`);

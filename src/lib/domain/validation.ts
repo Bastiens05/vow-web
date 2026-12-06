@@ -1,4 +1,5 @@
-import { frenchDateToIso } from "./french-date";
+import { frenchDateToIso, weddingDateMessage } from "./french-date";
+import { todayIso } from "./format";
 import { isVendorCategory, type VendorCategory } from "./categories";
 import { parseEurosToCents } from "./price";
 import { slugify } from "./slug";
@@ -30,9 +31,8 @@ export function validateWedding(
   if ([partnerOne, partnerOneLast, partnerTwo, partnerTwoLast].some((name) => name.length > 80)) {
     return { ok: false, error: "Un nom est trop long." };
   }
-  if (!weddingDate) {
-    return { ok: false, error: "Indiquez la date du mariage au format jj/mm/aaaa." };
-  }
+  const dateError = weddingDateMessage(input.weddingDate.trim(), todayIso());
+  if (dateError) return { ok: false, error: dateError };
   if (venueName.length > 160 || venueCity.length > 120) {
     return { ok: false, error: "Le lieu est trop long." };
   }

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { coupleIntentReady, readSignupIntent } from "@/lib/domain/signup-intent";
 import { slugify } from "@/lib/domain/slug";
 import { messageFromError } from "@/lib/errors";
@@ -63,7 +63,7 @@ export async function saveBusinessBasics(_prev: ActionState, formData: FormData)
   if (businessName.length < 2 || businessName.length > 120) return { error: "Indiquez le nom commercial." };
   if (city.length > 120) return { error: "La ville est trop longue." };
   if (phone.length > 40) return { error: "Le téléphone est trop long." };
-  if (!isVendorCategory(category)) return { error: "Choisissez un métier." };
+  if (!tradeCanBeSaved(category, session.vendor?.category)) return { error: "Choisissez un métier de la liste." };
 
   const supabase = await createClient();
   if (session.vendor) {
@@ -106,3 +106,4 @@ export async function createCoupleWedding(_prev: ActionState, formData: FormData
   revalidatePath("/espace");
   redirect(`/mariage/${data}`);
 }
+

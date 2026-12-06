@@ -54,7 +54,7 @@ export async function submitQuote(_prev: ActionState, formData: FormData): Promi
   await deliverOutbox();
   const reco = String(formData.get("reco") ?? "").trim();
   if (reco && leadId) await supabase.rpc("attribute_quote", { p_lead: leadId, p_token: reco });
-  return { success: "Demande envoyée. Le prestataire la retrouve dans VOW." };
+  return { success: "Demande envoyée. Le prestataire la retrouve dans Ringlink." };
 }
 
 export async function setLeadStatus(formData: FormData) {

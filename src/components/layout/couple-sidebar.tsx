@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { signOut } from "@/server/actions/auth";
 import { LineIcon } from "@/components/ui/line-icon";
 import type { IconName } from "@/components/ui/nav-link";
 import { navigationItems, vendorSpaceMenuLabels, vendorWeddingSection } from "@/components/layout/navigation-items";
+import { messagesTabShouldReplace } from "@/lib/domain/messages-nav";
 import type { VendorCategory } from "@/lib/domain/categories";
 
 type Item = { href: string; label: string; icon: IconName };
@@ -23,7 +24,7 @@ function subscribeSidebar(onChange: () => void) {
 
 const GROUPS: { caption: string; labels: string[] }[] = [
   { caption: "Mariage", labels: ["Accueil", "Jour J", "Messages", "Documents"] },
-  { caption: "Organisation", labels: ["Pratique", "Prestataires", "Budget"] },
+  { caption: "Organisation", labels: ["Pratique", "Tables", "Prises", "Beauté", "Prestataires", "Questions", "Régimes", "Budget"] },
 ];
 
 export function CoupleSidebar({
@@ -108,7 +109,7 @@ export function CoupleSidebar({
       className={`sticky top-3 z-20 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-3xl border border-line bg-[var(--vow-glass)] shadow-[var(--vow-shadow)] backdrop-blur-md transition-[width] duration-200 md:flex ${collapsed ? "w-[4.75rem]" : "w-64"}`}
     >
       <div className={`flex items-center gap-2 px-3 pt-4 ${collapsed ? "justify-center" : "justify-between"}`}>
-        {collapsed ? null : <Logo className="h-[38px] w-auto px-1" />}
+        {collapsed ? null : <Logo className="px-1" />}
         <button
           type="button"
           onClick={toggle}
@@ -217,11 +218,19 @@ export function CoupleSidebar({
 }
 
 function RailLink({ item, active, collapsed, unread = false }: { item: Item; active: boolean; collapsed: boolean; unread?: boolean }) {
+  const router = useRouter();
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={item.label}
+      onClick={(event) => {
+        if (item.label !== "Messages") return;
+        if (messagesTabShouldReplace(window.location.pathname, window.location.search, item.href)) {
+          event.preventDefault();
+          router.push(item.href);
+        }
+      }}
       className={`relative flex min-h-12 items-center gap-3 rounded-full px-3 text-base transition ${
         collapsed ? "justify-center px-0" : ""
       } ${active ? "bg-accent-soft font-medium text-ink" : "text-ink hover:bg-ink/[0.04]"}`}

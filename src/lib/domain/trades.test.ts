@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDeliver, canSeeSheet, offerExample, pratiqueLabel, sheetsFor } from "./trades";
+import { canDeliver, canEditBeauty, canSeeBeauty, canSeeDiets, canSeeMusicPlaylist, canSeeSeating, canSeeSeatingDiets, canSeeShots, canSeeSheet, offerExample, pratiqueLabel, sheetsFor } from "./trades";
 
 describe("sheetsFor", () => {
   it("gives the couple every sheet", () => {
@@ -32,11 +32,55 @@ describe("sheetsFor", () => {
     expect(canSeeSheet("vendor", "florist", "music")).toBe(false);
     expect(canSeeSheet("vendor", "florist", "photos")).toBe(false);
   });
+
+  it("keeps diets to the couple, the caterer and the pastry chef", () => {
+    expect(canSeeDiets("couple", null)).toBe(true);
+    expect(canSeeDiets("vendor", "caterer")).toBe(true);
+    expect(canSeeDiets("vendor", "cake")).toBe(true);
+    expect(canSeeDiets("vendor", "venue")).toBe(false);
+    expect(canSeeDiets("vendor", "planner")).toBe(false);
+    expect(canSeeDiets("vendor", "dj")).toBe(false);
+    expect(canSeeDiets("vendor", "photographer")).toBe(false);
+    expect(canSeeDiets("vendor", "florist")).toBe(false);
+  });
+
+  it("keeps the seating plan to the couple, the caterer, the venue and the planner", () => {
+    expect(canSeeSeating("couple", null)).toBe(true);
+    expect(canSeeSeating("vendor", "caterer")).toBe(true);
+    expect(canSeeSeating("vendor", "venue")).toBe(true);
+    expect(canSeeSeating("vendor", "planner")).toBe(true);
+    expect(canSeeSeating("vendor", "cake")).toBe(false);
+    expect(canSeeSeating("vendor", "dj")).toBe(false);
+    expect(canSeeSeating("vendor", "photographer")).toBe(false);
+    expect(canSeeSeatingDiets("couple", null)).toBe(true);
+    expect(canSeeSeatingDiets("vendor", "caterer")).toBe(true);
+    expect(canSeeSeatingDiets("vendor", "venue")).toBe(false);
+    expect(canSeeSeatingDiets("vendor", "planner")).toBe(false);
+    expect(canSeeShots("couple", null)).toBe(true);
+    expect(canSeeShots("vendor", "photographer")).toBe(true);
+    expect(canSeeShots("vendor", "videographer")).toBe(true);
+    expect(canSeeShots("vendor", "dj")).toBe(false);
+    expect(canSeeShots("vendor", "caterer")).toBe(false);
+    expect(canSeeBeauty("couple", null)).toBe(true);
+    expect(canEditBeauty("vendor", "hair")).toBe(true);
+    expect(canEditBeauty("vendor", "makeup")).toBe(true);
+    expect(canEditBeauty("vendor", "beauty")).toBe(true);
+    expect(canSeeBeauty("vendor", "photographer")).toBe(true);
+    expect(canEditBeauty("vendor", "photographer")).toBe(false);
+    expect(canSeeBeauty("vendor", "dj")).toBe(false);
+  });
+
+  it("keeps the song list to the couple and the DJ", () => {
+    expect(canSeeMusicPlaylist("couple", null)).toBe(true);
+    expect(canSeeMusicPlaylist("vendor", "dj")).toBe(true);
+    expect(canSeeMusicPlaylist("vendor", "planner")).toBe(false);
+    expect(canSeeMusicPlaylist("vendor", "photographer")).toBe(false);
+  });
 });
 
 describe("offer examples", () => {
   it("follows the trade and never invents a price", () => {
-    expect(offerExample("dj")).toBe("Animation soirée");
+    expect(offerExample("dj")).toBe("Soirée dansante");
     expect(offerExample("caterer")).toBe("Repas");
     expect(offerExample(null)).toBe("Prestation");
     expect(offerExample("florist")).not.toBe("Reportage journée");

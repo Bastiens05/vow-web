@@ -17,6 +17,7 @@ export async function requestSignature(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: document } = await supabase.from("documents").select("*").eq("id", documentId).maybeSingle();
   if (!document || document.wedding_id !== weddingId) return;
+  if (document.uploaded_by !== session.userId && session.profile.role !== "couple") return;
   if (document.mime_type !== "application/pdf") return;
   const file = await supabase.storage.from("wedding-documents").download(document.storage_path);
   if (file.error || !file.data) return;

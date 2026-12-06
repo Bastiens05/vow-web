@@ -1,17 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextInput } from "@/components/ui/field";
 import { ProgrammeStart } from "@/components/wedding/programme-start";
+import { DayFrieze } from "@/components/wedding/day-frieze";
 import { addMinutesToTime, compareWeddingTimes, programmeSpan, stepKind, stepPhases } from "@/lib/domain/day";
+import { DayNow, Itinerary, matchPlace, placeForStep, type DayPlace } from "@/components/wedding/day-now";
 import { formatSlotTime } from "@/lib/domain/format";
 import type { TemplateSlot } from "@/lib/domain/timeline-templates";
 import { createClient } from "@/lib/supabase/client";
-import { shiftSlot, undoShift } from "@/server/actions/day";
+import { deliverShift, setPersonalShift, shiftSlot, undoShift } from "@/server/actions/day";
+import type { ShiftChange } from "@/lib/domain/shift-note";
 import { assignStep, markReady } from "@/server/actions/relay";
 import { chooseDayVersion, duplicateRainProgramme, resetProgramme, restoreProgramme, updateRainSlot } from "@/server/actions/programme";
 import { addTimelineSlot, deleteTimelineSlot, updateTimelineSlot } from "@/server/actions/space";
@@ -28,6 +31,12 @@ export function DayBoard({
   nowMinutes = 0,
   rainSlots = [],
   rainActive = false,
+  places = [],
+  personalMinutes = {},
+  viewerTrade = null,
+  daysLeft = null,
+  city = "",
+  addresses = [],
 }: {
   weddingId: string;
   slots: SlotView[];
@@ -39,6 +48,12 @@ export function DayBoard({
   nowMinutes?: number;
   rainSlots?: SlotView[];
   rainActive?: boolean;
+  places?: DayPlace[];
+  personalMinutes?: Record<string, number>;
+  viewerTrade?: string | null;
+  daysLeft?: number | null;
+  city?: string;
+  addresses?: readonly { label?: string | null; address?: string | null }[];
 }) {
   const router = useRouter();
   const [overrides, setOverrides] = useState<Record<string, string>>({});
@@ -52,7 +67,10 @@ export function DayBoard({
     notificationId: string;
     minutes: number;
     cascade: boolean;
+    body: string;
+    changes: ShiftChange[];
   } | null>(null);
+  const sendTicket = useRef(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [shiftingId, setShiftingId] = useState<string | null>(null);
   const [offerTemplate, setOfferTemplate] = useState(false);
@@ -95,11 +113,22 @@ export function DayBoard({
 
   useEffect(() => {
     if (!undo) return;
-    const timer = window.setTimeout(() => setUndo(null), 5000);
+    const ticket = sendTicket.current;
+    const pending = undo;
+    const timer = window.setTimeout(() => {
+      if (sendTicket.current !== ticket) return;
+      setUndo(null);
+      void deliverShift({
+        weddingId,
+        notificationId: pending.notificationId || undefined,
+        body: pending.body,
+        changes: pending.changes,
+      });
+    }, 5000);
     return () => window.clearTimeout(timer);
-  }, [undo]);
+  }, [undo, weddingId]);
 
-  async function move(slot: SlotView, minutes: number) {
+  async function move(slot: { id: string; startsAt: string }, minutes: number) {
     const next = addMinutesToTime(slot.startsAt, minutes);
     setError(null);
     setPendingId(slot.id);
@@ -121,17 +150,34 @@ export function DayBoard({
     if (result.error) {
       setError(result.error);
       setOverrides({});
-    } else if (result.notificationId) {
-      setUndo({ slotId: slot.id, previous: slot.startsAt.slice(0, 5), notificationId: result.notificationId, minutes, cascade });
+    } else {
+      sendTicket.current += 1;
+      setUndo({
+        slotId: slot.id,
+        previous: slot.startsAt.slice(0, 5),
+        notificationId: result.notificationId ?? "",
+        minutes,
+        cascade,
+        body: result.body ?? "",
+        changes: result.changes ?? [],
+      });
     }
     router.refresh();
   }
 
   async function cancelShift() {
     if (!undo) return;
+    sendTicket.current += 1;
     const current = undo;
     setUndo(null);
-    const result = await undoShift({ weddingId, ...current, previousTime: current.previous });
+    const result = await undoShift({
+      weddingId,
+      slotId: current.slotId,
+      previousTime: current.previous,
+      notificationId: current.notificationId || "00000000-0000-0000-0000-000000000000",
+      cascade: current.cascade,
+      minutes: current.minutes,
+    });
     if (result.error) setError(result.error);
     setOverrides({});
     router.refresh();
@@ -200,10 +246,22 @@ export function DayBoard({
       {!canControl && rainActive ? <p className="text-sm text-muted">Version mauvais temps.</p> : null}
       {span ? (
         <p className="text-sm text-muted">
-          {formatSlotTime(span.first).replace(":", "h")} – {formatSlotTime(span.last).replace(":", "h")} · {span.count} étapes · {Math.round(span.minutes / 60)} h
+          {formatSlotTime(span.first).replace(":", "h")} – {formatSlotTime(span.last).replace(":", "h")} · {span.count} {span.count > 1 ? "étapes" : "étape"} · {Math.round(span.minutes / 60)} h
         </p>
       ) : null}
-      {version === "sun" && live.length === 0 ? <ProgrammeStart weddingId={weddingId} canApply={canControl} suggestion={suggestion} hasSteps={false} /> : null}
+      <DayFrieze
+        slots={shown}
+        names={names}
+        weddingDay={weddingDay && version === "sun"}
+        nowMinutes={nowMinutes}
+        daysLeft={daysLeft}
+        canAdd={canControl}
+        onAdd={() => document.getElementById("ajouter-moment")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        onEdit={canControl ? (slotId) => setEditingId(slotId) : undefined}
+        city={city}
+        places={addresses}
+      />
+      {version === "sun" && live.length === 0 ? <ProgrammeStart weddingId={weddingId} canApply={canControl} suggestion={suggestion} hasSteps={false} quiet /> : null}
       {live.length > 0 && !canControl ? (
         <div>
           <button type="button" className="text-sm underline active:opacity-70" onClick={() => setOfferTemplate((value) => !value)}>
@@ -217,12 +275,34 @@ export function DayBoard({
         </div>
       ) : null}
       {error ? <Alert>{error}</Alert> : null}
+      {false && version === "sun" && shown.length > 0 ? (
+        <DayNow
+          slots={shown}
+          weddingDay={weddingDay}
+          nowMinutes={nowMinutes}
+          places={places}
+          canControl={canControl}
+          pendingId={pendingId}
+          onMove={(slot, minutes) => void move(slot, minutes)}
+        />
+      ) : null}
       {live.length > 0 ? (
         <p className="text-sm text-muted">
-          {live.filter((slot) => slot.ready).length}/{live.length} étapes prêtes
+          {live.filter((slot) => slot.ready).length}/{live.length} {live.length > 1 ? "étapes prêtes" : "étape prête"}
         </p>
       ) : null}
-      {shown.length > 0 ? <ol className="relative">
+      {editingId ? (
+        <div className="rounded-2xl border border-line p-4 text-ink">
+          {(version === "rain" ? rainSlots : live).find((slot) => slot.id === editingId) ? (
+            version === "rain" ? (
+              <RainEditor weddingId={weddingId} slot={(rainSlots.find((slot) => slot.id === editingId) ?? live[0])!} />
+            ) : (
+              <StepEditor weddingId={weddingId} slot={live.find((slot) => slot.id === editingId)!} vendors={vendors} />
+            )
+          ) : null}
+        </div>
+      ) : null}
+      {false && shown.length > 0 ? <ol className="relative">
         <span className="absolute bottom-3 left-[7px] top-3 w-px bg-line" aria-hidden />
         <span className="absolute left-[7px] top-3 w-px bg-ink" style={{ height: `${fill}%` }} aria-hidden />
         {weddingDay && version === "sun" ? <span className="vow-now absolute left-[3px] z-10 h-2.5 w-2.5 rounded-full bg-ink" style={{ top: `calc(0.75rem + ${fill}% - 5px)` }} aria-label="Maintenant" /> : null}
@@ -230,10 +310,20 @@ export function DayBoard({
           const concerned = slot.assigneeIds.map((id) => names.get(id)).filter((name): name is string => Boolean(name));
           const shifting = shiftingId === slot.id;
           const phase = phases[index] ?? "planned";
+          const mine = slot.assigneeIds.includes(userId);
+          const ownMinutes = personalMinutes[slot.id] ?? 0;
+          const placeLabel = placeForStep(slot.title, slot.place, places);
+          const place = matchPlace(placeLabel, places);
           return (
           <li key={slot.id} className={`relative pb-6 pl-8 ${phase === "past" ? "opacity-60" : ""}`}>
             <span className={`absolute left-[3px] top-3 h-2.5 w-2.5 rounded-full ${phase === "current" ? "bg-ink vow-now" : "bg-ink"}`} aria-hidden />
-            <div className={`rounded-3xl border bg-paper p-4 ${phase === "current" ? "border-ink" : "border-line"}`}>
+            <div className={`rounded-3xl border bg-paper p-4 ${mine && !canControl ? "border-ink bg-ink/[0.04]" : phase === "current" ? "border-ink" : "border-line"}`}>
+            {mine && !canControl ? (
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
+                Votre moment{viewerTrade ? ` · ${viewerTrade}` : ""}
+                {ownMinutes !== 0 ? ` · ${ownMinutes > 0 ? "+" : ""}${ownMinutes} min` : ""}
+              </p>
+            ) : null}
             {canControl ? (
               <button
                 type="button"
@@ -241,10 +331,10 @@ export function DayBoard({
                 aria-expanded={shifting}
                 onClick={() => setShiftingId((current) => (current === slot.id ? null : slot.id))}
               >
-                <StepSummary slot={slot} concerned={concerned} />
+                <StepSummary slot={slot} concerned={concerned} placeLabel={placeLabel} />
               </button>
             ) : (
-              <StepSummary slot={slot} concerned={concerned} />
+              <StepSummary slot={slot} concerned={concerned} placeLabel={placeLabel} />
             )}
             {slot.ready ? (
               <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
@@ -252,7 +342,11 @@ export function DayBoard({
                 Prêt
               </p>
             ) : null}
-            {!canControl && slot.assigneeIds.includes(userId) && !slot.ready ? (
+            {place ? <Itinerary label={place.label} latitude={place.latitude} longitude={place.longitude} /> : null}
+            {!canControl && mine ? (
+              <PersonalShift weddingId={weddingId} slotId={slot.id} minutes={ownMinutes} onError={setError} />
+            ) : null}
+            {!canControl && mine && !slot.ready ? (
               <form action={markReady} className="mt-4">
                 <input type="hidden" name="slot_id" value={slot.id} />
                 <input type="hidden" name="wedding_id" value={weddingId} />
@@ -288,7 +382,7 @@ export function DayBoard({
                       Décaler aussi la suite
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      {[5, 15, 30, 60].map((minutes) => (
+                      {[-15, 5, 15, 30, 60].map((minutes) => (
                         <Button
                           key={minutes}
                           type="button"
@@ -297,11 +391,33 @@ export function DayBoard({
                           onClick={() => move(slot, minutes)}
                           className="min-h-10 px-3"
                         >
-                          {pendingId === slot.id ? "…" : `+${minutes} min`}
+                          {pendingId === slot.id ? "…" : `${minutes > 0 ? "+" : ""}${minutes} min`}
                         </Button>
                       ))}
                     </div>
-                    <TimePick weddingId={weddingId} slot={slot} cascade={cascade} onError={setError} />
+                    <TimePick
+                      weddingId={weddingId}
+                      slot={slot}
+                      cascade={cascade}
+                      onError={setError}
+                      onShift={(result, minutes) => {
+                        if (result.error) {
+                          setError(result.error);
+                          return;
+                        }
+                        sendTicket.current += 1;
+                        setUndo({
+                          slotId: slot.id,
+                          previous: slot.startsAt.slice(0, 5),
+                          notificationId: result.notificationId ?? "",
+                          minutes,
+                          cascade,
+                          body: result.body ?? "",
+                          changes: result.changes ?? [],
+                        });
+                        router.refresh();
+                      }}
+                    />
                   </div>
                 ) : null}
               </>
@@ -338,8 +454,8 @@ export function DayBoard({
       ) : null}
       {canControl ? <AddStep weddingId={weddingId} /> : null}
       {undo ? (
-        <div role="status" className="fixed bottom-28 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#2c2c2e] px-4 py-2 text-sm text-white shadow-lg">
-          Vos prestataires ont été prévenus du nouvel horaire.
+        <div role="status" className="fixed bottom-[max(7rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-[#2c2c2e] px-4 py-3 text-sm text-white shadow-lg">
+          <span>Alerte dans quelques secondes.</span>
           <button type="button" className="font-medium underline active:opacity-70" onClick={() => void cancelShift()}>
             Annuler
           </button>
@@ -360,14 +476,14 @@ const KIND_LABEL: Record<string, string> = {
   other: "Étape",
 };
 
-function StepSummary({ slot, concerned }: { slot: SlotView; concerned: string[] }) {
+function StepSummary({ slot, concerned, placeLabel }: { slot: SlotView; concerned: string[]; placeLabel: string }) {
   const kind = stepKind(slot.title);
   return (
     <>
       <p className="text-xs text-muted">{KIND_LABEL[kind]}</p>
       <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatSlotTime(slot.startsAt).replace(":", "h")}</p>
       <h3 className="mt-1 text-xl font-semibold tracking-tight">{slot.title}</h3>
-      {slot.place ? <p className="text-sm text-muted">{slot.place}</p> : <p className="text-sm text-muted">Lieu à préciser</p>}
+      {placeLabel ? <p className="text-sm text-muted">{placeLabel}</p> : null}
       <p className="mt-2 flex flex-wrap gap-1">
         {concerned.length === 0 ? <span className="text-sm text-muted">Aucun prestataire</span> : null}
         {concerned.map((name) => (
@@ -401,7 +517,7 @@ function RainEditor({ weddingId, slot }: { weddingId: string; slot: SlotView }) 
 function AddStep({ weddingId }: { weddingId: string }) {
   const [state, action, pending] = useActionState(addTimelineSlot.bind(null, weddingId), {});
   return (
-    <form action={action} className="grid gap-3 rounded-3xl border border-line bg-paper p-4 sm:grid-cols-2">
+    <form id="ajouter-moment" action={action} className="grid gap-3 rounded-3xl border border-line bg-paper p-4 sm:grid-cols-2">
       <p className="text-sm font-medium sm:col-span-2">Ajouter une étape</p>
       <Field label="Étape">
         <TextInput name="title" required placeholder="Cérémonie" />
@@ -480,7 +596,7 @@ function StepEditor({
           Attribuer
         </Button>
         <Button type="submit" variant="ghost" formAction={deleteTimelineSlot}>
-          Retirer
+          Supprimer
         </Button>
       </div>
     </form>
@@ -492,13 +608,17 @@ function TimePick({
   slot,
   cascade,
   onError,
+  onShift,
 }: {
   weddingId: string;
   slot: SlotView;
   cascade: boolean;
   onError: (message: string) => void;
+  onShift: (
+    result: { error?: string; notificationId?: string; body?: string; changes?: ShiftChange[] },
+    minutes: number,
+  ) => void;
 }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   return (
     <form
@@ -506,13 +626,19 @@ function TimePick({
       onSubmit={async (event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        const next = String(form.get("new_time") ?? "");
         form.set("slot_id", slot.id);
         if (cascade) form.set("cascade", "on");
         setPending(true);
         const result = await shiftSlot(weddingId, {}, form);
         setPending(false);
         if (result.error) onError(result.error);
-        router.refresh();
+        else {
+          const [fromH, fromM] = slot.startsAt.split(":").map(Number);
+          const [toH, toM] = next.split(":").map(Number);
+          const minutes = (toH ?? 0) * 60 + (toM ?? 0) - ((fromH ?? 0) * 60 + (fromM ?? 0));
+          onShift(result, minutes);
+        }
       }}
     >
       <input
@@ -546,7 +672,7 @@ function PushToggle() {
   if (!key) {
     return (
       <p className="text-sm text-muted">
-        Les nouveautés s&apos;affichent dans VOW. Les notifications du téléphone s&apos;activent quand les clés sont configurées.
+        Les nouveautés s&apos;affichent dans Ringlink. Les notifications du téléphone s&apos;activent quand les clés sont configurées.
       </p>
     );
   }
@@ -554,7 +680,7 @@ function PushToggle() {
     <div>
       {ios ? (
         <p className="mb-3 text-sm leading-6 text-muted">
-          Sur iPhone, ajoutez VOW à l&apos;écran d&apos;accueil : Partager, puis Sur l&apos;écran d&apos;accueil. Les notifications n&apos;arrivent qu&apos;ensuite.
+          Sur iPhone, ajoutez Ringlink à l&apos;écran d&apos;accueil : Partager, puis Sur l&apos;écran d&apos;accueil. Les notifications n&apos;arrivent qu&apos;ensuite.
         </p>
       ) : null}
       <Button
@@ -568,7 +694,7 @@ function PushToggle() {
           }
           const permission = await Notification.requestPermission();
           if (permission !== "granted") {
-            setStatus("Notifications refusées. Le fil VOW reste actif.");
+            setStatus("Notifications refusées. Le fil Ringlink reste actif.");
             return;
           }
           const registration = await navigator.serviceWorker.register("/sw.js");
@@ -588,6 +714,48 @@ function PushToggle() {
         Activer les notifications sur cet appareil
       </Button>
       {status ? <p className="mt-2 text-sm text-muted">{status}</p> : null}
+    </div>
+  );
+}
+
+function PersonalShift({
+  weddingId,
+  slotId,
+  minutes,
+  onError,
+}: {
+  weddingId: string;
+  slotId: string;
+  minutes: number;
+  onError: (message: string) => void;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  async function apply(next: number) {
+    setPending(true);
+    const bounded = Math.max(-180, Math.min(180, next));
+    const result = await setPersonalShift(weddingId, slotId, bounded);
+    setPending(false);
+    if (result.error) onError(result.error);
+    router.refresh();
+  }
+  return (
+    <div className="mt-4">
+      <p className="text-sm text-muted">
+        {minutes === 0 ? "Votre horaire suit le déroulé." : `Pour vous, ${minutes > 0 ? "+" : ""}${minutes} min.`}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {[-15, -5, 5, 15].map((step) => (
+          <Button key={step} type="button" variant="secondary" disabled={pending} className="min-h-11 px-3" onClick={() => void apply(minutes + step)}>
+            {step > 0 ? `+${step}` : step} min
+          </Button>
+        ))}
+        {minutes !== 0 ? (
+          <button type="button" className="min-h-11 px-2 text-sm underline" onClick={() => void apply(0)}>
+            Revenir au déroulé
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { sessionAccess } from "@/server/access";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
+import { weddingTitle } from "@/lib/domain/format";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { assistantEnabled } from "@/lib/domain/assistant";
-import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
+import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
+import { PublicHeader } from "@/components/layout/public-header";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
@@ -16,46 +21,76 @@ import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
+import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
+const metadataBase = publicMetadataBase();
+
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter" });
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "--font-space" });
+
+export const viewport: Viewport = {
+  themeColor: "#F4F5F7",
+  colorScheme: "light",
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
+  metadataBase: metadataBase ? new URL(metadataBase) : undefined,
+  title: { default: "Ringlink", template: "%s · Ringlink" },
   description: "L'espace partagé entre les prestataires de mariage et les couples.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "default" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192" }],
+  },
   openGraph: {
-    title: "VOW",
+    title: "Ringlink",
     description: "L'espace commun des prestataires et des mariés.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    title: "Ringlink",
+    images: ["/og.png"],
   },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const path = (await headers()).get("x-vow-path") ?? "";
+  const landingOnly = process.env.LANDING_ONLY === "1";
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} style={{ colorScheme: "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
-          publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+          landingOnly={landingOnly}
+          publicHeader={landingOnly ? null : <PublicHeader />}
           mobile={
-            <Suspense fallback={<MobileBarFallback />}>
-              <MobileChrome />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<MobileBarFallback />}>
+                <MobileChrome />
+              </Suspense>
+            )
           }
           desktop={
-            <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-              <DesktopNav />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                <DesktopNav />
+              </Suspense>
+            )
           }
           alerts={
-            <Suspense fallback={null}>
-              <AlertSlot />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={null}>
+                <AlertSlot />
+              </Suspense>
+            )
           }
         >
-          <BillingGate>{children}</BillingGate>
+          {landingOnly ? children : <BillingGate>{children}</BillingGate>}
         </ChromeFrame>
       </body>
     </html>
@@ -79,35 +114,61 @@ async function AlertSlot() {
   const vault = await coupleVault(session.userId);
   const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
+  const path = (await headers()).get("x-vow-path") ?? "";
+  const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
+  const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
+  const leading =
+    opened && session.profile.role === "vendor" ? (
+      <WeddingSwitcher
+        currentId={opened}
+        weddings={vendorWeddings.map((wedding) => ({
+          id: wedding.id,
+          title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+          date: wedding.wedding_date,
+          isDemo: wedding.is_demo,
+        }))}
+      />
+    ) : null;
+  const access = session.profile.role === "vendor" ? sessionAccess(session) : null;
+  const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
-    <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-      <div className="pointer-events-auto flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-9">
-        {showCoupleVault && vault ? (
-          <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
-            <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />
-          </VaultButton>
-        ) : null}
-        {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-        {assistantEnabled() ? (
-          <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
-        ) : null}
-        <RealtimeRefresh
-          channel="message-badges"
-          subscriptions={[
-            { table: "messages", event: "INSERT" },
-            { table: "message_reads", event: "INSERT" },
-            { table: "notification_reads", event: "INSERT" },
-          ]}
-        />
-        <AlertDock
-          calm
-          inApp={session.profile.notify_in_app}
-          initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
-          initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
-          initialUnread={latest ? 1 : 0}
-        />
-      </div>
-    </div>
+    <AlertDock
+      leading={leading}
+      calm
+      inApp={session.profile.notify_in_app}
+      initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
+      initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
+      initialToastId={session.profile.notify_in_app ? (latest?.id ?? null) : null}
+      initialToastSource={session.profile.notify_in_app ? (latest?.source ?? null) : null}
+      initialUnread={latest ? 1 : 0}
+      viewerRole={session.profile.role}
+    >
+      {trialDays !== null ? (
+        <p className="mr-1 hidden items-center text-[13px] leading-none text-ink md:inline-flex">
+          Essai Pro : {trialDays} jour{trialDays > 1 ? "s" : ""} restant{trialDays > 1 ? "s" : ""}
+          <Link href="/abonnement" className="ml-2 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] leading-4 text-ivory no-underline">
+            S&apos;abonner
+          </Link>
+        </p>
+      ) : null}
+      {showCoupleVault && vault ? (
+        <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
+          <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />
+        </VaultButton>
+      ) : null}
+      {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
+      {assistantEnabled() ? (
+        <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
+      ) : null}
+      <RealtimeRefresh
+        channel="message-badges"
+        subscriptions={[
+          { table: "messages", event: "INSERT" },
+          { table: "message_reads", event: "INSERT" },
+          { table: "notification_reads", event: "INSERT" },
+        ]}
+      />
+    </AlertDock>
   );
 }
 

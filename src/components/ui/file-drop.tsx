@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 export function FileDrop({
   accept,
@@ -21,7 +21,6 @@ export function FileDrop({
   compact?: boolean;
   onFiles: (files: File[]) => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
   function take(list: FileList | null) {
@@ -61,14 +60,21 @@ export function FileDrop({
       </span>
       )}
       <span className={`${compact ? "mt-0" : "mt-3"} block text-sm font-medium`}>Déposez vos fichiers ici</span>
-      <button
-        type="button"
-        disabled={disabled}
-        className="mt-3 inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-ivory disabled:opacity-60"
-        onClick={() => input.current?.click()}
-      >
+      <label className={`mt-3 inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-ivory ${disabled ? "pointer-events-none opacity-60" : "cursor-pointer"}`}>
         Choisir des fichiers
-      </button>
+        <input
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          disabled={disabled}
+          aria-label="Choisir des fichiers"
+          className="sr-only"
+          onChange={(event) => {
+            take(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      </label>
       <span className="mt-3 block text-xs leading-5 text-muted">{hint}</span>
       {names.length > 0 ? <span className="mt-3 block text-sm">{names.join(", ")}</span> : null}
       {progress !== null ? (
@@ -76,19 +82,6 @@ export function FileDrop({
           <span className="block h-full rounded-full bg-ink transition-[width]" style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
         </span>
       ) : null}
-      <input
-        ref={input}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        disabled={disabled}
-        aria-label="Choisir des fichiers"
-        className="sr-only"
-        onChange={(event) => {
-          take(event.target.files);
-          event.target.value = "";
-        }}
-      />
     </div>
   );
 }

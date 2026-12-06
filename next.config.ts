@@ -1,6 +1,21 @@
 import type { NextConfig } from "next";
 
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co https://*.mzstatic.com https://data.geopf.fr",
+  "media-src 'self' https://*.itunes.apple.com https://audio-ssl.itunes.apple.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://data.geopf.fr",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/presentation": ["./src/content/presentation/index.html"],
+  },
   // Per-user wedding data is request-specific. Cache Components would force
   // every Supabase read behind a Suspense boundary without making it cacheable.
   turbopack: {
@@ -35,6 +50,14 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/**",
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      },
+    ];
   },
 };
 

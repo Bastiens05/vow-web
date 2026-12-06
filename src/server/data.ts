@@ -1,9 +1,12 @@
 import { cache } from "react";
+import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
-import { sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
+import { writableWeddingIds } from "@/lib/domain/billing";
+import { sortTimelineSlots, todayIso, weddingTitle } from "@/lib/domain/format";
+import { sessionAccess } from "@/server/access";
 import { createClient } from "@/lib/supabase/server";
-import { requireSession, type SessionProfile } from "@/server/session";
+import { getSession, requireSession, type SessionProfile } from "@/server/session";
 
 export type WeddingCard = Tables<"weddings"> & { memberRole: AppRole; coupleJoined: boolean };
 
@@ -57,6 +60,7 @@ export type WeddingSpace = {
   host: boolean;
   members: MemberView[];
   title: string;
+  readOnly: boolean;
 };
 
 type MemberWithProfile = {
@@ -97,6 +101,21 @@ export const getWeddingSpace = cache(async (weddingId: string): Promise<WeddingS
         (wedding.is_demo && wedding.couple_preview && wedding.created_by === session.userId)),
   );
 
+  let readOnly = false;
+  if (session.profile.role === "vendor" && !actingAsCouple) {
+    const access = sessionAccess(session);
+    const writable = writableWeddingIds(
+      (await listMyWeddings(session.userId)).map((card) => ({
+        id: card.id,
+        weddingDate: card.wedding_date,
+        isDemo: card.is_demo,
+      })),
+      access.weddingLimit,
+      todayIso(),
+    );
+    readOnly = writable !== null && !writable.has(wedding.id);
+  }
+
   return {
     session,
     wedding,
@@ -105,6 +124,7 @@ export const getWeddingSpace = cache(async (weddingId: string): Promise<WeddingS
     host: Boolean(mine && mine.member_role === "vendor" && !actingAsCouple),
     members,
     title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+    readOnly,
   };
 });
 
@@ -228,6 +248,22 @@ export async function listDocuments(weddingId: string) {
   return data ?? [];
 }
 
+/** Same rows as the Documents page: the couple sees every file, a vendor only their own and those shared with them. */
+export async function listVisibleDocuments(weddingId: string, userId: string, couple: boolean) {
+  const rows = await listDocuments(weddingId);
+  if (couple) return rows;
+  const supabase = await createClient();
+  const shared = await (supabase.from("document_shares" as never) as unknown as {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => Promise<{ data: { document_id: string }[] | null }>;
+    };
+  })
+    .select("document_id")
+    .eq("vendor_user_id", userId);
+  const sharedIds = new Set((shared.data ?? []).map((row) => row.document_id));
+  return rows.filter((row) => row.uploaded_by === userId || sharedIds.has(row.id));
+}
+
 export type CommentView = {
   id: string;
   body: string;
@@ -309,14 +345,41 @@ export async function listTimeline(weddingId: string, userId: string): Promise<S
   return sortTimelineSlots(views);
 }
 
+function missingInvitationCards(error: { code?: string; message?: string } | null): boolean {
+  const message = error?.message ?? "";
+  return error?.code === "PGRST202" || error?.code === "42883" || /schema cache|could not find the function|does not exist/i.test(message);
+}
+
 export async function listInvitations(weddingId: string) {
   const supabase = await createClient();
+  const session = await getSession();
+  if (session?.profile.role === "couple") {
+    const cards = await supabase.rpc("couple_invitation_cards", { p_wedding: weddingId });
+    if (!cards.error && cards.data) {
+      return cards.data.map((row) => ({
+        id: row.id,
+        wedding_id: row.wedding_id,
+        email: row.email ?? "",
+        token: row.token,
+        invited_role: row.invited_role,
+        invited_by: row.invited_by,
+        expires_at: row.expires_at,
+        accepted_at: row.accepted_at,
+        accepted_by: row.accepted_by,
+        invitee_name: row.invitee_name,
+        invitee_trade: row.invitee_trade,
+        invite_source: row.invite_source,
+        created_at: row.created_at,
+      }));
+    }
+    if (cards.error && !missingInvitationCards(cards.error)) return [];
+  }
   const { data } = await supabase
     .from("invitations")
-    .select("*")
+    .select("id, wedding_id, email, invited_role, invited_by, expires_at, accepted_at, accepted_by, invitee_name, invitee_trade, invite_source, created_at")
     .eq("wedding_id", weddingId)
     .order("created_at", { ascending: false });
-  return data ?? [];
+  return (data ?? []).map((row) => ({ ...row, token: "" }));
 }
 
 export async function getVendorEditor(userId: string) {
@@ -385,23 +448,7 @@ export async function getDashboardSignals(weddingIds: string[]) {
 
 export const latestUnreadAlert = cache(async (userId: string) => {
   const supabase = await createClient();
-  const { data: signups } = await supabase
-    .from("admin_notices")
-    .select("id, body, href")
-    .order("created_at", { ascending: false })
-    .limit(10);
-  if (signups && signups.length > 0) {
-    const { data: seenSignups } = await supabase
-      .from("admin_notice_reads")
-      .select("notice_id")
-      .in(
-        "notice_id",
-        signups.map((notice) => notice.id),
-      );
-    const seenIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
-    const freshSignup = signups.find((notice) => !seenIds.has(notice.id));
-    if (freshSignup) return { id: freshSignup.id, body: freshSignup.body, author_id: "", href: freshSignup.href };
-  }
+  // Les avis d'inscription (admin_notices) restent sur /admin. Jamais ici, même pour un admin.
   const { data: offers } = await supabase
     .from("grant_notices")
     .select("id, body")
@@ -410,19 +457,30 @@ export const latestUnreadAlert = cache(async (userId: string) => {
     .order("created_at", { ascending: false })
     .limit(1);
   const offer = offers?.[0];
-  if (offer) return { id: offer.id, body: offer.body, author_id: "", href: "/nouveautes" };
-  const { data: notes } = await supabase
-    .from("wedding_notifications")
-    .select("id, body, author_id")
-    .order("created_at", { ascending: false })
-    .limit(20);
-  const others = (notes ?? []).filter((note) => note.author_id !== userId);
+  if (offer) return { id: offer.id, body: offer.body, href: "/nouveautes", source: "grant" as const };
+  const [{ data: profile }, { data: memberships }, { data: notes }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", userId).maybeSingle(),
+    supabase.from("wedding_members").select("wedding_id, created_at").eq("user_id", userId),
+    supabase.from("wedding_notifications").select("id, body, author_id, wedding_id, created_at").order("created_at", { ascending: false }).limit(20),
+  ]);
+  const role: NoticeViewerRole = profile?.role === "couple" ? "couple" : "vendor";
+  const joinedAt = new Map((memberships ?? []).map((row) => [row.wedding_id, row.created_at]));
+  const others = (notes ?? []).filter((note) =>
+    joinNoticeVisible({
+      body: note.body,
+      authorId: note.author_id,
+      viewerId: userId,
+      viewerRole: role,
+      noticeAt: note.created_at,
+      membershipAt: joinedAt.get(note.wedding_id) ?? null,
+    }),
+  );
   if (others.length === 0) return null;
   const ids = others.map((note) => note.id);
   const { data: reads } = await supabase.from("notification_reads").select("notification_id").in("notification_id", ids);
   const seen = new Set((reads ?? []).map((row) => row.notification_id));
   const note = others.find((item) => !seen.has(item.id));
-  return note ? { ...note, href: null } : null;
+  return note ? { id: note.id, body: note.body, href: null, source: "wedding" as const } : null;
 });
 
 export async function getPublicVendor(slug: string) {
@@ -452,6 +510,8 @@ export type InvitationPreview =
       weddingDate: string;
       venueName: string;
       venueCity: string;
+      trade: string;
+      inviteeName: string;
     };
 
 export async function previewInvitation(token: string): Promise<InvitationPreview> {
@@ -489,6 +549,8 @@ function parsePreview(value: Json): InvitationPreview {
       weddingDate: typeof value.wedding_date === "string" ? value.wedding_date : "",
       venueName: typeof value.venue_name === "string" ? value.venue_name : "",
       venueCity: typeof value.venue_city === "string" ? value.venue_city : "",
+      trade: typeof value.invitee_trade === "string" ? value.invitee_trade : "",
+      inviteeName: typeof value.invitee_name === "string" ? value.invitee_name : "",
     };
   }
   return { status: "missing" };

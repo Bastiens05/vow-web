@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
+import { VendorSearch } from "@/components/wedding/vendor-search";
 import { QuoteIntake } from "@/components/wedding/quote-intake";
 import { VendorBubbles, type VendorBubblePerson } from "@/components/wedding/vendor-bubbles";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
@@ -31,11 +33,19 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
     }));
     return (
       <div>
-        <h2 className="text-3xl font-semibold tracking-tight">Prestataires</h2>
-        <p className="mt-1 text-sm text-muted">Appuyez sur un prestataire pour ouvrir son espace.</p>
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-3xl font-semibold tracking-tight">Prestataires</h2>
+          <Link href={`/mariage/${id}/cercle`} className="inline-flex min-h-11 items-center text-sm underline">
+            Cercle
+          </Link>
+        </div>
+        <p className="mt-1 text-sm text-muted">Appuyez sur un prestataire pour ouvrir son espace privé.</p>
         {bubbles.length === 0 ? <p className="mt-6 text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
         <div className="mt-8">
           <VendorBubbles weddingId={id} people={bubbles} />
+        </div>
+        <div id="ajouter">
+          <VendorSearch weddingId={id} memberIds={bubbles.map((person) => person.userId)} />
         </div>
         <AddVendorInvite weddingId={id} />
         <QuoteIntake weddingId={id} userId={space.session.userId} />
