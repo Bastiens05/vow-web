@@ -294,8 +294,9 @@ html{color-scheme:light only}
 .legal-links{display:flex;gap:14px;margin:0;font-size:12px}
 .legal-links a{color:var(--mute);text-decoration:none}
 .legal-links a:hover{color:var(--ink)}
-.slide{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important;overflow:hidden}
-.slide .inner{max-height:calc(100dvh - 72px - 156px - env(safe-area-inset-bottom,0px));overflow:auto}
+.slide{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.slide .inner{max-height:none;overflow:visible}
+.notify{margin-top:16px}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;pointer-events:none;background:var(--paper);color:var(--mute);border-color:var(--line)}
 .btn.primary:disabled,.btn.primary[aria-disabled="true"]{background:var(--paper);color:var(--mute);border-color:var(--line)}
 .soon{margin-top:20px;font-size:13px;line-height:1.5;color:var(--mute)}
@@ -405,6 +406,7 @@ html{color-scheme:light only}
 <p class="lead">Du premier devis au dernier slow</p>
 <div class="btns"><button type="button" class="btn primary" data-signup disabled aria-disabled="true">Je suis prestataire<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn" data-signup disabled aria-disabled="true">Nous nous marions<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 <p class="soon">Bientôt disponible · inscriptions sur invitation</p>
+<a class="btn notify" href="mailto:{{CONTACT_EMAIL}}?subject=Ringlink%20-%20Me%20pr%C3%A9venir&body=Bonjour%2C%20je%20souhaite%20%C3%AAtre%20pr%C3%A9venu(e)%20de%20l%27ouverture%20de%20Ringlink.%20Je%20suis%20%3A%20futur%20mari%C3%A9%20%2F%20prestataire%20(m%C3%A9tier%20%3A%20...).">Me prévenir de l'ouverture</a>
 <p class="contact"><span class="cl">Contact</span>Bastien Sellier — fondateur de Ringlink, photographe de mariage près de Bordeaux<br><a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
 </div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>10 / 10</span></footer></section></main>
 <div class="deck-bar"><div class="deck-bar-row"><a class="pdf-dl" href="/presentation/ringlink-presentation.pdf" download="ringlink-presentation.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg>Télécharger le PDF</a><nav class="nav" aria-label="Navigation"><button type="button" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav></div><div class="prog"><i id="bar"></i></div>
@@ -415,7 +417,7 @@ var S=[].slice.call(document.querySelectorAll('.slide')),n=S.length,i=0,cur=docu
 document.getElementById('tot').textContent=String(n).padStart(2,'0');
 if(/static/.test(location.search))document.documentElement.classList.add('static');
 function go(k,push){k=Math.max(0,Math.min(n-1,k));i=k;
- S.forEach(function(s,j){s.classList.toggle('active',j===k);s.classList.toggle('before',j<k);s.setAttribute('aria-hidden',j!==k)});
+ S.forEach(function(s,j){s.classList.toggle('active',j===k);s.classList.toggle('before',j<k);s.setAttribute('aria-hidden',j!==k);if(j===k)s.scrollTop=0});
  cur.textContent=String(k+1).padStart(2,'0');bar.style.width=((k+1)/n*100)+'%';
  document.body.classList.toggle('first',k===0);
  document.getElementById('prev').disabled=k===0;document.getElementById('next').disabled=k===n-1;
@@ -436,10 +438,9 @@ document.getElementById('deck').addEventListener('click',function(e){
 var x0=null,y0=null,t0=0;
 window.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
 window.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
- if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){go(dx<0?i+1:i-1);e.preventDefault()}
- else if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.5){go(dy<0?i+1:i-1)}
- x0=null},{passive:false});
-var wl=0;window.addEventListener('wheel',function(e){var t=Date.now();if(t-wl<700||Math.abs(e.deltaY)<20)return;wl=t;go(e.deltaY>0?i+1:i-1)},{passive:true});
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?i+1:i-1);
+ x0=null},{passive:true});
+if(!window.matchMedia('(max-width:760px)').matches){var wl=0;window.addEventListener('wheel',function(e){var t=Date.now();if(t-wl<700||Math.abs(e.deltaY)<20)return;wl=t;go(e.deltaY>0?i+1:i-1)},{passive:true});}
 })();
 (function(){function fit(){document.querySelectorAll('svg.circle').forEach(function(s){var sl=s.closest('.slide'),hid=!sl.classList.contains('active');
  if(hid){sl.style.visibility='visible'}var b=s.querySelector('g.all').getBBox(),p=6;s.setAttribute('viewBox',(b.x-p)+' '+(b.y-p)+' '+(b.width+2*p)+' '+(b.height+2*p));if(hid)sl.style.visibility=''})}
