@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OFFERED_CATEGORIES } from "./categories";
-import { circleContactIssue, parseCircleContacts, serializeCircleContacts, slicesForTrade, tradeSees } from "./circle";
+import { circleContactIssue, parseCircleContacts, serializeCircleContacts, showsTradeSlices, slicesForTrade, tradeSees } from "./circle";
 
 describe("cercle", () => {
   it("donne au traiteur les invités et les régimes, pas les photos", () => {
@@ -25,6 +25,11 @@ describe("cercle", () => {
     expect(tradeSees("venue", "horaires")).toBe(true);
     expect(tradeSees("venue", "invités")).toBe(true);
     expect(tradeSees("venue", "régimes")).toBe(false);
+  });
+
+  it("réserve « Utile à votre métier » au prestataire", () => {
+    expect(showsTradeSlices("vendor")).toBe(true);
+    expect(showsTradeSlices("couple")).toBe(false);
   });
 
   it("laisse le couple tout voir", () => {

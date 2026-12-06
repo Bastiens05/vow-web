@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { AppHome } from "@/components/home/app-home";
 import { ButtonLink } from "@/components/ui/button";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
-import { homeApps, homeDetails, type HomeCounts } from "@/lib/domain/home-apps";
+import { homeApps, homeDetails, nextMoment, type HomeCounts } from "@/lib/domain/home-apps";
 import type { WeddingCard } from "@/server/data";
 
 export const metadata: Metadata = { title: "Aperçu de l'accueil" };
@@ -97,7 +97,10 @@ function CouplePreview() {
         } satisfies HomeCounts),
       })}
       quick={{
-        nextMoment: { title: "Cérémonie", time: "15h00" },
+        nextMoment: nextMoment([{ title: "Dîner", startsAt: "22:30" }], 8 * 60, {
+          daysUntil: 8,
+          weddingDate: "2027-06-19",
+        }),
         reply: null,
         shot: { id: "prise", title: "Entrée des mariés" },
         guest: null,
@@ -128,7 +131,11 @@ function VendorPreview() {
           Envoyer un message
         </ButtonLink>
       </div>
-      <WeddingDirectory weddings={[sampleWedding]} upcomingTitle="Prochains mariages" places={{ [weddingId]: "Domaine des Ormes · Bordeaux" }} />
+      <WeddingDirectory
+        weddings={[{ ...sampleWedding, venue_name: "", venue_city: "" }]}
+        upcomingTitle="Prochains mariages"
+        places={{ [weddingId]: "12 rue de l'Orangerie, Léognan · Château de la Louvière, Léognan" }}
+      />
     </div>
   );
 }

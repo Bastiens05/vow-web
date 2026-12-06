@@ -3,12 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHome } from "@/components/home/app-home";
 import { VendorGuide } from "@/components/onboarding/guide";
-import { CircleBoard } from "@/components/wedding/circle-board";
+import { CircleBoard, circlePeople } from "@/components/wedding/circle-board";
 import { DayBoard } from "@/components/wedding/day-board";
 import { JourPanel } from "@/components/wedding/jour-panel";
 import { PlacesScreen } from "@/components/wedding/places-screen";
 import { slicesForTrade } from "@/lib/domain/circle";
-import { homeApps } from "@/lib/domain/home-apps";
+import { WeddingDirectory } from "@/components/wedding/wedding-directory";
+import { knownPlaces, placeSummary } from "@/lib/domain/known-places";
+import { homeApps, nextMoment } from "@/lib/domain/home-apps";
+import { showsTradeSlices } from "@/lib/domain/circle";
+import type { WeddingCard } from "@/server/data";
 import { daysUntil } from "@/lib/domain/next-actions";
 import type { SlotView } from "@/server/data";
 
@@ -21,7 +25,7 @@ function slot(partial: Partial<SlotView> & Pick<SlotView, "id" | "title" | "star
 const slots: SlotView[] = [
   slot({ id: "1", title: "Préparatifs", startsAt: "14:00", place: "Suite parentale", assigneeIds: ["a"] }),
   slot({ id: "2", title: "Cérémonie", startsAt: "16:00", place: "Jardin des tilleuls, Léognan", assigneeIds: ["a", "b"] }),
-  slot({ id: "3", title: "Dîner", startsAt: "20:00", place: "Salle des chênes", assigneeIds: ["b"] }),
+  slot({ id: "3", title: "Dîner", startsAt: "22:30", place: "Orangerie", assigneeIds: ["b"] }),
 ];
 
 const names = new Map([
@@ -85,6 +89,55 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
       </div>
     );
   }
+  if (vue === "fiche-lieu") {
+    const line = placeSummary(
+      knownPlaces({
+        ceremony: "12 rue de l'Orangerie, Léognan",
+        reception: "Château de la Louvière, Léognan",
+      }),
+    );
+    const wedding = {
+      id: "apercu",
+      created_by: "apercu",
+      partner_one_name: "Léa",
+      partner_one_last_name: "Martin",
+      partner_two_name: "Hugo",
+      partner_two_last_name: "Bernard",
+      wedding_date: "2027-06-19",
+      venue_name: "",
+      venue_city: "",
+      is_demo: false,
+      couple_preview: false,
+      reminders_enabled: true,
+      created_at: "2026-01-01T00:00:00.000Z",
+      updated_at: "2026-01-01T00:00:00.000Z",
+      memberRole: "vendor",
+      coupleJoined: true,
+    } satisfies WeddingCard;
+    return (
+      <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
+        <WeddingDirectory weddings={[wedding]} places={{ apercu: line }} />
+      </div>
+    );
+  }
+  if (vue === "cercle-vendor") {
+    return (
+      <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
+        <p className="text-sm text-muted">Espace prestataire</p>
+        <h1 className="mt-1 text-3xl font-medium">Cercle</h1>
+        {showsTradeSlices("vendor") ? (
+          <section className="mt-6">
+            <h2 className="text-sm uppercase tracking-[0.16em] text-muted">Utile à votre métier</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {slicesForTrade("photographer").map((slice) => (
+                <li key={slice} className="rounded-full border border-line px-3 py-2 text-sm">{slice}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    );
+  }
   if (vue === "fiche") {
     const apps = homeApps({ role: "vendor", category: "photographer", weddingId: "apercu" });
     return (
@@ -110,7 +163,27 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
           Inviter le couple
         </Link>
         <div className="mt-6">
-          <AppHome weddingId="apercu" days={daysUntil("2027-06-19", "2026-12-05")} next={null} weather={null} apps={apps} />
+          <AppHome
+            weddingId="apercu"
+            days={8}
+            next={null}
+            weather={null}
+            apps={apps}
+            quick={{
+              nextMoment: nextMoment([{ title: "Dîner", startsAt: "22:30" }], 8 * 60, {
+                daysUntil: 8,
+                weddingDate: "2027-06-19",
+              }),
+              reply: null,
+              shot: null,
+              guest: null,
+              tables: [],
+              document: null,
+              canAddGuest: false,
+              canSeat: false,
+              canToggleShot: false,
+            }}
+          />
         </div>
         <Dock active="Accueil" />
       </div>
@@ -142,12 +215,13 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
           <CircleBoard
             weddingId="apercu"
             coupleName="Léa & Hugo"
-            people={[
-              { userId: "a", name: "Atelier Lumière", trade: "Photographe", href: "/apercu/lot?vue=fiche" },
-              { userId: "b", name: "Table & Vin", trade: "Traiteur", href: "/apercu/lot?vue=fiche" },
-              { userId: "c", name: "Studio Nord", trade: "DJ / Musicien", href: "/apercu/lot?vue=fiche" },
-              { userId: "d", name: "Maison Hortense", trade: "Fleuriste", href: "/apercu/lot?vue=fiche" },
-            ]}
+            people={circlePeople("apercu", [
+              { userId: "a", name: "Atelier Lumière", category: "photographer" },
+              { userId: "a", name: "Atelier Lumière", category: "photographer" },
+              { userId: "b", name: "Table & Vin", category: "caterer" },
+              { userId: "c", name: "Studio Nord", category: "dj" },
+              { userId: "d", name: "Maison Hortense", category: "florist" },
+            ])}
           />
         </div>
         <ul className="mt-4 grid gap-3">
@@ -205,7 +279,16 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
       <p className="text-sm text-muted">Déroulé éditable</p>
       <h1 className="mt-1 text-3xl font-medium">Léa & Hugo</h1>
       <div className="mt-4">
-        <DayBoard weddingId="apercu" slots={slots} canControl userId="couple" daysLeft={daysUntil("2027-06-19", "2026-12-05")} vendors={[{ userId: "a", fullName: "Atelier Lumière" }, { userId: "b", fullName: "Traiteur" }]} />
+        <DayBoard
+          weddingId="apercu"
+          slots={slots}
+          canControl
+          userId="couple"
+          daysLeft={daysUntil("2027-06-19", "2026-12-05")}
+          city="Léognan"
+          addresses={[{ label: "Réception", address: "12 rue de l'Orangerie, 33850 Léognan" }]}
+          vendors={[{ userId: "a", fullName: "Atelier Lumière" }, { userId: "b", fullName: "Traiteur" }]}
+        />
       </div>
     </div>
   );

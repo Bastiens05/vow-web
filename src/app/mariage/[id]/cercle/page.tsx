@@ -5,7 +5,7 @@ import { ConfirmFactsButton, RemoveVendorButton } from "@/components/wedding/cir
 import { CircleContactForm, RemoveCircleContactButton } from "@/components/wedding/circle-contact-form";
 import { CircleNoteForm } from "@/components/wedding/circle-note";
 import { isVendorCategory } from "@/lib/domain/categories";
-import { CIRCLE_CONTACTS, parseCircleContacts, slicesForTrade } from "@/lib/domain/circle";
+import { CIRCLE_CONTACTS, parseCircleContacts, showsTradeSlices, slicesForTrade } from "@/lib/domain/circle";
 import { factsFromJson } from "@/lib/domain/profile";
 import { createClient } from "@/lib/supabase/server";
 import { circleConfirmations } from "@/server/actions/circle";
@@ -81,16 +81,18 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
         ))}
       </ul>
       {couple ? <CircleContactForm weddingId={id} /> : <ConfirmFactsButton weddingId={id} />}
-      <section className="mt-8">
-        <h2 className="text-sm uppercase tracking-[0.16em] text-muted">Utile à votre métier</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {slices.map((slice) => (
-            <li key={slice} className="rounded-full border border-line px-3 py-2 text-sm">
-              {slice}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {showsTradeSlices(couple ? "couple" : "vendor") ? (
+        <section className="mt-8">
+          <h2 className="text-sm uppercase tracking-[0.16em] text-muted">Utile à votre métier</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {slices.map((slice) => (
+              <li key={slice} className="rounded-full border border-line px-3 py-2 text-sm">
+                {slice}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="mt-8">
         <h2 className="text-lg font-medium">Partagé</h2>
         <div className="mt-3 flex flex-wrap gap-2">

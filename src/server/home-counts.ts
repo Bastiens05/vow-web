@@ -1,6 +1,6 @@
 import { concernedDietCount } from "@/lib/domain/diets";
 import type { HomeCounts } from "@/lib/domain/home-apps";
-import { knownPlaces } from "@/lib/domain/known-places";
+import { knownPlaces, placeSummary } from "@/lib/domain/known-places";
 import { createClient } from "@/lib/supabase/server";
 import { listVisibleDocuments } from "@/server/data";
 
@@ -95,10 +95,23 @@ export async function loadPlaceLines(
   if (weddings.length === 0) return lines;
   const supabase = await createClient();
   const ids = weddings.map((wedding) => wedding.id);
-  const practical = await supabase.from("wedding_practical").select("wedding_id, ceremony_address").in("wedding_id", ids);
+  const [practical, stored, stops] = await Promise.all([
+    supabase.from("wedding_practical").select("wedding_id, ceremony_address, reception_address").in("wedding_id", ids),
+    supabase.from("wedding_places").select("wedding_id, label").in("wedding_id", ids),
+    supabase.from("wedding_stops").select("wedding_id, label, address").in("wedding_id", ids),
+  ]);
   for (const wedding of weddings) {
-    const ceremony = (practical.data ?? []).find((row) => row.wedding_id === wedding.id)?.ceremony_address?.trim() ?? "";
-    lines[wedding.id] = ceremony || null;
+    const sheet = (practical.data ?? []).find((row) => row.wedding_id === wedding.id);
+    lines[wedding.id] = placeSummary(
+      knownPlaces({
+        venueName: wedding.venue_name,
+        venueCity: wedding.venue_city,
+        ceremony: sheet?.ceremony_address,
+        reception: sheet?.reception_address,
+        stored: (stored.data ?? []).filter((row) => row.wedding_id === wedding.id),
+        stops: (stops.data ?? []).filter((row) => row.wedding_id === wedding.id),
+      }),
+    );
   }
   return lines;
 }

@@ -19,6 +19,11 @@ export type CircleSlice =
 const SHARED: CircleSlice[] = ["déroulé", "lieux", "contacts"];
 
 /** Useful slice of the couple's single entry, for one of the nine trades. */
+/** Le bloc « Utile à votre métier » n'existe que dans l'espace prestataire. */
+export function showsTradeSlices(viewer: "couple" | "vendor"): boolean {
+  return viewer === "vendor";
+}
+
 export function slicesForTrade(category: VendorCategory | null): CircleSlice[] {
   if (!category) {
     return [

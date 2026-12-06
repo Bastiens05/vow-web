@@ -1,34 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { compareWeddingTimes, formatFrenchClock, stepPhases } from "@/lib/domain/day";
-import { appleDirectionsTo } from "@/lib/domain/maps";
+import { appleDirectionsTo, itineraryQuery } from "@/lib/domain/maps";
 import type { SlotView } from "@/server/data";
-
-type Point = { latitude: number; longitude: number };
-
-const cache = new Map<string, Point | null>();
-
-async function geocode(query: string): Promise<Point | null> {
-  const key = query.trim().toLocaleLowerCase("fr");
-  if (key.length < 3) return null;
-  if (cache.has(key)) return cache.get(key) ?? null;
-  try {
-    const response = await fetch(`/api/address?q=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(9000) });
-    if (!response.ok) {
-      cache.set(key, null);
-      return null;
-    }
-    const body = (await response.json()) as { suggestions?: { latitude: number; longitude: number }[] };
-    const first = body.suggestions?.[0];
-    const point = first ? { latitude: first.latitude, longitude: first.longitude } : null;
-    cache.set(key, point);
-    return point;
-  } catch {
-    cache.set(key, null);
-    return null;
-  }
-}
 
 export function DayFrieze({
   slots,
@@ -39,6 +13,8 @@ export function DayFrieze({
   canAdd,
   onAdd,
   onEdit,
+  city = "",
+  places = [],
 }: {
   slots: SlotView[];
   names: Map<string, string>;
@@ -48,6 +24,8 @@ export function DayFrieze({
   canAdd: boolean;
   onAdd?: () => void;
   onEdit?: (id: string) => void;
+  city?: string;
+  places?: readonly { label?: string | null; address?: string | null }[];
 }) {
   const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
   const phases = stepPhases(
@@ -82,7 +60,9 @@ export function DayFrieze({
                 >
                   {label ? <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent">{label}</p> : null}
                   <h2 className="text-lg font-medium leading-6">{slot.title}</h2>
-                  {slot.place.trim() ? <PlaceLink label={slot.place.trim()} /> : null}
+                  {slot.place.trim() ? (
+                    <PlaceLink label={slot.place.trim()} query={itineraryQuery({ step: slot.place, city, places })} />
+                  ) : null}
                   {onEdit ? (
                     <button type="button" className="mt-3 inline-flex min-h-11 items-center text-sm text-muted underline" onClick={() => onEdit(slot.id)}>
                       Modifier
@@ -127,22 +107,13 @@ function Empty({ canAdd, onAdd }: { canAdd: boolean; onAdd?: () => void }) {
   );
 }
 
-export function PlaceLink({ label }: { label: string }) {
-  const [point, setPoint] = useState<Point | null>(null);
-  useEffect(() => {
-    let active = true;
-    void geocode(label).then((next) => {
-      if (active && next) setPoint(next);
-    });
-    return () => {
-      active = false;
-    };
-  }, [label]);
+export function PlaceLink({ label, query }: { label: string; query?: string }) {
+  const destination = (query ?? label).trim();
   return (
     <p className="mt-1 text-sm text-muted">
       {label}
       {" · "}
-      <a className="inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(label, point)} target="_blank" rel="noreferrer">
+      <a className="inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(destination)} target="_blank" rel="noreferrer">
         Itinéraire
       </a>
     </p>

@@ -210,16 +210,44 @@ export const ACTION_TOUCHES: Record<CommonAction, number> = {
   "placer un invité": 2,
 };
 
+export type NextMoment = { title: string; time: string; kind: "preparation" | "day" };
+
 export function nextMoment(
   slots: readonly { title: string; startsAt: string }[],
   nowMinutes: number,
-): { title: string; time: string } | null {
+  context?: {
+    daysUntil?: number | null;
+    weddingDate?: string | null;
+    preparation?: { title: string; dueOn: string } | null;
+  },
+): NextMoment | null {
+  const before = typeof context?.daysUntil === "number" && context.daysUntil > 0;
+  if (before && context?.preparation?.title && context.preparation.dueOn) {
+    return { kind: "preparation", title: context.preparation.title, time: shortFrenchDay(context.preparation.dueOn) };
+  }
   if (slots.length === 0) return null;
   const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
+  if (before) {
+    const first = ordered[0];
+    if (!first) return null;
+    const clock = formatSlotTime(first.startsAt).replace(":", "h");
+    const date = context?.weddingDate ? shortFrenchDay(context.weddingDate) : "";
+    return { kind: "day", title: first.title, time: date ? `${date} · ${clock}` : clock };
+  }
   const upcoming = ordered.find((slot) => weddingDayMinutes(slot.startsAt) >= nowMinutes);
   const chosen = upcoming ?? ordered[ordered.length - 1];
   if (!chosen) return null;
-  return { title: chosen.title, time: formatSlotTime(chosen.startsAt).replace(":", "h") };
+  return { kind: "day", title: chosen.title, time: formatSlotTime(chosen.startsAt).replace(":", "h") };
+}
+
+function shortFrenchDay(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return iso;
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))));
 }
 
 export function nextHomeAction(input: {

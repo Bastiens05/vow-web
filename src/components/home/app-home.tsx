@@ -59,7 +59,7 @@ const ICONS: Record<HomeAppId, LucideIcon> = {
 };
 
 const emptyQuick: HomeQuick = {
-  nextMoment: null,
+  nextMoment: null as { title: string; time: string; kind?: "preparation" | "day" } | null,
   reply: null,
   shot: null,
   guest: null,
@@ -108,7 +108,7 @@ export function AppHome({
           <p className="vow-hero-count text-4xl font-semibold tracking-tight tabular-nums lg:text-6xl">{countdownLabel(days)}</p>
           {moment ? (
             <p className="mt-1 text-base font-medium lg:text-lg">
-              Prochain moment · {moment.time} {moment.title}
+              {moment.kind === "preparation" ? "Prochaine échéance" : "Prochain moment"} · {moment.time} {moment.title}
             </p>
           ) : (
             <p className="mt-1 text-base text-muted">Le déroulé n&apos;a pas encore de moment.</p>

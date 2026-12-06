@@ -62,10 +62,17 @@ export function circlePeople(
   weddingId: string,
   rows: { userId: string; name: string; category: string | null }[],
 ): CirclePerson[] {
-  return rows.map((row) => ({
-    userId: row.userId,
-    name: row.name,
-    trade: row.category && isVendorCategory(row.category) ? categoryLabel(row.category) : "Prestataire",
-    href: `/mariage/${weddingId}/bulle/${row.userId}`,
-  }));
+  const seen = new Set<string>();
+  const people: CirclePerson[] = [];
+  for (const row of rows) {
+    if (seen.has(row.userId)) continue;
+    seen.add(row.userId);
+    people.push({
+      userId: row.userId,
+      name: row.name,
+      trade: row.category && isVendorCategory(row.category) ? categoryLabel(row.category) : "Prestataire",
+      href: `/mariage/${weddingId}/bulle/${row.userId}`,
+    });
+  }
+  return people;
 }

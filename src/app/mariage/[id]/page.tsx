@@ -79,6 +79,8 @@ async function WeddingOverviewPage({
     canSeat: viewerRole === "couple",
     canToggleShot: canSeeShots(viewerRole, category),
     canAsk: viewerRole === "vendor" && category === "photographer",
+    weddingDate: space.wedding.wedding_date,
+    daysUntil: days,
   });
   const next = nextHomeAction({
     weddingId: id,

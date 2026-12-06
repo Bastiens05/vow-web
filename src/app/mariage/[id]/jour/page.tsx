@@ -55,7 +55,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
   ]);
   const [{ data: weather }, { data: practical }, guestNames, proposals] = await Promise.all([
     supabase.from("weather_settings").select("latitude, longitude").eq("wedding_id", id).maybeSingle(),
-    supabase.from("wedding_practical").select("ceremony_address").eq("wedding_id", id).maybeSingle(),
+    supabase.from("wedding_practical").select("ceremony_address, reception_address").eq("wedding_id", id).maybeSingle(),
     photographer
       ? supabase.rpc("wedding_guest_names", { p_wedding: id })
       : Promise.resolve({ data: [] as { full_name: string }[], error: null }),
@@ -130,6 +130,12 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
               : null
           }
           daysLeft={daysUntil(space.wedding.wedding_date, todayIso())}
+          city={space.wedding.venue_city}
+          addresses={[
+            { label: "Cérémonie", address: practical?.ceremony_address },
+            { label: "Réception", address: practical?.reception_address },
+            ...placeList.places.map((place) => ({ label: place.label, address: place.label })),
+          ]}
           weddingDay={space.wedding.wedding_date === todayIso()}
           nowMinutes={parisClockMinutes()}
           rainSlots={couple ? rainSlots : []}

@@ -118,7 +118,23 @@ describe("nextMoment", () => {
         ],
         15 * 60 + 10,
       ),
-    ).toEqual({ title: "Cocktail", time: "16h30" });
+    ).toEqual({ kind: "day", title: "Cocktail", time: "16h30" });
+  });
+
+  it("avant le jour J, ne montre pas une heure seule", () => {
+    const line = nextMoment([{ title: "Dîner", startsAt: "22:30" }], 8 * 60, {
+      daysUntil: 8,
+      weddingDate: "2027-06-19",
+    });
+    expect(line?.time).toBe("19 juin · 22h30");
+    expect(line?.time).not.toBe("22h30");
+    expect(
+      nextMoment([{ title: "Dîner", startsAt: "22:30" }], 8 * 60, {
+        daysUntil: 8,
+        weddingDate: "2027-06-19",
+        preparation: { title: "Essai menu", dueOn: "2026-12-12" },
+      }),
+    ).toEqual({ kind: "preparation", title: "Essai menu", time: "12 décembre" });
   });
 });
 

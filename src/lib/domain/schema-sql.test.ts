@@ -130,6 +130,7 @@ describe("migration", () => {
       "document_shares",
       "vendor_quick_replies",
       "circle_confirmations",
+      "document_shares",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -357,6 +358,19 @@ describe("migration", () => {
     expect(file).toContain("s.vendor_user_id = (select auth.uid())");
     expect(file).not.toContain("insert into public.document_shares");
     expect(file).not.toContain("is_wedding_member");
+  });
+
+  it("creates document shares before the recipients migration, without touching existing rows", () => {
+    const file = readFileSync("supabase/migrations/20261205234400_document_shares.sql", "utf8");
+    expect(file).toContain("create table if not exists public.document_shares");
+    expect(file).toContain("primary key (document_id, vendor_user_id)");
+    expect(file).toContain("shared_by uuid not null");
+    expect(file).toContain("alter table public.document_shares enable row level security");
+    expect(file).toContain("vendor_user_id = (select auth.uid())");
+    expect(file).toContain("public.is_wedding_couple(d.wedding_id)");
+    expect(file.toLowerCase()).not.toContain("delete from");
+    expect(file.toLowerCase()).not.toContain("update public.");
+    expect(file.toLowerCase()).not.toContain("insert into");
   });
 
   it("keeps signup notices readable only by admins and off the realtime feed", () => {

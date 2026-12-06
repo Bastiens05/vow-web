@@ -28,6 +28,12 @@ export function placeLine(places: readonly string[]): string | null {
   return places[0] ?? null;
 }
 
+/** Toutes les adresses saisies, pour la fiche mariage. */
+export function placeSummary(places: readonly string[]): string | null {
+  if (places.length === 0) return null;
+  return places.join(" · ");
+}
+
 function push(found: string[], value: string | null | undefined) {
   const label = value?.trim() ?? "";
   if (!label) return;

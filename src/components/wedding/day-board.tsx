@@ -35,6 +35,8 @@ export function DayBoard({
   personalMinutes = {},
   viewerTrade = null,
   daysLeft = null,
+  city = "",
+  addresses = [],
 }: {
   weddingId: string;
   slots: SlotView[];
@@ -50,6 +52,8 @@ export function DayBoard({
   personalMinutes?: Record<string, number>;
   viewerTrade?: string | null;
   daysLeft?: number | null;
+  city?: string;
+  addresses?: readonly { label?: string | null; address?: string | null }[];
 }) {
   const router = useRouter();
   const [overrides, setOverrides] = useState<Record<string, string>>({});
@@ -254,6 +258,8 @@ export function DayBoard({
         canAdd={canControl}
         onAdd={() => document.getElementById("ajouter-moment")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         onEdit={canControl ? (slotId) => setEditingId(slotId) : undefined}
+        city={city}
+        places={addresses}
       />
       {version === "sun" && live.length === 0 ? <ProgrammeStart weddingId={weddingId} canApply={canControl} suggestion={suggestion} hasSteps={false} quiet /> : null}
       {live.length > 0 && !canControl ? (

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AddressSuggestion } from "@/lib/domain/address";
 import { badgeSize, clusterMoments, momentsInView, separateLabels } from "@/lib/domain/map-labels";
-import { appleDirectionsTo, appleDirectionsUrl, googleDirectionsTo, googleDirectionsUrl } from "@/lib/domain/maps";
+import { appleDirectionsTo, appleDirectionsUrl, googleDirectionsTo, googleDirectionsUrl, itineraryQuery } from "@/lib/domain/maps";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type MapPlace = {
@@ -252,7 +252,7 @@ export function DayMap({ places, fill = false }: { places: MapPlace[]; fill?: bo
             <li key={`${place.label}-${place.address}`}>
               <p className="font-medium text-ink">{place.label}</p>
               <p className="text-sm text-ink">{place.address}</p>
-              <a className="mt-1 inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(place.address)} target="_blank" rel="noreferrer">
+              <a className="mt-1 inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(itineraryQuery({ step: place.label, address: place.address }))} target="_blank" rel="noreferrer">
                 Itinéraire
               </a>
             </li>

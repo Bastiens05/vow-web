@@ -4,7 +4,7 @@ import { parisClockMinutes } from "@/lib/domain/day";
 import { createClient } from "@/lib/supabase/server";
 
 export type HomeQuick = {
-  nextMoment: { title: string; time: string } | null;
+  nextMoment: { title: string; time: string; kind?: "preparation" | "day" } | null;
   reply: { vendorUserId: string; name: string } | null;
   shot: { id: string; title: string } | null;
   guest: { id: string; name: string } | null;
@@ -27,9 +27,11 @@ export async function loadHomeQuick(input: {
   canSeat: boolean;
   canToggleShot: boolean;
   canAsk?: boolean;
+  weddingDate?: string | null;
+  daysUntil?: number | null;
 }): Promise<HomeQuick> {
   const supabase = await createClient();
-  const [slots, shots, guests, seated, tables, documents, message, directory, songs] = await Promise.all([
+  const [slots, shots, guests, seated, tables, documents, message, directory, songs, tasks] = await Promise.all([
     supabase.from("timeline_slots").select("title, starts_at").eq("wedding_id", input.weddingId),
     input.canToggleShot
       ? supabase.from("shot_items").select("id, title").eq("wedding_id", input.weddingId).is("done_at", null).order("sort_order").limit(1)
@@ -47,6 +49,16 @@ export async function loadHomeQuick(input: {
     supabase.from("messages").select("vendor_user_id, author_id").eq("wedding_id", input.weddingId).order("created_at", { ascending: false }).limit(40),
     supabase.rpc("wedding_directory", { p_wedding_id: input.weddingId }),
     supabase.from("wedding_songs").select("id, title, moment").eq("wedding_id", input.weddingId).order("title").limit(24),
+    input.role === "couple" && typeof input.daysUntil === "number" && input.daysUntil > 0
+      ? supabase
+          .from("wedding_tasks")
+          .select("title, due_on")
+          .eq("wedding_id", input.weddingId)
+          .eq("done", false)
+          .eq("removed", false)
+          .order("due_on", { ascending: true })
+          .limit(1)
+      : Promise.resolve({ data: [] as { title: string; due_on: string }[] }),
   ]);
   const people = directory.data ?? [];
   const vendorName = new Map(people.map((person) => [person.user_id, person.business_name || person.full_name || "Prestataire"]));
@@ -64,6 +76,11 @@ export async function loadHomeQuick(input: {
     nextMoment: nextMoment(
       (slots.data ?? []).map((slot) => ({ title: slot.title, startsAt: slot.starts_at })),
       parisClockMinutes(),
+      {
+        daysUntil: input.daysUntil,
+        weddingDate: input.weddingDate,
+        preparation: tasks.data?.[0] ? { title: tasks.data[0].title, dueOn: tasks.data[0].due_on } : null,
+      },
     ),
     reply,
     shot: openShot ? { id: openShot.id, title: openShot.title } : null,

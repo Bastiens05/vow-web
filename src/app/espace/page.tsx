@@ -86,6 +86,8 @@ export default async function DashboardPage() {
         canAddGuest: !isVendor || ["caterer", "venue", "planner"].includes(session.vendor?.category ?? ""),
         canSeat: !isVendor,
         canToggleShot: canSeeShots(isVendor ? "vendor" : "couple", isVendor ? session.vendor?.category ?? null : null),
+        weddingDate: primary.wedding_date,
+        daysUntil: countdown,
       })
     : null;
   const actionClass =

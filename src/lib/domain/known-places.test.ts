@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { knownPlaces, placeLine } from "./known-places";
+import { knownPlaces, placeLine, placeSummary } from "./known-places";
 
 describe("knownPlaces", () => {
   it("compte les adresses écrites quand aucun lieu n'est enregistré", () => {
@@ -26,6 +26,18 @@ describe("knownPlaces", () => {
         stored: [{ label: "  Mairie  " }],
       }),
     ).toEqual(["Mairie", "Parking"]);
+  });
+
+  it("affiche les deux lieux saisis au lieu de « Lieu à préciser »", () => {
+    const places = knownPlaces({
+      venueName: "",
+      venueCity: "",
+      ceremony: "12 rue de l'Orangerie, Léognan",
+      reception: "Château de la Louvière, Léognan",
+      stored: [],
+    });
+    expect(placeSummary(places)).toBe("12 rue de l'Orangerie, Léognan · Château de la Louvière, Léognan");
+    expect(placeSummary([])).toBeNull();
   });
 
   it("reste vide seulement quand rien n'est connu", () => {
