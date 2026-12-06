@@ -10,6 +10,11 @@ describe("landingDecision", () => {
     expect(landingDecision("/mentions-legales")).toBe("allow");
     expect(landingDecision("/confidentialite")).toBe("allow");
     expect(landingDecision("/cgu")).toBe("allow");
+    expect(landingDecision("/tarifs")).toBe("allow");
+    expect(landingDecision("/presentation")).toBe("allow");
+    expect(landingDecision("/presentation/ringlink-presentation.pdf")).toBe("allow");
+    expect(landingDecision("/presentation/fonts/inter-400.woff2")).toBe("allow");
+    expect(landingDecision("/presentation/og.png")).toBe("allow");
     expect(landingDecision("/favicon.ico")).toBe("allow");
     expect(landingDecision("/robots.txt")).toBe("allow");
     expect(landingDecision("/sitemap.xml")).toBe("allow");
