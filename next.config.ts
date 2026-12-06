@@ -13,6 +13,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/presentation": ["./src/content/presentation/index.html"],
+  },
   // Per-user wedding data is request-specific. Cache Components would force
   // every Supabase read behind a Suspense boundary without making it cacheable.
   turbopack: {
