@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { factsFromVendor, profileScore, sectionComplete } from "@/lib/domain/onboarding";
 import { getVendorEditor } from "@/server/data";
 import { requireSession } from "@/server/session";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 
 export const metadata: Metadata = { title: "Ma vitrine" };
 
@@ -66,7 +66,7 @@ export default async function ProfilePage() {
         {vendor ? <OffersEditor offers={offers} category={vendor.category} /> : <p className="text-sm text-muted">Le tarif de départ est dans Identité.</p>}
       </Fold>
       <Fold title="Contact" done={Boolean(sections?.contact)}>
-        {vendor ? <ContactFormLink url={`${siteUrl()}/demande/${vendor.slug}`} /> : <p className="text-sm text-muted">Le contact public se règle dans Identité.</p>}
+        {vendor ? <ContactFormLink url={`${await requestSiteUrl()}/demande/${vendor.slug}`} /> : <p className="text-sm text-muted">Le contact public se règle dans Identité.</p>}
       </Fold>
       <Fold title="Infos avancées" done={Boolean(sections?.avancees)}>
         <p className="text-sm text-muted">Lien public, présentation, publication et demandes. Ces champs sont dans Identité, plus le lien ci-dessous.</p>

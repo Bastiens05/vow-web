@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateInvitationToken } from "@/lib/domain/token";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -19,11 +19,11 @@ async function mailAndPush(userIds: string[], title: string, body: string, path:
   await Promise.all(
     (profiles ?? [])
       .filter((profile) => profile.email)
-      .map((profile) =>
+      .map(async (profile) =>
         sendProductEmail({
           to: profile.email,
           subject: title,
-          text: `${body}\n${siteUrl()}${path}`,
+          text: `${body}\n${await requestSiteUrl()}${path}`,
         }),
       ),
   );

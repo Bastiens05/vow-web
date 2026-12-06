@@ -10,12 +10,13 @@ import {
 } from "@/lib/domain/finance";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { eurosToCents, formatEuros } from "@/lib/domain/money";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { createDepositCheckout, stripeEnabled } from "@/server/stripe";
 import type { ActionState } from "@/server/actions/auth";
 import { sendCoupleMail } from "@/server/product-mail";
+import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 async function nextNumber(table: "quotes" | "invoices", vendorId: string) {
@@ -32,6 +33,8 @@ function relationMissing(error: { code?: string; message?: string } | null): boo
 export async function createQuote(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
   if (!session.vendor) return { error: "Complétez d'abord votre vitrine." };
+  const space = await getWeddingSpace(weddingId);
+  if (space.readOnly) return { error: "Ce mariage est en lecture seule avec la formule Gratuit. Abonnez-vous pour écrire à nouveau." };
   const title = String(formData.get("title") ?? "").trim();
   const cents = eurosToCents(String(formData.get("amount") ?? ""));
   if (title.length < 2) return { error: "Donnez un titre au devis." };
@@ -277,8 +280,8 @@ export async function payDeposit(formData: FormData) {
   const checkout = await createDepositCheckout({
     amountCents: deposit.amount_cents,
     title: "Acompte de mariage",
-    successUrl: `${siteUrl()}/mariage/${weddingId}/devis?paiement=ok`,
-    cancelUrl: `${siteUrl()}/mariage/${weddingId}/devis?paiement=annule`,
+    successUrl: `${await requestSiteUrl()}/mariage/${weddingId}/devis?paiement=ok`,
+    cancelUrl: `${await requestSiteUrl()}/mariage/${weddingId}/devis?paiement=annule`,
     vendorAccount: vendor?.stripe_account_id ?? null,
   });
   if (!checkout.url) redirect(`/mariage/${weddingId}/devis?paiement=ferme`);

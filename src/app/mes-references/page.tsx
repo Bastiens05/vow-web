@@ -13,7 +13,7 @@ export default async function ReferencesPage() {
   if (!featureEnabled("references")) notFound();
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "references")) return <PlanLock feature="references" />;
+  if (!hasFeature({ role: "vendor", plan: session.featurePlan }, "references")) return <PlanLock feature="references" />;
   const supabase = await createClient();
   const { data } = await supabase
     .from("proven_references")

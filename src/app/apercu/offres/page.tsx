@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PlanPicker, SubscribeButton } from "@/app/abonnement/offer";
 import { TesterOfferBoard, type TesterGrantRow } from "@/components/admin/tester-offer-board";
 import { planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { requestSiteUrl } from "@/server/site-url";
 
 export const metadata: Metadata = { title: "Aperçu des offres" };
 
@@ -31,21 +32,22 @@ const accepted: TesterGrantRow = {
   token: "apercu-token-accepted",
 };
 
-export default function OffersPreviewPage() {
+export default async function OffersPreviewPage() {
   if (process.env.SCREENSHOT_PREVIEWS !== "true") notFound();
+  const origin = await requestSiteUrl();
   return (
     <div className="bg-ivory text-ink">
       <div id="apercu-admin" className="mx-auto w-full max-w-5xl px-5 py-8">
         <p className="text-xs font-medium text-gold-deep">Administration</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Prestataires</h1>
         <p className="mt-2 text-sm text-muted">Aperçu de l&apos;offre testeur, sans envoi d&apos;e-mail.</p>
-        <TesterOfferBoard grants={[invited, accepted]} preview={invited} />
+        <TesterOfferBoard origin={origin} grants={[invited, accepted]} preview={invited} />
       </div>
       <div id="apercu-abonnement" className="mx-auto w-full max-w-3xl px-5 py-8">
         <p className="text-xs font-medium text-gold-deep">Prestataires</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Les formules.</h1>
         <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-          Studio comprend Pro, qui comprend Essentiel. Les mariés ne paient jamais. Le paiement en ligne reste fermé.
+          Pro à 19 €/mois ou 190 €/an. Équipe à 39 €/mois. Les mariés ne paient jamais. Le paiement en ligne reste fermé.
         </p>
         <div className="mt-8">
           <PlanPicker current="studio" comped={false} discountPercent={accepted.discount_percent} />

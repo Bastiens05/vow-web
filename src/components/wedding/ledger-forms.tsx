@@ -76,7 +76,7 @@ export function QuoteForm({ weddingId, category = null }: { weddingId: string; c
         </Field>
         {state.error ? <Alert>{state.error}</Alert> : null}
         {state.success ? <Alert tone="success">{state.success}</Alert> : null}
-        <Button type="submit" disabled={pending}>{pending ? "Création…" : "Créer le devis"}</Button>
+        <Button type="submit" disabled={pending} className="mb-[env(safe-area-inset-bottom,0px)]">{pending ? "Création…" : "Créer le devis"}</Button>
       </form>
     </Card>
   );

@@ -28,6 +28,19 @@ describe("maps", () => {
     ).toBe("12 rue de l'Orangerie, 33850 Léognan");
     expect(itineraryQuery({ step: "Orangerie", city: "Léognan" })).toBe("Orangerie, Léognan");
     expect(itineraryQuery({ step: "Orangerie" })).toBe("Orangerie");
+    expect(
+      itineraryQuery({
+        step: "Suite",
+        city: "Léognan",
+        places: [{ label: "Réception", address: "Château de la Louvière, 33850 Léognan" }],
+      }),
+    ).toBe("Château de la Louvière, 33850 Léognan");
+    expect(
+      itineraryQuery({
+        step: "Jardin des tilleuls, Léognan",
+        places: [{ label: "Réception", address: "12 rue de l'Orangerie, 33850 Léognan" }],
+      }),
+    ).toBe("Jardin des tilleuls, Léognan");
   });
 
   it("opens directions to a single place instead of a search", () => {

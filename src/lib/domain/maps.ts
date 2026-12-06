@@ -37,27 +37,88 @@ export function looksLikeAddress(value: string): boolean {
   return text.length >= 8 && (/\d/.test(text) || text.includes(","));
 }
 
-/** Adresse saisie par le couple, sinon le nom de l'étape avec la ville. */
+export type ItineraryPlace = {
+  label?: string | null;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+export type ItineraryTarget = { query: string; point: MapPoint | null };
+
+function placePoint(place: ItineraryPlace): MapPoint | null {
+  const latitude = place.latitude;
+  const longitude = place.longitude;
+  if (typeof latitude !== "number" || typeof longitude !== "number") return null;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (Math.abs(latitude) < 0.000001 && Math.abs(longitude) < 0.000001) return null;
+  return { latitude, longitude };
+}
+
+function street(place: ItineraryPlace): string {
+  const address = place.address?.trim() ?? "";
+  return looksLikeAddress(address) ? address : "";
+}
+
+function labelMatches(label: string, stepKey: string): boolean {
+  if (stepKey.length < 3 || label.length < 3) return false;
+  return label === stepKey || stepKey.includes(label) || label.includes(stepKey);
+}
+
+/** Adresse saisie par le couple. Le nom de l'étape ne sert que s'il n'existe aucune adresse. */
+export function itineraryTarget(input: {
+  step?: string | null;
+  address?: string | null;
+  city?: string | null;
+  places?: readonly ItineraryPlace[];
+}): ItineraryTarget {
+  const step = input.step?.trim() ?? "";
+  const city = input.city?.trim() ?? "";
+  const direct = input.address?.trim() ?? "";
+  const places = input.places ?? [];
+  const stepKey = step.toLocaleLowerCase("fr");
+
+  if (looksLikeAddress(direct)) return { query: direct, point: null };
+  if (looksLikeAddress(step)) return { query: step, point: null };
+
+  const labeled = places.find((place) => labelMatches((place.label ?? "").trim().toLocaleLowerCase("fr"), stepKey));
+  if (labeled && street(labeled)) return { query: street(labeled), point: placePoint(labeled) };
+
+  const namedInAddress = places.find((place) => {
+    const address = street(place);
+    return stepKey.length >= 3 && address.toLocaleLowerCase("fr").includes(stepKey);
+  });
+  if (namedInAddress) return { query: street(namedInAddress), point: placePoint(namedInAddress) };
+
+  const addressed = places.filter((place) => street(place));
+  if (addressed.length > 0) {
+    const reception = addressed.find((place) => /réception|reception/i.test(place.label ?? ""));
+    const chosen = reception ?? addressed[0];
+    return { query: street(chosen), point: placePoint(chosen) };
+  }
+
+  const pinned = (labeled && placePoint(labeled) ? labeled : null) ?? places.find((place) => placePoint(place)) ?? null;
+  if (pinned && placePoint(pinned)) {
+    const name = pinned.label?.trim() || step;
+    return { query: withCity(name, city), point: placePoint(pinned) };
+  }
+
+  const name = labeled?.label?.trim() || step;
+  return { query: withCity(name, city), point: null };
+}
+
+function withCity(name: string, city: string): string {
+  if (!name) return city;
+  if (!city) return name;
+  if (name.toLocaleLowerCase("fr").includes(city.toLocaleLowerCase("fr"))) return name;
+  return `${name}, ${city}`;
+}
+
 export function itineraryQuery(input: {
   step?: string | null;
   address?: string | null;
   city?: string | null;
-  places?: readonly { label?: string | null; address?: string | null }[];
+  places?: readonly ItineraryPlace[];
 }): string {
-  const step = input.step?.trim() ?? "";
-  const direct = input.address?.trim() ?? "";
-  if (looksLikeAddress(direct)) return direct;
-  const stepKey = step.toLocaleLowerCase("fr");
-  for (const place of input.places ?? []) {
-    const address = place.address?.trim() ?? "";
-    if (!looksLikeAddress(address) || !stepKey) continue;
-    const label = place.label?.trim().toLocaleLowerCase("fr") ?? "";
-    const addressKey = address.toLocaleLowerCase("fr");
-    const labelMatches = label.length >= 3 && (label === stepKey || stepKey.includes(label) || label.includes(stepKey));
-    if (labelMatches || addressKey.includes(stepKey)) return address;
-  }
-  if (looksLikeAddress(step)) return step;
-  const city = input.city?.trim() ?? "";
-  if (step && city && !stepKey.includes(city.toLocaleLowerCase("fr"))) return `${step}, ${city}`;
-  return step || city;
+  return itineraryTarget(input).query;
 }

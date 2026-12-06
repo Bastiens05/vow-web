@@ -1,7 +1,7 @@
 "use client";
 
 import { compareWeddingTimes, formatFrenchClock, stepPhases } from "@/lib/domain/day";
-import { appleDirectionsTo, itineraryQuery } from "@/lib/domain/maps";
+import { appleDirectionsTo, itineraryTarget, type ItineraryPlace } from "@/lib/domain/maps";
 import type { SlotView } from "@/server/data";
 
 export function DayFrieze({
@@ -25,7 +25,7 @@ export function DayFrieze({
   onAdd?: () => void;
   onEdit?: (id: string) => void;
   city?: string;
-  places?: readonly { label?: string | null; address?: string | null }[];
+  places?: readonly ItineraryPlace[];
 }) {
   const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
   const phases = stepPhases(
@@ -61,7 +61,7 @@ export function DayFrieze({
                   {label ? <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent">{label}</p> : null}
                   <h2 className="text-lg font-medium leading-6">{slot.title}</h2>
                   {slot.place.trim() ? (
-                    <PlaceLink label={slot.place.trim()} query={itineraryQuery({ step: slot.place, city, places })} />
+                    <PlaceLink label={slot.place.trim()} target={itineraryTarget({ step: slot.place, city, places })} />
                   ) : null}
                   {onEdit ? (
                     <button type="button" className="mt-3 inline-flex min-h-11 items-center text-sm text-muted underline" onClick={() => onEdit(slot.id)}>
@@ -107,13 +107,21 @@ function Empty({ canAdd, onAdd }: { canAdd: boolean; onAdd?: () => void }) {
   );
 }
 
-export function PlaceLink({ label, query }: { label: string; query?: string }) {
-  const destination = (query ?? label).trim();
+export function PlaceLink({
+  label,
+  query,
+  target,
+}: {
+  label: string;
+  query?: string;
+  target?: { query: string; point: { latitude: number; longitude: number } | null };
+}) {
+  const destination = (target?.query ?? query ?? label).trim();
   return (
     <p className="mt-1 text-sm text-muted">
       {label}
       {" · "}
-      <a className="inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(destination)} target="_blank" rel="noreferrer">
+      <a className="inline-flex min-h-11 items-center text-ink underline" href={appleDirectionsTo(destination, target?.point)} target="_blank" rel="noreferrer">
         Itinéraire
       </a>
     </p>

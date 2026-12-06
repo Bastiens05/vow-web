@@ -12,7 +12,7 @@ import { loadHomeCounts } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
 import { todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { recommendVendor } from "@/server/actions/relay";
 import { getWeddingSpace } from "@/server/data";
@@ -126,7 +126,7 @@ async function WeddingOverviewPage({
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold">Recommander un confrère</h2>
           <p className="text-sm text-muted">Le lien compte les clics et les demandes de devis qui en viennent.</p>
-          {query.reco ? <p className="break-all text-sm">{siteUrl()}/r/{query.reco}</p> : null}
+          {query.reco ? <p className="break-all text-sm">{await requestSiteUrl()}/r/{query.reco}</p> : null}
           {(vendors.data ?? [])
             .filter((vendor) => vendor.user_id !== space.session.userId)
             .map((vendor) => (

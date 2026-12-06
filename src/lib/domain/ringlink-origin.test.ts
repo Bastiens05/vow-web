@@ -67,4 +67,21 @@ describe("ringlinkSiteOrigin", () => {
     expect(ringlinkSiteOrigin({ VERCEL_URL: "vow-abc.vercel.app" })).toBe("https://vow-abc.vercel.app");
     expect(ringlinkSiteOrigin({})).toBeUndefined();
   });
+
+  it("ignore une URL locale dès qu'un hôte public est connu", () => {
+    expect(
+      ringlinkSiteOrigin({
+        NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000",
+        host: "vow-web.vercel.app",
+        proto: "https",
+      }),
+    ).toBe("https://vow-web.vercel.app");
+    expect(
+      ringlinkSiteOrigin({
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+        VERCEL_BRANCH_URL: "vow-web-git-branch.vercel.app",
+      }),
+    ).toBe("https://vow-web-git-branch.vercel.app");
+    expect(ringlinkSiteOrigin({ NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" })).toBeUndefined();
+  });
 });

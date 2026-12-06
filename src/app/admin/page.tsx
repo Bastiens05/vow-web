@@ -7,9 +7,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/domain/categories";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorAccess } from "@/lib/domain/billing";
+import { isComplimentaryVendor } from "@/server/complimentary";
 import { effectiveVendorPlan, isVendorPlan, planLabel } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
+import { requestSiteUrl } from "@/server/site-url";
 
 export const metadata: Metadata = { title: "Administration" };
 
@@ -57,6 +59,9 @@ export default async function AdminPage({
             status: bill?.status ?? null,
             trialEndsAt: bill?.trial_ends_at ?? null,
             testerUntil: bill?.tester_until ?? null,
+            createdAt: person?.created_at ?? null,
+            complimentary: isComplimentaryVendor(person?.email),
+            comped: Boolean(bill?.comped),
           });
           return (
             <li key={vendor.id} className="rounded-3xl border border-line bg-paper p-4 text-sm">
@@ -90,6 +95,9 @@ export default async function AdminPage({
                 status: bill?.status ?? null,
                 trialEndsAt: bill?.trial_ends_at ?? null,
                 testerUntil: bill?.tester_until ?? null,
+                createdAt: person?.created_at ?? null,
+                complimentary: isComplimentaryVendor(person?.email),
+                comped: Boolean(bill?.comped),
               });
               return (
                 <tr key={vendor.id} className="border-t border-line">
@@ -110,7 +118,7 @@ export default async function AdminPage({
       <section className="mt-8">
         <h2 className="text-lg font-semibold tracking-tight">Inscriptions récentes</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Chaque nouveau compte apparaît dans la cloche de cette page, pas dans l&apos;espace prestataire. Inviter, réservé aux prestataires, ouvre le formulaire avec l&apos;e-mail déjà rempli. La formule proposée est Essentiel, sauf si une autre est déjà en place.
+          Chaque nouveau compte apparaît dans la cloche de cette page, pas dans l&apos;espace prestataire. Inviter, réservé aux prestataires, ouvre le formulaire avec l&apos;e-mail déjà rempli. La formule proposée est Gratuit, sauf si une autre est déjà en place.
         </p>
         <ul className="mt-4 grid gap-3 md:hidden">
           {recent.map((person) => {
@@ -181,6 +189,7 @@ export default async function AdminPage({
         </div>
       </section>
       <TesterOfferBoard
+        origin={await requestSiteUrl()}
         prefill={{ email: query.email, trade: query.trade, plan: query.plan }}
         grants={(grants ?? []).flatMap((grant): TesterGrantRow[] =>
           isVendorPlan(grant.plan) ? [{ ...grant, plan: grant.plan, pending: pendingGrants.has(grant.id) }] : [],
@@ -191,8 +200,10 @@ export default async function AdminPage({
 }
 
 function accessLabel(reason: string, daysLeft: number | null, testerUntil: string | null): string {
-  if (reason === "trial" && daysLeft !== null) return `Essai · ${daysLeft} j`;
+  if (reason === "trial" && daysLeft !== null) return `Essai Pro : ${daysLeft} jour${daysLeft > 1 ? "s" : ""} restant${daysLeft > 1 ? "s" : ""}`;
+  if (reason === "complimentary") return "Offert à vie";
   if (reason === "active") return "Abonné";
   if (reason === "tester") return testerUntil ? "Test daté" : "Test ouvert";
+  if (reason === "gratuit") return "Gratuit";
   return "Essai terminé";
 }

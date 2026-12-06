@@ -32,10 +32,26 @@ const MINIMUM: Record<FeatureKey, VendorPlan | "couple"> = {
 };
 
 export const PLAN_OFFERS = [
-  { id: "essentiel" as const, cents: 2900, label: "Essentiel", price: "29 €/mois" },
-  { id: "pro" as const, cents: 4900, label: "Pro", price: "49 € / mois" },
-  { id: "studio" as const, cents: 8900, label: "Studio", price: "89 € / mois" },
+  { id: "pro" as const, cents: 1900, annualCents: 19000, label: "Pro", price: "19 €/mois", annualPrice: "190 €/an" },
+  { id: "studio" as const, cents: 3900, annualCents: null, label: "Équipe", price: "39 €/mois", annualPrice: null },
 ];
+
+export const FREE_OFFER = {
+  id: "gratuit" as const,
+  label: "Gratuit",
+  price: "0 €",
+  summary: "Un mariage actif. Les autres restent consultables, rien n'est supprimé.",
+};
+
+export const FOUNDER_OFFER = {
+  label: "Fondateur",
+  cents: 900,
+  price: "9 €/mois",
+  months: 12,
+  seats: 30,
+  lookup: "vow_fondateur",
+  text: "9 €/mois pendant 12 mois, pour les 30 premiers prestataires.",
+};
 
 export const PUBLIC_PLAN = PLAN_OFFERS[0];
 
@@ -50,22 +66,31 @@ export function planIncludes(plan: VendorPlan, required: VendorPlan): boolean {
 export type VendorAccount = {
   role: "vendor" | "couple";
   plan?: VendorPlan | null;
+  /** Essai Pro ou accès offert : au moins les fonctions Pro. */
+  elevated?: boolean;
 };
 
-/** Server-side gate. Studio includes Pro, which includes Essentiel. Couples stay free. */
+/** Server-side gate. Équipe comprend Pro, qui comprend Gratuit. Les couples restent gratuits. */
 export function hasFeature(account: VendorAccount, featureKey: FeatureKey): boolean {
   const minimum = MINIMUM[featureKey];
   if (minimum === "couple") return account.role === "couple";
   if (account.role === "couple") return false;
-  const plan = account.plan && isVendorPlan(account.plan) ? account.plan : "essentiel";
+  let plan = account.plan && isVendorPlan(account.plan) ? account.plan : "essentiel";
+  if (account.elevated && RANK[plan] < RANK.pro) plan = "pro";
   return planIncludes(plan, minimum);
 }
 
-export function featurePlanLabel(featureKey: FeatureKey): "Pro" | "Studio" | null {
+export function featurePlanLabel(featureKey: FeatureKey): "Pro" | "Équipe" | null {
   const minimum = MINIMUM[featureKey];
   if (minimum === "pro") return "Pro";
-  if (minimum === "studio") return "Studio";
+  if (minimum === "studio") return "Équipe";
   return null;
+}
+
+export function vendorFeaturePlan(plan: string | null | undefined, elevated: boolean): VendorPlan {
+  const stored = effectiveVendorPlan(plan);
+  if (elevated && RANK[stored] < RANK.pro) return "pro";
+  return stored;
 }
 
 export function coupleIsFree(): true {
@@ -130,9 +155,9 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
-  essentiel: "La vitrine, le couple, le déroulé, et les outils du jour.",
-  pro: "Comprend Essentiel, plus le suivi des couples.",
-  studio: "Comprend Pro, plus l'équipe volante.",
+  essentiel: "Un mariage actif, le déroulé et les outils du jour.",
+  pro: "Mariages sans plafond, suivi des couples, références et briefing.",
+  studio: "Comprend Pro, plus l'équipe.",
 };
 
 export type PlanFeatureSummary = { key: Exclude<FeatureKey, "core" | "guest_live">; title: string; text: string };
@@ -152,8 +177,8 @@ export function featuresIntroducedIn(plan: VendorPlan): PlanFeatureSummary[] {
 
 export function planLabel(plan: VendorPlan, comped = false): string {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
-  const label = offer?.label ?? "Essentiel";
-  return comped && plan === "studio" ? `${label} (offert)` : label;
+  const label = offer?.label ?? "Gratuit";
+  return comped ? `${label} (offert)` : label;
 }
 
 export function effectiveVendorPlan(plan: string | null | undefined): VendorPlan {

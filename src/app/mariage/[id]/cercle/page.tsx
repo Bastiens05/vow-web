@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleBoard, circlePeople } from "@/components/wedding/circle-board";
+import { CircleBoard, circlePeople, circlePlacement } from "@/components/wedding/circle-board";
 import { ConfirmFactsButton, RemoveVendorButton } from "@/components/wedding/circle-actions";
 import { CircleContactForm, RemoveCircleContactButton } from "@/components/wedding/circle-contact-form";
 import { CircleNoteForm } from "@/components/wedding/circle-note";
@@ -46,6 +46,7 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
   const slice = couple ? null : await supabase.rpc("my_profile_slice", { p_wedding: id });
   const facts = factsFromJson(couple ? factSource?.data?.facts : slice?.data);
   const extras = parseCircleContacts(facts[CIRCLE_CONTACTS]);
+  const placed = circlePlacement(people, confirmed);
   return (
     <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
       <p className="text-sm text-muted">{couple ? "Espace mariés" : "Espace prestataire"}</p>
@@ -54,10 +55,10 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
         Le couple est au centre. Chaque prestataire voit ce qui sert son métier. Les devis, contrats et messages privés restent dans sa bulle.
       </p>
       <div className="mt-6">
-        <CircleBoard weddingId={id} coupleName={space.title} people={people} canAdd={couple} />
+        <CircleBoard weddingId={id} coupleName={space.title} people={placed.ring} canAdd={couple} />
       </div>
       <ul className="mt-6 grid gap-3">
-        {people.map((person) => (
+        {placed.pending.map((person) => (
           <li key={person.userId} className="rounded-2xl border border-line px-3 py-3 text-left">
             <span className="block">{person.name}</span>
             <span className="text-sm text-muted">{person.trade}</span>

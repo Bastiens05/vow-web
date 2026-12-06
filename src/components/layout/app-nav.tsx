@@ -8,13 +8,22 @@ import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { preferredCoupleWedding } from "@/lib/domain/access";
-import { vendorAccess } from "@/lib/domain/billing";
+import { sessionAccess } from "@/server/access";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
 import { loadQuickReplies } from "@/server/actions/quick-replies";
 import { isVendorCategory } from "@/lib/domain/categories";
 import { getSession, type SessionProfile } from "@/server/session";
+export function TrialBanner({ days }: { days: number }) {
+  return (
+    <Link href="/abonnement" className="mb-2 flex min-h-11 items-center justify-between gap-3 rounded-full border border-accent bg-paper px-3 text-[13px] text-accent no-underline">
+      <span>Essai Pro : {days} jour{days > 1 ? "s" : ""} restant{days > 1 ? "s" : ""}</span>
+      <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] text-ivory">S&apos;abonner</span>
+    </Link>
+  );
+}
+
 export async function DesktopNav() {
   const session = await getSession();
   const context = await navContext(session);
@@ -55,15 +64,7 @@ export async function MobileChrome() {
   const name = session?.vendor?.business_name || session?.profile.full_name || "";
   const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   const path = (await headers()).get("x-vow-path") ?? "";
-  const access = session?.profile.role === "vendor"
-    ? vendorAccess({
-        role: "vendor",
-        isAdmin: Boolean(session.isAdmin),
-        status: session.billing?.status ?? null,
-        trialEndsAt: session.billing?.trial_ends_at ?? null,
-        testerUntil: session.billing?.tester_until ?? null,
-      })
-    : null;
+  const access = session?.profile.role === "vendor" ? sessionAccess(session) : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   const quickReplies =
     session?.profile.role === "vendor" && session.vendor
@@ -78,14 +79,9 @@ export async function MobileChrome() {
             role={session?.profile.role ?? null}
             actingAsCouple={context.actingAsCouple}
           />
-          {trialDays !== null ? (
-            <Link href="/abonnement" className="ml-auto shrink-0 rounded-full border border-accent px-2 py-1 text-[11px] leading-none text-accent no-underline">
-              Essai · {trialDays} j
-            </Link>
-          ) : (
-            <p className="ml-auto min-w-0 truncate text-right text-[11px] leading-none text-muted">{context.back || context.quiet ? "" : name}</p>
-          )}
+          <p className="ml-auto min-w-0 truncate text-right text-[11px] leading-none text-muted">{context.back || context.quiet ? "" : name}</p>
         </div>
+        {trialDays !== null ? <TrialBanner days={trialDays} /> : null}
       </header>
       {context.quiet ? null : (
       <NavMenu

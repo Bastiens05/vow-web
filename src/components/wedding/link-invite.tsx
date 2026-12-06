@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 import { OFFERED_CATEGORIES, categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { invitationPath } from "@/lib/domain/paths";
-import { siteUrl } from "@/lib/env";
 import { createInvitation, resendInvitation, revokeInvitation } from "@/server/actions/weddings";
 
 export type InviteCard = {
@@ -23,6 +22,7 @@ export type InviteCard = {
 };
 
 export function LinkInvite({
+  origin,
   weddingId,
   role,
   invitations,
@@ -36,6 +36,7 @@ export function LinkInvite({
   secondEmail = false,
   summary,
 }: {
+  origin: string;
   weddingId: string;
   role: "vendor" | "couple";
   invitations: InviteCard[];
@@ -125,16 +126,16 @@ export function LinkInvite({
       <ul className="mt-5 space-y-3">
         {waiting.length === 0 ? <li className="text-sm text-muted">Aucune invitation en attente.</li> : null}
         {waiting.map((invitation) => (
-          <PendingInvite key={invitation.id} weddingId={weddingId} invitation={invitation} />
+          <PendingInvite key={invitation.id} weddingId={weddingId} invitation={invitation} origin={origin} />
         ))}
       </ul>
     </section>
   );
 }
 
-function PendingInvite({ weddingId, invitation }: { weddingId: string; invitation: InviteCard }) {
+function PendingInvite({ weddingId, invitation, origin }: { weddingId: string; invitation: InviteCard; origin: string }) {
   const [copied, setCopied] = useState(false);
-  const link = `${siteUrl()}${invitationPath(invitation.token)}`;
+  const link = `${origin}${invitationPath(invitation.token)}`;
   const trade = invitation.invitee_trade && isVendorCategory(invitation.invitee_trade) ? categoryLabel(invitation.invitee_trade) : "";
   const title = invitation.concealContact ? invitation.invitee_name || "Prestataire" : invitation.invitee_name || invitation.email;
   return (

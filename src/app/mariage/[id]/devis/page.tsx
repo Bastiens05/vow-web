@@ -53,7 +53,7 @@ export default async function QuotesPage({
   const agreed = [...(quotes.data ?? [])].reverse().find((quote) => quote.vendor_id === vendorId && quote.status !== "invoiced");
   const agreedAmount = agreed ? centsInput(agreed.amount_cents) : "";
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 pb-[calc(var(--vow-tab-height,4.75rem)+env(safe-area-inset-bottom,0px)+2.5rem)] md:pb-8">
       <Card>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Devis et factures</h1>
         <p className="mt-1 text-sm text-muted">Un numéro par prestataire. Le couple voit les montants, pas ceux des autres métiers.</p>

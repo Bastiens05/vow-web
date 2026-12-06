@@ -3,13 +3,22 @@ function clean(value: string | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-type OriginEnv = {
+export type OriginEnv = {
   VERCEL_ENV?: string;
   VERCEL_URL?: string;
   VERCEL_BRANCH_URL?: string;
   VERCEL_PROJECT_PRODUCTION_URL?: string;
   NEXT_PUBLIC_SITE_URL?: string;
+  host?: string;
+  proto?: string;
 };
+
+export function isLocalHost(value: string | undefined): boolean {
+  const trimmed = value?.trim();
+  if (!trimmed) return false;
+  const host = trimmed.replace(/^https?:\/\//, "").split("/")[0]?.split(":")[0]?.toLowerCase() ?? "";
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".localhost");
+}
 
 function asOrigin(value: string | undefined): string | undefined {
   const trimmed = clean(value);
@@ -29,24 +38,36 @@ export function publicOgImage(env?: OriginEnv): string {
   return origin ? `${origin}/og.png` : "/og.png";
 }
 
-/** Origine publique de Ringlink. En preview, l'URL du déploiement prime sur le site de production. */
+function publicConfigured(value: string | undefined): string | undefined {
+  const origin = asOrigin(value);
+  if (!origin || isLocalHost(origin)) return undefined;
+  return origin;
+}
+
+function requestOrigin(host: string | undefined, proto: string | undefined): string | undefined {
+  const bare = host?.split(",")[0]?.trim();
+  if (!bare || isLocalHost(bare)) return undefined;
+  const scheme = proto?.split(",")[0]?.trim() === "http" ? "http" : "https";
+  return `${scheme}://${bare}`;
+}
+
+/** Origine publique de Ringlink. Jamais 127.0.0.1 quand un hôte public est connu. */
 export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   const source = env ?? (process.env as OriginEnv);
-  const configured = clean(source.NEXT_PUBLIC_SITE_URL);
-  const vercel = clean(source.VERCEL_URL);
-  const branch = clean(source.VERCEL_BRANCH_URL);
+  const configured = publicConfigured(source.NEXT_PUBLIC_SITE_URL);
+  const vercel = publicConfigured(source.VERCEL_URL);
+  const branch = publicConfigured(source.VERCEL_BRANCH_URL);
+  const production = publicConfigured(source.VERCEL_PROJECT_PRODUCTION_URL);
+  const requested = requestOrigin(source.host, source.proto);
   if (source.VERCEL_ENV === "preview") {
-    const host = branch || vercel;
-    return host ? `https://${host}` : undefined;
+    return branch ?? vercel ?? requested ?? configured ?? production;
   }
-  if (configured) return configured;
-  if (vercel) return `https://${vercel}`;
-  return undefined;
+  return configured ?? requested ?? branch ?? vercel ?? production;
 }
 
 export function ringlinkShareImages(env?: OriginEnv): { openGraph: string; twitter: string } {
   const source = env ?? (process.env as OriginEnv);
-  const publicOrigin = clean(source.NEXT_PUBLIC_SITE_URL);
+  const publicOrigin = publicConfigured(source.NEXT_PUBLIC_SITE_URL);
   const origin = publicOrigin ?? ringlinkSiteOrigin(source);
   const openGraph = origin ? `${origin}/ringlink/opengraph-image` : "/ringlink/opengraph-image";
   const twitter = origin ? `${origin}/ringlink/twitter-image` : "/ringlink/twitter-image";

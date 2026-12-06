@@ -7,10 +7,12 @@ import { isOfferedCategory } from "@/lib/domain/categories";
 import { messageFromError } from "@/lib/errors";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { normalizeEmail, validateWedding } from "@/lib/domain/validation";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { magicInvitationUrl, sendInvitationEmail } from "@/server/product-mail";
+import { sessionAccess } from "@/server/access";
+import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { serviceClient } from "@/server/service";
 import { applyStorageRelocations } from "@/server/storage-relocate";
@@ -35,6 +37,13 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
     venueCity: String(formData.get("venue_city") ?? ""),
   });
   if (!parsed.ok) return { error: parsed.error };
+  const access = sessionAccess(session);
+  if (access.weddingLimit !== null) {
+    const existing = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
+    if (existing.length >= access.weddingLimit) {
+      return { error: "La formule Gratuit comprend un mariage actif. Abonnez-vous pour en ouvrir un autre. Rien n'est supprimé." };
+    }
+  }
   const coupleEmail = normalizeEmail(String(formData.get("couple_email") ?? ""));
   if (coupleEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(coupleEmail)) {
     return { error: "Indiquez un e-mail valide pour le couple." };
@@ -65,7 +74,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
       .eq("id", data)
       .maybeSingle();
     const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-    const fallback = `${siteUrl()}/invitation/${token}`;
+    const fallback = `${await requestSiteUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
     await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
   }
@@ -110,7 +119,7 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
     if (error) return { error: messageFromError(error) };
     const token = readToken(data);
     if (!token) return { error: "L'invitation n'a pas pu être créée." };
-    const fallback = `${siteUrl()}/invitation/${token}`;
+    const fallback = `${await requestSiteUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email, role, token, fallback });
     await sendInvitationEmail({ to: email, title, url, role });
     sent.push(email);
@@ -171,7 +180,7 @@ export async function resendInvitation(formData: FormData) {
         .eq("id", weddingId)
         .maybeSingle();
       const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-      const fallback = `${siteUrl()}/invitation/${card.token}`;
+      const fallback = `${await requestSiteUrl()}/invitation/${card.token}`;
       const url = await magicInvitationUrl({ email: stored.email, role: stored.invited_role, token: card.token, fallback });
       await sendInvitationEmail({ to: stored.email, title, url, role: stored.invited_role });
       revalidatePath(`/mariage/${weddingId}`, "layout");

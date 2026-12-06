@@ -1,4 +1,4 @@
-import { ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
+import { ringlinkSiteOrigin, type OriginEnv } from "@/lib/domain/ringlink-origin";
 
 export function hasPublicSupabaseEnv(): boolean {
   return Boolean(publicSupabaseUrl() && publicSupabaseKey());
@@ -28,5 +28,8 @@ export function getPublicSupabaseEnv(): { url: string; key: string } {
 }
 
 export function siteUrl(): string {
-  return ringlinkSiteOrigin() ?? "http://127.0.0.1:3000";
+  const host = typeof window === "undefined" ? undefined : window.location.host;
+  const proto = typeof window === "undefined" ? undefined : window.location.protocol.replace(":", "");
+  const env = process.env as OriginEnv;
+  return ringlinkSiteOrigin({ ...env, host: host ?? env.host, proto: proto ?? env.proto }) ?? "http://127.0.0.1:3000";
 }

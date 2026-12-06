@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isOfferedCategory } from "@/lib/domain/categories";
 import { isVendorPlan, planLabel, testerInviteHref } from "@/lib/domain/plans";
 import { normalizeEmail } from "@/lib/domain/validation";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { emailChannelEnabled } from "@/server/mail";
@@ -64,7 +64,7 @@ async function createEmailInvite(
         firstName: grant.first_name,
         planLabel: planLabel(grant.plan),
         discountPercent: grant.discount_percent ?? 0,
-        url: notice ? `${siteUrl()}/nouveautes` : `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`,
+        url: notice ? `${await requestSiteUrl()}/nouveautes` : `${await requestSiteUrl()}${testerInviteHref(grant.email, grant.token)}`,
         grantType: grant.grant_type === "lifetime" ? "lifetime" : "tester",
         existingAccount: Boolean(notice),
       })
@@ -99,7 +99,7 @@ export async function resendTesterGrant(formData: FormData): Promise<void> {
     firstName: grant.first_name,
     planLabel: planLabel(grant.plan),
     discountPercent: grant.discount_percent ?? 0,
-    url: waiting ? `${siteUrl()}/nouveautes` : `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`,
+    url: waiting ? `${await requestSiteUrl()}/nouveautes` : `${await requestSiteUrl()}${testerInviteHref(grant.email, grant.token)}`,
     grantType: grant.grant_type === "lifetime" ? "lifetime" : "tester",
     existingAccount: waiting,
   });

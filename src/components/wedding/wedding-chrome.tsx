@@ -18,6 +18,7 @@ export function WeddingChrome({
   venue,
   roleLine,
   inviteHref = null,
+  readOnly = false,
   children,
 }: {
   id: string;
@@ -28,6 +29,7 @@ export function WeddingChrome({
   venue: string;
   roleLine: string;
   inviteHref?: string | null;
+  readOnly?: boolean;
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
@@ -79,6 +81,12 @@ export function WeddingChrome({
           ) : null}
         </header>
       )}
+      {readOnly ? (
+        <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
+          Lecture seule. La formule Gratuit garde un mariage actif.{" "}
+          <Link href="/abonnement" className="underline">S&apos;abonner</Link>
+        </p>
+      ) : null}
       {children}
     </div>
   );

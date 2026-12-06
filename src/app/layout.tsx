@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
-import { vendorAccess } from "@/lib/domain/billing";
+import { sessionAccess } from "@/server/access";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
 import { weddingTitle } from "@/lib/domain/format";
@@ -129,16 +129,7 @@ async function AlertSlot() {
         }))}
       />
     ) : null;
-  const access =
-    session.profile.role === "vendor"
-      ? vendorAccess({
-          role: "vendor",
-          isAdmin: session.isAdmin,
-          status: session.billing?.status ?? null,
-          trialEndsAt: session.billing?.trial_ends_at ?? null,
-          testerUntil: session.billing?.tester_until ?? null,
-        })
-      : null;
+  const access = session.profile.role === "vendor" ? sessionAccess(session) : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   return (
     <AlertDock
@@ -153,10 +144,10 @@ async function AlertSlot() {
       viewerRole={session.profile.role}
     >
       {trialDays !== null ? (
-        <p className="mr-1 hidden items-center text-[13px] leading-none text-muted md:inline-flex">
-          Essai · {trialDays} j
+        <p className="mr-1 hidden items-center text-[13px] leading-none text-ink md:inline-flex">
+          Essai Pro : {trialDays} jour{trialDays > 1 ? "s" : ""} restant{trialDays > 1 ? "s" : ""}
           <Link href="/abonnement" className="ml-2 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] leading-4 text-ivory no-underline">
-            Offre
+            S&apos;abonner
           </Link>
         </p>
       ) : null}

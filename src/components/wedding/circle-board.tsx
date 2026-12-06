@@ -58,6 +58,18 @@ export function CircleBoard({
   );
 }
 
+/** Confirmés dans l'anneau, les autres seulement dans « Pas encore confirmé ». */
+export function circlePlacement<T extends { userId: string }>(
+  people: readonly T[],
+  confirmed: Readonly<Record<string, string | boolean>>,
+): { ring: T[]; pending: T[] } {
+  const known = (id: string) => Boolean(confirmed[id]);
+  return {
+    ring: people.filter((person) => known(person.userId)),
+    pending: people.filter((person) => !known(person.userId)),
+  };
+}
+
 export function circlePeople(
   weddingId: string,
   rows: { userId: string; name: string; category: string | null }[],

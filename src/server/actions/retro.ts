@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { retroDrafts } from "@/lib/domain/retro";
+import { retroDrafts, templateDueUpdates } from "@/lib/domain/retro";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { getWeddingSpace } from "@/server/data";
@@ -57,11 +57,25 @@ export async function loadRetroplanning(
     .order("due_on");
   if (error) return { tasks: [], pending: missing(error) };
   let rows = data ?? [];
+  const drafts = retroDrafts(weddingDate, trades);
+  if (await coupleOnly(weddingId)) {
+    const updates = templateDueUpdates(
+      rows.map((row) => ({ id: row.id, sourceKey: row.source_key, dueOn: row.due_on, done: row.done })),
+      drafts,
+    );
+    if (updates.length > 0) {
+      await Promise.all(updates.map((update) => supabase.from("wedding_tasks").update({ due_on: update.dueOn }).eq("id", update.id).eq("wedding_id", weddingId)));
+      for (const update of updates) {
+        const row = rows.find((item) => item.id === update.id);
+        if (row) row.due_on = update.dueOn;
+      }
+    }
+  }
   const known = new Set(rows.map((row) => row.source_key).filter((key): key is string => Boolean(key)));
-  const drafts = retroDrafts(weddingDate, trades).filter((draft) => !known.has(draft.key));
-  if (drafts.length > 0 && (await coupleOnly(weddingId))) {
+  const fresh = drafts.filter((draft) => !known.has(draft.key));
+  if (fresh.length > 0 && (await coupleOnly(weddingId))) {
     await supabase.from("wedding_tasks").insert(
-      drafts.map((draft) => ({
+      fresh.map((draft) => ({
         wedding_id: weddingId,
         title: draft.title,
         due_on: draft.dueOn,

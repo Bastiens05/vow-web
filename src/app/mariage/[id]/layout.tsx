@@ -55,6 +55,7 @@ export default async function WeddingLayout({
       venue={venue}
       roleLine={roleLine}
       inviteHref={!coupleView && vendor && !space.members.some((member) => member.role === "couple") ? `/mariage/${id}/inviter` : null}
+      readOnly={space.readOnly}
     >
       {children}
     </WeddingChrome>

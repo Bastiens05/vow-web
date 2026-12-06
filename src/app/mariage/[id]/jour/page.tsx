@@ -134,7 +134,16 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
           addresses={[
             { label: "Cérémonie", address: practical?.ceremony_address },
             { label: "Réception", address: practical?.reception_address },
-            ...placeList.places.map((place) => ({ label: place.label, address: place.label })),
+            {
+              label: space.wedding.venue_name,
+              address: [space.wedding.venue_name, space.wedding.venue_city].filter((part) => part.trim()).join(", "),
+            },
+            ...placeList.places.map((place) => ({
+              label: place.label,
+              address: place.label,
+              latitude: place.latitude,
+              longitude: place.longitude,
+            })),
           ]}
           weddingDay={space.wedding.wedding_date === todayIso()}
           nowMinutes={parisClockMinutes()}

@@ -20,7 +20,7 @@ export default function TermsPage() {
       <h2 className="pt-4 text-xl font-semibold">Compte</h2>
       <p>
         L&apos;inscription demande une adresse e-mail et un mot de passe d&apos;au moins 8 caractères. Le compte est personnel.
-        Le prestataire choisit une formule (Essentiel, Pro ou Studio). Les mariés ne paient pas l&apos;accès au service.
+        Le prestataire commence par 14 jours de Pro, sans carte, puis Gratuit, Pro (19 €/mois ou 190 €/an) ou Équipe (39 €/mois). Les mariés ne paient pas l&apos;accès au service.
         L&apos;essai, l&apos;offre testeur et l&apos;offre offerte sont décrits au moment de l&apos;invitation.
       </p>
       <h2 className="pt-4 text-xl font-semibold">Contenu et factures</h2>

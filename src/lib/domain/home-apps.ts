@@ -218,12 +218,17 @@ export function nextMoment(
   context?: {
     daysUntil?: number | null;
     weddingDate?: string | null;
-    preparation?: { title: string; dueOn: string } | null;
+    preparation?: { title: string; dueOn: string; late?: boolean } | null;
   },
 ): NextMoment | null {
   const before = typeof context?.daysUntil === "number" && context.daysUntil > 0;
   if (before && context?.preparation?.title && context.preparation.dueOn) {
-    return { kind: "preparation", title: context.preparation.title, time: shortFrenchDay(context.preparation.dueOn) };
+    const day = shortFrenchDay(context.preparation.dueOn);
+    return {
+      kind: "preparation",
+      title: context.preparation.title,
+      time: context.preparation.late ? `en retard · ${day}` : day,
+    };
   }
   if (slots.length === 0) return null;
   const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));

@@ -2,6 +2,7 @@ import { invitationHidesContact } from "@/lib/domain/invitation-card";
 import { listInvitations } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { LinkInvite } from "@/components/wedding/link-invite";
+import { requestSiteUrl } from "@/server/site-url";
 
 export async function InviteBlock({
   weddingId,
@@ -29,6 +30,7 @@ export async function InviteBlock({
   summary?: { title: string; date: string; venue: string };
 }) {
   const session = await requireSession();
+  const origin = await requestSiteUrl();
   const invitations = (await listInvitations(weddingId))
     .filter((row) => row.invited_by === session.userId && row.accepted_at === null)
     .map((row) => {
@@ -49,6 +51,7 @@ export async function InviteBlock({
     });
   return (
     <LinkInvite
+      origin={origin}
       weddingId={weddingId}
       role={role}
       invitations={invitations}

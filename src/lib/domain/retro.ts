@@ -78,6 +78,32 @@ export function retroPeriod(dueOn: string, done: boolean, today: string): RetroP
   return "later";
 }
 
+/** Prochaine tâche à venir, sinon la plus en retard, marquée comme telle. */
+export function nextPreparation(
+  tasks: readonly { title: string; dueOn: string; done: boolean }[],
+  today: string,
+): { title: string; dueOn: string; late: boolean } | null {
+  const open = tasks.filter((task) => !task.done);
+  const upcoming = open.filter((task) => task.dueOn >= today).sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  if (upcoming[0]) return { title: upcoming[0].title, dueOn: upcoming[0].dueOn, late: false };
+  const late = open.filter((task) => task.dueOn < today).sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  if (!late[0]) return null;
+  return { title: late[0].title, dueOn: late[0].dueOn, late: true };
+}
+
+export function templateDueUpdates(
+  tasks: readonly { id: string; sourceKey: string | null; dueOn: string; done: boolean }[],
+  drafts: readonly { key: string; dueOn: string }[],
+): { id: string; dueOn: string }[] {
+  const byKey = new Map(drafts.map((draft) => [draft.key, draft.dueOn]));
+  return tasks.flatMap((task) => {
+    if (!task.sourceKey || task.done) return [];
+    const dueOn = byKey.get(task.sourceKey);
+    if (!dueOn || dueOn === task.dueOn) return [];
+    return [{ id: task.id, dueOn }];
+  });
+}
+
 export function retroProgress(tasks: readonly { done: boolean }[]): { done: number; total: number } {
   return { done: tasks.filter((task) => task.done).length, total: tasks.length };
 }

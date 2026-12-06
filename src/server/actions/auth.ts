@@ -9,7 +9,7 @@ import { coupleIntentReady, coupleProfileName, intentMetadata, readSignupIntent,
 import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { landingPath } from "@/server/auth-landing";
@@ -77,7 +77,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     email,
     password,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       data: { ...intentMetadata({ ...intent, fullName, role }), role, full_name: fullName },
     },
   });
@@ -106,7 +106,7 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       shouldCreateUser: false,
     },
   });
@@ -135,7 +135,7 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
     email,
     options: {
       shouldCreateUser: create,
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       data: Object.keys(metadata).length ? metadata : undefined,
     },
   });
@@ -162,7 +162,7 @@ export async function startOAuth(provider: "google" | "apple", nextPath: string)
   await rememberAuthNext(next);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${siteUrl()}/auth/callback` },
+    options: { redirectTo: `${await requestSiteUrl()}/auth/callback` },
   });
   if (error || !data.url) return;
   redirect(data.url);
@@ -220,7 +220,7 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/mot-de-passe`,
+    redirectTo: `${await requestSiteUrl()}/auth/callback?next=/mot-de-passe`,
   });
   if (error) return { error: "L'envoi n'a pas abouti. Réessayez dans un instant." };
   return { success: "Si un compte existe pour cette adresse, un e-mail permet de choisir un nouveau mot de passe." };

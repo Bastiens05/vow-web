@@ -10,7 +10,10 @@ import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { SwipeRow } from "@/components/ui/swipe-row";
 import { UndoToast, useUndoable } from "@/components/ui/undo-toast";
 import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical } from "@/server/actions/sheets";
+import { rsvpLabel, type RsvpMark } from "@/lib/domain/rsvp";
 import type { GuestRow, PhotoGroupRow, PracticalRow } from "@/server/data";
+
+export type GuestWithRsvp = GuestRow & { rsvp?: RsvpMark };
 
 export function PracticalBoard({
   weddingId,
@@ -33,7 +36,7 @@ export function PracticalBoard({
   weddingId: string;
   practical: PracticalRow | null;
   groups: PhotoGroupRow[];
-  guests: GuestRow[];
+  guests: GuestWithRsvp[];
   canEditDetails: boolean;
   showPhotos: boolean;
   showGuests: boolean;
@@ -227,10 +230,11 @@ function tableCaption(label: string | null | undefined): string {
   return `Table ${value}`;
 }
 
-function GuestCard({ guest }: { guest: GuestRow }) {
+function GuestCard({ guest }: { guest: GuestWithRsvp }) {
   return (
     <div className="px-3 py-3 text-sm">
       <p className="break-words font-medium">{guest.full_name}</p>
+      {guest.rsvp ? <p className="mt-1 text-sm">{rsvpLabel(guest.rsvp)}</p> : null}
       <p className="mt-1 break-words text-muted">{tableCaption(guest.table_label)} · {guest.dietary || "Régime non précisé"}</p>
       {guest.notes ? <p className="mt-1 break-words text-xs text-muted">{guest.notes}</p> : null}
     </div>
@@ -246,7 +250,7 @@ function Guests({
 }: {
   id: string;
   weddingId: string;
-  guests: GuestRow[];
+  guests: GuestWithRsvp[];
   canEdit: boolean;
   showHeading: boolean;
 }) {
@@ -291,6 +295,7 @@ function Guests({
               <th className="px-3 py-2 font-medium">Nom</th>
               <th className="px-3 py-2 font-medium">Table</th>
               <th className="px-3 py-2 font-medium">Régime</th>
+              <th className="px-3 py-2 font-medium">Réponse</th>
               <th className="px-3 py-2 font-medium" />
             </tr>
           </thead>
@@ -303,6 +308,7 @@ function Guests({
                 </td>
                 <td className="px-3 py-2">{tableCaption(guest.table_label)}</td>
                 <td className="px-3 py-2">{guest.dietary}</td>
+                <td className="px-3 py-2">{guest.rsvp ? rsvpLabel(guest.rsvp) : "En attente"}</td>
                 <td className="px-3 py-2 text-right">
                   {canEdit ? (
                     <form action={deleteGuest}>

@@ -2,7 +2,9 @@ import { cache } from "react";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
-import { sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
+import { writableWeddingIds } from "@/lib/domain/billing";
+import { sortTimelineSlots, todayIso, weddingTitle } from "@/lib/domain/format";
+import { sessionAccess } from "@/server/access";
 import { createClient } from "@/lib/supabase/server";
 import { getSession, requireSession, type SessionProfile } from "@/server/session";
 
@@ -58,6 +60,7 @@ export type WeddingSpace = {
   host: boolean;
   members: MemberView[];
   title: string;
+  readOnly: boolean;
 };
 
 type MemberWithProfile = {
@@ -98,6 +101,21 @@ export const getWeddingSpace = cache(async (weddingId: string): Promise<WeddingS
         (wedding.is_demo && wedding.couple_preview && wedding.created_by === session.userId)),
   );
 
+  let readOnly = false;
+  if (session.profile.role === "vendor" && !actingAsCouple) {
+    const access = sessionAccess(session);
+    const writable = writableWeddingIds(
+      (await listMyWeddings(session.userId)).map((card) => ({
+        id: card.id,
+        weddingDate: card.wedding_date,
+        isDemo: card.is_demo,
+      })),
+      access.weddingLimit,
+      todayIso(),
+    );
+    readOnly = writable !== null && !writable.has(wedding.id);
+  }
+
   return {
     session,
     wedding,
@@ -106,6 +124,7 @@ export const getWeddingSpace = cache(async (weddingId: string): Promise<WeddingS
     host: Boolean(mine && mine.member_role === "vendor" && !actingAsCouple),
     members,
     title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+    readOnly,
   };
 });
 

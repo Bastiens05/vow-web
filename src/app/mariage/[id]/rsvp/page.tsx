@@ -1,7 +1,7 @@
 import { CopyLinkButton } from "@/components/ui/copy-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { ensureRsvp } from "@/server/actions/suite";
 import { getWeddingSpace } from "@/server/data";
@@ -25,7 +25,7 @@ export default async function RsvpManagePage({ params }: { params: Promise<{ id:
       </Card>
     );
   }
-  const link = page ? `${siteUrl()}/rsvp/${page.token}` : "";
+  const link = page ? `${await requestSiteUrl()}/rsvp/${page.token}` : "";
   return (
     <div className="grid gap-4">
       <Card>

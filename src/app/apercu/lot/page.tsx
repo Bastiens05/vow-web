@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { AppHome } from "@/components/home/app-home";
 import { VendorGuide } from "@/components/onboarding/guide";
 import { CircleBoard, circlePeople } from "@/components/wedding/circle-board";
+import { TrialBanner } from "@/components/layout/app-nav";
+import { QuoteForm } from "@/components/wedding/ledger-forms";
+import { PlanPicker } from "@/app/abonnement/offer";
+import { rsvpLabel } from "@/lib/domain/rsvp";
 import { DayBoard } from "@/components/wedding/day-board";
 import { JourPanel } from "@/components/wedding/jour-panel";
 import { PlacesScreen } from "@/components/wedding/places-screen";
@@ -43,6 +47,64 @@ const contacts = [
 export default async function LotPreview({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const vue = (await searchParams).vue ?? "deroule";
+  if (vue === "abonnement") {
+    return (
+      <div className="min-h-dvh bg-ivory px-5 py-8 text-ink">
+        <h1 className="text-4xl font-semibold tracking-tight">Les formules.</h1>
+        <p className="mt-3 max-w-xl text-base leading-7 text-muted">Pro à 19 €/mois ou 190 €/an. Équipe à 39 €/mois. Les couples restent gratuits, sans commission.</p>
+        <p className="mt-4 text-sm">Fin de l&apos;essai Pro : 19 décembre 2026. Aucune carte n&apos;est demandée avant.</p>
+        <div className="mt-8">
+          <PlanPicker current="essentiel" comped={false} />
+        </div>
+      </div>
+    );
+  }
+  if (vue === "essai") {
+    return (
+      <div className="min-h-dvh bg-ivory text-ink">
+        <header className="border-b border-line bg-ivory px-3 pt-3">
+          <TrialBanner days={9} />
+        </header>
+        <main className="px-4 py-6">
+          <p className="text-sm text-muted">Espace prestataire</p>
+          <h1 className="mt-1 text-3xl font-medium">Atelier Lumière</h1>
+        </main>
+        <Dock active="Accueil" />
+      </div>
+    );
+  }
+  if (vue === "devis") {
+    return (
+      <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
+        <h1 className="text-3xl font-medium">Devis et factures</h1>
+        <div className="mt-4 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px)+2.5rem)]">
+          <QuoteForm weddingId="00000000-0000-4000-8000-000000000001" />
+        </div>
+        <Dock active="Accueil" />
+      </div>
+    );
+  }
+  if (vue === "invites") {
+    const guests = [
+      { name: "Léa Martin", rsvp: "present" as const },
+      { name: "Hugo Bernard", rsvp: "absent" as const },
+      { name: "Camille Roux", rsvp: "attente" as const },
+    ];
+    return (
+      <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
+        <h1 className="text-4xl font-medium">Invités</h1>
+        <p className="mt-1 text-sm text-muted">3 invités · 1 présent · 1 absent · 1 en attente.</p>
+        <ul className="mt-4 grid gap-2">
+          {guests.map((guest) => (
+            <li key={guest.name} className="rounded-2xl border border-line bg-paper px-3 py-3 text-sm">
+              <p className="font-medium">{guest.name}</p>
+              <p className="mt-1">{rsvpLabel(guest.rsvp)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (vue === "guide" || vue === "metiers") {
     return (
       <VendorGuide
@@ -216,8 +278,6 @@ export default async function LotPreview({ searchParams }: { searchParams: Promi
             weddingId="apercu"
             coupleName="Léa & Hugo"
             people={circlePeople("apercu", [
-              { userId: "a", name: "Atelier Lumière", category: "photographer" },
-              { userId: "a", name: "Atelier Lumière", category: "photographer" },
               { userId: "b", name: "Table & Vin", category: "caterer" },
               { userId: "c", name: "Studio Nord", category: "dj" },
               { userId: "d", name: "Maison Hortense", category: "florist" },

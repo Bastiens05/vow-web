@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { sendEmail } from "@/server/mail";
 import { serviceClient } from "@/server/service";
 
@@ -9,7 +9,7 @@ type Client = SupabaseClient<Database>;
 export async function deliverOutbox(): Promise<number> {
   const admin = serviceClient();
   if (!admin || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return 0;
-  await admin.rpc("enqueue_product_mail", { p_site: siteUrl() });
+  await admin.rpc("enqueue_product_mail", { p_site: await requestSiteUrl() });
   const { data } = await admin.rpc("claim_mail_outbox");
   const rows = data ?? [];
   await Promise.all(rows.map((row) => sendOutbox(row)));
@@ -26,7 +26,7 @@ async function sendOutbox(row: {
   unsubscribe_token: string | null;
 }) {
   const unsubscribeUrl = row.unsubscribe_token
-    ? `${siteUrl()}/desabonnement/${row.unsubscribe_token}`
+    ? `${await requestSiteUrl()}/desabonnement/${row.unsubscribe_token}`
     : undefined;
   await sendEmail({
     to: row.to_email,
@@ -70,7 +70,7 @@ export async function magicInvitationUrl(input: {
     type: "magiclink",
     email: input.email,
     options: {
-      redirectTo: `${siteUrl()}/auth/callback`,
+      redirectTo: `${await requestSiteUrl()}/auth/callback`,
       data: { role: input.role, invitation_token: input.token },
     },
   });

@@ -1,4 +1,6 @@
 import { nextMoment } from "@/lib/domain/home-apps";
+import { nextPreparation } from "@/lib/domain/retro";
+import { todayIso } from "@/lib/domain/format";
 import { receivedReply } from "@/lib/domain/reply";
 import { parisClockMinutes } from "@/lib/domain/day";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +59,6 @@ export async function loadHomeQuick(input: {
           .eq("done", false)
           .eq("removed", false)
           .order("due_on", { ascending: true })
-          .limit(1)
       : Promise.resolve({ data: [] as { title: string; due_on: string }[] }),
   ]);
   const people = directory.data ?? [];
@@ -79,7 +80,10 @@ export async function loadHomeQuick(input: {
       {
         daysUntil: input.daysUntil,
         weddingDate: input.weddingDate,
-        preparation: tasks.data?.[0] ? { title: tasks.data[0].title, dueOn: tasks.data[0].due_on } : null,
+        preparation: nextPreparation(
+          (tasks.data ?? []).map((task) => ({ title: task.title, dueOn: task.due_on, done: false })),
+          todayIso(),
+        ),
       },
     ),
     reply,

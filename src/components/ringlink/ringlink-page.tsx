@@ -157,6 +157,9 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
               <a href="/confidentialite">Confidentialité</a>
             </li>
             <li>
+              <a href="/tarifs">Tarifs</a>
+            </li>
+            <li>
               <a href="/cgu">CGU</a>
             </li>
           </ul>
