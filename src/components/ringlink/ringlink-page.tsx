@@ -5,6 +5,7 @@ import "@/app/ringlink/ringlink.css";
 import { RinglinkLogo } from "./logo";
 import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 const SELLIER = "https://bastiensellier.com";
 const NBSP = "\u00A0";
@@ -161,6 +162,9 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
             </li>
             <li>
               <a href="/cgu">CGU</a>
+            </li>
+            <li>
+              <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
             </li>
           </ul>
         </section>

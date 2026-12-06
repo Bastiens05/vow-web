@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eurosToCents } from "@/lib/domain/money";
+import { rsvpHealthFields } from "@/lib/domain/rsvp";
 import { isTableShape } from "@/lib/domain/seating";
 import { slugify } from "@/lib/domain/slug";
 import { generateInvitationToken } from "@/lib/domain/token";
@@ -135,13 +136,39 @@ export async function ensureRsvp(formData: FormData) {
 
 export async function submitRsvp(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("submit_rsvp", {
-    p_token: String(formData.get("token") ?? ""),
-    p_name: String(formData.get("full_name") ?? ""),
-    p_attending: formData.get("attending") === "yes",
-    p_diet: String(formData.get("diet") ?? ""),
+  const consent = formData.get("health_consent") === "on";
+  const health = rsvpHealthFields({
+    consent,
+    diet: String(formData.get("diet") ?? ""),
+    allergies: String(formData.get("allergies") ?? ""),
   });
-  if (error) return { error: messageFromError(error) };
+  const token = String(formData.get("token") ?? "");
+  const name = String(formData.get("full_name") ?? "");
+  const attending = formData.get("attending") === "yes";
+  const call = supabase.rpc.bind(supabase) as unknown as (
+    fn: "submit_rsvp",
+    args: Record<string, string | boolean>,
+  ) => Promise<{ error: { code?: string; message?: string } | null }>;
+  const withConsent = await call("submit_rsvp", {
+    p_token: token,
+    p_name: name,
+    p_attending: attending,
+    p_diet: health.diet,
+    p_allergens: health.allergies,
+    p_consent: consent,
+  });
+  const message = withConsent.error?.message ?? "";
+  const missing = withConsent.error?.code === "PGRST202" || /could not find the function|schema cache/i.test(message);
+  const { error } = missing
+    ? await supabase.rpc("submit_rsvp", {
+        p_token: token,
+        p_name: name,
+        p_attending: attending,
+        p_diet: health.storedDiet,
+      })
+    : withConsent;
+  if (error?.message) return { error: messageFromError({ message: error.message }) };
+  if (error) return { error: "La réponse n'a pas pu être enregistrée." };
   return { success: "Réponse enregistrée. Merci." };
 }
 

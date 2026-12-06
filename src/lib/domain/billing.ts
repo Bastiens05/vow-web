@@ -89,6 +89,7 @@ const OPEN = [
   "/mentions-legales",
   "/ringlink",
   "/tarifs",
+  "/presentation",
 ];
 
 export function subscriptionGate(pathname: string): boolean {

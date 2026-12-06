@@ -318,18 +318,23 @@ export function AuthFlow({
             </form>
           ) : null}
 
-          <p className="mt-auto pt-10 text-center text-xs text-muted">
-            <Link href="/cgu" className="underline">
-              CGU
-            </Link>
-            {" · "}
-            <Link href="/confidentialite" className="underline">
-              Confidentialité
-            </Link>
-            {" · "}
-            <Link href="/mentions-legales" className="underline">
-              Mentions légales
-            </Link>
+          <p className="mt-auto pt-10 text-center text-xs leading-5 text-muted">
+            {mode === "signup" ? (
+              <>
+                En créant un compte, vous acceptez les{" "}
+                <Link href="/cgu" className="underline">CGU</Link>
+                {" "}et la{" "}
+                <Link href="/confidentialite" className="underline">Politique de confidentialité</Link>.
+              </>
+            ) : (
+              <>
+                <Link href="/cgu" className="underline">CGU</Link>
+                {" · "}
+                <Link href="/confidentialite" className="underline">Confidentialité</Link>
+                {" · "}
+                <Link href="/mentions-legales" className="underline">Mentions légales</Link>
+              </>
+            )}
           </p>
         </div>
       </div>

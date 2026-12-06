@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rsvpForGuest, rsvpLabel, rsvpTotals } from "./rsvp";
+import { rsvpForGuest, rsvpHealthFields, rsvpLabel, rsvpTotals } from "./rsvp";
 
 describe("rsvp des invités", () => {
   const answers = [
@@ -11,5 +11,18 @@ describe("rsvp des invités", () => {
     const marks = ["Léa Martin", "Hugo Bernard", "Camille"].map((name) => rsvpForGuest(name, answers));
     expect(marks.map(rsvpLabel)).toEqual(["Présent", "Absent", "En attente"]);
     expect(rsvpTotals(marks)).toEqual({ present: 1, absent: 1, attente: 1 });
+  });
+
+  it("n'enregistre ni régime ni allergies sans la case de consentement", () => {
+    expect(rsvpHealthFields({ consent: false, diet: "végétarien", allergies: "gluten" })).toEqual({
+      diet: "",
+      allergies: "",
+      storedDiet: "",
+    });
+    expect(rsvpHealthFields({ consent: true, diet: "végétarien", allergies: "gluten" })).toEqual({
+      diet: "végétarien",
+      allergies: "gluten",
+      storedDiet: "végétarien · Allergies : gluten",
+    });
   });
 });

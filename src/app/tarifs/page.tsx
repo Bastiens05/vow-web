@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FOUNDER_OFFER, FREE_OFFER, PLAN_OFFERS, PLAN_SUMMARIES, featuresIntroducedIn, vendorSignupHref } from "@/lib/domain/plans";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Tarifs" };
 
@@ -46,6 +47,13 @@ export default function TarifsPage() {
         <Link href="/inscription?role=couple" className="underline">
           Créer un espace mariage
         </Link>
+      </p>
+      <p className="mt-6 text-sm text-muted">
+        Contact : <a className="underline" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+        {" · "}
+        <Link href="/cgu" className="underline">CGU</Link>
+        {" · "}
+        <Link href="/confidentialite" className="underline">Politique de confidentialité</Link>
       </p>
     </main>
   );

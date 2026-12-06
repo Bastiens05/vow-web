@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
-import { legalPhoneDisplay } from "@/lib/domain/legal";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+
 const shareTitle = "Mentions légales · Ringlink";
 
 export const metadata: Metadata = {
@@ -13,32 +14,28 @@ export default function LegalNoticePage() {
   return (
     <LegalPage title="Mentions légales">
       <p>
-        Éditeur : Bastien Sellier, entrepreneur individuel (micro-entrepreneur), 45 Route de Cagnac, 33460 Arcins, France.
-        SIRET 934 683 624 00019. TVA non applicable, article 293 B du CGI.
-      </p>
-      <p>Directeur de la publication : Bastien Sellier.</p>
-      <p>
-        Contact : <a className="underline" href="mailto:contact@bastiensellier.com">contact@bastiensellier.com</a>.
-      </p>
-      <p>Téléphone{"\u00A0"}: {legalPhoneDisplay()}.</p>
-      <p>
-        Hébergement de l&apos;application : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.
-        Téléphone{"\u00A0"}: +1 559 288 7060.
-        Hébergement des données, de l&apos;authentification et des fichiers : Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513.
+        Éditeur : Bastien Sellier, personne physique, service gratuit sans activité commerciale pendant la bêta.
+        Directeur de la publication : Bastien Sellier.
       </p>
       <p>
-        Paiement de l&apos;abonnement, lorsqu&apos;il est ouvert : Stripe Payments Europe, Limited, One Wilton Park, Wilton Place, Dublin 2, D02 FX04, Irlande.
+        Contact : <a className="underline" href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+      </p>
+      <p>
+        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur, personne physique non professionnelle, a choisi de préserver son anonymat ; ses coordonnées ont été communiquées à l&apos;hébergeur.
+      </p>
+      <p>
+        Hébergement de l&apos;application : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.
+        Site : <a className="underline" href="https://vercel.com">vercel.com</a>.
+        Hébergement des données, de l&apos;authentification et des fichiers : Supabase, projet situé dans la région Paris.
+      </p>
+      <p>
+        Paiement de l&apos;abonnement, lorsqu&apos;il est ouvert : Stripe Payments Europe, Limited.
         Ringlink n&apos;encaisse pas les prestations convenues entre le prestataire et les mariés.
-      </p>
-      <p>
-        Médiateur de la consommation : SAS Médiation Professionnelle.
-        Site : <a className="underline" href="https://www.mediateur-consommation-smp.fr">mediateur-consommation-smp.fr</a>.
-        Le recours au médiateur est ouvert aux clients consommateurs, après une réclamation écrite restée sans solution.
       </p>
       <p>
         Le service est soumis au droit français. À défaut d&apos;accord amiable, les tribunaux compétents sont déterminés selon les règles légales.
       </p>
-      <p>Dernière mise à jour{"\u00A0"}: 5 décembre 2026.</p>
+      <p>Dernière mise à jour : 6 décembre 2026.</p>
     </LegalPage>
   );
 }
