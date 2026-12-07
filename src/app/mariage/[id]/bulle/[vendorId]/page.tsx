@@ -25,6 +25,7 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const person = (directory ?? []).find((row) => row.user_id === vendorId && row.member_role === "vendor");
   if (!person && !couple) notFound();
+  const { data: profile } = await supabase.from("vendor_profiles").select("id, business_name, category").eq("user_id", vendorId).maybeSingle();
   const stored = person?.category && isVendorCategory(person.category)
     ? person.category
     : profile?.category && isVendorCategory(profile.category)
@@ -37,7 +38,6 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
   const showPhotos = canSeeSheet(couple ? "couple" : "vendor", couple ? category : category, "photos") && category !== null && canSeeSheet("vendor", category as VendorCategory, "photos");
   const showGuests = category !== null && canSeeSheet("vendor", category as VendorCategory, "guests");
   const sheet = await getPracticalSheet(id, { photos: showPhotos, guests: showGuests });
-  const { data: profile } = await supabase.from("vendor_profiles").select("id, business_name, category").eq("user_id", vendorId).maybeSingle();
   const { data: deposits } = profile
     ? await supabase.from("deposits").select("id, amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", profile.id)
     : { data: [] };
