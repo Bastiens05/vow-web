@@ -1,6 +1,22 @@
 @import "tailwindcss";
 
 :root {
+  --ivoire-to-black: linear-gradient(
+    to bottom,
+    rgba(246, 241, 232, 0) 0%,
+    #f6f1e8 6%,
+    #efe6d8 14%,
+    #e3d5c4 22%,
+    #d2c2ae 30%,
+    #bba890 38%,
+    #9d8d78 46%,
+    #7c6f5e 54%,
+    #5c5348 62%,
+    #3e3934 70%,
+    #242220 78%,
+    #100f0e 88%,
+    #000 100%
+  );
   --vow-bg: #F4F5F7;
   --vow-paper: #FFFFFF;
   --vow-ink: #121417;

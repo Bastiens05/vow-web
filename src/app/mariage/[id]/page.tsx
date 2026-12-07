@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHome, AppHomeSkeleton } from "@/components/home/app-home";
+import { CoupleFoyer } from "@/components/wedding/couple-foyer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReviewForm } from "@/components/wedding/review-form";
@@ -56,14 +57,14 @@ async function WeddingOverviewPage({
   const viewerRole = space.role === "couple" || space.actingAsCouple ? "couple" : "vendor";
   const days = daysUntil(space.wedding.wedding_date, todayIso());
   if (days === 0 && query.prep !== "1") redirect(`/mariage/${id}/jour-j`);
+  if (viewerRole === "couple") return <CoupleFoyer weddingId={id} />;
   const documentsDue = (requests.data ?? []).filter((row) => row.status === "needed" || row.status === "correction").length;
   const { count: weatherChecks } =
     days !== null && days >= 0 && days <= 14
       ? await supabase.from("weather_checks").select("wedding_id", { count: "exact", head: true }).eq("wedding_id", id)
       : { count: 0 };
   const category = space.actingAsCouple ? null : space.session.vendor?.category ?? null;
-  const counts = await loadHomeCounts(id, space.session.userId, viewerRole === "couple");
-  const coupleHome = viewerRole === "couple";
+  const counts = await loadHomeCounts(id, space.session.userId, false);
   const apps = homeApps({
     role: viewerRole,
     category,
@@ -77,7 +78,7 @@ async function WeddingOverviewPage({
     userId: space.session.userId,
     role: viewerRole,
     canAddGuest: apps.some((app) => app.id === "guests"),
-    canSeat: viewerRole === "couple",
+    canSeat: false,
     canToggleShot: canSeeShots(viewerRole, category),
     canAsk: viewerRole === "vendor" && category === "photographer",
     weddingDate: space.wedding.wedding_date,
@@ -119,7 +120,6 @@ async function WeddingOverviewPage({
         apps={apps}
         quick={quick}
         weddingId={id}
-        couple={coupleHome}
       />
       {space.actingAsCouple ? (
         <ReviewForm weddingId={id} vendors={(vendors.data ?? []).map((vendor) => ({ id: vendor.id, name: vendor.business_name }))} />

@@ -36,6 +36,9 @@ export function WeddingChrome({
   if (path.endsWith("/jour-j")) {
     return <div className="min-h-dvh bg-ivory text-ink">{children}</div>;
   }
+  if (coupleView && (path === `/mariage/${id}` || path === `/mariage/${id}/`)) {
+    return <div className="min-h-dvh bg-black">{children}</div>;
+  }
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
   const root = path === `/mariage/${id}` || path === `/mariage/${id}/`;

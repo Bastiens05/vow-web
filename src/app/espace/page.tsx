@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { AppHome } from "@/components/home/app-home";
+import { CoupleFoyer } from "@/components/wedding/couple-foyer";
 import { homeApps, homeAttention, homeDetails, nextHomeAction, weatherLine } from "@/lib/domain/home-apps";
 import { coupleNextActions, daysUntil } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
@@ -137,32 +138,7 @@ export default async function DashboardPage() {
         </div>
       ) : null}
       {!isVendor && !primary ? <CoupleCreateForm /> : null}
-      {!isVendor && primary ? (
-        <AppHome
-          days={countdown}
-          next={
-            nextHomeAction({
-              weddingId: primary.id,
-              role: "couple",
-              days: countdown,
-              hasPlace: (counts?.places ?? 0) > 0,
-              hasTimeline: Boolean(focus?.hasTimeline),
-              pendingSign: Boolean(focus?.pendingSignature),
-            }) ?? actions[0] ?? null
-          }
-          weather={weatherLine(countdown, false)}
-          apps={homeApps({
-            role: "couple",
-            category: null,
-            weddingId: primary.id,
-            details: counts ? homeDetails(counts) : undefined,
-            attention: counts ? homeAttention(counts) : undefined,
-          })}
-          quick={quick ?? undefined}
-          weddingId={primary.id}
-          couple
-        />
-      ) : null}
+      {!isVendor && primary ? <CoupleFoyer weddingId={primary.id} /> : null}
       {isVendor && realWeddings.length === 0 ? (
         <section className="mb-8">
           <h2 className="mb-3 text-sm font-medium text-muted">Pour commencer</h2>
