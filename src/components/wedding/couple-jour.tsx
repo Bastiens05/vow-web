@@ -126,7 +126,7 @@ export function CoupleJour({
         ) : (
           <button type="button" onClick={() => setOpen(true)}>
             <i aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12h10M14 7l6 5-6 5" /></svg>
+              <svg viewBox="0 0 24 24"><path d="M3.5 11.2 20.5 4.2 13.2 20.2 11.2 13.2z" /><path d="M11.2 13.2 20.5 4.2" /></svg>
             </i>
             <span>
               <strong>Envoyer une mise à jour</strong>
@@ -144,7 +144,7 @@ export function CoupleJour({
             <li key={step.id}>
               <time>{step.time}</time>
               <article>
-                <span className="couple-jour-thumb" aria-hidden="true" />
+                <span className="couple-jour-thumb" aria-hidden="true"><TradeIcon trade={step.title} /></span>
                 <span>
                   <strong>{step.title}</strong>
                   {step.place ? <small>{step.place}</small> : null}

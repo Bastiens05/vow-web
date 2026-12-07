@@ -1,9 +1,8 @@
 .couple-thread {
   min-height: 100dvh;
   background:
-    linear-gradient(118deg, #f6f1e8 0%, #efe4d4 18%, rgba(246, 241, 232, 0.2) 40%, rgba(246, 241, 232, 0) 56%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0) 28%, #000 62%);
-  background-color: #000;
+    linear-gradient(168deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.62) 68%, #000 86%),
+    linear-gradient(to bottom, #f6f1e8 0%, #f3ebe1 26%, #e4d4c2 40%, #8f8174 58%, #2a2522 74%, #000 88%);
   color: #121417;
   font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 }
@@ -71,7 +70,7 @@
   margin: 0.4rem 1rem 0;
   padding: 0.25rem;
   border-radius: 999px;
-  background: rgba(18, 20, 23, 0.08);
+  background: rgba(246, 241, 232, 0.94);
 }
 
 .couple-thread-tabs button {
@@ -94,10 +93,14 @@
 }
 
 .couple-thread-day {
-  margin: 0.8rem 0;
+  width: fit-content;
+  margin: 0.8rem auto;
+  border-radius: 999px;
+  background: rgba(246, 241, 232, 0.92);
+  padding: 0.15rem 0.65rem;
   text-align: center;
   font-size: 0.75rem;
-  color: rgba(247, 243, 236, 0.7);
+  color: #121417;
 }
 
 .couple-thread-chat article {

@@ -108,7 +108,7 @@ export function CoupleHome({
           <p className="couple-home-kicker">{since ? "Mariés depuis" : "Le grand jour"}</p>
           <p className="couple-home-days">{clock.days}</p>
           <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "Jours restants"}</p>
-          {since ? null : <p className="couple-home-clock">{clock.hours} {clock.hours === "1" ? "heure" : "heures"} · {clock.minutes} min</p>}
+          {since ? null : <p className="couple-home-clock">{clock.hours === "0" ? `${clock.minutes} min` : `${clock.hours} ${clock.hours === "1" ? "heure" : "heures"} · ${clock.minutes} min`}</p>}
           <p className="couple-home-date">{dateLabel}</p>
         </div>
       </div>
