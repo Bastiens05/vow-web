@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PracticalBoard } from "@/components/wedding/practical-board";
 import { SignaturePanel } from "@/components/wedding/signature-panel";
 import { Card } from "@/components/ui/card";
-import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, vendorTradeLabel, type VendorCategory } from "@/lib/domain/categories";
 import { slicesForTrade } from "@/lib/domain/circle";
 import { canSeeSheet } from "@/lib/domain/trades";
 import { stripeEnabled } from "@/server/stripe";
@@ -25,12 +25,19 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const person = (directory ?? []).find((row) => row.user_id === vendorId && row.member_role === "vendor");
   if (!person && !couple) notFound();
-  const category = person?.category && isVendorCategory(person.category) ? person.category : space.session.vendor?.category ?? null;
-  const trade = category ? categoryLabel(category) : "Prestataire";
+  const stored = person?.category && isVendorCategory(person.category)
+    ? person.category
+    : profile?.category && isVendorCategory(profile.category)
+      ? profile.category
+      : couple
+        ? null
+        : space.session.vendor?.category ?? null;
+  const category = stored;
+  const trade = vendorTradeLabel(category);
   const showPhotos = canSeeSheet(couple ? "couple" : "vendor", couple ? category : category, "photos") && category !== null && canSeeSheet("vendor", category as VendorCategory, "photos");
   const showGuests = category !== null && canSeeSheet("vendor", category as VendorCategory, "guests");
   const sheet = await getPracticalSheet(id, { photos: showPhotos, guests: showGuests });
-  const { data: profile } = await supabase.from("vendor_profiles").select("id, business_name").eq("user_id", vendorId).maybeSingle();
+  const { data: profile } = await supabase.from("vendor_profiles").select("id, business_name, category").eq("user_id", vendorId).maybeSingle();
   const { data: deposits } = profile
     ? await supabase.from("deposits").select("id, amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", profile.id)
     : { data: [] };

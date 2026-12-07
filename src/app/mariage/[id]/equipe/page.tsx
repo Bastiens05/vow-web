@@ -5,7 +5,7 @@ import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { VendorSearch } from "@/components/wedding/vendor-search";
 import { QuoteIntake } from "@/components/wedding/quote-intake";
 import { VendorBubbles, type VendorBubblePerson } from "@/components/wedding/vendor-bubbles";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { vendorTradeLabel } from "@/lib/domain/categories";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -20,6 +20,14 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
   const { data } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const people = (data ?? []).filter((person) => (couple ? person.member_role === "vendor" : true));
   const logos = await logoMap(people.map((person) => person.user_id));
+  const { data: invites } = await supabase
+    .from("invitations")
+    .select("email, invitee_trade")
+    .eq("wedding_id", id)
+    .eq("invited_role", "vendor");
+  const invitedTrade = new Map(
+    (invites ?? []).map((row) => [row.email.trim().toLowerCase(), row.invitee_trade]),
+  );
 
   if (couple) {
     const bubbles: VendorBubblePerson[] = people.map((person) => ({
@@ -30,6 +38,7 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
       phone: person.phone,
       email: person.email,
       logoUrl: logos.get(person.user_id) ?? null,
+      invitedTrade: person.email ? invitedTrade.get(person.email.trim().toLowerCase()) ?? null : null,
     }));
     return (
       <div>
@@ -63,12 +72,13 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
       </div>
       {people.length === 0 ? <Card><p className="text-sm text-muted">Personne pour l&apos;instant.</p></Card> : null}
       {people.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : null;
+        const trade = vendorTradeLabel(person.category, person.email ? invitedTrade.get(person.email.trim().toLowerCase()) : null);
+        const shown = person.member_role === "couple" ? "Couple" : trade;
         return (
           <Card key={person.user_id} className="space-y-2">
             <h3 className="text-xl font-semibold">{person.business_name || person.full_name}</h3>
             <p className="text-sm text-muted">
-              {person.member_role === "couple" ? "Couple" : trade || "Prestataire"}
+              {shown}
               {person.business_name ? ` · ${person.full_name}` : ""}
             </p>
             {person.phone ? <a className="block text-sm underline" href={`tel:${person.phone}`}>{person.phone}</a> : null}

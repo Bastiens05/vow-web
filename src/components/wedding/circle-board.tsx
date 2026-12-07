@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { vendorTradeLabel } from "@/lib/domain/categories";
 
 export type CirclePerson = {
   userId: string;
@@ -82,7 +82,7 @@ export function circlePeople(
     people.push({
       userId: row.userId,
       name: row.name,
-      trade: row.category && isVendorCategory(row.category) ? categoryLabel(row.category) : "Prestataire",
+      trade: vendorTradeLabel(row.category),
       href: `/mariage/${weddingId}/bulle/${row.userId}`,
     });
   }

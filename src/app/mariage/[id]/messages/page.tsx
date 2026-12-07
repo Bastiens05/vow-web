@@ -6,7 +6,7 @@ import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { ThreadFrame } from "@/components/wedding/thread-frame";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { vendorTradeLabel } from "@/lib/domain/categories";
 import { formatParisClock } from "@/lib/domain/format";
 import { threadHasUnread } from "@/lib/domain/message-reads";
 import { threadBackHref } from "@/lib/domain/messages-nav";
@@ -66,7 +66,7 @@ export default async function MessagesPage({
   );
   const threads: Thread[] = couple
     ? vendors.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+        const trade = vendorTradeLabel(person.category);
         const last = latest.get(person.user_id);
         return {
           userId: person.user_id,

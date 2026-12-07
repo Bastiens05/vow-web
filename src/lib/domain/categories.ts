@@ -107,6 +107,16 @@ export function categoryLabel(category: VendorCategory): string {
   return LABELS[category];
 }
 
+/** Métier affiché sur une carte. Le profil prime, puis le métier choisi à l'invitation. */
+export function vendorTradeLabel(category: string | null | undefined, invitedTrade?: string | null): string {
+  const profile = category && isVendorCategory(category) && category !== "other" ? categoryLabel(category) : null;
+  const invited = invitedTrade && isVendorCategory(invitedTrade) && invitedTrade !== "other" ? categoryLabel(invitedTrade) : null;
+  if (profile) return profile;
+  if (invited) return invited;
+  if (category && isVendorCategory(category)) return categoryLabel(category);
+  return "Prestataire";
+}
+
 export function isMusicKind(value: string): value is MusicKind {
   return (MUSIC_KINDS as readonly string[]).includes(value);
 }

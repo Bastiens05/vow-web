@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PracticalBoard } from "@/components/wedding/practical-board";
 import { SignaturePanel } from "@/components/wedding/signature-panel";
 import { Card } from "@/components/ui/card";
-import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, vendorTradeLabel, type VendorCategory } from "@/lib/domain/categories";
 import { canSeeSheet } from "@/lib/domain/trades";
 import { stripeEnabled } from "@/server/stripe";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
@@ -32,7 +32,7 @@ export async function VendorDossier({
   fallbackCategory: VendorCategory | null;
 }) {
   const tradeCategory = category && isVendorCategory(category) ? category : fallbackCategory;
-  const trade = tradeCategory ? categoryLabel(tradeCategory) : "Prestataire";
+  const trade = vendorTradeLabel(tradeCategory);
   const name = businessName || fullName || "Prestataire";
   const showPhotos = tradeCategory !== null && canSeeSheet("vendor", tradeCategory, "photos");
   const showGuests = tradeCategory !== null && canSeeSheet("vendor", tradeCategory, "guests");

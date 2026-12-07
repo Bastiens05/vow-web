@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, vendorTradeLabel, type VendorCategory } from "@/lib/domain/categories";
 
 export type VendorBubblePerson = {
   userId: string;
@@ -10,13 +10,14 @@ export type VendorBubblePerson = {
   phone: string | null;
   email: string | null;
   logoUrl: string | null;
+  invitedTrade?: string | null;
 };
 
 export function VendorBubbles({ weddingId, people }: { weddingId: string; people: VendorBubblePerson[] }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
       {people.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+        const trade = vendorTradeLabel(person.category, person.invitedTrade);
         const name = person.businessName || person.fullName || "Prestataire";
         const space = `/mariage/${weddingId}/bulle/${person.userId}`;
         return (
@@ -53,9 +54,12 @@ export function VendorBubbles({ weddingId, people }: { weddingId: string; people
                   <MailIcon />
                 </RoundAction>
               ) : null}
-              <RoundAction href={`/mariage/${weddingId}/messages?avec=${person.userId}`} label="Écrire">
-                <ChatIcon />
-              </RoundAction>
+              <Link
+                href={`/mariage/${weddingId}/messages?avec=${person.userId}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-3 text-xs font-medium text-ivory"
+              >
+                Écrire à {trade}
+              </Link>
               <RoundAction href={`/mariage/${weddingId}/documents#${person.userId}`} label="Documents">
                 <FileIcon />
               </RoundAction>
@@ -156,13 +160,6 @@ function MailIcon() {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
       <path d="M2.5 4.5h11v7h-11v-7Z" />
       <path d="m3 5 5 4 5-4" />
-    </svg>
-  );
-}
-function ChatIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-      <path d="M3 4h10v6H6.5L3 12.2V4Z" />
     </svg>
   );
 }

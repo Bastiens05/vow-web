@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OFFERED_CATEGORIES, VENDOR_CATEGORIES, categoryLabel, isMusicKind, isOfferedCategory, isVendorCategory, musicKindLabel, tradeCanBeSaved } from "./categories";
+import { OFFERED_CATEGORIES, VENDOR_CATEGORIES, categoryLabel, isMusicKind, isOfferedCategory, isVendorCategory, musicKindLabel, tradeCanBeSaved, vendorTradeLabel } from "./categories";
 
 describe("categories", () => {
   it("names the person or the trade, in French", () => {
@@ -39,6 +39,13 @@ describe("categories", () => {
     for (const category of VENDOR_CATEGORIES) {
       expect(categoryLabel(category).length).toBeGreaterThan(1);
     }
+  });
+
+  it("affiche le métier du profil, puis celui de l'invitation", () => {
+    expect(vendorTradeLabel("photographer")).toBe("Photographe");
+    expect(vendorTradeLabel(null, "dj")).toBe("DJ / Musicien");
+    expect(vendorTradeLabel("other", "florist")).toBe("Fleuriste");
+    expect(vendorTradeLabel(null, null)).toBe("Prestataire");
   });
 
   it("keeps a music type the vendor can choose", () => {
