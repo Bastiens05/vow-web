@@ -81,6 +81,8 @@ export function DocumentManager({
         failed = true;
         continue;
       }
+      // Pas de .select() ici : la policy de lecture ne voit pas la ligne
+      // pendant le retour, Postgres annule l'insert, et aucune ligne n'est créée.
       const inserted = await supabase.from("documents").insert({
         wedding_id: weddingId,
         uploaded_by: userId,
@@ -88,14 +90,17 @@ export function DocumentManager({
         file_name: file.name.slice(0, 180),
         mime_type: file.type,
         size_bytes: file.size,
-      }).select("id").single();
+      });
       if (inserted.error || !alive.current) {
         await removeOwnedFile("wedding-documents", path);
-        if (inserted.data?.id) {
-          const form = new FormData();
-          form.set("id", inserted.data.id);
-          form.set("wedding_id", weddingId);
-          await deleteDocument(form);
+        if (!inserted.error) {
+          const row = await supabase.from("documents").select("id").eq("wedding_id", weddingId).eq("storage_path", path).maybeSingle();
+          if (row.data?.id) {
+            const form = new FormData();
+            form.set("id", row.data.id);
+            form.set("wedding_id", weddingId);
+            await deleteDocument(form);
+          }
         }
         if (inserted.error) setError(messageFromError(inserted.error));
         failed = true;
