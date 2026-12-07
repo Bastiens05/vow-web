@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { ringlinkSiteOrigin, type OriginEnv } from "@/lib/domain/ringlink-origin";
+import { publicLinkOrigin, ringlinkSiteOrigin, type OriginEnv } from "@/lib/domain/ringlink-origin";
 
 /** Origine de la requête, puis les variables publiques. Jamais 127.0.0.1 si un hôte public est connu. */
 export async function requestSiteUrl(): Promise<string> {
@@ -14,4 +14,9 @@ export async function requestSiteUrl(): Promise<string> {
   }
   const env = process.env as OriginEnv;
   return ringlinkSiteOrigin({ ...env, host, proto }) ?? "http://127.0.0.1:3000";
+}
+
+/** URL publique des liens d'invitation et de RSVP. Ne lit pas l'hôte de la requête. */
+export function publicLinkUrl(): string {
+  return publicLinkOrigin(process.env as OriginEnv);
 }

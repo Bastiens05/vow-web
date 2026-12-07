@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicMetadataBase, publicOgImage, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
+import { publicLinkOrigin, publicMetadataBase, publicOgImage, ringlinkShareImages, ringlinkSiteOrigin } from "./ringlink-origin";
 
 describe("ringlinkSiteOrigin", () => {
   it("prend l'URL du déploiement en preview, même si le site de production est défini", () => {
@@ -83,5 +83,30 @@ describe("ringlinkSiteOrigin", () => {
       }),
     ).toBe("https://vow-web-git-branch.vercel.app");
     expect(ringlinkSiteOrigin({ NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" })).toBeUndefined();
+  });
+});
+
+describe("publicLinkOrigin", () => {
+  it("prend le site public et ignore l'hôte de preview", () => {
+    expect(
+      publicLinkOrigin({
+        VERCEL_ENV: "preview",
+        VERCEL_URL: "vow-preview.vercel.app",
+        VERCEL_BRANCH_URL: "vow-web-git-branch.vercel.app",
+        VERCEL_PROJECT_PRODUCTION_URL: "vow-web.vercel.app",
+        NEXT_PUBLIC_SITE_URL: "https://ringlink.fr/",
+        host: "vow-llnvkoagg-selliers-projects.vercel.app",
+      }),
+    ).toBe("https://ringlink.fr");
+  });
+
+  it("retombe sur ringlink.fr sans jamais construire l'URL depuis VERCEL_URL", () => {
+    const origin = publicLinkOrigin({
+      VERCEL_ENV: "preview",
+      VERCEL_URL: "vow-abc.vercel.app",
+      NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000",
+    });
+    expect(origin).toBe("https://ringlink.fr");
+    expect(origin).not.toContain("vercel.app");
   });
 });

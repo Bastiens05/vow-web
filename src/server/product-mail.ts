@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { requestSiteUrl } from "@/server/site-url";
+import { publicLinkUrl, requestSiteUrl } from "@/server/site-url";
 import { sendEmail } from "@/server/mail";
 import { serviceClient } from "@/server/service";
 
@@ -70,7 +70,7 @@ export async function magicInvitationUrl(input: {
     type: "magiclink",
     email: input.email,
     options: {
-      redirectTo: `${await requestSiteUrl()}/auth/callback`,
+      redirectTo: `${publicLinkUrl()}/auth/callback`,
       data: { role: input.role, invitation_token: input.token },
     },
   });

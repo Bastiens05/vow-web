@@ -51,6 +51,14 @@ function requestOrigin(host: string | undefined, proto: string | undefined): str
   return `${scheme}://${bare}`;
 }
 
+const PUBLIC_SITE_FALLBACK = "https://ringlink.fr";
+
+/** Lien envoyé à un invité ou à un RSVP. Jamais l'hôte de preview, jamais VERCEL_URL. */
+export function publicLinkOrigin(env?: OriginEnv): string {
+  const source = env ?? (process.env as OriginEnv);
+  return publicConfigured(source.NEXT_PUBLIC_SITE_URL) ?? PUBLIC_SITE_FALLBACK;
+}
+
 /** Origine publique de Ringlink. Jamais 127.0.0.1 quand un hôte public est connu. */
 export function ringlinkSiteOrigin(env?: OriginEnv): string | undefined {
   const source = env ?? (process.env as OriginEnv);

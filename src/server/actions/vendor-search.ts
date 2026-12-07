@@ -5,7 +5,7 @@ import { categoriesMatchingFilter, isVendorCategory, categoryLabel } from "@/lib
 import { vendorSearchQuery } from "@/lib/domain/vendor-search";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { messageFromError } from "@/lib/errors";
-import { requestSiteUrl } from "@/server/site-url";
+import { publicLinkUrl } from "@/server/site-url";
 import { publicObjectUrl } from "@/lib/storage";
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -90,7 +90,7 @@ export async function inviteDiscoveredVendor(weddingId: string, vendorUserId: st
     .maybeSingle();
   const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
   if (email) {
-    const fallback = `${await requestSiteUrl()}/invitation/${token}`;
+    const fallback = `${publicLinkUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email, role: "vendor", token, fallback });
     await sendInvitationEmail({ to: email, title, url, role: "vendor" });
   }

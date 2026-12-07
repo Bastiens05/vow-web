@@ -7,7 +7,7 @@ import { isOfferedCategory } from "@/lib/domain/categories";
 import { messageFromError } from "@/lib/errors";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { normalizeEmail, validateWedding } from "@/lib/domain/validation";
-import { requestSiteUrl } from "@/server/site-url";
+import { publicLinkUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { magicInvitationUrl, sendInvitationEmail } from "@/server/product-mail";
@@ -74,7 +74,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
       .eq("id", data)
       .maybeSingle();
     const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-    const fallback = `${await requestSiteUrl()}/invitation/${token}`;
+    const fallback = `${publicLinkUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
     await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
   }
@@ -119,7 +119,7 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
     if (error) return { error: messageFromError(error) };
     const token = readToken(data);
     if (!token) return { error: "L'invitation n'a pas pu être créée." };
-    const fallback = `${await requestSiteUrl()}/invitation/${token}`;
+    const fallback = `${publicLinkUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email, role, token, fallback });
     await sendInvitationEmail({ to: email, title, url, role });
     sent.push(email);
@@ -180,7 +180,7 @@ export async function resendInvitation(formData: FormData) {
         .eq("id", weddingId)
         .maybeSingle();
       const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-      const fallback = `${await requestSiteUrl()}/invitation/${card.token}`;
+      const fallback = `${publicLinkUrl()}/invitation/${card.token}`;
       const url = await magicInvitationUrl({ email: stored.email, role: stored.invited_role, token: card.token, fallback });
       await sendInvitationEmail({ to: stored.email, title, url, role: stored.invited_role });
       revalidatePath(`/mariage/${weddingId}`, "layout");
