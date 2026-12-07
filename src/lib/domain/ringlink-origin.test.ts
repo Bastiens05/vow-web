@@ -100,13 +100,13 @@ describe("publicLinkOrigin", () => {
     ).toBe("https://ringlink.fr");
   });
 
-  it("retombe sur ringlink.fr sans jamais construire l'URL depuis VERCEL_URL", () => {
+  it("retombe sur l'application, jamais sur l'hôte de preview", () => {
     const origin = publicLinkOrigin({
       VERCEL_ENV: "preview",
       VERCEL_URL: "vow-abc.vercel.app",
       NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000",
     });
-    expect(origin).toBe("https://ringlink.fr");
-    expect(origin).not.toContain("vercel.app");
+    expect(origin).toBe("https://vow-web.vercel.app");
+    expect(origin).not.toContain("vow-abc");
   });
 });

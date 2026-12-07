@@ -51,7 +51,8 @@ function requestOrigin(host: string | undefined, proto: string | undefined): str
   return `${scheme}://${bare}`;
 }
 
-const PUBLIC_SITE_FALLBACK = "https://ringlink.fr";
+// ringlink.fr ne sert que la vitrine. Revenir à https://ringlink.fr quand l'application y sera migrée.
+const PUBLIC_SITE_FALLBACK = "https://vow-web.vercel.app";
 
 /** Lien envoyé à un invité ou à un RSVP. Jamais l'hôte de preview, jamais VERCEL_URL. */
 export function publicLinkOrigin(env?: OriginEnv): string {
