@@ -41,7 +41,7 @@ export function CoupleHome({
   const [fond, setFond] = useState<CoupleFond>(initialFond ?? "ivoire");
   const [menu, setMenu] = useState(false);
   const [plus, setPlus] = useState(false);
-  const [clock, setClock] = useState({ days: "0", hours: "0", minutes: "0" });
+  const [clock, setClock] = useState(() => countdown(weddingDate));
 
   useEffect(() => {
     if (initialFond) return;
@@ -99,7 +99,7 @@ export function CoupleHome({
           <p className="couple-home-kicker">Le grand jour</p>
           <p className="couple-home-days">{clock.days}</p>
           <p className="couple-home-unit">{passed ? "Le jour est passé" : "Jours restants"}</p>
-          {passed ? null : <p className="couple-home-clock">{clock.hours} heures · {clock.minutes} min</p>}
+          {passed ? null : <p className="couple-home-clock">{clock.hours} {clock.hours === "1" ? "heure" : "heures"} · {clock.minutes} min</p>}
           <p className="couple-home-date">{dateLabel}</p>
           <button type="button" className="couple-home-switch" onClick={changeFond}>Changer le fond</button>
         </div>

@@ -29,6 +29,32 @@ export async function sendMessage(
   return {};
 }
 
+export async function broadcastVendorUpdate(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  const parsed = validateMessage(String(formData.get("body") ?? ""));
+  if (!parsed.ok) return { error: parsed.error };
+  const supabase = await createClient();
+  const { data: members } = await supabase
+    .from("wedding_members")
+    .select("user_id")
+    .eq("wedding_id", weddingId)
+    .eq("member_role", "vendor");
+  const ids = (members ?? []).map((member) => member.user_id);
+  if (ids.length === 0) return { error: "Aucun prestataire à prévenir." };
+  const { error } = await supabase.from("messages").insert(
+    ids.map((vendorUserId) => ({
+      wedding_id: weddingId,
+      author_id: session.userId,
+      vendor_user_id: vendorUserId,
+      body: parsed.value,
+    })),
+  );
+  if (error) return { error: messageFromError(error) };
+  revalidatePath(`/mariage/${weddingId}/jour-j`);
+  revalidatePath(`/mariage/${weddingId}/messages`);
+  return { success: "Mise à jour envoyée à vos prestataires." };
+}
+
 export async function sendCircleNote(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
   const parsed = validateMessage(String(formData.get("body") ?? ""));

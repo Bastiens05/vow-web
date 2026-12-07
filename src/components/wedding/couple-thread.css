@@ -1,0 +1,199 @@
+.couple-thread {
+  min-height: 100dvh;
+  background: #000;
+  color: #121417;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+.couple-thread-top,
+.couple-thread-id,
+.couple-thread-tabs {
+  background: linear-gradient(to bottom, #f6f1e8 0%, #e7dccb 70%, #8f7f6c 100%);
+  color: #121417;
+}
+
+.couple-thread-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: max(0.8rem, env(safe-area-inset-top)) 1rem 0.4rem;
+}
+
+.couple-thread-top a {
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.3rem;
+}
+
+.couple-thread-top p,
+.couple-thread-id p {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.couple-thread-id {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 1rem 1rem;
+  text-align: center;
+}
+
+.couple-thread-id img,
+.couple-thread-id > span {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.couple-thread-id > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #121417;
+  color: #f6f1e8;
+}
+
+.couple-thread-id h1 {
+  margin: 0.2rem 0 0;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.couple-thread-badge::before {
+  content: "✓ ";
+}
+
+.couple-thread-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0 1rem 0.8rem;
+}
+
+.couple-thread-tabs button {
+  min-height: 2.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #121417;
+}
+
+.couple-thread-tabs button[aria-selected="true"] {
+  border-bottom-color: #121417;
+}
+
+.couple-thread-chat,
+.couple-thread-info {
+  padding: 1rem 0.9rem 2rem;
+  color: #f7f3ec;
+}
+
+.couple-thread-day {
+  margin: 0.8rem 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: rgba(247, 243, 236, 0.7);
+}
+
+.couple-thread-chat article {
+  max-width: 80%;
+  margin: 0.45rem 0;
+  border-radius: 18px;
+  padding: 0.7rem 0.85rem;
+}
+
+.couple-thread-chat article p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.couple-thread-chat time {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  opacity: 0.7;
+}
+
+.couple-thread-chat .is-theirs {
+  background: #f6f1e8;
+  color: #121417;
+}
+
+.couple-thread-chat .is-mine {
+  margin-left: auto;
+  background: #1c1c1c;
+  color: #f7f3ec;
+  border: 1px solid rgba(247, 243, 236, 0.16);
+}
+
+.couple-thread-photos {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.couple-thread-photos img,
+.couple-thread-photos button {
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.couple-thread-photos button {
+  border: 0;
+  background: #1c1c1c;
+  color: #f7f3ec;
+}
+
+.couple-thread-chat form {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.couple-thread-chat textarea {
+  min-height: 4.5rem;
+  border: 0;
+  border-radius: 16px;
+  background: #f6f1e8;
+  color: #121417;
+  padding: 0.7rem;
+}
+
+.couple-thread-chat form button {
+  min-height: 2.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f1e8;
+  color: #121417;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
+.couple-thread-info h2 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.couple-thread-info a {
+  color: #f7f3ec;
+}
+
+.couple-thread-info ul {
+  margin: 0;
+  padding-left: 1rem;
+}

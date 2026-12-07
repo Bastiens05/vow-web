@@ -33,8 +33,8 @@ export function WeddingChrome({
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
-  if (path.endsWith("/jour-j")) {
-    return <div className="min-h-dvh bg-ivory text-ink">{children}</div>;
+  if (path.endsWith("/jour-j") || path.includes("/echange/")) {
+    return <div className="min-h-dvh bg-black text-ink">{children}</div>;
   }
   if (coupleView && (path === `/mariage/${id}` || path === `/mariage/${id}/`)) {
     return <div className="min-h-dvh bg-black">{children}</div>;

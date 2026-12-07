@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { CoupleJour } from "@/components/wedding/couple-jour";
 import { JourPanel } from "@/components/wedding/jour-panel";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { CIRCLE_CONTACTS, parseCircleContacts } from "@/lib/domain/circle";
+import { compareWeddingTimes, formatFrenchClock, parisClockMinutes, stepPhases } from "@/lib/domain/day";
+import { jourBadge } from "@/lib/domain/jour-status";
 import { factsFromJson } from "@/lib/domain/profile";
-import { parisClockMinutes } from "@/lib/domain/day";
-import { todayIso } from "@/lib/domain/format";
+import { formatLongDate, todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listTimeline } from "@/server/data";
@@ -26,11 +28,51 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
     }),
   );
   const venue = [space.wedding.venue_name, space.wedding.venue_city].map((value) => value.trim()).filter(Boolean).join(", ");
+  const daysLeft = daysUntil(space.wedding.wedding_date, todayIso());
+  const nowMinutes = parisClockMinutes();
   const factRow = couple
     ? await supabase.from("wedding_profile").select("facts").eq("wedding_id", id).maybeSingle()
     : null;
   const slice = couple ? null : await supabase.rpc("my_profile_slice", { p_wedding: id });
   const extras = parseCircleContacts(factsFromJson(couple ? factRow?.data?.facts : slice?.data)[CIRCLE_CONTACTS]);
+  if (couple) {
+    const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
+    const weddingDay = daysLeft === 0;
+    const phases = stepPhases(ordered.map((slot) => slot.startsAt), nowMinutes, weddingDay);
+    const liveIndex = weddingDay ? phases.findIndex((phase) => phase === "current" || phase === "upcoming") : 0;
+    const next = daysLeft !== null && daysLeft < 0 ? null : ordered[liveIndex] ?? ordered[0] ?? null;
+    const one = space.wedding.partner_one_name.trim();
+    const two = space.wedding.partner_two_name.trim();
+    const letters = [one, two].map((name) => name[0]?.toUpperCase() ?? "").join("") || "M";
+    return (
+      <CoupleJour
+        weddingId={id}
+        names={[one, two].filter(Boolean).join(" & ") || space.title}
+        initials={letters}
+        dateLabel={weekdayDate(space.wedding.wedding_date)}
+        venue={venue}
+        initialClock={parisLabel()}
+        nextLabel={next?.title ?? null}
+        nextTime={next ? formatFrenchClock(next.startsAt.slice(0, 5)) : null}
+        vendors={contacts.map((person) => {
+          const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+          const name = person.business_name || person.full_name || trade;
+          return { id: person.user_id, trade, name, initials: mark(name) };
+        })}
+        steps={ordered.map((slot, index) => {
+          const badge = jourBadge({ phase: phases[index] ?? "upcoming", weddingDay, daysLeft });
+          return {
+            id: slot.id,
+            time: formatFrenchClock(slot.startsAt.slice(0, 5)),
+            title: slot.title,
+            place: slot.place,
+            label: badge.label,
+            tone: badge.tone,
+          };
+        })}
+      />
+    );
+  }
   return (
     <JourPanel
       weddingId={id}
@@ -38,8 +80,8 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
       backHref={`/mariage/${id}?prep=1`}
       slots={slots}
       names={names}
-      daysLeft={daysUntil(space.wedding.wedding_date, todayIso())}
-      nowMinutes={parisClockMinutes()}
+      daysLeft={daysLeft}
+      nowMinutes={nowMinutes}
       contacts={contacts.map((person) => {
         const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
         return {
@@ -59,4 +101,31 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
       messageLabel={couple ? "Écrire un message" : "Message au couple"}
     />
   );
+}
+
+function weekdayDate(iso: string | null) {
+  if (!iso) return formatLongDate(iso);
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return formatLongDate(iso);
+  const label = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function parisLabel(now = new Date()) {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+function mark(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "P";
 }
