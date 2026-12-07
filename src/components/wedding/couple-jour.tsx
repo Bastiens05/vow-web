@@ -3,16 +3,9 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { RingsMark } from "@/components/brand/logo";
-import { COUPLE_FOND_KEY, COUPLE_FONDS, isCoupleFond, type CoupleFond } from "@/lib/domain/couple-home";
 import type { JourTone } from "@/lib/domain/jour-status";
 import { broadcastVendorUpdate } from "@/server/actions/space";
 import "./couple-jour.css";
-
-const PHOTO: Record<CoupleFond, string> = {
-  ivoire: "/images/fond-ivoire-mariage.webp",
-  chateau: "/images/fond-chateau-mariage.webp",
-  soleil: "/images/fond-coucher-mariage.webp",
-};
 
 export type JourVendorCard = { id: string; trade: string; name: string; initials: string };
 export type JourStepCard = { id: string; time: string; title: string; place: string; label: string; tone: JourTone };
@@ -28,6 +21,7 @@ export function CoupleJour({
   nextTime,
   vendors,
   steps,
+  live = false,
 }: {
   weddingId: string;
   names: string;
@@ -39,17 +33,12 @@ export function CoupleJour({
   nextTime: string | null;
   vendors: JourVendorCard[];
   steps: JourStepCard[];
+  live?: boolean;
 }) {
-  const [fond, setFond] = useState<CoupleFond>("ivoire");
   const [clock, setClock] = useState(initialClock);
   const [open, setOpen] = useState(false);
   const [plus, setPlus] = useState(false);
   const [state, action, pending] = useActionState(broadcastVendorUpdate.bind(null, weddingId), {});
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem(COUPLE_FOND_KEY);
-    if (isCoupleFond(saved)) setFond(saved);
-  }, []);
 
   useEffect(() => {
     const tick = () => {
@@ -70,68 +59,60 @@ export function CoupleJour({
     };
   }, []);
 
-  function changeFond() {
-    const index = COUPLE_FONDS.indexOf(fond);
-    const nextFond = COUPLE_FONDS[(index + 1) % COUPLE_FONDS.length] ?? "ivoire";
-    setFond(nextFond);
-    window.localStorage.setItem(COUPLE_FOND_KEY, nextFond);
-  }
-
   return (
-    <div className={`couple-jour${fond === "ivoire" ? "" : " is-night"}`}>
-      <div className="couple-jour-stage">
-        <div className="couple-jour-photo" style={{ backgroundImage: `url(${PHOTO[fond]})` }} />
-        <div className="couple-jour-veil" />
-        <div className="couple-jour-fade" />
-        <header className="couple-jour-top">
-          <Link href={`/mariage/${weddingId}`} aria-label="Retour à l'accueil">←</Link>
-          <span className="couple-jour-logo">
-            <RingsMark className="couple-jour-rings" />
-            <span>Jour J</span>
+    <div className="couple-jour">
+      <header className="couple-jour-top">
+        <Link href={`/mariage/${weddingId}`} aria-label="Retour à l'accueil">←</Link>
+        <span className="couple-jour-logo">
+          <RingsMark className="couple-jour-rings" />
+          <span className="couple-jour-title">
+            Jour J
+            {live ? <em>En direct</em> : null}
           </span>
-          <span className="couple-jour-initials">{initials}</span>
-        </header>
-        <div className="couple-jour-meta">
-          <div>
-            <p className="couple-jour-kicker">Aujourd&apos;hui</p>
-            <p className="couple-jour-date">{dateLabel}</p>
-            {venue ? <p>{venue}</p> : null}
-          </div>
-          <div>
-            <p className="couple-jour-kicker">Heure actuelle</p>
-            <p className="couple-jour-clock">{clock}</p>
-            {nextLabel ? (
-              <>
-                <p className="couple-jour-kicker">Prochaine étape</p>
-                <p>{nextLabel}{nextTime ? ` ${nextTime}` : ""}</p>
-              </>
-            ) : null}
-          </div>
+          <small>Centre de contrôle</small>
+        </span>
+        <span className="couple-jour-initials">{initials}</span>
+      </header>
+      <div className="couple-jour-meta">
+        <div>
+          <p className="couple-jour-kicker">Aujourd&apos;hui</p>
+          <p className="couple-jour-date">{dateLabel}</p>
+          {venue ? <p>{venue}</p> : null}
         </div>
-        <div className="couple-jour-orbit" aria-label="Prestataires">
-          <div className="couple-jour-core">
-            <span>{initials}</span>
-            <strong>{names}</strong>
-          </div>
-          {vendors.map((vendor, index) => {
-            const angle = -Math.PI / 2 + (index * 2 * Math.PI) / Math.max(vendors.length, 1);
-            const left = 50 + Math.cos(angle) * 38;
-            const top = 50 + Math.sin(angle) * 38;
-            return (
-              <Link
-                key={vendor.id}
-                href={`/mariage/${weddingId}/echange/${vendor.id}`}
-                className="couple-jour-node"
-                style={{ left: `${left}%`, top: `${top}%` }}
-              >
-                <span>{vendor.initials}</span>
-                <small>{vendor.trade}</small>
-                <em>{vendor.name}</em>
-              </Link>
-            );
-          })}
+        <div>
+          <p className="couple-jour-kicker">Heure actuelle</p>
+          <p className="couple-jour-clock">{clock}</p>
+          {nextLabel ? (
+            <>
+              <p className="couple-jour-kicker">Prochaine étape</p>
+              <p>{nextLabel}{nextTime ? ` · ${nextTime}` : ""}</p>
+            </>
+          ) : null}
         </div>
-        <button type="button" className="couple-jour-switch" onClick={changeFond}>Changer le fond</button>
+      </div>
+      <div className="couple-jour-orbit" aria-label="Prestataires">
+        <div className="couple-jour-ring" />
+        <div className="couple-jour-core">
+          <span>{initials}</span>
+          <strong>{names}</strong>
+        </div>
+        {vendors.map((vendor, index) => {
+          const angle = -Math.PI / 2 + (index * 2 * Math.PI) / Math.max(vendors.length, 1);
+          const left = 50 + Math.cos(angle) * 36;
+          const top = 50 + Math.sin(angle) * 36;
+          return (
+            <Link
+              key={vendor.id}
+              href={`/mariage/${weddingId}/echange/${vendor.id}`}
+              className="couple-jour-node"
+              style={{ left: `${left}%`, top: `${top}%` }}
+            >
+              <span><TradeIcon trade={vendor.trade} /></span>
+              <small>{vendor.trade}</small>
+              <em>{vendor.name}</em>
+            </Link>
+          );
+        })}
       </div>
       <section className="couple-jour-announce">
         {open ? (
@@ -144,6 +125,9 @@ export function CoupleJour({
           </form>
         ) : (
           <button type="button" onClick={() => setOpen(true)}>
+            <i aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12h10M14 7l6 5-6 5" /></svg>
+            </i>
             <span>
               <strong>Envoyer une mise à jour</strong>
               <small>Prévenez tous vos prestataires en un clic</small>
@@ -160,9 +144,13 @@ export function CoupleJour({
             <li key={step.id}>
               <time>{step.time}</time>
               <article>
-                <strong>{step.title}</strong>
-                {step.place ? <small>{step.place}</small> : null}
-                <span className={`couple-jour-badge is-${step.tone}`}>{step.label}</span>
+                <span className="couple-jour-thumb" aria-hidden="true" />
+                <span>
+                  <strong>{step.title}</strong>
+                  {step.place ? <small>{step.place}</small> : null}
+                </span>
+                <em className={`couple-jour-badge is-${step.tone}`}>{step.label}</em>
+                <b aria-hidden="true">›</b>
               </article>
             </li>
           ))}
@@ -175,10 +163,7 @@ export function CoupleJour({
       </ul>
       <nav className="couple-jour-bar" aria-label="Espace mariés">
         <Link href={`/mariage/${weddingId}`}>Accueil</Link>
-        <Link href={`/mariage/${weddingId}/retroplanning`} className="couple-jour-check" aria-label="Checklist">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M8.5 12.2l2.2 2.2 4.8-5" /></svg>
-          Checklist
-        </Link>
+        <Link href={`/mariage/${weddingId}/retroplanning`}>Checklist</Link>
         <button type="button" className="couple-jour-plus" aria-expanded={plus} aria-label="Ajouter" onClick={() => setPlus((value) => !value)}>+</button>
         <Link href={`/mariage/${weddingId}/messages`}>Messages</Link>
         <Link href="/reglages">Profil</Link>
@@ -191,5 +176,25 @@ export function CoupleJour({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function TradeIcon({ trade }: { trade: string }) {
+  const key = trade.toLowerCase();
+  const path = key.includes("photo")
+    ? "M8 8.5h2.2l1-1.5h3.6l1 1.5H18v8H8zM13 15.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"
+    : key.includes("trait") || key.includes("cuisine")
+      ? "M8 6.5v11M12 6.5v11M16 6.5v6a2 2 0 0 1-2 2h-1"
+      : key.includes("fleur") || key.includes("décor") || key.includes("decor")
+        ? "M12 19.5V11M12 11c0-3 2.2-5 4.5-5-0.4 3-1.6 5-4.5 5zM12 11c0-3-2.2-5-4.5-5 0.4 3 1.6 5 4.5 5z"
+        : key.includes("dj") || key.includes("mus")
+          ? "M9 16.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11 14.5V6.5l6-1.2v7M17 12.2a1.6 1.6 0 1 0 0-3.2"
+          : key.includes("lieu") || key.includes("chât") || key.includes("chat")
+            ? "M5 19.5V10l7-5 7 5v9.5H5zM10 19.5v-5h4v5"
+            : "M8 7.5h8v10H8zM10 10.5h4M10 13.5h4";
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
   );
 }

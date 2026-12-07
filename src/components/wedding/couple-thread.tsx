@@ -82,10 +82,10 @@ export function CoupleThread({
             </section>
           ))}
           {state.error ? <p>{state.error}</p> : null}
-          <form action={action}>
+          <form action={action} className="couple-thread-compose">
             <label className="sr-only" htmlFor="fil">Message</label>
-            <textarea id="fil" name="body" required rows={2} placeholder="Écrire un message" disabled={pending} />
-            <button type="submit" disabled={pending}>Envoyer</button>
+            <input id="fil" name="body" required placeholder="Écrire un message" disabled={pending} />
+            <button type="submit" disabled={pending} aria-label="Envoyer">↑</button>
           </form>
         </div>
       ) : (

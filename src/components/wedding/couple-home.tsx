@@ -73,7 +73,7 @@ export function CoupleHome({
     window.localStorage.setItem(COUPLE_FOND_KEY, nextFond);
   }
 
-  const passed = clock.days === "0" && clock.hours === "0" && clock.minutes === "0";
+  const since = clock.mode === "since";
 
   return (
     <div className={`couple-home${fond === "ivoire" ? "" : " is-night"}`}>
@@ -91,17 +91,25 @@ export function CoupleHome({
             <RingsMark className="couple-home-rings" />
             <span>RINGLINK</span>
           </span>
-          <span className="couple-home-initials">{initials}</span>
+          <span className="couple-home-tools">
+            <button type="button" className="couple-home-fond" aria-label="Changer le fond" onClick={changeFond}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="14" rx="2" />
+                <path d="M8 15l3.2-3.2a1 1 0 0 1 1.4 0L16 15" />
+                <circle cx="9" cy="9" r="1" />
+              </svg>
+            </button>
+            <span className="couple-home-initials">{initials}</span>
+          </span>
         </header>
         <div className="couple-home-copy">
           <p>Bonjour</p>
           <h1>{names}</h1>
-          <p className="couple-home-kicker">Le grand jour</p>
+          <p className="couple-home-kicker">{since ? "Mariés depuis" : "Le grand jour"}</p>
           <p className="couple-home-days">{clock.days}</p>
-          <p className="couple-home-unit">{passed ? "Le jour est passé" : "Jours restants"}</p>
-          {passed ? null : <p className="couple-home-clock">{clock.hours} {clock.hours === "1" ? "heure" : "heures"} · {clock.minutes} min</p>}
+          <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "Jours restants"}</p>
+          {since ? null : <p className="couple-home-clock">{clock.hours} {clock.hours === "1" ? "heure" : "heures"} · {clock.minutes} min</p>}
           <p className="couple-home-date">{dateLabel}</p>
-          <button type="button" className="couple-home-switch" onClick={changeFond}>Changer le fond</button>
         </div>
       </div>
       {menu ? (
@@ -120,7 +128,7 @@ export function CoupleHome({
           <div>
             <p className="couple-home-label">Avancement</p>
             <p className="couple-home-percent">{progress} %</p>
-            <div className="couple-home-bar" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+            <div className="couple-home-meter" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
           </div>
           <Link href={next?.href ?? `/mariage/${weddingId}/equipe`} className="couple-home-next">
             <span>
@@ -134,7 +142,7 @@ export function CoupleHome({
         <ul className="couple-home-tiles">
           {tiles.map((tile) => (
             <li key={tile.href}>
-              <Link href={tile.href}>{tile.label}</Link>
+              <Link href={tile.href}><TileIcon label={tile.label} />{tile.label}</Link>
             </li>
           ))}
         </ul>
@@ -143,11 +151,11 @@ export function CoupleHome({
         </p>
       </div>
       <nav className="couple-home-bar" aria-label="Espace mariés">
-        <Link href={`/mariage/${weddingId}`}>Accueil</Link>
-        <Link href={`/mariage/${weddingId}/retroplanning`}>Checklist</Link>
+        <Link href={`/mariage/${weddingId}`}><BarIcon kind="home" />Accueil</Link>
+        <Link href={`/mariage/${weddingId}/retroplanning`}><BarIcon kind="check" />Checklist</Link>
         <button type="button" className="couple-home-plus" aria-expanded={plus} aria-label="Ajouter" onClick={() => setPlus((value) => !value)}>+</button>
-        <Link href={`/mariage/${weddingId}/messages`}>Messages</Link>
-        <Link href="/reglages">Profil</Link>
+        <Link href={`/mariage/${weddingId}/messages`}><BarIcon kind="message" />Messages</Link>
+        <Link href="/reglages"><BarIcon kind="user" />Profil</Link>
       </nav>
       {plus ? (
         <div className="couple-home-drawer">
@@ -162,13 +170,49 @@ export function CoupleHome({
 
 function countdown(iso: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return { days: "—", hours: "0", minutes: "0" };
+  if (!match) return { mode: "unknown" as const, days: "—", hours: "0", minutes: "0" };
   const target = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00+01:00`).getTime();
   const left = target - Date.now();
-  if (left <= 0) return { days: "0", hours: "0", minutes: "0" };
+  if (left <= 0) {
+    return { mode: "since" as const, days: String(Math.max(1, Math.ceil(-left / 86_400_000))), hours: "0", minutes: "0" };
+  }
   return {
+    mode: "until" as const,
     days: String(Math.floor(left / 86_400_000)),
     hours: String(Math.floor((left % 86_400_000) / 3_600_000)),
     minutes: String(Math.floor((left % 3_600_000) / 60_000)),
   };
+}
+
+function TileIcon({ label }: { label: string }) {
+  const kind = label.toLowerCase();
+  const path = kind.includes("jour")
+    ? "M7 4.5h10v14H7zM7 8h10M10 4.5V3M14 4.5V3"
+    : kind.includes("invit")
+      ? "M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4.5 18v-1.2A3.3 3.3 0 0 1 7.8 13.5h.4M16 10a2.4 2.4 0 1 0 0-4.8M14.2 13.7a3 3 0 0 1 3.3 3V18"
+      : kind.includes("budget")
+        ? "M12 4.5v15M8 8.5c0-1.4 1.8-2.2 4-2.2s4 .8 4 2.2-1.8 2-4 2-4 .7-4 2.1 1.8 2.2 4 2.2 4-.8 4-2.2"
+        : kind.includes("document")
+          ? "M8 4.5h6l4 4V19.5H8zM14 4.5V9h4"
+          : "M9 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM15.5 10.2a2.2 2.2 0 1 0 0-4.4M5.2 18.5v-1A3.2 3.2 0 0 1 8.4 14.3h1.2M14 14.6a2.8 2.8 0 0 1 2.8 2.8v1.1";
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+function BarIcon({ kind }: { kind: "home" | "check" | "message" | "user" }) {
+  const path = kind === "home"
+    ? "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-5v-5H10v5H5a1 1 0 0 1-1-1z"
+    : kind === "check"
+      ? "M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM8.5 12.2l2.2 2.2 4.6-4.8"
+      : kind === "message"
+        ? "M5 6.5h14v9H9l-4 3z"
+        : "M12 12.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM6.2 19.2v-1.1A3.6 3.6 0 0 1 9.8 14.5h4.4a3.6 3.6 0 0 1 3.6 3.6v1.1";
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
 }

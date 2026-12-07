@@ -52,6 +52,7 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
         dateLabel={weekdayDate(space.wedding.wedding_date)}
         venue={venue}
         initialClock={parisLabel()}
+        live={daysLeft === 0}
         nextLabel={next?.title ?? null}
         nextTime={next ? formatFrenchClock(next.startsAt.slice(0, 5)) : null}
         vendors={contacts.map((person) => {

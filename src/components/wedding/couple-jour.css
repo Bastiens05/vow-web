@@ -1,110 +1,90 @@
 .couple-jour {
   min-height: 100dvh;
-  background: #000;
+  padding-bottom: 6.5rem;
+  background:
+    linear-gradient(118deg, #f6f1e8 0%, #efe4d4 16%, rgba(246, 241, 232, 0.35) 34%, rgba(246, 241, 232, 0) 52%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 18%, rgba(18, 16, 14, 0.55) 46%, #000 68%);
+  background-color: #000;
   color: #121417;
   font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 }
 
-.couple-jour-stage {
-  position: relative;
-  min-height: 70dvh;
-  overflow: hidden;
-  color: #121417;
-}
-
-.couple-jour-photo,
-.couple-jour-veil,
-.couple-jour-fade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.couple-jour-photo {
-  background: #f6f1e8 right 30% / auto 108% no-repeat;
-}
-
-.couple-jour-veil {
-  background: linear-gradient(108deg, #f6f1e8 0%, #f6f1e8 34%, rgba(246, 241, 232, 0) 58%);
-}
-
-.couple-jour.is-night .couple-jour-veil {
-  background: linear-gradient(100deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0) 70%);
-}
-
-.couple-jour.is-night .couple-jour-stage,
-.couple-jour.is-night .couple-jour-rings {
-  color: #f7f3ec;
-}
-
-.couple-jour-fade {
-  top: auto;
-  height: 48%;
-  background: linear-gradient(to bottom, rgba(246, 241, 232, 0) 0%, #e7dccb 22%, #8f7f6c 48%, #221f1c 74%, #000 100%);
-}
-
-.couple-jour-top,
-.couple-jour-meta,
-.couple-jour-orbit,
-.couple-jour-switch {
-  position: relative;
-  z-index: 1;
-}
-
 .couple-jour-top {
   display: grid;
-  grid-template-columns: 2.5rem 1fr 2.5rem;
+  grid-template-columns: 2.2rem 1fr 2.5rem;
   align-items: center;
-  padding: max(0.8rem, env(safe-area-inset-top)) 1rem 0;
+  padding: max(0.7rem, env(safe-area-inset-top)) 0.9rem 0;
 }
 
-.couple-jour-top a,
-.couple-jour-initials {
-  display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
-  align-items: center;
-  justify-content: center;
+.couple-jour-top > a {
   color: inherit;
+  font-size: 1.3rem;
   text-decoration: none;
-}
-
-.couple-jour-initials,
-.couple-jour-core span,
-.couple-jour-node > span {
-  border-radius: 999px;
-  background: #1c1b19;
-  color: #f7f3ec;
 }
 
 .couple-jour-logo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
+  gap: 0.05rem;
 }
 
 .couple-jour-rings {
-  width: 3.2rem;
-  height: auto;
+  width: auto;
+  height: 28px;
   color: #121417;
+}
+
+.couple-jour-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.couple-jour-title em {
+  border: 1px solid #1f7a4d;
+  border-radius: 999px;
+  padding: 0.05rem 0.35rem;
+  color: #1f7a4d;
+  font-size: 0.55rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.couple-jour-logo small {
+  font-size: 0.68rem;
+}
+
+.couple-jour-initials {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  border-radius: 999px;
+  background: #1c1b19;
+  color: #f7f3ec;
+  font-size: 0.72rem;
 }
 
 .couple-jour-meta {
   display: flex;
   justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.8rem 1.1rem 0;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem 0;
 }
 
-.couple-jour-meta > div {
+.couple-jour-meta > div:first-child {
   min-width: 0;
-  max-width: 52%;
+  max-width: 58%;
 }
 
 .couple-jour-meta > div:last-child {
+  max-width: 44%;
   text-align: right;
 }
 
@@ -113,24 +93,37 @@
 }
 
 .couple-jour-kicker {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.couple-jour-date,
+.couple-jour-date {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
 .couple-jour-clock {
   font-family: "Iowan Old Style", Palatino, Georgia, serif;
   font-size: 1.35rem;
-  font-weight: 400;
-  line-height: 1.15;
+  line-height: 1;
 }
 
 .couple-jour-orbit {
   position: relative;
-  width: min(100% - 2rem, 18.5rem);
+  width: min(100% - 3.2rem, 17rem);
   aspect-ratio: 1;
-  margin: 0.2rem auto 0;
+  margin: 0.35rem auto 0.2rem;
+}
+
+.couple-jour-ring {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(198, 161, 91, 0.9);
+  border-radius: 50%;
 }
 
 .couple-jour-core,
@@ -140,137 +133,169 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  color: #121417;
   text-decoration: none;
-  color: inherit;
 }
 
 .couple-jour-core {
   left: 50%;
   top: 50%;
-  width: 42%;
-  transform: translate(-50%, -50%);
+  width: 46%;
+  transform: translate(-50%, -54%);
 }
 
 .couple-jour-core span {
   display: inline-flex;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 4.6rem;
+  height: 4.6rem;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  border: 1.5px solid #c6a15b;
+  border-radius: 999px;
+  background: #1c1b19;
+  color: #f7f3ec;
+  font-size: 1rem;
 }
 
 .couple-jour-core strong {
   margin-top: 0.35rem;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 500;
 }
 
 .couple-jour-node {
-  width: 4.8rem;
+  width: 4.6rem;
   transform: translate(-50%, -50%);
 }
 
 .couple-jour-node > span {
   display: inline-flex;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.15rem;
+  height: 2.15rem;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  border-radius: 999px;
+  background: #1c1b19;
+  color: #f7f3ec;
+}
+
+.couple-jour-node svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .couple-jour-node small,
 .couple-jour-node em {
   display: block;
+  max-width: 4.6rem;
+  overflow: hidden;
   font-style: normal;
-  font-size: 0.62rem;
-  line-height: 1.2;
+  font-size: 0.58rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.couple-jour-switch,
-.couple-jour-announce,
-.couple-jour-plan,
-.couple-jour-shortcuts {
-  position: relative;
-  z-index: 1;
-}
-
-.couple-jour-switch {
-  display: block;
-  margin: 0.4rem auto 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-decoration: underline;
+.couple-jour-node small {
+  margin-top: 0.15rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .couple-jour-announce,
 .couple-jour-plan,
 .couple-jour-shortcuts {
-  margin: 0.8rem 0.9rem 0;
+  margin: 0.75rem 0.85rem 0;
   color: #f7f3ec;
 }
 
-.couple-jour-announce button,
+.couple-jour-announce > button,
 .couple-jour-announce form {
   width: 100%;
-  border: 1px solid rgba(247, 243, 236, 0.16);
+  border: 1px solid rgba(198, 161, 91, 0.35);
   border-radius: 22px;
-  background: #141414;
+  background: rgba(16, 14, 12, 0.88);
   color: #f7f3ec;
-  text-align: left;
 }
 
 .couple-jour-announce > button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  min-height: 4.5rem;
-  padding: 0.8rem 1rem;
+  gap: 0.7rem;
+  min-height: 4.4rem;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+}
+
+.couple-jour-announce i {
+  display: inline-flex;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #c6a15b;
+  color: #1c1b19;
+}
+
+.couple-jour-announce i svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
 }
 
 .couple-jour-announce strong,
-.couple-jour-announce small,
-.couple-jour-announce em {
+.couple-jour-announce small {
   display: block;
-  font-style: normal;
   font-weight: 400;
 }
 
 .couple-jour-announce em {
+  margin-left: auto;
+  border: 1px solid #c6a15b;
   border-radius: 999px;
-  background: #f6f1e8;
-  color: #121417;
-  padding: 0.45rem 0.8rem;
+  padding: 0.4rem 0.7rem;
+  color: #c6a15b;
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .couple-jour-announce form {
   display: grid;
-  gap: 0.5rem;
-  padding: 0.9rem;
+  gap: 0.45rem;
+  padding: 0.8rem;
 }
 
 .couple-jour-announce textarea {
-  min-height: 5rem;
   border: 0;
   border-radius: 14px;
   background: #f6f1e8;
   color: #121417;
-  padding: 0.7rem;
+  padding: 0.65rem;
 }
 
 .couple-jour-announce form button {
-  min-height: 2.8rem;
+  min-height: 2.6rem;
+  border: 0;
   border-radius: 999px;
   background: #f6f1e8;
   color: #121417;
 }
 
 .couple-jour-plan h2 {
-  margin: 0 0 0.7rem;
-  font-size: 0.72rem;
+  margin: 0 0 0.55rem;
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -284,36 +309,69 @@
 
 .couple-jour-plan li {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr);
-  gap: 0.7rem;
+  grid-template-columns: 2.8rem minmax(0, 1fr);
+  gap: 0.45rem;
   position: relative;
-  padding-bottom: 0.7rem;
 }
 
 .couple-jour-plan li::before {
   content: "";
   position: absolute;
-  left: 3.45rem;
-  top: 0.4rem;
+  left: 3.05rem;
+  top: 0.2rem;
   bottom: 0;
   width: 1px;
-  background: rgba(247, 243, 236, 0.28);
+  background: rgba(198, 161, 91, 0.45);
+}
+
+.couple-jour-plan time {
+  padding-top: 0.85rem;
+  font-size: 0.72rem;
 }
 
 .couple-jour-plan article {
   display: grid;
-  gap: 0.15rem;
-  border: 1px solid rgba(247, 243, 236, 0.14);
-  border-radius: 16px;
-  padding: 0.7rem 0.8rem;
+  grid-template-columns: 2rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  margin-bottom: 0.4rem;
+  border: 1px solid rgba(247, 243, 236, 0.12);
+  border-radius: 14px;
+  background: #141414;
+  padding: 0.3rem 0.45rem;
+}
+
+.couple-jour-thumb {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: #2a2622;
+}
+
+.couple-jour-plan strong,
+.couple-jour-plan small {
+  display: block;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.couple-jour-plan strong {
+  font-size: 0.86rem;
+}
+
+.couple-jour-plan small {
+  color: rgba(247, 243, 236, 0.7);
+  font-size: 0.68rem;
 }
 
 .couple-jour-badge {
-  justify-self: start;
-  margin-top: 0.25rem;
   border-radius: 999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.68rem;
+  padding: 0.12rem 0.45rem;
+  font-size: 0.6rem;
+  font-style: normal;
 }
 
 .couple-jour-badge.is-en-cours {
@@ -328,26 +386,31 @@
 
 .couple-jour-badge.is-termine {
   background: transparent;
-  color: rgba(247, 243, 236, 0.55);
+  color: rgba(247, 243, 236, 0.5);
+}
+
+.couple-jour-plan b {
+  color: rgba(247, 243, 236, 0.7);
+  font-weight: 400;
 }
 
 .couple-jour-shortcuts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.4rem;
   padding: 0;
   list-style: none;
 }
 
 .couple-jour-shortcuts a {
   display: flex;
-  min-height: 4.4rem;
+  min-height: 4.2rem;
   flex-direction: column;
   justify-content: center;
   border-radius: 16px;
   background: #161616;
   color: #f7f3ec;
-  padding: 0.55rem;
+  padding: 0.5rem;
   text-decoration: none;
 }
 
@@ -358,23 +421,27 @@
 }
 
 .couple-jour-shortcuts strong {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
 .couple-jour-shortcuts small {
-  color: rgba(247, 243, 236, 0.7);
-  font-size: 0.65rem;
+  color: rgba(247, 243, 236, 0.68);
+  font-size: 0.62rem;
 }
 
 .couple-jour-bar {
-  position: sticky;
-  bottom: 0;
+  position: fixed;
+  right: 0.65rem;
+  bottom: max(0.55rem, env(safe-area-inset-bottom));
+  left: 0.65rem;
+  z-index: 40;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: end;
-  margin-top: 1rem;
-  padding: 0.55rem 0.3rem max(0.45rem, env(safe-area-inset-bottom));
-  background: #000;
+  min-height: 4.4rem;
+  padding: 0.55rem 0.2rem 0.45rem;
+  border-radius: 28px;
+  background: rgba(12, 12, 12, 0.94);
 }
 
 .couple-jour-bar a,
@@ -382,7 +449,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
   color: #f7f3ec;
   font-size: 0.62rem;
   text-decoration: none;
@@ -390,31 +456,27 @@
   border: 0;
 }
 
-.couple-jour-check svg {
-  width: 1.35rem;
-  height: 1.35rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
-
 .couple-jour-plus {
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 3rem;
+  height: 3rem;
+  justify-content: center;
+  margin-top: -1.1rem;
   justify-self: center;
   border-radius: 999px;
-  background: #f6f1e8;
-  color: #121417;
-  font-size: 1.4rem;
+  background: #111;
+  color: #f6f1e8;
+  font-size: 1.5rem;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.55), 0 0 22px 6px rgba(198, 161, 91, 0.45);
 }
 
 .couple-jour-drawer {
   position: fixed;
   right: 1rem;
-  bottom: 5rem;
+  bottom: 5.6rem;
   left: 1rem;
+  z-index: 41;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.4rem;
   padding: 0.8rem;
   border-radius: 16px;
   background: #f6f1e8;
