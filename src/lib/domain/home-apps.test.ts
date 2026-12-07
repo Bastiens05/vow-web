@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_TOUCHES, homeApps, homeAttention, homeDetails, nextHomeAction, nextMoment, weatherLine, type HomeCounts } from "./home-apps";
+import { ACTION_TOUCHES, couplePrimaryEntries, homeApps, homeAttention, homeDetails, nextHomeAction, nextMoment, weatherLine, type HomeCounts } from "./home-apps";
 
 const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
 
@@ -55,6 +55,17 @@ describe("homeApps", () => {
     expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).toContain("Tables");
     expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).not.toContain("Régimes");
     expect(homeApps({ role: "vendor", category: "planner", weddingId }).map((app) => app.label)).not.toContain("Budget");
+  });
+
+  it("met trois entrées devant l'accueil du couple", () => {
+    const apps = homeApps({ role: "couple", category: null, weddingId, badges: { messages: 2, documents: 1 } });
+    expect(couplePrimaryEntries(weddingId, apps).map((entry) => entry.label)).toEqual([
+      "Jour J",
+      "Prestataires et messages",
+      "Documents",
+    ]);
+    expect(couplePrimaryEntries(weddingId, apps)[1]?.badge).toBe(2);
+    expect(apps.map((app) => app.label)).toContain("Invités");
   });
 
   it("pose un badge sur l'app concernée", () => {

@@ -21,7 +21,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import type { HomeApp, HomeAppId } from "@/lib/domain/home-apps";
+import { couplePrimaryEntries, type HomeApp, type HomeAppId } from "@/lib/domain/home-apps";
 import { countdownLabel } from "@/lib/domain/next-actions";
 import type { HomeQuick } from "@/server/home-quick";
 import { applyQuestionTemplate } from "@/server/actions/daypack";
@@ -90,6 +90,7 @@ export function AppHome({
   weather,
   apps,
   quick = emptyQuick,
+  couple = false,
 }: {
   weddingId: string;
   days: number | null;
@@ -97,6 +98,7 @@ export function AppHome({
   weather: string | null;
   apps: HomeApp[];
   quick?: HomeQuick;
+  couple?: boolean;
 }) {
   const [shotDone, setShotDone] = useState(false);
   const [shotNote, setShotNote] = useState("");
@@ -162,7 +164,15 @@ export function AppHome({
         {weather ? <p className="mt-2 text-sm text-muted md:mt-4 md:text-base">{weather}</p> : null}
         </div>
       </section>
-      <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
+      {couple ? <CoupleFocus weddingId={weddingId} apps={apps} /> : null}
+      {couple ? (
+        <details className="mt-8">
+          <summary className="min-h-11 cursor-pointer text-sm font-medium">Plus</summary>
+          <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
+        </details>
+      ) : (
+        <AppGrid weddingId={weddingId} apps={apps} quick={quick} />
+      )}
     </div>
   );
 }
@@ -182,6 +192,22 @@ function actionLabel(id: HomeAppId, quick: HomeQuick): string | null {
   if (id === "places" && quick.canInvite) return "Lieu";
   if (id === "music" && quick.canInvite) return "Titre";
   return null;
+}
+
+function CoupleFocus({ weddingId, apps }: { weddingId: string; apps: HomeApp[] }) {
+  const entries = couplePrimaryEntries(weddingId, apps);
+  return (
+    <ul className="mt-8 grid gap-3">
+      {entries.map((entry) => (
+        <li key={entry.href}>
+          <Link href={entry.href} className="flex min-h-14 items-center justify-between rounded-2xl border border-line bg-paper px-4 text-base font-medium text-ink no-underline">
+            <span>{entry.label}</span>
+            {entry.badge > 0 ? <span className="text-sm text-muted">{entry.badge}</span> : null}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function AppGrid({ weddingId, apps, quick }: { weddingId: string; apps: HomeApp[]; quick: HomeQuick }) {

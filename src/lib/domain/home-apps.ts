@@ -80,6 +80,15 @@ const LABEL: Record<HomeAppId, string> = {
   vendors: "Prestataires",
 };
 
+export function couplePrimaryEntries(weddingId: string, apps: readonly HomeApp[]): { label: string; href: string; badge: number }[] {
+  const badge = (id: HomeAppId) => apps.find((app) => app.id === id)?.badge ?? 0;
+  return [
+    { label: "Jour J", href: `/mariage/${weddingId}/jour-j`, badge: 0 },
+    { label: "Prestataires et messages", href: `/mariage/${weddingId}/equipe`, badge: badge("messages") },
+    { label: "Documents", href: `/mariage/${weddingId}/documents`, badge: badge("documents") },
+  ];
+}
+
 export function homeApps(input: {
   role: "couple" | "vendor";
   category: VendorCategory | null;

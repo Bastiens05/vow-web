@@ -160,6 +160,7 @@ export default async function DashboardPage() {
           })}
           quick={quick ?? undefined}
           weddingId={primary.id}
+          couple
         />
       ) : null}
       {isVendor && realWeddings.length === 0 ? (

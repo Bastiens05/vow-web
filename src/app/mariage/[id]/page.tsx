@@ -63,6 +63,7 @@ async function WeddingOverviewPage({
       : { count: 0 };
   const category = space.actingAsCouple ? null : space.session.vendor?.category ?? null;
   const counts = await loadHomeCounts(id, space.session.userId, viewerRole === "couple");
+  const coupleHome = viewerRole === "couple";
   const apps = homeApps({
     role: viewerRole,
     category,
@@ -118,6 +119,7 @@ async function WeddingOverviewPage({
         apps={apps}
         quick={quick}
         weddingId={id}
+        couple={coupleHome}
       />
       {space.actingAsCouple ? (
         <ReviewForm weddingId={id} vendors={(vendors.data ?? []).map((vendor) => ({ id: vendor.id, name: vendor.business_name }))} />
