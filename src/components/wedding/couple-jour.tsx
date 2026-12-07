@@ -98,18 +98,22 @@ export function CoupleJour({
         </div>
         {vendors.map((vendor, index) => {
           const angle = -Math.PI / 2 + (index * 2 * Math.PI) / Math.max(vendors.length, 1);
-          const left = 50 + Math.cos(angle) * 36;
-          const top = 50 + Math.sin(angle) * 36;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const place = sin < -0.4 ? "top" : sin > 0.4 ? "bottom" : cos >= 0 ? "right" : "left";
           return (
             <Link
               key={vendor.id}
               href={`/mariage/${weddingId}/echange/${vendor.id}`}
               className="couple-jour-node"
-              style={{ left: `${left}%`, top: `${top}%` }}
+              data-place={place}
+              style={{ left: `calc(50% + ${cos * 150}px)`, top: `calc(50% + ${sin * 150}px)` }}
             >
               <span><TradeIcon trade={vendor.trade} /></span>
-              <small>{vendor.trade}</small>
-              <em>{vendor.name}</em>
+              <span className="couple-jour-words">
+                <small>{vendor.trade}</small>
+                <em>{vendor.name}</em>
+              </span>
             </Link>
           );
         })}

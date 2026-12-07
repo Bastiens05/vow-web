@@ -3,8 +3,8 @@ import { CoupleJour } from "@/components/wedding/couple-jour";
 import { JourPanel } from "@/components/wedding/jour-panel";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { CIRCLE_CONTACTS, parseCircleContacts } from "@/lib/domain/circle";
-import { compareWeddingTimes, formatFrenchClock, parisClockMinutes, stepPhases } from "@/lib/domain/day";
-import { jourBadge } from "@/lib/domain/jour-status";
+import { compareWeddingTimes, formatFrenchClock, parisClockMinutes } from "@/lib/domain/day";
+import { jourStatuses, plainParisMinutes } from "@/lib/domain/jour-status";
 import { factsFromJson } from "@/lib/domain/profile";
 import { formatLongDate, todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
@@ -38,9 +38,11 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
   if (couple) {
     const ordered = [...slots].sort((a, b) => compareWeddingTimes(a.startsAt, b.startsAt));
     const weddingDay = daysLeft === 0;
-    const phases = stepPhases(ordered.map((slot) => slot.startsAt), nowMinutes, weddingDay);
-    const liveIndex = weddingDay ? phases.findIndex((phase) => phase === "current" || phase === "upcoming") : 0;
-    const next = daysLeft !== null && daysLeft < 0 ? null : ordered[liveIndex] ?? ordered[0] ?? null;
+    const badges = jourStatuses(ordered.map((slot) => slot.startsAt), plainParisMinutes(), weddingDay, daysLeft);
+    const liveIndex = badges.findIndex((badge) => badge.tone === "en-cours");
+    const upcomingIndex = badges.findIndex((badge) => badge.tone === "a-venir");
+    const focus = liveIndex >= 0 ? liveIndex : upcomingIndex;
+    const next = focus >= 0 ? ordered[focus] ?? null : null;
     const one = space.wedding.partner_one_name.trim();
     const two = space.wedding.partner_two_name.trim();
     const letters = [one, two].map((name) => name[0]?.toUpperCase() ?? "").join("") || "M";
@@ -61,7 +63,7 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
           return { id: person.user_id, trade, name, initials: mark(name) };
         })}
         steps={ordered.map((slot, index) => {
-          const badge = jourBadge({ phase: phases[index] ?? "upcoming", weddingDay, daysLeft });
+          const badge = badges[index] ?? { label: "À venir" as const, tone: "a-venir" as const };
           return {
             id: slot.id,
             time: formatFrenchClock(slot.startsAt.slice(0, 5)),
