@@ -1,5 +1,7 @@
 .couple-home {
+  width: 100%;
   min-height: 100dvh;
+  margin: 0;
   background: #000;
   color: #121417;
   font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
@@ -7,8 +9,10 @@
 
 .couple-home-stage {
   position: relative;
-  min-height: 78dvh;
+  width: 100%;
+  min-height: 72dvh;
   overflow: hidden;
+  border-radius: 0;
   color: #121417;
 }
 
@@ -22,8 +26,8 @@
 
 .couple-home-photo {
   background-color: #f6f1e8;
-  background-position: right top;
-  background-size: cover;
+  background-position: right 30%;
+  background-size: auto 108%;
   background-repeat: no-repeat;
 }
 
@@ -41,8 +45,21 @@
 
 .couple-home-fade {
   top: auto;
-  height: 30%;
-  background: var(--ivoire-to-black);
+  height: 46%;
+  background: linear-gradient(
+    to bottom,
+    rgba(246, 241, 232, 0) 0%,
+    #f4eee4 8%,
+    #e7dccb 18%,
+    #d3c3ae 28%,
+    #b5a38e 38%,
+    #8f7f6c 48%,
+    #675c50 58%,
+    #403b36 68%,
+    #221f1c 78%,
+    #0c0c0c 88%,
+    #000 100%
+  );
 }
 
 .couple-home-top,
@@ -88,8 +105,13 @@
 }
 
 .couple-home-rings {
-  width: 2.4rem;
+  width: 3.5rem;
   height: auto;
+  color: #121417;
+}
+
+.couple-home.is-night .couple-home-rings {
+  color: #f7f3ec;
 }
 
 .couple-home-copy {
@@ -304,7 +326,14 @@
   background: #F6F1E8;
 }
 
-.couple-home-drawer a {
+.couple-home-drawer a,
+.couple-home-drawer button {
   color: #121417;
+  text-align: left;
   text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
 }

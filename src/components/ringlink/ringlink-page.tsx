@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import "@/app/ringlink/ringlink.css";
-import { InterlacedRings, RinglinkLogo } from "./logo";
+import { RingsMark } from "@/components/brand/logo";
+import { RinglinkLogo } from "./logo";
 import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -37,8 +38,8 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
     const body = document.body;
     const previousRoot = root.style.backgroundColor;
     const previousBody = body.style.backgroundColor;
-    root.style.backgroundColor = "#F4F5F7";
-    body.style.backgroundColor = "#F4F5F7";
+    root.style.backgroundColor = "#000";
+    body.style.backgroundColor = "#000";
     const node = scroller.current;
     const header = node?.querySelector(".ringlink-header");
     const onScroll = () => {
@@ -68,7 +69,7 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
         </a>
         {app ? (
           <nav className="ringlink-header-nav" aria-label="Compte">
-            <a href="/connexion">Connexion</a>
+            <a className="ringlink-header-login" href="/connexion">Se connecter</a>
             <a href="/inscription">Compte</a>
           </nav>
         ) : (
@@ -82,7 +83,7 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
           <div className="ringlink-hero-fade" aria-hidden="true" />
           <div className="ringlink-hero-slot" aria-hidden="true" />
           <div className="ringlink-hero-mark">
-            <InterlacedRings className="ringlink-hero-rings" />
+            <RingsMark className="ringlink-hero-rings" />
             <span>RINGLINK</span>
           </div>
           <p className="ringlink-hero-kicker">Organisez</p>
@@ -90,25 +91,23 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
             <span className="ringlink-break">Une alliance.</span>
             <span className="ringlink-break">Tous les liens.</span>
           </h1>
-          <p className="ringlink-lead">Prestataires et mariés, enfin réunis au même endroit.</p>
+          <p className="ringlink-lead">
+            <span className="ringlink-lead-line">Prestataires et mariés,</span>
+            <span className="ringlink-lead-line">enfin réunis au même endroit.</span>
+          </p>
+          <div className="ringlink-hero-bottom">
           <ul className="ringlink-hero-card">
             <li>
-              <HeroIcon kind="stack" />
-              <span>
-                <strong>Tout au même endroit</strong>
-              </span>
+              <HeroIcon kind="list" />
+              <span>Tout au même endroit</span>
             </li>
             <li>
-              <HeroIcon kind="people" />
-              <span>
-                <strong>Pensé pour les mariés et leurs prestataires</strong>
-              </span>
+              <HeroIcon kind="heart" />
+              <span>Pensé pour les mariés et leurs prestataires</span>
             </li>
             <li>
-              <HeroIcon kind="gift" />
-              <span>
-                <strong>Gratuit pour les mariés</strong>
-              </span>
+              <HeroIcon kind="lock" />
+              <span>Gratuit pour les mariés</span>
             </li>
           </ul>
           {app ? (
@@ -139,6 +138,7 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
           ) : (
             <p className="ringlink-soon">Bientôt disponible</p>
           )}
+          </div>
         </section>
 
         <section id="application" className={band ? "ringlink-section ringlink-explain ringlink-band" : "ringlink-section ringlink-explain"} aria-labelledby="application-title">
@@ -220,16 +220,26 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
   );
 }
 
-function HeroIcon({ kind }: { kind: "stack" | "people" | "gift" }) {
-  const path =
-    kind === "stack"
-      ? "M8 4.5h5.5V7H8zM7 7h10v12.5H7z"
-      : kind === "people"
-        ? "M12 19.2s-5.2-3.2-5.2-7a3.1 3.1 0 0 1 5.2-2.2A3.1 3.1 0 0 1 17.2 12.2c0 3.8-5.2 7-5.2 7z"
-        : "M12 3.2 18.2 6v5.4c0 3.8-2.5 6.4-6.2 7.8-3.7-1.4-6.2-4-6.2-7.8V6L12 3.2z";
+function HeroIcon({ kind }: { kind: "list" | "heart" | "lock" }) {
+  if (kind === "heart") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19.2s-5.4-3.3-5.4-7.2a3.2 3.2 0 0 1 5.4-2.3 3.2 3.2 0 0 1 5.4 2.3c0 3.9-5.4 7.2-5.4 7.2z" />
+      </svg>
+    );
+  }
+  if (kind === "lock") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="6.2" y="10.2" width="11.6" height="9" rx="1.6" />
+        <path d="M8.6 10.2V8.1a3.4 3.4 0 0 1 6.8 0v2.1" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={path} />
+      <rect x="6" y="3.6" width="12" height="16.8" rx="1.8" />
+      <path d="M9 8.2h6M9 12h6M9 15.8h4" />
     </svg>
   );
 }

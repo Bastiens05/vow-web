@@ -18,7 +18,7 @@ export function Logo({ variant = "ink", className }: { variant?: "ink" | "white"
       style={{ fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif", fontWeight: 300 }}
     >
       <span aria-hidden="true">RING</span>
-      <WeddingRings />
+      <RingsMark className="-ml-[0.18em] mr-[0.32em] h-[1.28em] w-[1.9em] shrink-0" />
       <span aria-hidden="true" className="-mr-[0.42em]">
         LINK
       </span>
@@ -26,10 +26,10 @@ export function Logo({ variant = "ink", className }: { variant?: "ink" | "white"
   );
 }
 
-/** Deux alliances fines entrelacées, entre RING et LINK. */
-function WeddingRings() {
+/** Deux alliances fines entrelacées. La couleur suit le texte, sans second trait bleu. */
+export function RingsMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="5 2 26 17.5" className="-ml-[0.18em] mr-[0.32em] h-[1.28em] w-[1.9em] shrink-0" aria-hidden="true" fill="none">
+    <svg viewBox="5 2 26 17.5" className={className} aria-hidden="true" fill="none">
       <g stroke="currentColor" strokeWidth="1.15">
         <circle cx="22.8" cy="11" r="7.15" />
         <circle cx="13.2" cy="11" r="7.15" />

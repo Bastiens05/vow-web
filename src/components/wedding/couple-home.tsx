@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { InterlacedRings } from "@/components/ringlink/logo";
+import { RingsMark } from "@/components/brand/logo";
+import { signOut } from "@/server/actions/auth";
 import { COUPLE_FOND_KEY, COUPLE_FONDS, isCoupleFond, type CoupleFond, type CoupleNext } from "@/lib/domain/couple-home";
 import "./couple-home.css";
 
@@ -87,7 +88,7 @@ export function CoupleHome({
             </svg>
           </button>
           <span className="couple-home-logo">
-            <InterlacedRings className="couple-home-rings" cutout={fond === "ivoire" ? "#F6F1E8" : "#0b0b0b"} />
+            <RingsMark className="couple-home-rings" />
             <span>RINGLINK</span>
           </span>
           <span className="couple-home-initials">{initials}</span>
@@ -108,6 +109,10 @@ export function CoupleHome({
           {more.map((item) => (
             <Link key={item.href} href={item.href}>{item.label}</Link>
           ))}
+          <Link href="/reglages">Profil</Link>
+          <form action={signOut}>
+            <button type="submit">Se déconnecter</button>
+          </form>
         </div>
       ) : null}
       <div className="couple-home-sheet">
