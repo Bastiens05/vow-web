@@ -133,31 +133,31 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
     text: "Encaissements et charges de la saison, au même endroit.",
   },
   references: {
-    title: "Références prouvées",
-    text: "Des références publiées seulement après confirmation du couple.",
+    title: "Avis confirmés par le couple",
+    text: "Un mariage passé n'apparaît sur votre page que si le couple confirme que vous y étiez.",
   },
   anniversary: {
-    title: "Relance d'anniversaire",
-    text: "Un rappel discret, le moment venu, si vous l'avez relu.",
+    title: "Message pour recontacter un couple",
+    text: "Le message est préparé à l'avance et ne part qu'après votre relecture.",
   },
   vocal_briefing: {
-    title: "Briefing vocal",
-    text: "Le briefing du jour, au départ, jamais en lecture automatique.",
+    title: "Déroulé lu à voix haute",
+    text: "Le déroulé du jour peut être lu à voix haute, seulement si vous le lancez.",
   },
   speech_subtitles: {
-    title: "Sous-titres",
-    text: "Les prises de parole sont sous-titrées pour l'équipe qui en a besoin.",
+    title: "Discours affichés en texte",
+    text: "Les prises de parole du jour s'affichent en texte pour l'équipe.",
   },
   crew: {
-    title: "Équipe volante",
-    text: "Les renforts du jour sont visibles, sans mélange avec vos clients.",
+    title: "Personnes qui aident le jour J",
+    text: "Jusqu'à 15 personnes. Chacune ne voit que ses mariages, ses étapes et votre contact.",
   },
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
   essentiel: "Un seul mariage au total, le déroulé et les outils du jour.",
-  pro: "Mariages sans plafond, suivi des couples, références et briefing.",
-  studio: "Comprend Pro, plus l'équipe.",
+  pro: "Autant de mariages que vous voulez.",
+  studio: "Tout le Pro, plus les personnes qui vous aident le jour J.",
 };
 
 export type PlanFeatureSummary = { key: Exclude<FeatureKey, "core" | "guest_live">; title: string; text: string };
