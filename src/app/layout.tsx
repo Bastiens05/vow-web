@@ -145,12 +145,14 @@ async function AlertSlot() {
       viewerRole={session.profile.role}
     >
       {trialDays !== null ? (
-        <p className="mr-1 hidden items-center text-[13px] leading-none text-ink md:inline-flex">
-          Essai Pro : {trialDays} jour{trialDays > 1 ? "s" : ""} restant{trialDays > 1 ? "s" : ""}
-          <Link href="/abonnement" className="ml-2 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] leading-4 text-ivory no-underline">
-            S&apos;abonner
-          </Link>
-        </p>
+        <div className="mr-1 hidden max-w-xs md:block">
+          <p className="text-[13px] leading-5 text-muted">
+            Essai Pro : {trialDays} jour{trialDays > 1 ? "s" : ""} restant{trialDays > 1 ? "s" : ""}.{" "}
+            <Link href="/tarifs" className="underline">
+              Tarifs
+            </Link>
+          </p>
+        </div>
       ) : null}
       {freePlan ? (
         <div className="mr-1 hidden max-w-xs md:block">

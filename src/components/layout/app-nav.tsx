@@ -17,10 +17,12 @@ import { isVendorCategory } from "@/lib/domain/categories";
 import { getSession, type SessionProfile } from "@/server/session";
 export function TrialBanner({ days }: { days: number }) {
   return (
-    <Link href="/abonnement" className="mb-2 flex min-h-11 items-center justify-between gap-3 rounded-full border border-accent bg-paper px-3 text-[13px] text-accent no-underline">
-      <span>Essai Pro : {days} jour{days > 1 ? "s" : ""} restant{days > 1 ? "s" : ""}</span>
-      <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] text-ivory">S&apos;abonner</span>
-    </Link>
+    <p className="mb-2 px-1 text-[13px] leading-5 text-muted">
+      Essai Pro : {days} jour{days > 1 ? "s" : ""} restant{days > 1 ? "s" : ""}.{" "}
+      <Link href="/tarifs" className="underline">
+        Tarifs
+      </Link>
+    </p>
   );
 }
 

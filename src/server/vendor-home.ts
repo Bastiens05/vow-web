@@ -1,6 +1,8 @@
 import { remainingCents } from "@/lib/domain/finance";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { unreadMessageCount, type ThreadMessage } from "@/lib/domain/message-reads";
+import { publicLinkUrl } from "@/server/site-url";
+import { serviceClient } from "@/server/service";
 import {
   buildVendorTodos,
   documentRequestOpen,
@@ -18,12 +20,31 @@ type HomeWedding = {
   wedding_date: string;
 };
 
+/** Liens d'invitation couple encore ouverts, créés par ce prestataire. */
+export async function loadCoupleInviteUrls(userId: string, weddingIds: readonly string[]): Promise<Record<string, string>> {
+  const admin = serviceClient();
+  if (!admin || weddingIds.length === 0) return {};
+  const { data } = await admin
+    .from("invitations")
+    .select("wedding_id, token, invited_by, invited_role, accepted_at")
+    .in("wedding_id", [...weddingIds])
+    .eq("invited_by", userId)
+    .eq("invited_role", "couple")
+    .is("accepted_at", null);
+  const urls: Record<string, string> = {};
+  for (const row of data ?? []) {
+    if (!row.token || urls[row.wedding_id]) continue;
+    urls[row.wedding_id] = `${publicLinkUrl()}/invitation/${row.token}`;
+  }
+  return urls;
+}
+
 export async function loadVendorHome(input: {
   userId: string;
   vendorId: string;
   weddings: readonly HomeWedding[];
   today: string;
-}): Promise<{ todos: VendorTodo[]; steps: Record<string, WeddingStep[]> }> {
+}): Promise<{ todos: VendorTodo[]; steps: Record<string, WeddingStep[]>; unread: Record<string, number> }> {
   const supabase = await createClient();
   const ids = input.weddings.map((wedding) => wedding.id);
   const names = new Map(input.weddings.map((wedding) => [wedding.id, weddingTitle(wedding.partner_one_name, wedding.partner_two_name)]));
@@ -110,6 +131,7 @@ export async function loadVendorHome(input: {
   );
 
   const steps: Record<string, WeddingStep[]> = {};
+  const unread: Record<string, number> = {};
   for (const wedding of input.weddings) {
     const depositPaid =
       depositRows.some((row) => row.wedding_id === wedding.id && row.status === "paid") ||
@@ -119,6 +141,7 @@ export async function loadVendorHome(input: {
       depositPaid,
       documentRequests: requestRows.filter((row) => row.wedding_id === wedding.id),
     });
+    unread[wedding.id] = unreadMessageCount(threads.get(wedding.id) ?? [], input.userId, readIds);
   }
 
   const todos = buildVendorTodos({
@@ -140,5 +163,5 @@ export async function loadVendorHome(input: {
     })),
   });
 
-  return { todos, steps };
+  return { todos, steps, unread };
 }

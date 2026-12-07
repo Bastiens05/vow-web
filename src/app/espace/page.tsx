@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, CalendarRange, ChevronRight, Clock, FileText, Folder, Lock, MessageCircle, Plus, Shield, Wallet, type LucideIcon } from "lucide-react";
-import { QuoteShortcut } from "@/components/account/quote-shortcut";
+import { Bell, CalendarRange, ChevronRight, Clock, FileText, Folder, MessageCircle, Plus, Shield, Wallet, type LucideIcon } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-header";
@@ -16,15 +15,15 @@ import { firstRunSteps } from "@/lib/domain/checklist";
 import { canSeeShots } from "@/lib/domain/trades";
 import { loadHomeCounts, loadPlaceLines } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
-import { todayIso, weddingTitle } from "@/lib/domain/format";
+import { todayIso } from "@/lib/domain/format";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { formatEuros } from "@/lib/domain/money";
-import { quoteTarget, type VendorTodo } from "@/lib/domain/vendor-home";
+import { nextStepLabel, unreadLabel, type VendorTodo } from "@/lib/domain/vendor-home";
 import { createClient } from "@/lib/supabase/server";
 import { moderateReview } from "@/server/actions/ledger";
 import { getCoupleFocus, listMyWeddings } from "@/server/data";
 import { loadVendorFinance } from "@/server/finance";
-import { loadVendorHome } from "@/server/vendor-home";
+import { loadCoupleInviteUrls, loadVendorHome } from "@/server/vendor-home";
 import { cookies } from "next/headers";
 import { factsFromVendor, GUIDE_COOKIE, guideShouldOpen, initialGuideStep } from "@/lib/domain/onboarding";
 import { requireSession } from "@/server/session";
@@ -67,15 +66,18 @@ export default async function DashboardPage() {
         weddings,
         today: todayIso(),
       })
-    : { todos: [] as VendorTodo[], steps: {} };
-  const realUpcoming = upcoming.filter((wedding) => !wedding.isDemo);
-  const quotePool = realUpcoming.length > 0 ? realUpcoming : upcoming.length > 0 ? upcoming : realWeddings.length > 0 ? realWeddings : weddings;
-  const quoteWeddings = quotePool.map((wedding) => ({
-    id: wedding.id,
-    title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
-    date: wedding.wedding_date,
-  }));
-  const devisTarget = quoteTarget(quoteWeddings);
+    : { todos: [] as VendorTodo[], steps: {}, unread: {} as Record<string, number> };
+  const inviteUrls = isVendor ? await loadCoupleInviteUrls(session.userId, weddings.map((wedding) => wedding.id)) : {};
+  const briefs = Object.fromEntries(
+    weddings.map((wedding) => [
+      wedding.id,
+      {
+        step: nextStepLabel(home.steps[wedding.id]),
+        unread: unreadLabel(home.unread[wedding.id] ?? 0),
+        inviteUrl: wedding.coupleJoined ? null : inviteUrls[wedding.id] ?? null,
+      },
+    ]),
+  );
   const counts = primary ? await loadHomeCounts(primary.id, session.userId, !isVendor) : null;
   const placeLines = isVendor ? await loadPlaceLines(weddings) : {};
   const quick = primary
@@ -110,18 +112,15 @@ export default async function DashboardPage() {
         .eq("status", "nouvelle")
     : { count: 0 };
 
-  const inviteWedding = weddings.find((wedding) => wedding.memberRole === "vendor" && !wedding.coupleJoined && !wedding.is_demo)
-    ?? weddings.find((wedding) => wedding.memberRole === "vendor" && !wedding.coupleJoined);
-
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 py-8">
       {isVendor ? (
         <header className="mb-7 max-w-2xl">
-          <p className="text-sm font-medium text-accent">
-            {`Espace prestataire${session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}`}
+          <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
+          <p className="mt-3 text-base leading-7 text-ink">
+            {name || "Votre espace"}
+            {session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}
           </p>
-          <h1 className="mt-2 font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">{name || "Votre espace"}</h1>
-          <p className="mt-3 text-base leading-7 text-ink">Vos mariages et votre vitrine. Le jour J, le couple tient les horaires.</p>
         </header>
       ) : primary ? null : (
         <header className="mb-8">
@@ -130,24 +129,10 @@ export default async function DashboardPage() {
         </header>
       )}
       {isVendor ? (
-        <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {inviteWedding ? (
-            <ButtonLink href={`/mariage/${inviteWedding.id}/inviter`} className={actionClass}>
-              Inviter le couple
-            </ButtonLink>
-          ) : null}
-          <ButtonLink href="/espace/mariages/nouveau" className={actionClass}>
+        <div className="mb-6">
+          <ButtonLink href="/espace/mariages/nouveau" variant="secondary" className={actionClass}>
             <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             Nouveau mariage
-          </ButtonLink>
-          <QuoteShortcut target={devisTarget} />
-          <ButtonLink href="/messages" variant="secondary" className={actionClass}>
-            <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Envoyer un message
-          </ButtonLink>
-          <ButtonLink href="/coffre-fort" variant="secondary" className={actionClass}>
-            <Lock className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Partager un document du coffre
           </ButtonLink>
         </div>
       ) : null}
@@ -207,6 +192,7 @@ export default async function DashboardPage() {
           upcomingTitle="Prochains mariages"
           steps={home.steps}
           places={placeLines}
+          briefs={briefs}
           middle={<VendorTodoList items={home.todos} />}
         />
       ) : null}

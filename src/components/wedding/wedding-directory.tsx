@@ -15,12 +15,14 @@ export function WeddingDirectory({
   steps,
   places,
   middle = null,
+  briefs,
 }: {
   weddings: WeddingCard[];
   upcomingTitle?: string;
   steps?: Record<string, WeddingStep[]>;
   places?: Record<string, string | null>;
   middle?: ReactNode;
+  briefs?: Record<string, { step: string; unread: string; inviteUrl: string | null }>;
 }) {
   const today = todayIso();
   const dated = weddings.map((wedding) => ({
@@ -31,9 +33,9 @@ export function WeddingDirectory({
   const { upcoming, past } = partitionWeddings(dated, today);
   return (
     <div className="space-y-8">
-      <WeddingGroup title={upcomingTitle} items={upcoming} today={today} empty="Aucun mariage à venir." steps={steps} places={places} />
+      <WeddingGroup title={upcomingTitle} items={upcoming} today={today} empty="Aucun mariage à venir." steps={steps} places={places} briefs={briefs} />
       {middle}
-      <WeddingGroup title="Passés" items={past} today={today} empty="Aucun mariage passé." steps={steps} places={places} />
+      <WeddingGroup title="Passés" items={past} today={today} empty="Aucun mariage passé." steps={steps} places={places} briefs={briefs} />
     </div>
   );
 }
@@ -45,6 +47,7 @@ function WeddingGroup({
   empty,
   steps,
   places,
+  briefs,
 }: {
   title: string;
   items: Array<WeddingCard & { weddingDate: string; isDemo: boolean }>;
@@ -52,6 +55,7 @@ function WeddingGroup({
   empty: string;
   steps?: Record<string, WeddingStep[]>;
   places?: Record<string, string | null>;
+  briefs?: Record<string, { step: string; unread: string; inviteUrl: string | null }>;
 }) {
   return (
     <section>
@@ -86,6 +90,20 @@ function WeddingGroup({
                   })}
                 </Badge>
               </div>
+              {briefs?.[wedding.id] ? (
+                <div className="mt-3 space-y-1 text-sm">
+                  <p>Prochaine étape : {briefs[wedding.id]?.step}</p>
+                  <p>{briefs[wedding.id]?.unread}</p>
+                  {briefs[wedding.id]?.inviteUrl ? (
+                    <p className="break-all">
+                      Lien d&apos;invitation{" "}
+                      <a className="underline" href={briefs[wedding.id]?.inviteUrl ?? ""}>
+                        {briefs[wedding.id]?.inviteUrl}
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               {steps?.[wedding.id] ? <WeddingSteps steps={steps[wedding.id] ?? []} /> : null}
             </div>
             <div className="flex w-full flex-col gap-2 sm:mt-6 sm:w-auto">
