@@ -14,6 +14,7 @@ import { coupleHeroTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
 import { loadQuickReplies } from "@/server/actions/quick-replies";
 import { isVendorCategory } from "@/lib/domain/categories";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { getSession, type SessionProfile } from "@/server/session";
 export function TrialBanner({ days }: { days: number }) {
   return (
@@ -33,6 +34,10 @@ export function FreePlanBanner() {
       <Link href="/tarifs" className="underline">
         Tarifs
       </Link>
+      {" · "}
+      <a className="underline" href={CONTACT_MAILTO}>
+        {CONTACT_EMAIL}
+      </a>
     </p>
   );
 }
