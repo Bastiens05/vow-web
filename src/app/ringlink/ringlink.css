@@ -570,6 +570,270 @@
   }
 }
 
+.ringlink {
+  background: #000;
+}
+
+.ringlink-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+  color: #121417;
+}
+
+.ringlink-hero-photo,
+.ringlink-hero-veil,
+.ringlink-hero-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ringlink-hero-photo {
+  background: #f6f1e8 url("/images/fond-ivoire-mariage.webp") right top / cover no-repeat;
+}
+
+.ringlink-hero-veil {
+  background: linear-gradient(108deg, #f6f1e8 0%, #f6f1e8 40%, rgba(246, 241, 232, 0) 54%);
+}
+
+.ringlink-hero-fade {
+  top: auto;
+  height: 46%;
+  background: linear-gradient(
+    to bottom,
+    rgba(246, 241, 232, 0) 0%,
+    #f4eee4 5%,
+    #e7dccb 12%,
+    #d3c3ae 20%,
+    #b5a38e 28%,
+    #8f7f6c 36%,
+    #675c50 44%,
+    #403b36 52%,
+    #221f1c 60%,
+    #0c0c0c 68%,
+    #000 76%,
+    #000 100%
+  );
+}
+
+.ringlink-hero > :not(.ringlink-hero-photo):not(.ringlink-hero-veil):not(.ringlink-hero-fade) {
+  position: relative;
+  z-index: 1;
+}
+
+.ringlink-hero-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin-bottom: 1.1rem;
+  color: #121417;
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+}
+
+.ringlink-hero-rings {
+  width: 4.6rem;
+  height: auto;
+}
+
+.ringlink-hero-kicker {
+  margin: 0;
+  color: #121417;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.ringlink-hero h1 {
+  margin: 0.35rem 0 0;
+  max-width: 16rem;
+  color: #121417;
+  text-align: left;
+  text-transform: none;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: clamp(2.35rem, 10.2vw, 3.15rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.ringlink-hero .ringlink-lead {
+  margin: 0.8rem 0 0;
+  max-width: 18rem;
+  color: #121417;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.ringlink-hero-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 1.35rem 0 0;
+  padding: 1rem 0.55rem 0.9rem;
+  list-style: none;
+  border-radius: 26px;
+  background: rgba(247, 243, 236, 0.78);
+  color: #121417;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.ringlink-hero-card li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.ringlink-hero-card strong {
+  display: block;
+  font-weight: 600;
+}
+
+.ringlink-hero-card svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: #121417;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ringlink-hero-mobile-cta {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.ringlink-hero-mobile-cta .ringlink-action {
+  width: 100%;
+  min-height: 3.35rem;
+  border-radius: 999px;
+  border-width: 1.5px;
+  background: transparent;
+  color: #F7F3EC;
+  border-color: #F4EFE6;
+}
+
+.ringlink-hero-mobile-cta .ringlink-action-solid {
+  background: #F6F1E8;
+  color: #121417;
+  border-color: #F6F1E8;
+}
+
+.ringlink-discover {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #F7F3EC;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.ringlink-discover svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.ringlink-hero-desk-cta {
+  display: none;
+}
+
+.ringlink-section:not(.ringlink-hero) {
+  background: #000;
+  color: #F7F3EC;
+}
+
+.ringlink-section:not(.ringlink-hero) .ringlink-lead,
+.ringlink-section:not(.ringlink-hero) .ringlink-kicker,
+.ringlink-section:not(.ringlink-hero) .ringlink-point-text,
+.ringlink-section:not(.ringlink-hero) .ringlink-signature,
+.ringlink-section:not(.ringlink-hero) .ringlink-index,
+.ringlink-section:not(.ringlink-hero) .ringlink-trades,
+.ringlink-section:not(.ringlink-hero) .ringlink-day,
+.ringlink-section:not(.ringlink-hero) .ringlink-footer a {
+  color: #F4EFE6;
+}
+
+.ringlink-section:not(.ringlink-hero) .ringlink-points li,
+.ringlink-section:not(.ringlink-hero) .ringlink-points li:last-child {
+  border-color: rgba(247, 243, 236, 0.22);
+}
+
+.ringlink-section:not(.ringlink-hero) .ringlink-day li::before {
+  color: #F7F3EC;
+}
+
+@media (max-width: 899px) {
+  .ringlink-header {
+    display: none;
+  }
+
+  .ringlink .ringlink-hero {
+    justify-content: flex-start;
+    align-items: stretch;
+    min-height: 100dvh;
+    gap: 0;
+    padding-top: max(0.8rem, env(safe-area-inset-top));
+    padding-bottom: 1.25rem;
+    text-align: left;
+  }
+
+  .ringlink .ringlink-hero-slot {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .ringlink-hero-mark,
+  .ringlink-hero-kicker,
+  .ringlink-hero-card,
+  .ringlink-hero-mobile-cta {
+    display: none;
+  }
+
+  .ringlink-hero-desk-cta {
+    display: flex;
+  }
+
+  .ringlink-hero-photo {
+    background-image: url("/images/hero-accueil-ivoire.webp");
+    background-position: center top;
+  }
+
+  .ringlink .ringlink-hero {
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-height: 100dvh;
+    padding-top: 7.5rem;
+    padding-bottom: 8vh;
+  }
+
+  .ringlink .ringlink-hero h1 {
+    max-width: 16em;
+    font-size: clamp(3.2rem, 5vw, 5.4rem);
+  }
+
+  .ringlink-header {
+    background: transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ringlink {
     scroll-snap-type: none;

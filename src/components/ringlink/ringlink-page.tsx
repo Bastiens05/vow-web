@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import "@/app/ringlink/ringlink.css";
-import { RinglinkLogo } from "./logo";
+import { InterlacedRings, RinglinkLogo } from "./logo";
 import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -77,18 +77,65 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
       </header>
       <main>
         <section id="hero" className="ringlink-section ringlink-hero">
+          <div className="ringlink-hero-photo" aria-hidden="true" />
+          <div className="ringlink-hero-veil" aria-hidden="true" />
+          <div className="ringlink-hero-fade" aria-hidden="true" />
           <div className="ringlink-hero-slot" aria-hidden="true" />
-          <h1>Une alliance. Tous les liens.</h1>
-          <p className="ringlink-lead">La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.</p>
+          <div className="ringlink-hero-mark">
+            <InterlacedRings className="ringlink-hero-rings" />
+            <span>RINGLINK</span>
+          </div>
+          <p className="ringlink-hero-kicker">Organisez</p>
+          <h1>
+            <span className="ringlink-break">Une alliance.</span>
+            <span className="ringlink-break">Tous les liens.</span>
+          </h1>
+          <p className="ringlink-lead">Prestataires et mariés, enfin réunis au même endroit.</p>
+          <ul className="ringlink-hero-card">
+            <li>
+              <HeroIcon kind="stack" />
+              <span>
+                <strong>Tout au même endroit</strong>
+              </span>
+            </li>
+            <li>
+              <HeroIcon kind="people" />
+              <span>
+                <strong>Pensé pour les mariés et leurs prestataires</strong>
+              </span>
+            </li>
+            <li>
+              <HeroIcon kind="gift" />
+              <span>
+                <strong>Gratuit pour les mariés</strong>
+              </span>
+            </li>
+          </ul>
           {app ? (
-            <div className="ringlink-actions">
-              <a className="ringlink-action ringlink-action-solid" href="/inscription?role=vendor">
-                Je suis prestataire
-              </a>
-              <a className="ringlink-action" href="/inscription?role=couple">
-                Nous nous marions
-              </a>
-            </div>
+            <>
+              <div className="ringlink-hero-mobile-cta">
+                <a className="ringlink-action ringlink-action-solid" href="/connexion">
+                  Se connecter
+                </a>
+                <a className="ringlink-action" href="/inscription">
+                  Créer un compte
+                </a>
+                <a className="ringlink-discover" href="#application">
+                  Découvrir Ringlink
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </a>
+              </div>
+              <div className="ringlink-actions ringlink-hero-desk-cta">
+                <a className="ringlink-action ringlink-action-solid" href="/inscription?role=vendor">
+                  Je suis prestataire
+                </a>
+                <a className="ringlink-action" href="/inscription?role=couple">
+                  Nous nous marions
+                </a>
+              </div>
+            </>
           ) : (
             <p className="ringlink-soon">Bientôt disponible</p>
           )}
@@ -170,5 +217,19 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
         </section>
       </main>
     </div>
+  );
+}
+
+function HeroIcon({ kind }: { kind: "stack" | "people" | "gift" }) {
+  const path =
+    kind === "stack"
+      ? "M8 4.5h5.5V7H8zM7 7h10v12.5H7z"
+      : kind === "people"
+        ? "M12 19.2s-5.2-3.2-5.2-7a3.1 3.1 0 0 1 5.2-2.2A3.1 3.1 0 0 1 17.2 12.2c0 3.8-5.2 7-5.2 7z"
+        : "M12 3.2 18.2 6v5.4c0 3.8-2.5 6.4-6.2 7.8-3.7-1.4-6.2-4-6.2-7.8V6L12 3.2z";
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
   );
 }
