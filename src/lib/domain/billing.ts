@@ -67,13 +67,15 @@ export function vendorAccess(input: AccessInput): AccessDecision {
 
 export type WeddingLimitRow = { id: string; weddingDate: string; isDemo: boolean };
 
-/** null = tous les mariages s'écrivent. Sinon les identifiants encore actifs. */
+/** null = tous les mariages s'écrivent.
+ *  Le plafond compte tous les mariages créés, du plus ancien au plus récent.
+ *  Un mariage dont la date est passée reste consultable, jamais éditable.
+ */
 export function writableWeddingIds(weddings: readonly WeddingLimitRow[], limit: number | null, today: string): Set<string> | null {
   if (limit === null) return null;
   const real = weddings.filter((wedding) => !wedding.isDemo).sort((a, b) => a.weddingDate.localeCompare(b.weddingDate));
-  const upcoming = real.filter((wedding) => wedding.weddingDate >= today);
-  const chosen = (upcoming.length > 0 ? upcoming : real).slice(0, Math.max(0, limit));
-  return new Set(chosen.map((wedding) => wedding.id));
+  const included = real.slice(0, Math.max(0, limit));
+  return new Set(included.filter((wedding) => wedding.weddingDate >= today).map((wedding) => wedding.id));
 }
 
 const OPEN = [

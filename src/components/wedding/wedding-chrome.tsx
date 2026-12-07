@@ -82,10 +82,7 @@ export function WeddingChrome({
         </header>
       )}
       {readOnly ? (
-        <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-          Lecture seule. La formule Gratuit garde un mariage actif.{" "}
-          <Link href="/abonnement" className="underline">S&apos;abonner</Link>
-        </p>
+        <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-muted">Lecture seule.</p>
       ) : null}
       {children}
     </div>

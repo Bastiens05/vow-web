@@ -24,6 +24,17 @@ export function TrialBanner({ days }: { days: number }) {
   );
 }
 
+export function FreePlanBanner() {
+  return (
+    <p className="mb-2 px-1 text-[13px] leading-5 text-muted">
+      Votre essai est terminé, vous êtes sur l&apos;offre Gratuite.{" "}
+      <Link href="/tarifs" className="underline">
+        Tarifs
+      </Link>
+    </p>
+  );
+}
+
 export async function DesktopNav() {
   const session = await getSession();
   const context = await navContext(session);
@@ -66,6 +77,7 @@ export async function MobileChrome() {
   const path = (await headers()).get("x-vow-path") ?? "";
   const access = session?.profile.role === "vendor" ? sessionAccess(session) : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
+  const freePlan = access?.reason === "gratuit";
   const quickReplies =
     session?.profile.role === "vendor" && session.vendor
       ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? session.vendor.category : null)
@@ -82,6 +94,7 @@ export async function MobileChrome() {
           <p className="ml-auto min-w-0 truncate text-right text-[11px] leading-none text-muted">{context.back || context.quiet ? "" : name}</p>
         </div>
         {trialDays !== null ? <TrialBanner days={trialDays} /> : null}
+        {freePlan ? <FreePlanBanner /> : null}
       </header>
       {context.quiet ? null : (
       <NavMenu

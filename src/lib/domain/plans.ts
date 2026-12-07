@@ -40,7 +40,7 @@ export const FREE_OFFER = {
   id: "gratuit" as const,
   label: "Gratuit",
   price: "0 €",
-  summary: "Un mariage actif. Les autres restent consultables, rien n'est supprimé.",
+  summary: "Un seul mariage au total. Rien n'est supprimé.",
 };
 
 export const FOUNDER_OFFER = {
@@ -155,7 +155,7 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
-  essentiel: "Un mariage actif, le déroulé et les outils du jour.",
+  essentiel: "Un seul mariage au total, le déroulé et les outils du jour.",
   pro: "Mariages sans plafond, suivi des couples, références et briefing.",
   studio: "Comprend Pro, plus l'équipe.",
 };

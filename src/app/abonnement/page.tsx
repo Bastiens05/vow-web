@@ -39,7 +39,7 @@ export default async function SubscriptionPage({
         <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
       ) : null}
       {access.reason === "gratuit" ? (
-        <p className="mt-4 text-sm">L&apos;essai est terminé. La formule Gratuit garde un mariage actif. Les autres restent consultables.</p>
+        <p className="mt-4 text-sm">L&apos;essai est terminé. Vous êtes sur l&apos;offre Gratuite : un seul mariage au total. Un mariage terminé reste consultable.</p>
       ) : null}
       {access.reason === "complimentary" ? <p className="mt-4 text-sm">Accès offert à vie. Pro complet, sans limite.</p> : null}
       <div className="mt-8">
@@ -67,7 +67,7 @@ export default async function SubscriptionPage({
               : access.reason === "trial" && access.daysLeft !== null
                 ? `Essai Pro : ${access.daysLeft} jour${access.daysLeft > 1 ? "s" : ""} restant${access.daysLeft > 1 ? "s" : ""}. Fin le ${formatLongDate(trialEnd)}.`
                 : access.reason === "gratuit"
-                  ? "Formule Gratuit : un mariage actif. Les autres restent en lecture seule."
+                  ? "Offre Gratuite : un seul mariage au total. Un mariage terminé reste en lecture seule."
                 : access.reason === "complimentary"
                   ? "Accès offert à vie."
                 : access.reason === "tester"

@@ -111,7 +111,7 @@ describe("vendorAccess", () => {
 });
 
 describe("writableWeddingIds", () => {
-  it("garde un seul mariage à venir en écriture", () => {
+  it("compte tous les mariages créés et laisse un mariage terminé en lecture seule", () => {
     const ids = writableWeddingIds(
       [
         { id: "past", weddingDate: "2026-01-01", isDemo: false },
@@ -122,7 +122,13 @@ describe("writableWeddingIds", () => {
       1,
       "2026-12-06",
     );
-    expect([...(ids ?? [])]).toEqual(["soon"]);
+    expect([...(ids ?? [])]).toEqual([]);
+    expect([
+      ...(writableWeddingIds([{ id: "only", weddingDate: "2026-12-20", isDemo: false }], 1, "2026-12-06") ?? []),
+    ]).toEqual(["only"]);
+    expect([
+      ...(writableWeddingIds([{ id: "done", weddingDate: "2026-01-01", isDemo: false }], 1, "2026-12-06") ?? []),
+    ]).toEqual([]);
     expect(writableWeddingIds([], null, "2026-12-06")).toBeNull();
   });
 });

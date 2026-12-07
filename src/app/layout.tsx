@@ -10,7 +10,7 @@ import { preferredCoupleWedding } from "@/lib/domain/access";
 import { weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { assistantEnabled } from "@/lib/domain/assistant";
-import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
+import { DesktopNav, FreePlanBanner, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
@@ -131,6 +131,7 @@ async function AlertSlot() {
     ) : null;
   const access = session.profile.role === "vendor" ? sessionAccess(session) : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
+  const freePlan = access?.reason === "gratuit";
   return (
     <AlertDock
       leading={leading}
@@ -150,6 +151,11 @@ async function AlertSlot() {
             S&apos;abonner
           </Link>
         </p>
+      ) : null}
+      {freePlan ? (
+        <div className="mr-1 hidden max-w-xs md:block">
+          <FreePlanBanner />
+        </div>
       ) : null}
       {showCoupleVault && vault ? (
         <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>

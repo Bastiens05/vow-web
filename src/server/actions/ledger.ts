@@ -34,7 +34,7 @@ export async function createQuote(weddingId: string, _prev: ActionState, formDat
   const session = await requireSession();
   if (!session.vendor) return { error: "Complétez d'abord votre vitrine." };
   const space = await getWeddingSpace(weddingId);
-  if (space.readOnly) return { error: "Ce mariage est en lecture seule avec la formule Gratuit. Abonnez-vous pour écrire à nouveau." };
+  if (space.readOnly) return { error: "Ce mariage est en lecture seule." };
   const title = String(formData.get("title") ?? "").trim();
   const cents = eurosToCents(String(formData.get("amount") ?? ""));
   if (title.length < 2) return { error: "Donnez un titre au devis." };
