@@ -184,6 +184,12 @@ h3{font-family:var(--head);font-weight:400}
 .btn.primary{background:var(--ink);color:var(--paper)}
 .btn:hover{background:var(--ink);color:var(--paper)}
 .btn.primary:hover{background:var(--acc);border-color:var(--acc)}
+.interest{display:grid;gap:12px;width:min(100%,28rem);margin:32px auto 0;text-align:left}
+.interest fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.interest label{font-size:14px;line-height:1.45}
+.interest input[type="email"],.interest input[name="trade"]{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font:inherit}
+.interest .consent{display:flex;gap:8px;align-items:flex-start}
+.interest .consent input{margin-top:4px}
 .contact{margin-top:56px;font-size:14px;color:var(--mute);line-height:1.5}
 .contact .cl{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:8px}
 /* ---------- mobile ---------- */
@@ -402,13 +408,22 @@ html{color-scheme:light only}
 <p class="kicker">Rejoindre Ringlink</p>
 <h2>Entrez dans le Cercle.</h2>
 <p class="lead">Du premier devis au dernier slow</p>
-<div class="btns"><button type="button" class="btn primary" data-signup disabled aria-disabled="true">Je suis prestataire<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn" data-signup disabled aria-disabled="true">Nous nous marions<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-<p class="soon">Bientôt disponible · inscriptions sur invitation</p>
-<a class="btn notify" href="mailto:{{CONTACT_EMAIL}}?subject=Ringlink%20-%20Me%20pr%C3%A9venir&body=Bonjour%2C%20je%20souhaite%20%C3%AAtre%20pr%C3%A9venu(e)%20de%20l%27ouverture%20de%20Ringlink.%20Je%20suis%20%3A%20futur%20mari%C3%A9%20%2F%20prestataire%20(m%C3%A9tier%20%3A%20...).">Me prévenir de l'ouverture</a>
+<form class="interest" id="interest">
+<fieldset>
+<label><input type="radio" name="kind" value="vendor" required> Je suis prestataire</label>
+<label>Métier <input name="trade" maxlength="80" autocomplete="organization-title"></label>
+<label><input type="radio" name="kind" value="couple"> Nous nous marions</label>
+</fieldset>
+<label>E-mail <input type="email" name="email" required autocomplete="email"></label>
+<label class="consent"><input type="checkbox" name="consent"> J'accepte que Ringlink conserve cette demande. <a href="/confidentialite">Politique de confidentialité</a></label>
+<button type="submit" class="btn primary">Envoyer</button>
+<p class="soon" id="interest-note" role="status"></p>
+</form>
 <p class="contact"><span class="cl">Contact</span>Bastien Sellier — fondateur de Ringlink, photographe de mariage près de Bordeaux<br><a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
 </div><footer class="pf" aria-hidden="true"><span>RINGLINK</span><span>08 / 08</span></footer></section></main>
 <div class="deck-bar"><div class="deck-bar-row"><a class="pdf-dl" href="/presentation/ringlink-presentation.pdf" download="ringlink-presentation.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg>Télécharger le PDF</a><nav class="nav" aria-label="Navigation"><button type="button" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav></div><div class="prog"><i id="bar"></i></div>
 <p class="legal-links"><a href="/cgu">CGU</a><a href="/confidentialite">Confidentialité</a></p></div>
+<script>(function(){var form=document.getElementById('interest');if(!form)return;var note=document.getElementById('interest-note');var trade=form.querySelector('input[name="trade"]');function sync(){var vendor=form.querySelector('input[value="vendor"]');if(trade)trade.disabled=!(vendor&&vendor.checked)}form.addEventListener('change',sync);sync();form.addEventListener('submit',function(e){e.preventDefault();var data=new FormData(form);var kind=String(data.get('kind')||'');note.textContent='Envoi…';fetch('/api/presentation-interest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:kind,trade:kind==='vendor'?String(data.get('trade')||''):'',email:String(data.get('email')||''),consent:data.get('consent')==='on'})}).then(function(res){return res.json().then(function(body){return {res:res,body:body}})}).then(function(out){note.textContent=out.body.message||out.body.error||"La demande n'a pas pu être enregistrée.";if(out.res.ok)form.reset();sync()}).catch(function(){note.textContent="La demande n'a pas pu être envoyée."})})})();</script>
 <script>var SIGNUPS_OPEN=false;(function(){if(!SIGNUPS_OPEN)return;var hrefs=["/inscription?role=vendor","/inscription?role=couple"];var note=document.querySelector(".soon");if(note)note.hidden=true;document.querySelectorAll("[data-signup]").forEach(function(btn,n){btn.disabled=false;btn.setAttribute("aria-disabled","false");btn.addEventListener("click",function(){location.href=hrefs[n]})})})();</script>
 <script>(function(){
 var S=[].slice.call(document.querySelectorAll('.slide')),n=S.length,i=0,cur=document.getElementById('cur'),bar=document.getElementById('bar');
@@ -430,7 +445,7 @@ document.addEventListener('keydown',function(e){
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>-1){e.preventDefault();go(i-1)}
  else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(n-1)}});
 document.getElementById('deck').addEventListener('click',function(e){
- if(e.target.closest('button,a'))return;
+ if(e.target.closest('button,a,form,input,label,fieldset'))return;
  if(window.getSelection&&String(window.getSelection()).length)return;
  go(e.clientX<window.innerWidth*0.3?i-1:i+1)});
 var x0=null,y0=null,t0=0;

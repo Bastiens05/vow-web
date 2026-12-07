@@ -12,6 +12,7 @@ describe("landingDecision", () => {
     expect(landingDecision("/cgu")).toBe("allow");
     expect(landingDecision("/tarifs")).toBe("allow");
     expect(landingDecision("/presentation")).toBe("allow");
+    expect(landingDecision("/api/presentation-interest")).toBe("allow");
     expect(landingDecision("/presentation/ringlink-presentation.pdf")).toBe("allow");
     expect(landingDecision("/presentation/fonts/inter-400.woff2")).toBe("allow");
     expect(landingDecision("/presentation/og.png")).toBe("allow");

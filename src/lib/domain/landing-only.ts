@@ -2,7 +2,7 @@ export function isLandingOnly(): boolean {
   return process.env.LANDING_ONLY === "1";
 }
 
-const EXACT = new Set(["/mentions-legales", "/confidentialite", "/cgu", "/tarifs", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]);
+const EXACT = new Set(["/mentions-legales", "/confidentialite", "/cgu", "/tarifs", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/api/presentation-interest"]);
 
 export function landingDecision(pathname: string): "rewrite" | "allow" | "redirect" {
   if (pathname === "/") return "rewrite";

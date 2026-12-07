@@ -131,6 +131,7 @@ describe("migration", () => {
       "vendor_quick_replies",
       "circle_confirmations",
       "document_shares",
+      "presentation_interest",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
