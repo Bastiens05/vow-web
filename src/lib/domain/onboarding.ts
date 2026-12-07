@@ -8,7 +8,7 @@ export const GUIDE_STEPS = [
   { id: "activite", title: "Comment s'appelle votre activité ?" },
   { id: "photos", title: "Montrez votre travail" },
   { id: "tarif", title: "À partir de quel tarif ?" },
-  { id: "contact", title: "Comment les couples vous joignent ?" },
+  { id: "contact", title: "Comment les couples peuvent-ils vous joindre ?" },
 ] as const;
 
 export type GuideStepId = (typeof GUIDE_STEPS)[number]["id"];

@@ -87,7 +87,7 @@ export function DepositForm({ weddingId }: { weddingId: string }) {
   return (
     <Card>
       <h2 className="text-lg font-semibold">Acompte</h2>
-      <p className="mt-1 text-sm text-muted">Le couple est rappelé dans l&apos;application trois jours avant l&apos;échéance. Le paiement Stripe reste fermé sans clés.</p>
+      <p className="mt-1 text-sm text-muted">Le couple est rappelé dans l&apos;application trois jours avant l&apos;échéance. Le paiement en ligne n&apos;est pas encore ouvert.</p>
       <form action={action} className="mt-3 grid gap-3">
         <Field label="Montant (€)">
           <TextInput name="amount" required inputMode="decimal" placeholder="Montant" />

@@ -123,7 +123,7 @@ export function BillingControls({
   return (
     <div className="space-y-3">
       {testMode ? (
-        <p className="rounded-2xl border border-line bg-ivory px-4 py-3 text-sm">Mode test</p>
+        <p className="rounded-2xl border border-line bg-ivory px-4 py-3 text-sm">Aucun prélèvement réel pour le moment.</p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <form action={startPaymentSetup}>

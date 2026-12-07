@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { coupleInviteContent } from "@/lib/domain/couple-invite-mail";
 import { publicLinkUrl, requestSiteUrl } from "@/server/site-url";
 import { sendEmail } from "@/server/mail";
 import { serviceClient } from "@/server/service";
@@ -44,15 +45,18 @@ export async function sendInvitationEmail(input: {
   title: string;
   url: string;
   role: "couple" | "vendor";
+  inviterName?: string;
 }) {
-  const body = input.role === "vendor"
-    ? "Les mariés vous ouvrent leur espace. Le lien vous y dépose directement."
-    : "Votre espace mariage est prêt. Le lien vous y dépose directement.";
+  if (input.role === "couple") {
+    const content = coupleInviteContent({ inviterName: input.inviterName ?? "", url: input.url });
+    await sendEmail({ to: input.to, ...content });
+    return;
+  }
   await sendEmail({
     to: input.to,
     subject: `Invitation · ${input.title}`,
     heading: input.title,
-    body,
+    body: "Les mariés vous ouvrent leur espace. Le lien vous y dépose directement.",
     buttonLabel: "Ouvrir mon espace",
     buttonUrl: input.url,
   });

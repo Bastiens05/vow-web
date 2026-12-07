@@ -42,6 +42,7 @@ button{font:inherit;color:inherit}
 .wm{display:flex;align-items:center;gap:8px;letter-spacing:.32em;font-weight:500;transition:opacity .5s}
 .rings.sm{width:28px}
 .top .count{letter-spacing:.16em;color:var(--mute);font-variant-numeric:tabular-nums}.top .count b{color:var(--ink);font-weight:500}
+.top .login{pointer-events:auto;margin-left:auto;margin-right:16px;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#121417;color:#F4F5F7;text-decoration:none}
 body.first .top .wm{opacity:0}
 .prog{position:fixed;left:var(--pad);right:var(--pad);bottom:24px;height:1px;background:var(--line);z-index:5}
 .prog i{display:block;height:100%;width:10%;background:var(--acc);transition:width .6s cubic-bezier(.2,.7,.2,1)}
@@ -319,7 +320,7 @@ html{color-scheme:light only}
 @media (max-width:760px){.prices{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header class="top"><span class="wm"><svg class="rings sm" viewBox="12 18.4 40 27.2" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#F4F5F7" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></svg><span>RINGLINK</span></span><span class="count"><b id="cur">01</b> / <span id="tot">08</span></span></header>
+<header class="top"><span class="wm"><svg class="rings sm" viewBox="12 18.4 40 27.2" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="26" cy="32" r="12" stroke="#121417" stroke-width="1.6"/><circle cx="38" cy="32" r="12" stroke="#1F4E79" stroke-width="1.6"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#F4F5F7" stroke-width="3.4"/><path d="M 29.2 21.4 A 12 12 0 0 1 36.4 28.2" stroke="#121417" stroke-width="1.6"/></g></svg><span>RINGLINK</span></span><a class="login" href="/connexion">Se connecter</a><span class="count"><b id="cur">01</b> / <span id="tot">08</span></span></header>
 <main class="deck" id="deck"><section class="slide s-cover" data-title="Ringlink">
 <div class="cover">
 <h1 class="sr">Ringlink</h1>

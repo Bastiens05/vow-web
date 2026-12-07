@@ -18,9 +18,10 @@ describe("couple profile name", () => {
 describe("signup gaps", () => {
   it("names the missing couple date and the invited vendor trade", () => {
     const couple = readSignupIntent(new FormData(), "couple");
-    expect(signupMissing({ email: "a@b.fr", password: "12345678", emailValid: true, kind: "couple", intent: couple })).toContain(
-      "la date du mariage",
-    );
+    const gaps = signupMissing({ email: "a@b.fr", password: "12345678", emailValid: true, kind: "couple", intent: couple });
+    expect(gaps).toContain("votre prénom");
+    expect(gaps).toContain("le prénom de votre moitié");
+    expect(gaps).not.toContain("la date du mariage");
     const vendor = readSignupIntent(new FormData(), "vendor");
     expect(vendorInviteReady(vendor)).toBe(false);
     const dj = new FormData();

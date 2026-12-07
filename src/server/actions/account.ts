@@ -92,7 +92,7 @@ export async function createCoupleWedding(_prev: ActionState, formData: FormData
   const session = await requireSession();
   if (session.profile.role !== "couple") return { error: "Réservé aux mariés." };
   const intent = readSignupIntent(formData, "couple");
-  if (!coupleIntentReady(intent)) return { error: "Indiquez le prénom, le nom et la date du mariage." };
+  if (!coupleIntentReady(intent)) return { error: "Indiquez les deux prénoms et la date du mariage." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_couple_wedding", {
     p_partner_one: intent.partnerOne,

@@ -60,23 +60,22 @@ export function PublicHeader() {
         <Link href="/#tarifs" className="hidden min-h-12 items-center px-3 sm:inline-flex">
           Tarifs
         </Link>
-        {accounts ? (
-          <>
-            {path === "/connexion" || path === "/inscription" ? null : (
-              <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
-                Connexion
-              </Link>
-            )}
-            {path === "/inscription" || path === "/connexion" ? null : (
-              <Link
-                href="/inscription"
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "bg-ink text-ivory"}`}
-              >
-                <span className="sm:hidden">Compte</span>
-                <span className="hidden sm:inline">Créer un compte</span>
-              </Link>
-            )}
-          </>
+        {path === "/connexion" ? null : (
+          <Link
+            href="/connexion"
+            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${overlay ? "bg-[#F6F1E8] text-[#121417]" : "bg-ink text-ivory"}`}
+          >
+            Se connecter
+          </Link>
+        )}
+        {accounts && path !== "/inscription" && path !== "/connexion" ? (
+          <Link
+            href="/inscription"
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-line px-3 text-sm sm:min-h-12 sm:px-4"
+          >
+            <span className="sm:hidden">Compte</span>
+            <span className="hidden sm:inline">Créer un compte</span>
+          </Link>
         ) : null}
       </nav>
     </header>

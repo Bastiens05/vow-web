@@ -33,7 +33,7 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Les formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         Gratuit, puis Pro à 19 €/mois ou 190 €/an, et Équipe à 39 €/mois. Les couples restent gratuits, sans commission.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA, en mode test." : "Le paiement en ligne reste fermé."}
+        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}
       </p>
       {access.reason === "trial" ? (
         <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
@@ -80,7 +80,7 @@ export default async function SubscriptionPage({
           </p>
         )}
         {query.paiement === "indisponible" ? (
-          <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Les prix Stripe doivent exister.</p>
+          <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez plus tard.</p>
         ) : null}
         {query.paiement === "client" ? (
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>

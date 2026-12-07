@@ -126,7 +126,7 @@ export function VendorGuide({
         ) : null}
         {step === "contact" ? (
           <>
-            <h1 className="text-3xl font-medium">Comment les couples vous joignent ?</h1>
+            <h1 className="text-3xl font-medium">Comment les couples peuvent-ils vous joindre ?</h1>
             <label className="mt-6 block text-sm">E-mail<input value={mail} onChange={(event) => setMail(event.target.value)} className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-transparent px-3 text-base" /></label>
             <label className="mt-4 block text-sm">Téléphone<input value={tel} onChange={(event) => setTel(event.target.value)} className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-transparent px-3 text-base" /></label>
             <label className="mt-4 block text-sm">Site<input value={site} onChange={(event) => setSite(event.target.value)} className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-transparent px-3 text-base" /></label>

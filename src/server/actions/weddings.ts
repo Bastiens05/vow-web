@@ -17,6 +17,26 @@ import { requireSession } from "@/server/session";
 import { serviceClient } from "@/server/service";
 import { applyStorageRelocations } from "@/server/storage-relocate";
 
+async function deliverInvitation(input: {
+  email: string;
+  role: "couple" | "vendor";
+  token: string;
+  title: string;
+  inviterName: string;
+}) {
+  const fallback = `${publicLinkUrl()}/invitation/${input.token}`;
+  const url = input.role === "couple"
+    ? fallback
+    : await magicInvitationUrl({ email: input.email, role: input.role, token: input.token, fallback });
+  await sendInvitationEmail({
+    to: input.email,
+    title: input.title,
+    url,
+    role: input.role,
+    inviterName: input.inviterName,
+  });
+}
+
 function readRole(value: FormDataEntryValue | null): "vendor" | "couple" | null {
   if (value === "vendor" || value === "couple") return value;
   return null;
@@ -74,9 +94,13 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
       .eq("id", data)
       .maybeSingle();
     const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-    const fallback = `${publicLinkUrl()}/invitation/${token}`;
-    const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
-    await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
+    await deliverInvitation({
+      email: coupleEmail,
+      role: "couple",
+      token,
+      title,
+      inviterName: session.vendor?.business_name || session.profile.full_name,
+    });
   }
   redirect(`/mariage/${data}`);
 }
@@ -119,13 +143,17 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
     if (error) return { error: messageFromError(error) };
     const token = readToken(data);
     if (!token) return { error: "L'invitation n'a pas pu être créée." };
-    const fallback = `${publicLinkUrl()}/invitation/${token}`;
-    const url = await magicInvitationUrl({ email, role, token, fallback });
-    await sendInvitationEmail({ to: email, title, url, role });
+    await deliverInvitation({
+      email,
+      role,
+      token,
+      title,
+      inviterName: session.vendor?.business_name || session.profile.full_name,
+    });
     sent.push(email);
     if (!firstUrl) {
-      firstUrl = url;
-      copied = url === fallback;
+      firstUrl = `${publicLinkUrl()}/invitation/${token}`;
+      copied = role === "couple";
     }
   }
   revalidatePath(`/mariage/${weddingId}`, "layout");
@@ -180,9 +208,13 @@ export async function resendInvitation(formData: FormData) {
         .eq("id", weddingId)
         .maybeSingle();
       const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
-      const fallback = `${publicLinkUrl()}/invitation/${card.token}`;
-      const url = await magicInvitationUrl({ email: stored.email, role: stored.invited_role, token: card.token, fallback });
-      await sendInvitationEmail({ to: stored.email, title, url, role: stored.invited_role });
+      await deliverInvitation({
+        email: stored.email,
+        role: stored.invited_role,
+        token: card.token,
+        title,
+        inviterName: session.vendor?.business_name || session.profile.full_name,
+      });
       revalidatePath(`/mariage/${weddingId}`, "layout");
       return;
     }

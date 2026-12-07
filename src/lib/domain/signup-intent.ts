@@ -56,7 +56,11 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
 }
 
 export function vendorIntentReady(intent: SignupIntent): boolean {
-  return Boolean(intent.category && intent.businessName.length >= 2 && intent.city.length >= 2);
+  return Boolean(intent.category && intent.businessName.trim().length >= 2);
+}
+
+export function coupleNamesReady(intent: Pick<SignupIntent, "partnerOne" | "partnerTwo">): boolean {
+  return intent.partnerOne.trim().length >= 2 && intent.partnerTwo.trim().length >= 2;
 }
 
 /** An invited vendor can open the trial without a city. The trade and the business name are enough. */
@@ -81,28 +85,16 @@ export function signupMissing(input: {
   if (input.kind === "vendor" || input.kind === "invite-vendor") {
     if (!input.intent.category) missing.push("le métier");
     if (input.intent.businessName.trim().length < 2) missing.push("le nom de l'activité");
-    if (input.kind === "vendor" && input.intent.city.trim().length < 2) missing.push("la ville");
   }
   if (input.kind === "couple") {
-    if (input.intent.partnerOne.trim().length < 2) missing.push("le prénom du premier partenaire");
-    if (input.intent.partnerOneLast.trim().length < 2) missing.push("le nom du premier partenaire");
-    if (input.intent.partnerTwo.trim().length < 2) missing.push("le prénom du second partenaire");
-    if (input.intent.partnerTwoLast.trim().length < 2) missing.push("le nom du second partenaire");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.intent.weddingDate) && !/^\d{2}\/\d{2}\/\d{4}$/.test(input.intent.weddingDate)) {
-      missing.push("la date du mariage");
-    }
+    if (input.intent.partnerOne.trim().length < 2) missing.push("votre prénom");
+    if (input.intent.partnerTwo.trim().length < 2) missing.push("le prénom de votre moitié");
   }
   return missing;
 }
 
 export function coupleIntentReady(intent: SignupIntent): boolean {
-  return Boolean(
-    intent.partnerOne.length >= 2 &&
-      intent.partnerOneLast.length >= 2 &&
-      intent.partnerTwo.length >= 2 &&
-      intent.partnerTwoLast.length >= 2 &&
-      Boolean(frenchDateToIso(intent.weddingDate)),
-  );
+  return coupleNamesReady(intent) && Boolean(frenchDateToIso(intent.weddingDate));
 }
 
 export function intentMetadata(intent: SignupIntent): Record<string, string> {

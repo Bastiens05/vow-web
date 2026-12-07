@@ -17,7 +17,7 @@ export default async function LoginPage({
     params.error === "lien" ? (
       <Alert>Le lien a expiré ou n&apos;est plus valide.</Alert>
     ) : params.error === "config" ? (
-      <Alert>Supabase n&apos;est pas configuré sur ce serveur.</Alert>
+      <Alert>La connexion n&apos;est pas disponible pour le moment.</Alert>
     ) : null;
   return (
     <AuthFlow

@@ -10,8 +10,7 @@ import { FrenchDateInput } from "@/components/ui/french-date";
 import { Alert } from "@/components/ui/alert";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
-import { MUSIC_KINDS, OFFERED_CATEGORIES, isVendorCategory, musicKindLabel, type MusicKind, type VendorCategory } from "@/lib/domain/categories";
-import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
+import { OFFERED_CATEGORIES, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { signupMissing, type SignupIntent } from "@/lib/domain/signup-intent";
 import { signUp, type ActionState } from "@/server/actions/auth";
 
@@ -61,16 +60,11 @@ export function AuthFlow({
   );
   const [businessName, setBusinessName] = useState(initialBusinessName);
   const [city, setCity] = useState("");
-  const [phone, setPhone] = useState("");
-  const [instagram, setInstagram] = useState("");
-  const [website, setWebsite] = useState("");
   const [partnerOne, setPartnerOne] = useState("");
   const [partnerOneLast, setPartnerOneLast] = useState("");
   const [partnerTwo, setPartnerTwo] = useState("");
   const [partnerTwoLast, setPartnerTwoLast] = useState("");
   const [weddingDate, setWeddingDate] = useState("");
-  const [weddingsPerYear, setWeddingsPerYear] = useState<WeddingVolume | "">("");
-  const [musicKind, setMusicKind] = useState<MusicKind | "">("");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
@@ -92,14 +86,14 @@ export function AuthFlow({
       : step === "choose"
         ? "Dites-nous qui vous êtes. Les mariés arrivent en général par l'invitation."
         : step === "vendor"
-          ? "Le métier, le nom et la ville. Le mot de passe ouvre l'espace tout de suite."
+          ? "Le métier, le nom de l'activité, l'e-mail et le mot de passe."
           : step === "couple"
-            ? "Les prénoms, les noms et la date. Le mot de passe ouvre l'espace tout de suite."
+            ? "Les deux prénoms suffisent. Le compte est gratuit pour les mariés."
             : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
 
   return (
     <AuthDesktopFrame>
-      <div className="auth-screen auth-step flex min-h-dvh w-full flex-col justify-center px-5 py-8 md:min-h-dvh lg:justify-start lg:px-16 lg:py-12">
+      <div className={`auth-screen auth-step flex min-h-dvh w-full flex-col justify-center px-5 py-8 ${mode === "login" ? "auth-screen-center" : "lg:justify-start lg:px-16 lg:py-12"}`}>
         <div className="mx-auto my-auto flex w-full max-w-md flex-col">
           {notice ? <div className="mb-6">{notice}</div> : null}
           <p className="sr-only">Ringlink</p>
@@ -143,58 +137,7 @@ export function AuthFlow({
               <RoleChoice selected="vendor" />
               <TradeCombobox value={category ?? ""} onChange={setCategory} />
               <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
-              <label className="grid gap-2 text-sm">
-                Ville
-                {vendorInvite ? <span className="text-xs text-muted">Facultatif pour une invitation.</span> : null}
-                <AddressInput
-                  name="city"
-                  required={!vendorInvite}
-                  mode="city"
-                  value={city}
-                  onValueChange={setCity}
-                  className="auth-field min-h-14 rounded-2xl px-4 text-lg"
-                />
-              </label>
-              <fieldset className="grid gap-2">
-                <legend className="text-sm">Combien de mariages faites-vous par an ?</legend>
-                <p className="text-xs text-muted">Facultatif.</p>
-                <div className="flex flex-wrap gap-2">
-                  {WEDDING_VOLUMES.map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={value === weddingsPerYear ? "auth-chip auth-chip-on" : "auth-chip"}
-                      onClick={() => setWeddingsPerYear(weddingsPerYear === value ? "" : value)}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </div>
-                <input type="hidden" name="weddings_per_year" value={weddingsPerYear} />
-              </fieldset>
-              {category === "dj" ? (
-                <fieldset className="grid gap-2">
-                  <legend className="text-sm">Type de musique</legend>
-                  <p className="text-xs text-muted">Facultatif. DJ, groupe, orchestre ou chorale.</p>
-                  <div className="flex flex-wrap gap-2">
-                    {MUSIC_KINDS.map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={value === musicKind ? "auth-chip auth-chip-on" : "auth-chip"}
-                        onClick={() => setMusicKind(musicKind === value ? "" : value)}
-                      >
-                        {musicKindLabel(value)}
-                      </button>
-                    ))}
-                  </div>
-                  <input type="hidden" name="music_kind" value={musicKind} />
-                </fieldset>
-              ) : null}
-              <FieldLike label="Téléphone" name="phone" value={phone} onChange={setPhone} autoComplete="tel" optional />
-              <FieldLike label="Instagram" name="instagram" value={instagram} onChange={setInstagram} autoComplete="off" optional />
-              <FieldLike label="Site web" name="website" value={website} onChange={setWebsite} autoComplete="url" optional />
-              <NameField defaultValue={initialFullName ?? ""} />
+              <p className="text-sm text-muted">14 jours d'essai, sans carte bancaire.</p>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} error={email.length > 0 && !isValidEmail(email) ? "Indiquez un e-mail valide." : null} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
               {state.error ? <Alert>{state.error}</Alert> : null}
@@ -227,17 +170,18 @@ export function AuthFlow({
             <form action={action} noValidate className="mt-8 grid gap-4">
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected="couple" />
-              <p className="text-sm font-medium">Partenaire 1</p>
+              <p className="text-sm text-muted">Gratuit pour les mariés.</p>
+              <p className="text-sm font-medium">Vous</p>
               <FieldLike label="Prénom" name="partner_one" value={partnerOne} onChange={setPartnerOne} autoComplete="given-name" />
-              <FieldLike label="Nom" name="partner_one_last" value={partnerOneLast} onChange={setPartnerOneLast} autoComplete="family-name" />
-              <p className="text-sm font-medium">Partenaire 2</p>
+              <FieldLike label="Nom" name="partner_one_last" value={partnerOneLast} onChange={setPartnerOneLast} autoComplete="family-name" optional />
+              <p className="text-sm font-medium">Votre moitié</p>
               <FieldLike label="Prénom" name="partner_two" value={partnerTwo} onChange={setPartnerTwo} autoComplete="off" />
-              <FieldLike label="Nom" name="partner_two_last" value={partnerTwoLast} onChange={setPartnerTwoLast} autoComplete="off" />
+              <FieldLike label="Nom" name="partner_two_last" value={partnerTwoLast} onChange={setPartnerTwoLast} autoComplete="off" optional />
               <label className="grid gap-2 text-sm">
                 Date du mariage
+                <span className="text-xs text-muted">Facultatif pour créer le compte. Elle ouvre le mariage.</span>
                 <FrenchDateInput
                   name="wedding_date"
-                  required
                   intent="wedding"
                   value={weddingDate}
                   onValueChange={setWeddingDate}

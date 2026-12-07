@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { VAT_EXEMPT_MENTION } from "@/lib/domain/finance";
 import { FOUNDER_OFFER, PLAN_OFFERS, PLAN_SUMMARIES, featuresIntroducedIn, vendorSignupHref } from "@/lib/domain/plans";
@@ -10,7 +11,11 @@ export default function TarifsPage() {
   const pro = PLAN_OFFERS.find((plan) => plan.id === "pro");
   const equipe = PLAN_OFFERS.find((plan) => plan.id === "studio");
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-16 text-ink">
+    <main className="mx-auto w-full max-w-6xl px-5 py-8 text-ink">
+      <header className="mb-10 flex items-center justify-between gap-3">
+        <Link href="/" aria-label="Ringlink"><Logo /></Link>
+        <Link href="/connexion" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-ivory">Se connecter</Link>
+      </header>
       <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Tarifs</h1>
       <div className="mt-6 max-w-xl space-y-2 text-base leading-7">
         <p>Les couples ne paient rien, et Ringlink ne prend aucune commission.</p>

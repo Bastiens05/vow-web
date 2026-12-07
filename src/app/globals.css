@@ -350,6 +350,13 @@ html[data-keyboard] {
     margin: 2.5rem;
     align-self: start;
     justify-self: center;
+  }
+
+  .auth-screen.auth-screen-center {
+    max-width: 28rem;
+    width: 100%;
+    margin: 12vh auto;
+    align-self: center;
     border-radius: 28px;
     border: 1px solid var(--vow-line);
     background: var(--vow-paper);
