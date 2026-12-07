@@ -50,7 +50,7 @@ export const FOUNDER_OFFER = {
   months: 12,
   seats: 30,
   lookup: "vow_fondateur",
-  text: "9 €/mois pendant 12 mois, pour les 30 premiers prestataires.",
+  text: "9 €/mois pendant 12 mois, pour les 30 premiers prestataires, puis 19 €/mois, vous êtes prévenu avant.",
 };
 
 export const PUBLIC_PLAN = PLAN_OFFERS[0];
