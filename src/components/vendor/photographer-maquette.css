@@ -79,20 +79,20 @@
 }
 
 .photo-maquette-main {
-  padding: 5.6rem 1rem 8.5rem;
+  padding: 5.6rem 1rem calc(9.2rem + env(safe-area-inset-bottom));
 }
 
 .photo-maquette-hello,
 .photo-maquette-kicker {
   margin: 0;
-  color: #121417;
+  color: #f6f1e8;
   font-size: 1rem;
 }
 
 .photo-maquette h1 {
   margin: 0.1rem 0 0;
   max-width: 16em;
-  color: #121417;
+  color: #f6f1e8;
   font-family: "Iowan Old Style", Palatino, Georgia, serif;
   font-size: clamp(2.6rem, 10vw, 3.4rem);
   font-weight: 500;
@@ -103,7 +103,7 @@
 .photo-maquette-lead,
 .photo-maquette-meta {
   margin: 0.55rem 0 0;
-  color: #3e4651;
+  color: #e7e0d6;
   font-size: 0.95rem;
   line-height: 1.4;
 }
@@ -191,7 +191,7 @@
 
 .photo-maquette-pills li,
 .photo-maquette-docs em {
-  border: 1px solid rgba(246, 241, 232, 0.28);
+  border: 1px solid #c6a15b;
   border-radius: 999px;
   padding: 0.28rem 0.65rem;
   color: #f6f1e8;
@@ -209,6 +209,8 @@
 .photo-maquette-open,
 .photo-maquette-composer {
   display: flex;
+  width: 100%;
+  box-sizing: border-box;
   min-height: 3.1rem;
   align-items: center;
   justify-content: center;
@@ -218,6 +220,7 @@
   background: #f6f1e8;
   color: #121417;
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -279,17 +282,39 @@
   padding: 0.75rem 0.85rem;
 }
 
-.photo-maquette-gallery {
+.photo-maquette-gallery-card {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.45rem;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0.85rem 0.9rem;
+  align-items: center;
+  padding: 0.9rem;
+  border: 1px solid rgba(247, 243, 236, 0.16);
+  border-radius: 22px;
+  background: #141414;
 }
 
-.photo-maquette-gallery li {
-  height: 5.5rem;
-  border-radius: 16px;
+.photo-maquette-cover {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 14px;
   background-position: center;
   background-size: cover;
+}
+
+.photo-maquette-delivery {
+  margin: 0;
+  color: #c6a15b;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.05;
+}
+
+.photo-maquette-gallery-card a {
+  color: #f6f1e8;
+}
+
+.photo-maquette-gallery-card .photo-maquette-invite {
+  grid-column: 1 / -1;
 }
 
 .photo-maquette-thread {
@@ -359,6 +384,15 @@
   background: transparent;
   color: #f7f3ec;
   font-size: 0.62rem;
+}
+
+.photo-maquette-bar button.photo-maquette-plus {
+  width: 3.25rem;
+  height: 3.25rem;
+  color: #f6f1e8;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .photo-maquette-bar svg,
@@ -454,7 +488,7 @@
 
 @media (min-width: 900px) {
   .photo-maquette-main {
-    max-width: 920px;
+    max-width: 1100px;
     margin: 0 auto;
     padding-top: 8.5rem;
   }

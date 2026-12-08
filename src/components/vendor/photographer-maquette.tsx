@@ -15,7 +15,7 @@ const WEDDINGS = [
     place: "Château de la Louvière",
     city: "Léognan",
     next: "Valider la liste de prises",
-    photo: "/images/fond-chateau-mariage.webp",
+    photo: "/images/fond-ivoire-mariage.webp",
     steps: [
       { label: "Contrat signé", done: true },
       { label: "Acompte reçu", done: true },
@@ -107,6 +107,12 @@ export function PhotographerMaquette() {
   );
 }
 
+function deliveryLabel() {
+  const paris = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const days = Math.max(0, Math.round((Date.parse("2027-06-05T12:00:00Z") - Date.parse(`${paris}T12:00:00Z`)) / 86_400_000));
+  return days === 0 ? "Livraison aujourd'hui" : `Livraison dans ${days} jour${days > 1 ? "s" : ""}`;
+}
+
 function Home({ onOpen }: { onOpen: () => void }) {
   return (
     <>
@@ -116,7 +122,7 @@ function Home({ onOpen }: { onOpen: () => void }) {
       <ul className="photo-maquette-cards">
         {WEDDINGS.map((wedding) => (
           <li key={wedding.id}>
-            <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? { backgroundImage: `linear-gradient(180deg, rgba(8,8,8,0.28), rgba(8,8,8,0.82)), url(${wedding.photo})` } : undefined}>
+            <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? { backgroundImage: `linear-gradient(180deg, rgba(8,8,8,0.2) 0%, rgba(8,8,8,0.55) 46%, rgba(8,8,8,0.92) 100%), url(${wedding.photo})` } : undefined}>
               <p className="photo-maquette-count">{wedding.countdown}</p>
               <h2>{wedding.names}</h2>
               <p className="photo-maquette-meta">{wedding.date} · {wedding.place}</p>
@@ -171,13 +177,16 @@ function Wedding({ onMessages }: { onMessages: () => void }) {
         </ol>
       </section>
       <section>
-        <h2>Galerie à livrer</h2>
-        <p className="photo-maquette-lead">Prévisualisation, puis les photos finales sous six semaines.</p>
-        <ul className="photo-maquette-gallery">
-          <li style={{ backgroundImage: "url(/images/fond-chateau-mariage.webp)" }} />
-          <li style={{ backgroundImage: "url(/images/fond-ivoire-mariage.webp)" }} />
-          <li style={{ backgroundImage: "url(/images/fond-coucher-mariage.webp)" }} />
-        </ul>
+        <h2>Galerie</h2>
+        <article className="photo-maquette-gallery-card">
+          <span className="photo-maquette-cover" style={{ backgroundImage: "url(/images/fond-ivoire-mariage.webp)" }} />
+          <div>
+            <p className="photo-maquette-delivery">{deliveryLabel()}</p>
+            <p className="photo-maquette-meta">Livraison promise au contrat · 5 juin 2027</p>
+            <a href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">leaethugo.pixieset.com</a>
+          </div>
+          <a className="photo-maquette-invite" href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">Ouvrir la galerie</a>
+        </article>
       </section>
       <button type="button" className="photo-maquette-invite" onClick={onMessages}>Écrire à Léa & Hugo</button>
     </>
