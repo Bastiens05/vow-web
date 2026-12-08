@@ -63,7 +63,7 @@ export function PublicHeader() {
         {path === "/connexion" ? null : (
           <Link
             href="/connexion"
-            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${overlay ? "bg-[#F6F1E8] text-[#121417]" : "bg-ink text-ivory"}`}
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[#121417] bg-[#F6F1E8] px-4 text-sm font-medium text-[#121417]"
           >
             Se connecter
           </Link>

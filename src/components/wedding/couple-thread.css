@@ -193,14 +193,28 @@
   border: 0;
 }
 
+.couple-thread-info {
+  margin: 1rem 0.9rem 2rem;
+  border-radius: 20px;
+  background: #141414;
+  color: #f7f3ec;
+  padding: 0.4rem 1rem 1rem;
+}
+
 .couple-thread-info h2 {
   margin: 1rem 0 0.35rem;
+  color: #f6f1e8;
   font-size: 0.95rem;
   font-weight: 500;
 }
 
+.couple-thread-info p,
+.couple-thread-info li {
+  color: #f4efe6;
+}
+
 .couple-thread-info a {
-  color: #f7f3ec;
+  color: #f6f1e8;
 }
 
 .couple-thread-info ul {

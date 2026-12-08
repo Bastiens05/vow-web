@@ -14,7 +14,7 @@ export default function TarifsPage() {
     <main className="mx-auto w-full max-w-6xl px-5 py-8 text-ink">
       <header className="mb-10 flex items-center justify-between gap-3">
         <Link href="/" aria-label="Ringlink"><Logo /></Link>
-        <Link href="/connexion" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-ivory">Se connecter</Link>
+        <Link href="/connexion" className="inline-flex min-h-11 items-center rounded-full border border-[#121417] bg-[#F6F1E8] px-4 text-sm font-medium text-[#121417]">Se connecter</Link>
       </header>
       <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Tarifs</h1>
       <div className="mt-6 max-w-xl space-y-2 text-base leading-7">
