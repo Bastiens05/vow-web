@@ -92,7 +92,7 @@ export function AuthFlow({
             : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
 
   return (
-    <AuthDesktopFrame>
+    <AuthDesktopFrame showLogin={mode === "signup"}>
       <div className={`auth-screen auth-step flex min-h-dvh w-full flex-col justify-center px-5 py-8 ${mode === "login" ? "auth-screen-center" : "lg:justify-start lg:px-16 lg:py-12"}`}>
         <div className="mx-auto my-auto flex w-full max-w-md flex-col">
           {notice ? <div className="mb-6">{notice}</div> : null}

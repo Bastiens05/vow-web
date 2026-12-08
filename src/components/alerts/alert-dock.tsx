@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
 import { Logo } from "@/components/brand/logo";
@@ -217,11 +218,15 @@ export function AlertDock({
     };
   }, [inApp, viewerRole]);
 
+  const coupleHome = /^\/mariage\/[^/]+\/?$/.test(usePathname() ?? "");
+  const dockClass = coupleHome
+    ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
+    : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]";
   if (!userId && !toast) {
     return (
-      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]">
+      <div data-vow-alert-dock="" className={dockClass}>
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className="hidden shrink-0 md:inline-flex">
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
@@ -233,9 +238,9 @@ export function AlertDock({
 
   return (
     <>
-      <div data-vow-alert-dock="" className="vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]">
+      <div data-vow-alert-dock="" className={dockClass}>
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className="hidden shrink-0 md:inline-flex">
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
