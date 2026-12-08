@@ -19,7 +19,6 @@ export function CoupleHome({
   weddingId,
   names,
   initials,
-  dateLabel,
   weddingDate,
   progress,
   next,
