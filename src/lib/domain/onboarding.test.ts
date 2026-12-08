@@ -46,10 +46,12 @@ describe("profile score", () => {
 });
 
 describe("guide opening", () => {
-  it("opens for a new untouched vendor and stays closed once the guide is done", () => {
-    expect(guideShouldOpen({ cookie: null, facts: facts(), now })).toBe(true);
+  it("opens only while the signup is unfinished", () => {
+    expect(guideShouldOpen({ cookie: null, facts: facts({ businessName: "", category: "" }), now })).toBe(true);
+    expect(guideShouldOpen({ cookie: null, facts: facts(), now })).toBe(false);
+    expect(guideShouldOpen({ cookie: "activite", facts: facts(), now })).toBe(false);
     expect(guideShouldOpen({ cookie: "done", facts: facts(), now })).toBe(false);
-    expect(guideShouldOpen({ cookie: "photos", facts: facts({ createdAt: "2020-01-01T00:00:00.000Z", description: "déjà rempli largement assez" }), now })).toBe(true);
+    expect(guideShouldOpen({ cookie: "photos", facts: facts({ createdAt: "2020-01-01T00:00:00.000Z", businessName: "", description: "déjà rempli largement assez" }), now })).toBe(true);
   });
 
   it("leaves an older, already filled profile alone", () => {

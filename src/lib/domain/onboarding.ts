@@ -144,9 +144,15 @@ function untouched(facts: ProfileFacts): boolean {
   return !facts.logoPath && facts.startingPriceCents === null && facts.photoCount === 0 && !facts.description.trim() && !facts.zone.trim();
 }
 
-/** A new vendor, or someone who left the guide open, lands in it. A finished or already filled profile does not. */
+/** Signup is finished once the trade and the business name are saved. */
+export function signupFinished(facts: ProfileFacts | null): boolean {
+  return Boolean(facts && isVendorCategory(facts.category) && facts.businessName.trim().length >= 2);
+}
+
+/** Only an unfinished signup opens the guide. A completed registration goes to the weddings. */
 export function guideShouldOpen(input: { cookie: string | null; facts: ProfileFacts | null; now: number }): boolean {
   if (input.cookie === "done") return false;
+  if (signupFinished(input.facts)) return false;
   if (!input.facts) return true;
   if (isGuideStep(input.cookie) || input.cookie === "apercu") return true;
   if (!untouched(input.facts)) return false;
