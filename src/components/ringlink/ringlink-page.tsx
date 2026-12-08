@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import "@/app/ringlink/ringlink.css";
 import { RingsMark } from "@/components/brand/logo";
-import { RinglinkLogo } from "./logo";
 import { attachRinglinkMotion } from "./motion";
 import { RingsCanvas } from "./rings-canvas";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -64,8 +63,8 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
       </a>
       <RingsCanvas />
       <header className="ringlink-header">
-        <a href="#hero" aria-label="Ringlink">
-          <RinglinkLogo />
+        <a href="#hero" aria-label="Ringlink" className="ringlink-header-mark">
+          <RingsMark className="ringlink-header-rings" />
         </a>
         {app ? (
           <nav className="ringlink-header-nav" aria-label="Compte">

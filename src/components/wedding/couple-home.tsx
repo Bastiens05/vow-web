@@ -110,10 +110,16 @@ export function CoupleHome({
         <div className="couple-home-copy">
           <p>Bonjour</p>
           <h1>{names}</h1>
-          <p className="couple-home-kicker">{clock.mode === "today" ? "C'est aujourd'hui" : since ? "Mariés depuis" : "Jours restants"}</p>
-          {clock.mode === "today" ? null : <p className="couple-home-days">{clock.days}</p>}
-          {clock.mode === "today" ? null : <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "avant le mariage"}</p>}
-          <p className="couple-home-date">{dateLabel}</p>
+          {clock.mode === "today" ? (
+            <p className="couple-home-today">Le grand jour</p>
+          ) : (
+            <>
+              <p className="couple-home-kicker">{since ? "Mariés depuis" : "Jours restants"}</p>
+              <p className="couple-home-days">{clock.days}</p>
+              <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "avant le mariage"}</p>
+            </>
+          )}
+          <p className="couple-home-date">{clock.mode === "today" ? longFrenchDate(weddingDate) : dateLabel}</p>
         </div>
       </div>
       {menu ? (
@@ -186,6 +192,14 @@ export function CoupleHome({
       </nav>
       <RisingMenu id={plusId} open={plus} label="Ajouter" actions={couplePlusActions(weddingId)} onClose={() => setPlus(false)} />
     </div>
+  );
+}
+
+function longFrenchDate(iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return iso;
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
   );
 }
 

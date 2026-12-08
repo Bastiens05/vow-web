@@ -482,6 +482,16 @@
   }
 }
 
+.ringlink-header-mark {
+  display: inline-flex;
+  color: #121417;
+}
+
+.ringlink-header-rings {
+  width: auto;
+  height: 32px;
+}
+
 .ringlink-header-nav {
   display: flex;
   align-items: center;
@@ -886,12 +896,29 @@
     position: relative;
     z-index: 2;
     display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    margin: 1.35rem 0 0;
   }
 
   .ringlink .ringlink-hero h1,
   .ringlink .ringlink-hero .ringlink-lead {
     position: relative;
     z-index: 2;
+    margin-right: 0;
+    margin-left: 0;
+    padding-inline: 0;
+  }
+
+  .ringlink .ringlink-hero-fade {
+    height: 4.75rem;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 100%);
+  }
+
+  .ringlink-section.ringlink-explain {
+    padding-top: 1.75rem;
   }
 
   .ringlink-hero-photo {
@@ -902,9 +929,11 @@
   .ringlink .ringlink-hero {
     justify-content: flex-start;
     align-items: flex-start;
-    min-height: 100dvh;
+    min-height: 0;
+    height: auto;
     padding-top: 7.5rem;
-    padding-bottom: 8vh;
+    padding-bottom: 4.75rem;
+    background: #000;
   }
 
   .ringlink .ringlink-hero h1 {
