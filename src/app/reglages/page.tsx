@@ -67,9 +67,7 @@ export default async function SettingsPage() {
         .maybeSingle()
     : { data: null };
   const { data: feedToken } = await supabase.rpc("ensure_calendar_feed");
-  const feed = feedToken ? `${await requestSiteUrl()}/api/calendar/${feedToken}` : "";
-  const webcal = feed.replace(/^https?:/, "webcal:");
-  const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+  const feed = typeof feedToken === "string" && feedToken ? `/api/calendar/${feedToken}` : "";
   const quickReplies =
     owner && session.vendor
       ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? (session.vendor.category as VendorCategory) : null)
@@ -203,18 +201,12 @@ export default async function SettingsPage() {
           Un lien privé, révocable. Il liste {vendor ? "vos mariages" : "votre mariage"}, les étapes du jour J et vos rendez-vous. Aucun compte Google n&apos;est requis.
         </p>
         {feed ? (
-          <>
-            <p className="break-all text-xs text-muted">{feed}</p>
-            <div className="flex flex-wrap gap-2">
-              <ButtonLink href={google} variant="secondary">
-                Ajouter à Google Agenda
-              </ButtonLink>
-              <ButtonLink href={webcal} variant="secondary">
-                Apple Calendrier
-              </ButtonLink>
-            </div>
-          </>
-        ) : null}
+          <ButtonLink href={feed} variant="secondary">
+            Ouvrir le calendrier
+          </ButtonLink>
+        ) : (
+          <p className="text-sm text-muted">Le lien de calendrier n&apos;est pas disponible.</p>
+        )}
         <form action={rotateCalendar}>
           <Button type="submit" variant="ghost">
             Révoquer et créer un nouveau lien
