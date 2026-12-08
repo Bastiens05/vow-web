@@ -248,6 +248,166 @@ html[data-keyboard] {
   }
 }
 
+.auth-stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #f6f1e8;
+}
+
+.auth-stage-photo,
+.auth-stage-fade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.auth-stage-photo {
+  height: 42%;
+  background: #f6f1e8 url("/images/fond-ivoire-mariage.webp") 72% 18% / cover no-repeat;
+}
+
+.auth-stage-fade {
+  height: 48%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.18) 34%, rgba(0, 0, 0, 0.72) 68%, #000 88%, #000 100%);
+}
+
+.auth-stage-inner {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+.auth-stage-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding-top: 1.35rem;
+  color: #121417;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.46em;
+}
+
+.auth-stage-brand span {
+  margin-right: -0.46em;
+}
+
+.auth-stage-rings {
+  width: auto;
+  height: 44px;
+}
+
+.auth-stage-login {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #121417;
+  background: #f6f1e8;
+  padding: 0 1rem;
+  color: #121417;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.auth-stage-card {
+  width: min(100%, 28rem);
+  margin: 22vh auto 0;
+  padding: 0 1.15rem 2.75rem;
+}
+
+.auth-stage .auth-screen,
+.auth-stage .auth-screen.auth-screen-center {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f6f1e8;
+  box-shadow: none;
+}
+
+.auth-stage h1 {
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #f6f1e8;
+}
+
+.auth-stage p,
+.auth-stage .text-muted,
+.auth-stage label > span {
+  color: #c8c2b8;
+}
+
+.auth-stage a,
+.auth-stage .relative > button {
+  color: #f6f1e8;
+}
+
+.auth-stage input,
+.auth-stage select,
+.auth-stage textarea,
+.auth-stage .auth-field {
+  border: 1px solid rgba(247, 243, 236, 0.2);
+  border-radius: 16px;
+  background: #1c1c1c;
+  color: #f6f1e8;
+}
+
+.auth-stage input::placeholder,
+.auth-stage textarea::placeholder {
+  color: rgba(246, 241, 232, 0.45);
+}
+
+.auth-stage .auth-choice,
+.auth-stage .auth-primary,
+.auth-stage form button[type="submit"] {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f1e8;
+  color: #121417;
+}
+
+.auth-stage form button[type="submit"]:disabled {
+  opacity: 0.45;
+}
+
+@media (min-width: 900px) {
+  .auth-stage-photo {
+    height: 100%;
+    background-image: url("/images/hero-accueil-ivoire.webp");
+    background-position: center top;
+  }
+
+  .auth-stage-fade {
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 42%, rgba(0, 0, 0, 0.82) 70%, #000 100%);
+  }
+
+  .auth-stage-card {
+    width: 420px;
+    margin-top: 4.5rem;
+    padding: 1.75rem 1.5rem 1.6rem;
+    border: 1px solid rgba(247, 243, 236, 0.16);
+    border-radius: 28px;
+    background: rgba(12, 12, 12, 0.78);
+  }
+}
+
 .auth-step {
   animation: auth-in 280ms ease;
 }

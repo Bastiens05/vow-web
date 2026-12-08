@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
             </Field>
             {state.error ? <Alert>{state.error}</Alert> : null}
             {state.success ? <Alert tone="success">{state.success}</Alert> : null}
-            <Button type="submit" disabled={pending} className="w-full">
+            <Button type="submit" disabled={pending} className="w-full !border-0 !bg-[#F6F1E8] !text-[#121417]">
               {pending ? "Envoi…" : "Recevoir le lien"}
             </Button>
           </form>

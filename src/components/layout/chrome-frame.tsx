@@ -102,8 +102,8 @@ export function ChromeFrame({
   if (pub) {
     return (
       <>
-        <div className={authDesk ? "lg:hidden" : undefined}>{publicHeader}</div>
-        <main className={authDesk ? "min-w-0 lg:min-h-dvh" : "min-w-0"}>{children}</main>
+      {authDesk ? null : publicHeader}
+      <main className="min-w-0">{children}</main>
       </>
     );
   }
