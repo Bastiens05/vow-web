@@ -59,6 +59,11 @@ export function CoupleHome({
   }, [weddingDate]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-couple-home", "");
+    return () => document.documentElement.removeAttribute("data-couple-home");
+  }, []);
+
+  useEffect(() => {
     const bar = document.querySelector("[data-vow-tabbar]");
     const appbar = document.querySelector("[data-vow-appbar]");
     const previousBar = bar instanceof HTMLElement ? bar.style.display : "";

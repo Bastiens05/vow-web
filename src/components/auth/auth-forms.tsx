@@ -1,25 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { PasswordField } from "@/components/auth/password-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
+import { isValidEmail } from "@/lib/domain/auth-routing";
 import { signIn, signUp, type ActionState } from "@/server/actions/auth";
 
 const initial: ActionState = {};
 
 export function LoginForm({ nextPath, initialEmail = "" }: { nextPath: string; initialEmail?: string }) {
   const [state, action, pending] = useActionState(signIn, initial);
+  const [localError, setLocalError] = useState<string | null>(null);
+  function validate(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    if (!email && !password) {
+      event.preventDefault();
+      setLocalError("Indiquez votre e-mail et votre mot de passe.");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      event.preventDefault();
+      setLocalError("Indiquez un e-mail valide.");
+      return;
+    }
+    if (!password) {
+      event.preventDefault();
+      setLocalError("Indiquez votre mot de passe.");
+      return;
+    }
+    setLocalError(null);
+  }
   return (
-    <form action={action} className="space-y-4">
+    <form noValidate action={action} onSubmit={validate} className="space-y-4">
       <input type="hidden" name="next" value={nextPath} />
       <Field label="E-mail">
-        <TextInput name="email" type="email" autoComplete="email" required defaultValue={initialEmail} />
+        <TextInput name="email" type="email" autoComplete="email" defaultValue={initialEmail} />
       </Field>
       <PasswordField label="Mot de passe" name="password" autoComplete="current-password" />
-      {state.error ? <Alert>{state.error}</Alert> : null}
+      {localError || state.error ? <Alert>{localError || state.error}</Alert> : null}
       <Button type="submit" disabled={pending} className="w-full !border !border-[#121417] !bg-[#F6F1E8] !text-[#121417]">
         {pending ? "Connexion…" : "Se connecter"}
       </Button>

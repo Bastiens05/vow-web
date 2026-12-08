@@ -114,10 +114,10 @@ export function AuthFlow({
 
           {mode === "signup" && step === "choose" ? (
             <div className="mt-8 grid gap-3">
-              <button type="button" className="auth-choice" onClick={() => pick("vendor")}>
+              <button type="button" className="auth-choice !border !border-white/30 !bg-[#1c1c1c] !text-[#f6f1e8]" onClick={() => pick("vendor")}>
                 Je suis prestataire
               </button>
-              <button type="button" className="auth-choice" onClick={() => pick("couple")}>
+              <button type="button" className="auth-choice !border !border-white/30 !bg-[#1c1c1c] !text-[#f6f1e8]" onClick={() => pick("couple")}>
                 Nous sommes les mariés
               </button>
               <p className="pt-4 text-center text-sm text-muted">
@@ -135,7 +135,7 @@ export function AuthFlow({
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
               <RoleChoice selected="vendor" />
-              <TradeCombobox value={category ?? ""} onChange={setCategory} />
+              <TradeCombobox tone="stage" value={category ?? ""} onChange={setCategory} />
               <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
               <p className="text-sm text-muted">14 jours d'essai, sans carte bancaire.</p>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} error={email.length > 0 && !isValidEmail(email) ? "Indiquez un e-mail valide." : null} />
@@ -362,7 +362,7 @@ function SecretField({
 function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"; locked?: boolean }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1.5 text-sm text-ink">Je suis</legend>
+      <legend className="mb-1.5 text-sm !text-[#f6f1e8]">Je suis</legend>
       <div className="grid grid-cols-2 gap-2">
         {(
           [
@@ -372,7 +372,7 @@ function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"
         ).map(([value, label]) => (
           <label
             key={value}
-            className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-ivory"
+            className={`auth-role flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border bg-[#1c1c1c] px-3 py-2.5 text-sm text-[#f6f1e8] ${selected === value ? "border-[#c6a15b] shadow-[inset_0_0_0_1px_#c6a15b]" : "border-white/30"}`}
           >
             <input
               type="radio"

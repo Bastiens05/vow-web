@@ -67,7 +67,7 @@ export default async function SettingsPage() {
         .maybeSingle()
     : { data: null };
   const { data: feedToken } = await supabase.rpc("ensure_calendar_feed");
-  const feed = typeof feedToken === "string" && feedToken ? `/api/calendar/${feedToken}` : "";
+  const feed = typeof feedToken === "string" && feedToken ? shareableUrl(`/api/calendar/${feedToken}`) : "";
   const quickReplies =
     owner && session.vendor
       ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? (session.vendor.category as VendorCategory) : null)

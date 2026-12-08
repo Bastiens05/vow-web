@@ -218,7 +218,16 @@ export function AlertDock({
     };
   }, [inApp, viewerRole]);
 
-  const coupleHome = /^\/mariage\/[^/]+\/?$/.test(usePathname() ?? "");
+  const path = usePathname() ?? "";
+  const [coupleMark, setCoupleMark] = useState(false);
+  useEffect(() => {
+    const sync = () => setCoupleMark(document.documentElement.hasAttribute("data-couple-home"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-couple-home"] });
+    return () => observer.disconnect();
+  }, [path]);
+  const coupleHome = coupleMark || (viewerRole === "couple" && (path === "/espace" || /^\/mariage\/[^/]+\/?$/.test(path)));
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
     : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]";

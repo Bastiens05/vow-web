@@ -18,11 +18,13 @@ export function TradeCombobox({
   onChange,
   name = "category",
   label = "Métier",
+  tone = "paper",
 }: {
   value: string;
   onChange?: (value: VendorCategory) => void;
   name?: string;
   label?: string;
+  tone?: "paper" | "stage";
 }) {
   const listId = useId();
   const [open, setOpen] = useState(false);
@@ -119,7 +121,9 @@ export function TradeCombobox({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-line bg-ivory px-3 text-left text-base text-ink"
+        className={tone === "stage"
+          ? `flex min-h-14 w-full items-center justify-between rounded-2xl border bg-[#1c1c1c] px-3 text-left text-base text-[#f6f1e8] ${selected ? "border-[#c6a15b] shadow-[inset_0_0_0_1px_#c6a15b]" : "border-white/30"}`
+          : "flex min-h-11 w-full items-center justify-between rounded-2xl border border-line bg-ivory px-3 text-left text-base text-ink"}
         onClick={() => setOpen(true)}
       >
         <span>{selected || "Choisir un métier"}</span>
