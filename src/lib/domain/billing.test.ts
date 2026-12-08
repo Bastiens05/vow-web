@@ -31,12 +31,25 @@ describe("vendorAccess", () => {
     expect(decision).toMatchObject({ allowed: true, reason: "admin" });
   });
 
-  it("counts fourteen days from the account creation date", () => {
+  it("uses the stored trial end, even when the account was created later", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
-      status: "expired",
+      status: "trialing",
       trialEndsAt: past,
+      testerUntil: null,
+      createdAt: "2026-11-04T12:00:00.000Z",
+      now,
+    });
+    expect(decision).toMatchObject({ allowed: true, reason: "gratuit", daysLeft: 0, weddingLimit: 1 });
+  });
+
+  it("counts fourteen days from creation only when no end date is stored", () => {
+    const decision = vendorAccess({
+      role: "vendor",
+      isAdmin: false,
+      status: "trialing",
+      trialEndsAt: null,
       testerUntil: null,
       createdAt: "2026-11-04T12:00:00.000Z",
       now,

@@ -23,7 +23,7 @@ export default async function SubscriptionPage({
   const plan = effectiveVendorPlan(session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = sessionAccess(session);
-  const trialEnd = trialEndIso(session.vendor?.created_at ?? session.profile.created_at);
+  const trialEnd = session.billing?.trial_ends_at ?? trialEndIso(session.vendor?.created_at ?? session.profile.created_at);
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
 
   return (

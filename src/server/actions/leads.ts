@@ -11,6 +11,8 @@ import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { deliverOutbox } from "@/server/product-mail";
+import { sessionAccess } from "@/server/access";
+import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 function clientIp(headerStore: Headers): string {
@@ -75,6 +77,11 @@ export async function createWeddingFromLead(formData: FormData) {
   const { data: lead } = await supabase.from("leads").select("*").eq("id", id).maybeSingle();
   if (!lead) redirect("/demandes");
   if (lead.wedding_id) redirect(`/mariage/${lead.wedding_id}/inviter`);
+  const access = sessionAccess(session);
+  if (access.weddingLimit !== null) {
+    const existing = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
+    if (existing.length >= access.weddingLimit) redirect("/abonnement");
+  }
 
   const names = splitCoupleNames(lead.full_names);
   const date = lead.wedding_date ?? new Date().toISOString().slice(0, 10);

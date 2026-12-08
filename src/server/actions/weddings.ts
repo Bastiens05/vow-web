@@ -61,7 +61,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
   if (access.weddingLimit !== null) {
     const existing = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
     if (existing.length >= access.weddingLimit) {
-      return { error: "L'offre Gratuite comprend un seul mariage au total. Rien n'est supprimé." };
+      redirect("/abonnement");
     }
   }
   const coupleEmail = normalizeEmail(String(formData.get("couple_email") ?? ""));

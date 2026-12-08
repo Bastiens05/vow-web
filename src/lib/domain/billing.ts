@@ -57,7 +57,7 @@ export function vendorAccess(input: AccessInput): AccessDecision {
     }
   }
 
-  const end = input.createdAt ? trialEndIso(input.createdAt) : input.trialEndsAt;
+  const end = input.trialEndsAt || (input.createdAt ? trialEndIso(input.createdAt) : null);
   if (end) {
     const daysLeft = daysUntil(end, now);
     if (daysLeft > 0) return { allowed: true, reason: "trial", daysLeft, weddingLimit: null };
