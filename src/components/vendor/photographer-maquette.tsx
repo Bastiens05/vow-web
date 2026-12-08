@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RingsMark } from "@/components/brand/logo";
+import { daysUntil } from "@/lib/domain/next-actions";
 import "./photographer-maquette.css";
 
 type View = "accueil" | "mariage" | "messages";
@@ -107,10 +108,17 @@ export function PhotographerMaquette() {
   );
 }
 
+const DELIVERY_ISO = "2027-06-05";
+
+function parisToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
 function deliveryLabel() {
-  const paris = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const days = Math.max(0, Math.round((Date.parse("2027-06-05T12:00:00Z") - Date.parse(`${paris}T12:00:00Z`)) / 86_400_000));
-  return days === 0 ? "Livraison aujourd'hui" : `Livraison dans ${days} jour${days > 1 ? "s" : ""}`;
+  const days = daysUntil(DELIVERY_ISO, parisToday());
+  if (days === null || days < 0) return "Livraison passée";
+  if (days === 0) return "Livraison aujourd'hui";
+  return `Livraison dans ${days} jour${days > 1 ? "s" : ""}`;
 }
 
 function Home({ onOpen }: { onOpen: () => void }) {
@@ -122,7 +130,7 @@ function Home({ onOpen }: { onOpen: () => void }) {
       <ul className="photo-maquette-cards">
         {WEDDINGS.map((wedding) => (
           <li key={wedding.id}>
-            <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? { backgroundImage: `linear-gradient(180deg, rgba(8,8,8,0.2) 0%, rgba(8,8,8,0.55) 46%, rgba(8,8,8,0.92) 100%), url(${wedding.photo})` } : undefined}>
+            <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? ({ "--card-photo": `url(${wedding.photo})` } as React.CSSProperties) : undefined}>
               <p className="photo-maquette-count">{wedding.countdown}</p>
               <h2>{wedding.names}</h2>
               <p className="photo-maquette-meta">{wedding.date} · {wedding.place}</p>
@@ -182,7 +190,7 @@ function Wedding({ onMessages }: { onMessages: () => void }) {
           <span className="photo-maquette-cover" style={{ backgroundImage: "url(/images/fond-ivoire-mariage.webp)" }} />
           <div>
             <p className="photo-maquette-delivery">{deliveryLabel()}</p>
-            <p className="photo-maquette-meta">Livraison promise au contrat · 5 juin 2027</p>
+            <p className="photo-maquette-meta">Livraison promise au contrat · <time dateTime={DELIVERY_ISO}>5 juin 2027</time></p>
             <a href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">leaethugo.pixieset.com</a>
           </div>
           <a className="photo-maquette-invite" href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">Ouvrir la galerie</a>
