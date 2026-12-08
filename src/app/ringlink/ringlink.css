@@ -883,7 +883,15 @@
   }
 
   .ringlink-hero-desk-cta {
+    position: relative;
+    z-index: 2;
     display: flex;
+  }
+
+  .ringlink .ringlink-hero h1,
+  .ringlink .ringlink-hero .ringlink-lead {
+    position: relative;
+    z-index: 2;
   }
 
   .ringlink-hero-photo {
