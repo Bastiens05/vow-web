@@ -85,7 +85,6 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
             <RingsMark className="ringlink-hero-rings" />
             <span>RINGLINK</span>
           </div>
-          <p className="ringlink-hero-kicker">Organisez</p>
           <h1>
             <span className="ringlink-break">Une alliance.</span>
             <span className="ringlink-break">Tous les liens.</span>

@@ -855,7 +855,7 @@
     );
   }
 
-  .ringlink .ringlink-hero-kicker {
+  .ringlink .ringlink-hero h1 {
     margin-top: max(2.5rem, calc(20vh - 3.75rem));
   }
 
