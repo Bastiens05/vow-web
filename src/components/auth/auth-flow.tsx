@@ -10,7 +10,7 @@ import { FrenchDateInput } from "@/components/ui/french-date";
 import { Alert } from "@/components/ui/alert";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
-import { OFFERED_CATEGORIES, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { signupMissing, type SignupIntent } from "@/lib/domain/signup-intent";
 import { signUp, type ActionState } from "@/server/actions/auth";
 
@@ -56,7 +56,7 @@ export function AuthFlow({
   );
   const [email, setEmail] = useState(initialEmail);
   const [category, setCategory] = useState<VendorCategory | null>(
-    initialCategory && isVendorCategory(initialCategory) ? initialCategory : OFFERED_CATEGORIES[0],
+    initialCategory && isVendorCategory(initialCategory) ? initialCategory : null,
   );
   const [businessName, setBusinessName] = useState(initialBusinessName);
   const [city, setCity] = useState("");
