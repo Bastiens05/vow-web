@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSubscriptionCheckout } from "@/server/stripe";
-import { PLAN_CENTS, subscriptionGate, vendorAccess, writableWeddingIds } from "./billing";
+import { PLAN_CENTS, effectiveTrialEnd, subscriptionGate, vendorAccess, writableWeddingIds } from "./billing";
 
 const now = new Date("2026-11-11T12:00:00.000Z");
 const past = "2026-11-01T12:00:00.000Z";
@@ -42,6 +42,20 @@ describe("vendorAccess", () => {
       now,
     });
     expect(decision).toMatchObject({ allowed: true, reason: "gratuit", daysLeft: 0, weddingLimit: 1 });
+  });
+
+  it("stretches the old seven-day default to fourteen days", () => {
+    const decision = vendorAccess({
+      role: "vendor",
+      isAdmin: false,
+      status: "trialing",
+      trialEndsAt: "2026-11-11T12:00:00.000Z",
+      testerUntil: null,
+      createdAt: "2026-11-04T12:00:00.000Z",
+      now,
+    });
+    expect(decision).toMatchObject({ allowed: true, reason: "trial", daysLeft: 7, weddingLimit: null });
+    expect(effectiveTrialEnd("2026-11-11T12:00:00.000Z", "2026-11-04T12:00:00.000Z")).toBe("2026-11-18T12:00:00.000Z");
   });
 
   it("counts fourteen days from creation only when no end date is stored", () => {

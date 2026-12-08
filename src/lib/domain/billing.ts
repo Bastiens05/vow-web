@@ -41,6 +41,18 @@ export function trialEndIso(createdAt: string, days = TRIAL_DAYS): string {
   return new Date(start + days * 86_400_000).toISOString();
 }
 
+/** La base écrit encore +7 jours tant que la migration n'est pas appliquée. On rallonge cet ancien défaut à 14 jours. Une date explicite, plus courte ou plus longue, reste respectée. */
+export function effectiveTrialEnd(trialEndsAt: string | null | undefined, createdAt: string | null | undefined): string | null {
+  const canonical = createdAt ? trialEndIso(createdAt) : null;
+  if (!trialEndsAt) return canonical;
+  if (!createdAt || !canonical) return trialEndsAt;
+  const stored = new Date(trialEndsAt).getTime();
+  const legacy = new Date(trialEndIso(createdAt, 7)).getTime();
+  if (Number.isNaN(stored) || Number.isNaN(legacy)) return trialEndsAt;
+  if (Math.abs(stored - legacy) < 36 * 3_600_000) return canonical;
+  return trialEndsAt;
+}
+
 const OPEN_ACCESS = { allowed: true, daysLeft: null, weddingLimit: null } as const;
 
 export function vendorAccess(input: AccessInput): AccessDecision {
@@ -57,7 +69,7 @@ export function vendorAccess(input: AccessInput): AccessDecision {
     }
   }
 
-  const end = input.trialEndsAt || (input.createdAt ? trialEndIso(input.createdAt) : null);
+  const end = effectiveTrialEnd(input.trialEndsAt, input.createdAt);
   if (end) {
     const daysLeft = daysUntil(end, now);
     if (daysLeft > 0) return { allowed: true, reason: "trial", daysLeft, weddingLimit: null };

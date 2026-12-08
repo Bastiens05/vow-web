@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { BillingControls, PlanPicker } from "@/app/abonnement/offer";
-import { trialEndIso } from "@/lib/domain/billing";
+import { effectiveTrialEnd, trialEndIso } from "@/lib/domain/billing";
 import { effectiveVendorPlan, FOUNDER_OFFER, planLabel, testerOfferLabel } from "@/lib/domain/plans";
 import { formatLongDate } from "@/lib/domain/format";
 import { sessionAccess } from "@/server/access";
@@ -23,7 +23,7 @@ export default async function SubscriptionPage({
   const plan = effectiveVendorPlan(session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = sessionAccess(session);
-  const trialEnd = session.billing?.trial_ends_at ?? trialEndIso(session.vendor?.created_at ?? session.profile.created_at);
+  const trialEnd = effectiveTrialEnd(session.billing?.trial_ends_at, session.vendor?.created_at ?? session.profile.created_at) ?? trialEndIso(session.vendor?.created_at ?? session.profile.created_at);
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
 
   return (
