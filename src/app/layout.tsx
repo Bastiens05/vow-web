@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: metadataBase ? new URL(metadataBase) : undefined,
   title: { default: "Ringlink", template: "%s · Ringlink" },
-  description: "L'espace partagé entre les prestataires de mariage et les couples.",
+  description: "Messages, devis, documents et planning du Jour J, au même endroit.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "default" },
   icons: {
@@ -50,12 +50,13 @@ export const metadata: Metadata = {
     apple: [{ url: "/icon-192.png", sizes: "192x192" }],
   },
   openGraph: {
-    title: "Ringlink",
-    description: "L'espace commun des prestataires et des mariés.",
+    title: "Les mariés et leurs prestataires, enfin connectés.",
+    description: "Messages, devis, documents et planning du Jour J, au même endroit.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
   twitter: {
-    title: "Ringlink",
+    title: "Les mariés et leurs prestataires, enfin connectés.",
+    description: "Messages, devis, documents et planning du Jour J, au même endroit.",
     images: ["/og.png"],
   },
 };

@@ -86,12 +86,11 @@ export function RinglinkPage({ entry = "vitrine", band = false }: { entry?: "vit
             <span>RINGLINK</span>
           </div>
           <h1>
-            <span className="ringlink-break">Une alliance.</span>
-            <span className="ringlink-break">Tous les liens.</span>
+            <span className="ringlink-break">Les mariés et leurs prestataires,</span>
+            <span className="ringlink-break">enfin connectés.</span>
           </h1>
           <p className="ringlink-lead">
-            <span className="ringlink-lead-line">Prestataires et mariés,</span>
-            <span className="ringlink-lead-line">enfin réunis au même endroit.</span>
+            Messages, devis, documents et planning du Jour J, au même endroit.
           </p>
           <div className="ringlink-hero-bottom">
           <ul className="ringlink-hero-card">

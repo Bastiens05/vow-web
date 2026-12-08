@@ -870,9 +870,9 @@
   }
 
   .ringlink .ringlink-hero h1 {
-    max-width: 16.4rem;
-    font-size: clamp(2.45rem, 10.2vw, 3.05rem);
-    line-height: 1.16;
+    max-width: none;
+    font-size: clamp(1.28rem, 5.4vw, 1.65rem);
+    line-height: 1.18;
   }
 
   .ringlink .ringlink-hero .ringlink-lead {
@@ -948,8 +948,9 @@
   }
 
   .ringlink .ringlink-hero h1 {
-    max-width: 16em;
-    font-size: clamp(3.2rem, 5vw, 5.4rem);
+    max-width: 18em;
+    font-size: clamp(1.85rem, 2.55vw, 3.15rem);
+    line-height: 1.16;
   }
 
   .ringlink-header {

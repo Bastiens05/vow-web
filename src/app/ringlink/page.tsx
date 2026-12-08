@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { RinglinkPage } from "@/components/ringlink/ringlink-page";
 import { ringlinkSiteOrigin } from "@/lib/domain/ringlink-origin";
 
-const title = "Ringlink — Une alliance. Tous les liens.";
-const description = "La plateforme qui réunit prestataires et mariés, du premier devis au dernier slow.";
-const imageAlt = "Ringlink — Une alliance. Tous les liens. Bientôt disponible.";
+const title = "Les mariés et leurs prestataires, enfin connectés.";
+const description = "Messages, devis, documents et planning du Jour J, au même endroit.";
+const imageAlt = "Ringlink — Les mariés et leurs prestataires, enfin connectés.";
 
 const origin = ringlinkSiteOrigin();
 const landingOnly = process.env.LANDING_ONLY === "1";

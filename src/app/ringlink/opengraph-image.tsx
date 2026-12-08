@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Ringlink — Une alliance. Tous les liens. Bientôt disponible.";
+export const alt = "Ringlink — Les mariés et leurs prestataires, enfin connectés.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,9 +27,9 @@ export default function Image() {
           </svg>
           <span style={{ marginLeft: 22 }}>LINK</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 68, fontWeight: 300, lineHeight: 1.12, letterSpacing: -1 }}>
-          <span>Une alliance.</span>
-          <span>Tous les liens.</span>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 48, fontWeight: 300, lineHeight: 1.15, letterSpacing: -1 }}>
+          <span>Les mariés et leurs prestataires,</span>
+          <span>enfin connectés.</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 22 }}>
           <span style={{ color: "#1F4E79", letterSpacing: 4 }}>DU PREMIER DEVIS AU DERNIER SLOW</span>
