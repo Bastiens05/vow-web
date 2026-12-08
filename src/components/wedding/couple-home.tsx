@@ -126,20 +126,43 @@ export function CoupleHome({
         </div>
       ) : null}
       <div className="couple-home-sheet">
-        <div className="couple-home-split">
-          <div>
-            <p className="couple-home-label">Avancement</p>
-            <p className="couple-home-percent">{progress} %</p>
-            <div className="couple-home-meter" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+        {since ? (
+          <section className="couple-home-after" aria-label="Après le mariage">
+            <p className="couple-home-label">Après le mariage</p>
+            <ul>
+              <li>
+                <Link href={`/mariage/${weddingId}/jour-j`}>
+                  <span><strong>Souvenirs</strong><small>Revoir le jour</small></span>
+                </Link>
+              </li>
+              <li>
+                <Link href={`/mariage/${weddingId}/documents`}>
+                  <span><strong>Photos à recevoir</strong><small>Les fichiers de vos prestataires</small></span>
+                </Link>
+              </li>
+              <li>
+                <Link href={`/mariage/${weddingId}/messages`}>
+                  <span><strong>Avis</strong><small>Dire merci à vos prestataires</small></span>
+                </Link>
+              </li>
+            </ul>
+          </section>
+        ) : (
+          <div className="couple-home-split">
+            <div>
+              <p className="couple-home-label">Avancement</p>
+              <p className="couple-home-percent">{progress} %</p>
+              <div className="couple-home-meter" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+            </div>
+            <Link href={next?.href ?? `/mariage/${weddingId}/equipe`} className="couple-home-next">
+              <span>
+                <span className="couple-home-label">Prochaine action</span>
+                <strong>{next?.label ?? "Rien en attente"}</strong>
+              </span>
+              <em aria-hidden="true">→</em>
+            </Link>
           </div>
-          <Link href={next?.href ?? `/mariage/${weddingId}/equipe`} className="couple-home-next">
-            <span>
-              <span className="couple-home-label">Prochaine action</span>
-              <strong>{next?.label ?? "Rien en attente"}</strong>
-            </span>
-            <em aria-hidden="true">→</em>
-          </Link>
-        </div>
+        )}
         <p className="couple-home-access">Accès rapide</p>
         <ul className="couple-home-tiles">
           {tiles.map((tile) => (

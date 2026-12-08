@@ -248,6 +248,42 @@
   font-size: 1.35rem;
 }
 
+.couple-home-after {
+  padding: 0.95rem 1rem 0.35rem;
+  border: 1px solid rgba(247, 243, 236, 0.14);
+  border-radius: 26px;
+  background: rgba(16, 14, 12, 0.78);
+  color: #f7f3ec;
+}
+
+.couple-home-after ul {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.couple-home-after a {
+  display: flex;
+  min-height: 3.4rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  border-top: 1px solid rgba(247, 243, 236, 0.12);
+}
+
+.couple-home-after strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+
+.couple-home-after small {
+  display: block;
+  margin-top: 0.1rem;
+  color: #c8c2b8;
+  font-size: 0.82rem;
+}
+
 .couple-home-access {
   margin: 1.15rem 0 0.55rem;
   color: #F7F3EC;
