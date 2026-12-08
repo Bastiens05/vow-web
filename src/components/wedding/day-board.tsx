@@ -672,7 +672,7 @@ function PushToggle() {
   if (!key) {
     return (
       <p className="text-sm text-muted">
-        Les nouveautés s&apos;affichent dans Ringlink. Les notifications du téléphone s&apos;activent quand les clés sont configurées.
+        Les nouveautés s&apos;affichent dans Ringlink.
       </p>
     );
   }

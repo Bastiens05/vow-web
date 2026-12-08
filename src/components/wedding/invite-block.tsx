@@ -74,7 +74,7 @@ export function AddVendorInvite({ weddingId }: { weddingId: string }) {
       weddingId={weddingId}
       role="vendor"
       title="Ajouter un prestataire"
-      intro="Un e-mail suffit. Le nom et le métier sont facultatifs. Le lien reste ici, et un message part si l'envoi est configuré."
+      intro="Un e-mail suffit. Le nom et le métier sont facultatifs. Le lien reste ici."
       emailLabel="E-mail du prestataire"
       submitLabel="Ajouter un prestataire"
       withName

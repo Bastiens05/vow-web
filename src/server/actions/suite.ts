@@ -111,7 +111,7 @@ export async function bookAppointment(_prev: ActionState, formData: FormData): P
   });
   if (error) return { error: messageFromError(error) };
   await deliverOutbox();
-  return { success: "Rendez-vous confirmé. Un e-mail part si l'envoi est configuré." };
+  return { success: "Rendez-vous confirmé." };
 }
 
 export async function cancelAppointment(formData: FormData) {
