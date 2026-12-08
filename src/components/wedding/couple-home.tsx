@@ -58,11 +58,14 @@ export function CoupleHome({
 
   useEffect(() => {
     const bar = document.querySelector("[data-vow-tabbar]");
-    if (!(bar instanceof HTMLElement)) return;
-    const previous = bar.style.display;
-    bar.style.display = "none";
+    const appbar = document.querySelector("[data-vow-appbar]");
+    const previousBar = bar instanceof HTMLElement ? bar.style.display : "";
+    const previousApp = appbar instanceof HTMLElement ? appbar.style.display : "";
+    if (bar instanceof HTMLElement) bar.style.display = "none";
+    if (appbar instanceof HTMLElement) appbar.style.display = "none";
     return () => {
-      bar.style.display = previous;
+      if (bar instanceof HTMLElement) bar.style.display = previousBar;
+      if (appbar instanceof HTMLElement) appbar.style.display = previousApp;
     };
   }, []);
 
@@ -105,10 +108,9 @@ export function CoupleHome({
         <div className="couple-home-copy">
           <p>Bonjour</p>
           <h1>{names}</h1>
-          <p className="couple-home-kicker">{since ? "Mariés depuis" : "Le grand jour"}</p>
-          <p className="couple-home-days">{clock.days}</p>
-          <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "Jours restants"}</p>
-          {since ? null : <p className="couple-home-clock">{clock.hours === "0" ? `${clock.minutes} min` : `${clock.hours} ${clock.hours === "1" ? "heure" : "heures"} · ${clock.minutes} min`}</p>}
+          <p className="couple-home-kicker">{clock.mode === "today" ? "C'est aujourd'hui" : since ? "Mariés depuis" : "Jours restants"}</p>
+          {clock.mode === "today" ? null : <p className="couple-home-days">{clock.days}</p>}
+          {clock.mode === "today" ? null : <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "avant le mariage"}</p>}
           <p className="couple-home-date">{dateLabel}</p>
         </div>
       </div>
@@ -168,20 +170,17 @@ export function CoupleHome({
   );
 }
 
+function parisDay(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 function countdown(iso: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return { mode: "unknown" as const, days: "—", hours: "0", minutes: "0" };
-  const target = new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00+01:00`).getTime();
-  const left = target - Date.now();
-  if (left <= 0) {
-    return { mode: "since" as const, days: String(Math.max(1, Math.ceil(-left / 86_400_000))), hours: "0", minutes: "0" };
-  }
-  return {
-    mode: "until" as const,
-    days: String(Math.floor(left / 86_400_000)),
-    hours: String(Math.floor((left % 86_400_000) / 3_600_000)),
-    minutes: String(Math.floor((left % 3_600_000) / 60_000)),
-  };
+  const wedding = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(wedding)) return { mode: "unknown" as const, days: "—", hours: "0", minutes: "0" };
+  const diff = Math.round((Date.parse(`${wedding}T12:00:00Z`) - Date.parse(`${parisDay()}T12:00:00Z`)) / 86_400_000);
+  if (diff === 0) return { mode: "today" as const, days: "0", hours: "0", minutes: "0" };
+  if (diff > 0) return { mode: "until" as const, days: String(diff), hours: "0", minutes: "0" };
+  return { mode: "since" as const, days: String(-diff), hours: "0", minutes: "0" };
 }
 
 function TileIcon({ label }: { label: string }) {

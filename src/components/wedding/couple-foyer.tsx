@@ -11,7 +11,7 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
   const vendors = space.members.filter((member) => member.role === "vendor");
   const vendorIds = vendors.map((member) => member.userId);
-  const [questions, items, signatures, quotes, profiles, latest] = await Promise.all([
+  const [questions, items, signatures, quotes, profiles, latest, slots] = await Promise.all([
     supabase.from("questionnaires").select("id, vendor_id").eq("wedding_id", weddingId),
     supabase.from("questionnaire_items").select("answer, questionnaire_id"),
     supabase.from("signature_requests").select("status").eq("wedding_id", weddingId),
@@ -22,6 +22,7 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
     vendorIds.length
       ? supabase.from("messages").select("body, author_id, created_at").eq("wedding_id", weddingId).in("author_id", vendorIds).order("created_at", { ascending: false }).limit(1)
       : Promise.resolve({ data: [] as { body: string; author_id: string; created_at: string }[] }),
+    supabase.from("timeline_slots").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId),
   ]);
 
   const questionIds = new Set((questions.data ?? []).map((row) => row.id));
@@ -32,8 +33,9 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
   const quoteRows = quotes.data ?? [];
   const quotesToValidate = quoteRows.filter((row) => row.status === "sent").length;
   const quotesDone = quoteRows.filter((row) => row.status === "accepted" || row.status === "invoiced").length;
-  const done = related.length - unanswered + signed + quotesDone;
-  const total = related.length + (signatures.data ?? []).length + quoteRows.filter((row) => row.status === "sent" || row.status === "accepted" || row.status === "invoiced").length;
+  const planned = slots.count ?? 0;
+  const done = related.length - unanswered + signed + quotesDone + planned;
+  const total = related.length + (signatures.data ?? []).length + quoteRows.filter((row) => row.status === "sent" || row.status === "accepted" || row.status === "invoiced").length + planned;
   const openQuestion = (questions.data ?? []).find((row) => related.some((item) => item.questionnaire_id === row.id && !item.answer.trim()));
   const profile = (profiles.data ?? []).find((row) => row.id === openQuestion?.vendor_id);
   const trade = profile && isVendorCategory(profile.category) ? categoryLabel(profile.category).toLowerCase() : null;
