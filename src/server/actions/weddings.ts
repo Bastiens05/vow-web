@@ -162,7 +162,7 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
   const who = sent.join(" et ");
   return {
     success: copied
-      ? `Invitation créée pour ${who}. Copiez le lien ci-dessous. L'e-mail part si l'envoi est configuré. ${firstUrl}`
+      ? `Invitation créée pour ${who}. Le lien est ci-dessous. ${firstUrl}`
       : `Invitation envoyée à ${who}. Le lien magique ouvre le mariage. Il reste aussi affiché ci-dessous. ${firstUrl}`,
   };
 }
