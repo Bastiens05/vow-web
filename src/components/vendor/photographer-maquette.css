@@ -1,0 +1,475 @@
+.photo-maquette {
+  position: relative;
+  min-height: 100dvh;
+  background: #000;
+  color: #f6f1e8;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+.photo-maquette-photo,
+.photo-maquette-veil,
+.photo-maquette-fade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.photo-maquette-veil {
+  height: 34vh;
+  background: linear-gradient(105deg, rgba(246, 241, 232, 0.94) 0%, rgba(246, 241, 232, 0.72) 28%, rgba(246, 241, 232, 0.12) 52%, rgba(246, 241, 232, 0) 68%);
+}
+
+.photo-maquette-photo {
+  height: 34vh;
+  background: #1a1612 url("/images/fond-ivoire-mariage.webp") 74% 20% / cover no-repeat;
+}
+
+.photo-maquette-fade {
+  height: 40vh;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 42%, #000 78%, #000 100%);
+}
+
+.photo-maquette-top,
+.photo-maquette-main {
+  position: relative;
+  z-index: 1;
+}
+
+.photo-maquette-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.15rem 1rem 0;
+}
+
+.photo-maquette-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  color: #121417;
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+}
+
+.photo-maquette-brand span {
+  margin-right: -0.42em;
+}
+
+.photo-maquette-rings {
+  width: auto;
+  height: 36px;
+}
+
+.photo-maquette-avatar {
+  position: absolute;
+  top: 1.05rem;
+  right: 1rem;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #1c1b19;
+  color: #f7f3ec;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.photo-maquette-main {
+  padding: 5.6rem 1rem 8.5rem;
+}
+
+.photo-maquette-hello,
+.photo-maquette-kicker {
+  margin: 0;
+  color: #121417;
+  font-size: 1rem;
+}
+
+.photo-maquette h1 {
+  margin: 0.1rem 0 0;
+  max-width: 16em;
+  color: #121417;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: clamp(2.6rem, 10vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.photo-maquette-lead,
+.photo-maquette-meta {
+  margin: 0.55rem 0 0;
+  color: #3e4651;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.photo-maquette-cards {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-maquette-cards article {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1rem 1.05rem;
+  border: 1px solid rgba(247, 243, 236, 0.16);
+  border-radius: 24px;
+  background: #141414;
+  background-position: center;
+  background-size: cover;
+  color: #f6f1e8;
+}
+
+.photo-maquette-count {
+  margin: 0;
+  color: #c6a15b;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: clamp(2.4rem, 10vw, 3.2rem);
+  line-height: 0.9;
+}
+
+.photo-maquette-cards h2,
+.photo-maquette-main h2 {
+  margin: 0;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+
+.photo-maquette-main h2 {
+  margin: 1.4rem 0 0.55rem;
+  color: #f6f1e8;
+  font-size: 1.15rem;
+}
+
+.photo-maquette-cards .photo-maquette-meta,
+.photo-maquette-next,
+.photo-maquette-lead {
+  color: #d9d3c8;
+}
+
+.photo-maquette-next {
+  margin: 0.2rem 0 0;
+  font-size: 0.98rem;
+}
+
+.photo-maquette-next span,
+.photo-maquette-kicker {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #c6a15b;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.photo-maquette-pills,
+.photo-maquette-steps,
+.photo-maquette-docs,
+.photo-maquette-day,
+.photo-maquette-gallery,
+.photo-maquette-thread {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-maquette-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.photo-maquette-pills li,
+.photo-maquette-docs em {
+  border: 1px solid rgba(246, 241, 232, 0.28);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  color: #f6f1e8;
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.photo-maquette-pills li.is-done {
+  border-color: #c6a15b;
+  background: #c6a15b;
+  color: #141414;
+}
+
+.photo-maquette-invite,
+.photo-maquette-open,
+.photo-maquette-composer {
+  display: flex;
+  min-height: 3.1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f1e8;
+  color: #121417;
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-maquette-open {
+  background: transparent;
+  color: #f6f1e8;
+  border: 1px solid rgba(246, 241, 232, 0.35);
+}
+
+.photo-maquette-steps li,
+.photo-maquette-docs li,
+.photo-maquette-day li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.4rem;
+  border-top: 1px solid rgba(247, 243, 236, 0.12);
+}
+
+.photo-maquette-steps b,
+.photo-maquette-day time {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(198, 161, 91, 0.7);
+  border-radius: 999px;
+  color: #c6a15b;
+  font-weight: 500;
+}
+
+.photo-maquette-steps li.is-done b {
+  background: #c6a15b;
+  color: #141414;
+}
+
+.photo-maquette-steps strong,
+.photo-maquette-docs span,
+.photo-maquette-day span {
+  display: block;
+  color: #f6f1e8;
+}
+
+.photo-maquette-steps small {
+  color: #c8c2b8;
+}
+
+.photo-maquette-docs {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.photo-maquette-docs li {
+  justify-content: space-between;
+  border: 1px solid rgba(247, 243, 236, 0.14);
+  border-radius: 16px;
+  padding: 0.75rem 0.85rem;
+}
+
+.photo-maquette-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.photo-maquette-gallery li {
+  height: 5.5rem;
+  border-radius: 16px;
+  background-position: center;
+  background-size: cover;
+}
+
+.photo-maquette-thread {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.photo-maquette-thread li {
+  max-width: 85%;
+  margin-left: auto;
+  border-radius: 18px;
+  background: #1c1c1c;
+  padding: 0.75rem 0.85rem;
+}
+
+.photo-maquette-thread li.is-them {
+  margin-right: auto;
+  margin-left: 0;
+  background: #241f18;
+}
+
+.photo-maquette-thread p {
+  margin: 0;
+  color: #f6f1e8;
+}
+
+.photo-maquette-thread time {
+  display: block;
+  margin-top: 0.35rem;
+  color: #c8c2b8;
+  font-size: 0.75rem;
+}
+
+.photo-maquette-main.is-sheet .photo-maquette-kicker,
+.photo-maquette-main.is-sheet h1,
+.photo-maquette-main.is-sheet .photo-maquette-hello,
+.photo-maquette-main.is-sheet .photo-maquette-lead {
+  color: #f6f1e8;
+}
+
+.photo-maquette-main.is-sheet .photo-maquette-lead {
+  color: #d9d3c8;
+}
+
+.photo-maquette-bar {
+  position: fixed;
+  right: 0.65rem;
+  bottom: max(0.55rem, env(safe-area-inset-bottom));
+  left: 0.65rem;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  min-height: 4.4rem;
+  padding: 0.55rem 0.2rem 0.45rem;
+  border-radius: 28px;
+  background: rgba(12, 12, 12, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.photo-maquette-bar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: 0;
+  background: transparent;
+  color: #f7f3ec;
+  font-size: 0.62rem;
+}
+
+.photo-maquette-bar svg,
+.photo-maquette-menu svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photo-maquette-plus {
+  width: 3rem;
+  height: 3rem;
+  margin-top: -1.15rem;
+  justify-content: center;
+  border-radius: 999px;
+  background: #111;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.55), 0 0 22px 6px rgba(198, 161, 91, 0.45);
+  font-size: 1.5rem;
+  transition: transform 200ms ease;
+}
+
+.photo-maquette-plus.is-open {
+  transform: rotate(45deg);
+}
+
+.photo-maquette-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  border: 0;
+  background: rgba(0, 0, 0, 0.46);
+  backdrop-filter: blur(12px);
+}
+
+.photo-maquette-menu {
+  position: fixed;
+  right: 0.65rem;
+  bottom: calc(max(0.55rem, env(safe-area-inset-bottom)) + 5.85rem);
+  left: 0.65rem;
+  z-index: 41;
+  border: 1px solid rgba(247, 243, 236, 0.16);
+  border-radius: 28px;
+  background: #0c0c0c;
+  color: #f6f1e8;
+  padding: 0.25rem 0.35rem;
+}
+
+.photo-maquette-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-maquette-menu li + li {
+  border-top: 1px solid rgba(247, 243, 236, 0.12);
+}
+
+.photo-maquette-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.photo-maquette-menu svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0.5rem;
+  box-sizing: content-box;
+  border: 1px solid rgba(198, 161, 91, 0.72);
+  border-radius: 999px;
+  color: #c6a15b;
+}
+
+.photo-maquette-menu strong,
+.photo-maquette-menu small {
+  display: block;
+}
+
+.photo-maquette-menu small {
+  margin-top: 0.12rem;
+  color: #c8c2b8;
+}
+
+@media (min-width: 900px) {
+  .photo-maquette-main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding-top: 8.5rem;
+  }
+
+  .photo-maquette-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-maquette h1 {
+    font-size: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-maquette-plus {
+    transition: none;
+  }
+}
