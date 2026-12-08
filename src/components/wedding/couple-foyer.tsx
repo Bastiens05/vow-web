@@ -92,7 +92,7 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
       initials={`${one[0] ?? ""}${two[0] ?? ""}`.toUpperCase() || "·"}
       dateLabel={formatLongDate(space.wedding.wedding_date)}
       weddingDate={space.wedding.wedding_date}
-      progress={coupleProgress(done, total)}
+      progress={progress}
       next={next}
       message={message}
       tiles={tiles}

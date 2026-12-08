@@ -242,13 +242,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  color: inherit;
+  color: #f7f3ec;
   text-decoration: none;
 }
 
 .couple-home-next strong {
   display: block;
   margin-top: 0.35rem;
+  color: #f6f1e8;
   font-size: 0.98rem;
   font-weight: 500;
   line-height: 1.3;

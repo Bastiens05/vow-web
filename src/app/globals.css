@@ -363,11 +363,5 @@ html[data-keyboard] {
     color: #121417;
     box-shadow: none;
   }
-
-  .auth-login-button {
-    border: 1px solid #121417;
-    background: #f6f1e8;
-    color: #121417;
-  }
 }
 

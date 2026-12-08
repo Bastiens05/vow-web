@@ -20,7 +20,7 @@ export function LoginForm({ nextPath, initialEmail = "" }: { nextPath: string; i
       </Field>
       <PasswordField label="Mot de passe" name="password" autoComplete="current-password" />
       {state.error ? <Alert>{state.error}</Alert> : null}
-      <Button type="submit" disabled={pending} className="auth-login-button w-full">
+      <Button type="submit" disabled={pending} className="w-full !border !border-[#121417] !bg-[#F6F1E8] !text-[#121417]">
         {pending ? "Connexion…" : "Se connecter"}
       </Button>
       <p className="text-center text-sm">
