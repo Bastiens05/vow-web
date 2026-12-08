@@ -32,7 +32,7 @@ export function CoupleHome({
   initials: string;
   dateLabel: string;
   weddingDate: string;
-  progress: number;
+  progress: number | null;
   next: CoupleNext | null;
   message: { author: string; body: string } | null;
   tiles: { href: string; label: string }[];
@@ -155,6 +155,14 @@ export function CoupleHome({
               </li>
             </ul>
           </section>
+        ) : progress === null ? (
+          <Link href={next?.href ?? `/mariage/${weddingId}/retroplanning`} className="couple-home-split couple-home-next">
+            <span>
+              <span className="couple-home-label">Rétroplanning</span>
+              <strong>{next?.label ?? "Commencez votre rétroplanning"}</strong>
+            </span>
+            <em aria-hidden="true">→</em>
+          </Link>
         ) : (
           <div className="couple-home-split">
             <div>
@@ -162,7 +170,7 @@ export function CoupleHome({
               <p className="couple-home-percent">{progress} %</p>
               <div className="couple-home-meter" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
             </div>
-            <Link href={next?.href ?? `/mariage/${weddingId}/equipe`} className="couple-home-next">
+            <Link href={next?.href ?? `/mariage/${weddingId}/retroplanning`} className="couple-home-next">
               <span>
                 <span className="couple-home-label">Prochaine action</span>
                 <strong>{next?.label ?? "Rien en attente"}</strong>
