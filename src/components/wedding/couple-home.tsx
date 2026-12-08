@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { signOut } from "@/server/actions/auth";
 import { COUPLE_FOND_KEY, COUPLE_FONDS, isCoupleFond, type CoupleFond, type CoupleNext } from "@/lib/domain/couple-home";
+import { RisingMenu, couplePlusActions } from "@/components/wedding/rising-menu";
 import "./couple-home.css";
 
 const PHOTO: Record<CoupleFond, string> = {
@@ -41,6 +42,7 @@ export function CoupleHome({
   const [fond, setFond] = useState<CoupleFond>(initialFond ?? "ivoire");
   const [menu, setMenu] = useState(false);
   const [plus, setPlus] = useState(false);
+  const plusId = useId();
   const [clock, setClock] = useState(() => countdown(weddingDate));
 
   useEffect(() => {
@@ -178,17 +180,11 @@ export function CoupleHome({
       <nav className="couple-home-bar" aria-label="Espace mariés">
         <Link href={`/mariage/${weddingId}`}><BarIcon kind="home" />Accueil</Link>
         <Link href={`/mariage/${weddingId}/retroplanning`}><BarIcon kind="check" />Checklist</Link>
-        <button type="button" className="couple-home-plus" aria-expanded={plus} aria-label="Ajouter" onClick={() => setPlus((value) => !value)}>+</button>
+        <button type="button" className={`couple-home-plus${plus ? " is-open" : ""}`} aria-expanded={plus} aria-controls={plusId} aria-haspopup="dialog" aria-label={plus ? "Fermer" : "Ajouter"} onClick={() => setPlus((value) => !value)}>+</button>
         <Link href={`/mariage/${weddingId}/messages`}><BarIcon kind="message" />Messages</Link>
         <Link href="/reglages"><BarIcon kind="user" />Profil</Link>
       </nav>
-      {plus ? (
-        <div className="couple-home-drawer">
-          <Link href={`/mariage/${weddingId}/equipe`}>Inviter un prestataire</Link>
-          <Link href={`/mariage/${weddingId}/documents`}>Déposer un document</Link>
-          <Link href={`/mariage/${weddingId}/messages`}>Écrire un message</Link>
-        </div>
-      ) : null}
+      <RisingMenu id={plusId} open={plus} label="Ajouter" actions={couplePlusActions(weddingId)} onClose={() => setPlus(false)} />
     </div>
   );
 }

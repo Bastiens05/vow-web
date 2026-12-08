@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import type { VendorCategory } from "@/lib/domain/categories";
@@ -8,6 +8,7 @@ import { LineIcon } from "@/components/ui/line-icon";
 import { NavLink } from "@/components/ui/nav-link";
 import { navigationItems, type NavItem } from "@/components/layout/navigation-items";
 import { messagesListHref, messagesTabShouldReplace } from "@/lib/domain/messages-nav";
+import { RisingMenu, type RisingAction } from "@/components/wedding/rising-menu";
 import { signOut } from "@/server/actions/auth";
 
 type Item = NavItem;
@@ -200,7 +201,6 @@ function MoreTab({
   items,
   path,
   showSignOut = false,
-  messageUnread = false,
 }: {
   items: Item[];
   path: string;
@@ -208,45 +208,64 @@ function MoreTab({
   messageUnread?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const menuId = useId();
   const active = items.some((item) => isActive(path, item.href));
+  const actions: RisingAction[] = [
+    ...items.map((item) => ({
+      key: item.href + item.label,
+      href: item.href,
+      title: item.label,
+      detail: menuDetail(item.label),
+      icon: <LineIcon name={item.icon} />,
+    })),
+    ...(showSignOut
+      ? [{
+          key: "out",
+          title: "Déconnexion",
+          detail: "Quitter la session",
+          icon: <LineIcon name="logout" />,
+          submit: signOut,
+        }]
+      : []),
+  ];
   return (
     <>
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={menuId}
         aria-haspopup="dialog"
         className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition active:scale-95 ${active || open ? "text-ink" : "text-muted"}`}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen((value) => !value)}
       >
         <LineIcon name="more" />
         <span className="text-xs leading-none">Plus</span>
       </button>
-      {open && typeof document !== "undefined"
-        ? createPortal(
-            <div className="fixed inset-0 z-[70] md:hidden">
-              <button type="button" className="absolute inset-0 bg-black/40" aria-label="Fermer" onClick={() => setOpen(false)} />
-              <div role="dialog" aria-label="Plus" className="absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-3xl border border-line bg-paper p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
-                <div onClick={() => setOpen(false)} className="grid gap-1">
-                  {items.map((item) => (
-                    <NavLink key={item.href + item.label} {...item} active={isActive(path, item.href)} variant="side" unread={messageUnread && item.label === "Messages"} />
-                  ))}
-                  {showSignOut ? (
-                    <form action={signOut}>
-                      <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-muted">
-                        <LineIcon name="logout" />
-                        Déconnexion
-                      </button>
-                    </form>
-                  ) : null}
-                </div>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      <RisingMenu id={menuId} open={open} label="Plus" placement="tab" actions={actions} onClose={() => setOpen(false)} />
     </>
   );
+}
+
+function menuDetail(label: string) {
+  const known: Record<string, string> = {
+    Brief: "Le résumé de ce mariage",
+    Documents: "Contrat, devis, planning…",
+    Invitations: "Envoyer une invitation",
+    "Mon dossier": "Votre suivi avec le couple",
+    Questions: "Le questionnaire du couple",
+    Réglages: "Compte et préférences",
+    Paiements: "Factures et encaissements",
+    Messages: "Écrire au couple",
+    "Jour J": "Le déroulé du jour",
+    Planning: "Les tâches à venir",
+    Prestataires: "L'équipe du mariage",
+    Tables: "Le plan de table",
+    Régimes: "Allergies et menus",
+    Prises: "La liste des photos",
+    Beauté: "Le planning beauté",
+    Admin: "Outils d'administration",
+  };
+  return known[label] ?? "Ouvrir";
 }
 
 function isActive(path: string, href: string) {
