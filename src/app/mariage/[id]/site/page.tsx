@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { requestSiteUrl } from "@/server/site-url";
+import { shareableUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { SiteForm } from "./form";
@@ -23,7 +23,7 @@ export default async function SitePage({ params }: { params: Promise<{ id: strin
       <h2 className="text-3xl font-semibold tracking-tight">Page des mariés</h2>
       <p className="mt-1 text-sm leading-6 text-muted">
         Une page : la date, le lieu, le programme et le lien pour répondre.
-        {site?.published ? ` En ligne : ${await requestSiteUrl()}/m/${site.slug}` : " Brouillon pour l'instant."}
+        {site?.published ? ` En ligne : ${shareableUrl(`/m/${site.slug}`)}` : " Brouillon pour l'instant."}
       </p>
       <div className="mt-4">
         <SiteForm

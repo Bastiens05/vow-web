@@ -7,7 +7,7 @@ import { SelectInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { leadStatusLabel } from "@/lib/domain/leads";
 import { formatLongDate } from "@/lib/domain/format";
-import { requestSiteUrl } from "@/server/site-url";
+import { shareableUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { createWeddingFromLead, setLeadStatus } from "@/server/actions/leads";
 import { requireSession } from "@/server/session";
@@ -33,7 +33,7 @@ export default async function LeadsPage() {
     .eq("vendor_id", session.vendor.id)
     .order("created_at", { ascending: false });
   const rows = leads ?? [];
-  const formUrl = `${await requestSiteUrl()}/demande/${session.vendor.slug}`;
+  const formUrl = shareableUrl(`/demande/${session.vendor.slug}`);
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-10">
       <PageHeader

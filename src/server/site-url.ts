@@ -20,3 +20,9 @@ export async function requestSiteUrl(): Promise<string> {
 export function publicLinkUrl(): string {
   return publicLinkOrigin(process.env as OriginEnv);
 }
+
+/** Lien à montrer ou à envoyer. Le domaine public configuré, jamais l'hôte d'un déploiement. */
+export function shareableUrl(path: string): string {
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  return `${publicLinkUrl()}${suffix}`;
+}

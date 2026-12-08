@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { generateInvitationToken } from "@/lib/domain/token";
-import { requestSiteUrl } from "@/server/site-url";
+import { shareableUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -23,7 +23,7 @@ async function mailAndPush(userIds: string[], title: string, body: string, path:
         sendProductEmail({
           to: profile.email,
           subject: title,
-          text: `${body}\n${await requestSiteUrl()}${path}`,
+          text: `${body}\n${shareableUrl(path)}`,
         }),
       ),
   );

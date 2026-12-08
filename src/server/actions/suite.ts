@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { deliverOutbox } from "@/server/product-mail";
 import { sendEmail } from "@/server/mail";
-import { requestSiteUrl } from "@/server/site-url";
+import { shareableUrl } from "@/server/site-url";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 
@@ -32,7 +32,7 @@ export async function inviteTeammate(_prev: ActionState, formData: FormData): Pr
     token,
   });
   if (error) return { error: messageFromError(error) };
-  const url = `${await requestSiteUrl()}/equipe/${token}`;
+  const url = shareableUrl(`/equipe/${token}`);
   await sendEmail({
     to: email,
     subject: `Équipe · ${session.vendor.business_name}`,
