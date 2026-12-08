@@ -1,5 +1,22 @@
 import { compareWeddingTimes } from "@/lib/domain/day";
 
+export function formatWeddingDay(isoDate: string | null): string {
+  if (!isoDate) return "Date à confirmer";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!year || !month || !day) return isoDate;
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
 export function formatLongDate(isoDate: string | null): string {
   if (!isoDate) return "Date à confirmer";
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);

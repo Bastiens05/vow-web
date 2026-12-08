@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { signOut } from "@/server/actions/auth";
 import { COUPLE_FOND_KEY, COUPLE_FONDS, isCoupleFond, type CoupleFond, type CoupleNext } from "@/lib/domain/couple-home";
+import { formatWeddingDay } from "@/lib/domain/format";
 import { RisingMenu, couplePlusActions } from "@/components/wedding/rising-menu";
 import "./couple-home.css";
 
@@ -112,14 +113,16 @@ export function CoupleHome({
           <h1>{names}</h1>
           {clock.mode === "today" ? (
             <p className="couple-home-today">Le grand jour</p>
-          ) : (
+          ) : since ? (
             <>
-              <p className="couple-home-kicker">{since ? "Mariés depuis" : "Jours restants"}</p>
+              <p className="couple-home-kicker">Mariés depuis</p>
               <p className="couple-home-days">{clock.days}</p>
-              <p className="couple-home-unit">{since ? (clock.days === "1" ? "jour" : "jours") : "avant le mariage"}</p>
+              <p className="couple-home-unit">{clock.days === "1" ? "jour" : "jours"}</p>
             </>
+          ) : (
+            <p className="couple-home-kicker">Votre mariage</p>
           )}
-          <p className="couple-home-date">{clock.mode === "today" ? longFrenchDate(weddingDate) : dateLabel}</p>
+          <p className="couple-home-date">{formatWeddingDay(weddingDate)}</p>
         </div>
       </div>
       {menu ? (
@@ -200,14 +203,6 @@ export function CoupleHome({
       </nav>
       <RisingMenu id={plusId} open={plus} label="Ajouter" actions={couplePlusActions(weddingId)} onClose={() => setPlus(false)} />
     </div>
-  );
-}
-
-function longFrenchDate(iso: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return iso;
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
   );
 }
 
