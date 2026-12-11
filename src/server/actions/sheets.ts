@@ -108,7 +108,7 @@ export async function addGuest(weddingId: string, _prev: ActionState, formData: 
   });
   if (error) return { error: messageFromError(error) };
   revalidatePath(path(weddingId));
-  return {};
+  return { success: "Enregistré" };
 }
 
 export async function saveMusic(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
+import { VendorSearch } from "@/components/wedding/vendor-search";
 import { QuoteIntake } from "@/components/wedding/quote-intake";
 import { VendorBubbles, type VendorBubblePerson } from "@/components/wedding/vendor-bubbles";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { vendorTradeLabel } from "@/lib/domain/categories";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -18,6 +20,14 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
   const { data } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const people = (data ?? []).filter((person) => (couple ? person.member_role === "vendor" : true));
   const logos = await logoMap(people.map((person) => person.user_id));
+  const { data: invites } = await supabase
+    .from("invitations")
+    .select("email, invitee_trade")
+    .eq("wedding_id", id)
+    .eq("invited_role", "vendor");
+  const invitedTrade = new Map(
+    (invites ?? []).map((row) => [row.email.trim().toLowerCase(), row.invitee_trade]),
+  );
 
   if (couple) {
     const bubbles: VendorBubblePerson[] = people.map((person) => ({
@@ -28,14 +38,23 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
       phone: person.phone,
       email: person.email,
       logoUrl: logos.get(person.user_id) ?? null,
+      invitedTrade: person.email ? invitedTrade.get(person.email.trim().toLowerCase()) ?? null : null,
     }));
     return (
       <div>
-        <h2 className="text-3xl font-semibold tracking-tight">Prestataires</h2>
-        <p className="mt-1 text-sm text-muted">Appuyez sur un prestataire pour ouvrir son espace.</p>
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-3xl font-semibold tracking-tight">Prestataires</h2>
+          <Link href={`/mariage/${id}/cercle`} className="inline-flex min-h-11 items-center text-sm underline">
+            Cercle
+          </Link>
+        </div>
+        <p className="mt-1 text-sm text-muted">Appuyez sur un prestataire pour ouvrir son espace privé.</p>
         {bubbles.length === 0 ? <p className="mt-6 text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
         <div className="mt-8">
           <VendorBubbles weddingId={id} people={bubbles} />
+        </div>
+        <div id="ajouter">
+          <VendorSearch weddingId={id} memberIds={bubbles.map((person) => person.userId)} />
         </div>
         <AddVendorInvite weddingId={id} />
         <QuoteIntake weddingId={id} userId={space.session.userId} />
@@ -53,12 +72,13 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
       </div>
       {people.length === 0 ? <Card><p className="text-sm text-muted">Personne pour l&apos;instant.</p></Card> : null}
       {people.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : null;
+        const trade = vendorTradeLabel(person.category, person.email ? invitedTrade.get(person.email.trim().toLowerCase()) : null);
+        const shown = person.member_role === "couple" ? "Couple" : trade;
         return (
           <Card key={person.user_id} className="space-y-2">
             <h3 className="text-xl font-semibold">{person.business_name || person.full_name}</h3>
             <p className="text-sm text-muted">
-              {person.member_role === "couple" ? "Couple" : trade || "Prestataire"}
+              {shown}
               {person.business_name ? ` · ${person.full_name}` : ""}
             </p>
             {person.phone ? <a className="block text-sm underline" href={`tel:${person.phone}`}>{person.phone}</a> : null}

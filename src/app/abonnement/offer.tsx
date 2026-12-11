@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import {
+  FREE_OFFER,
   PLAN_OFFERS,
   PLAN_SUMMARIES,
   discountedMonthlyCents,
@@ -31,6 +32,12 @@ export function PlanPicker({
   return (
     <div>
       <ul className="grid gap-3 sm:grid-cols-3">
+        <li className="flex h-full flex-col rounded-3xl border border-line bg-paper p-5">
+          <p className="text-sm text-muted">{FREE_OFFER.label}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight">{FREE_OFFER.price}</p>
+          <p className="mt-3 text-sm leading-6 text-muted">{FREE_OFFER.summary}</p>
+          <p className="mt-4 text-sm font-medium">{current === "essentiel" ? "Formule en cours" : "Après l'essai"}</p>
+        </li>
         {PLAN_OFFERS.map((plan) => {
           const selected = current === plan.id;
           const locked = comped && plan.id !== current;
@@ -56,6 +63,7 @@ export function PlanPicker({
                       ? formatMonthlyEuros(discountedMonthlyCents(plan.cents, discountPercent))
                       : plan.price}
                   </p>
+                  {plan.annualPrice ? <p className="mt-1 text-sm text-muted">ou {plan.annualPrice}</p> : null}
                   <p className="mt-3 text-sm leading-6 text-muted">{PLAN_SUMMARIES[plan.id]}</p>
                   <ul className="mt-3 space-y-1 text-sm leading-6">
                     {items.map((item) => (
@@ -63,7 +71,7 @@ export function PlanPicker({
                     ))}
                   </ul>
                   <p className="mt-4 text-sm font-medium">
-                    {selected ? "Sélectionnée" : locked ? "Offerte en Studio" : pending ? "Enregistrement…" : "Choisir"}
+                    {selected ? "Sélectionnée" : locked ? "Offerte" : pending ? "Enregistrement…" : "Choisir"}
                   </p>
                 </button>
               </form>
@@ -115,7 +123,7 @@ export function BillingControls({
   return (
     <div className="space-y-3">
       {testMode ? (
-        <p className="rounded-2xl border border-line bg-ivory px-4 py-3 text-sm">Mode test</p>
+        <p className="rounded-2xl border border-line bg-ivory px-4 py-3 text-sm">Aucun prélèvement réel pour le moment.</p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <form action={startPaymentSetup}>

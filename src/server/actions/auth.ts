@@ -2,19 +2,20 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { safeNextPath } from "@/lib/domain/paths";
-import { coupleIntentReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady } from "@/lib/domain/signup-intent";
+import { coupleNamesReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady, vendorInviteReady } from "@/lib/domain/signup-intent";
 import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { landingPath } from "@/server/auth-landing";
 import { materializeSignup } from "@/server/signup-materialize";
 import { requireSession } from "@/server/session";
+import { serviceClient } from "@/server/service";
 
 export type ActionState = {
   error?: string;
@@ -46,10 +47,11 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   const role = readRole(formData.get("role"));
   const intent = readSignupIntent(formData, role);
   const coupleName = coupleProfileName(intent);
-  const fullName = role === "couple" && coupleIntentReady(intent)
+  const fullName = role === "couple" && coupleNamesReady(intent)
     ? coupleName
     : intent.fullName || intent.businessName || coupleName;
   const requested = safeNextPath(formData.get("next"), "");
+  const invited = requested.startsWith("/invitation/") || requested.startsWith("/equipe/");
 
   if (fullName.length < 2) return { error: "Indiquez votre nom." };
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -57,14 +59,17 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   }
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (!role) return { error: "Choisissez un type de compte : prestataire ou couple." };
-  if (role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le nom de l'activité et la ville." };
+  if (role === "vendor" && invited && !vendorInviteReady(intent)) {
+    return { error: "Indiquez le métier et le nom de l'activité." };
   }
-  if (role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
-    return { error: "Indiquez le prénom, le nom et la date du mariage." };
+  if (role === "vendor" && !invited && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
+    return { error: "Indiquez le métier et le nom de l'activité." };
+  }
+  if (role === "couple" && !coupleNamesReady(intent)) {
+    return { error: "Indiquez les deux prénoms." };
   }
 
-  const destination = requested.startsWith("/invitation/") || requested.startsWith("/equipe/") ? requested : "/espace";
+  const destination = invited ? requested : "/espace";
 
   const supabase = await createClient();
   await rememberAuthNext(destination);
@@ -72,19 +77,21 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     email,
     password,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       data: { ...intentMetadata({ ...intent, fullName, role }), role, full_name: fullName },
     },
   });
   if (error) return { error: messageFromError(error) };
   if (!data.session || !data.user) {
     return {
-      error: "Le compte est créé, mais Supabase attend encore une confirmation par e-mail. Coupez « Confirm email » pour entrer tout de suite.",
+      error: "Le compte est créé. Ouvrez l'e-mail reçu pour le confirmer, puis revenez vous connecter.",
     };
   }
-  await materializeSignup(supabase, data.user.id, { ...intent, fullName, role });
-  if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) {
-    redirect(destination);
+  const profileError = await materializeSignup(supabase, data.user.id, { ...intent, fullName, role });
+  if (profileError) {
+    const admin = serviceClient();
+    if (admin) await admin.auth.admin.deleteUser(data.user.id);
+    return { error: profileError };
   }
   redirect(await landingPath(supabase, destination, true));
 }
@@ -99,7 +106,7 @@ export async function sendMagicLink(_prev: ActionState, formData: FormData): Pro
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       shouldCreateUser: false,
     },
   });
@@ -115,10 +122,10 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
   const create = formData.get("create") === "1";
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   if (create && role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le nom de l'activité et la ville." };
+    return { error: "Indiquez le métier et le nom de l'activité." };
   }
-  if (create && role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
-    return { error: "Indiquez le prénom, le nom et la date du mariage." };
+  if (create && role === "couple" && (intent.partnerOne || intent.partnerTwo) && !coupleNamesReady(intent)) {
+    return { error: "Indiquez les deux prénoms." };
   }
 
   const supabase = await createClient();
@@ -128,7 +135,7 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
     email,
     options: {
       shouldCreateUser: create,
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await requestSiteUrl()}/auth/callback`,
       data: Object.keys(metadata).length ? metadata : undefined,
     },
   });
@@ -155,7 +162,7 @@ export async function startOAuth(provider: "google" | "apple", nextPath: string)
   await rememberAuthNext(next);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${siteUrl()}/auth/callback` },
+    options: { redirectTo: `${await requestSiteUrl()}/auth/callback` },
   });
   if (error || !data.url) return;
   redirect(data.url);
@@ -168,7 +175,7 @@ export async function completeVendor(_prev: ActionState, formData: FormData): Pr
   const category = String(formData.get("category") ?? "");
   const city = String(formData.get("city") ?? "").trim();
   if (businessName.length < 2 || businessName.length > 120) return { error: "Indiquez le nom de votre activité." };
-  if (!isVendorCategory(category)) return { error: "Choisissez votre métier." };
+  if (!tradeCanBeSaved(category, session.vendor?.category)) return { error: "Choisissez votre métier." };
   if (city.length < 2 || city.length > 120) return { error: "Indiquez votre ville." };
 
   const supabase = await createClient();
@@ -213,7 +220,7 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/auth/callback?next=/mot-de-passe`,
+    redirectTo: `${await requestSiteUrl()}/auth/callback?next=/mot-de-passe`,
   });
   if (error) return { error: "L'envoi n'a pas abouti. Réessayez dans un instant." };
   return { success: "Si un compte existe pour cette adresse, un e-mail permet de choisir un nouveau mot de passe." };
@@ -239,7 +246,7 @@ export async function preparePhoneFactor(_prev: ActionState, formData: FormData)
     return { error: "Indiquez le numéro au format international, par exemple +33600000000." };
   }
   return {
-    success: "Le numéro est noté ici seulement. L'envoi du code attend un fournisseur SMS dans Supabase. Rien n'est activé.",
+    success: "Le numéro est noté. L'envoi du code par SMS n'est pas encore ouvert.",
   };
 }
 

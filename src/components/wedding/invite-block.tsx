@@ -1,6 +1,8 @@
+import { invitationHidesContact } from "@/lib/domain/invitation-card";
 import { listInvitations } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { LinkInvite } from "@/components/wedding/link-invite";
+import { publicLinkUrl } from "@/server/site-url";
 
 export async function InviteBlock({
   weddingId,
@@ -12,6 +14,8 @@ export async function InviteBlock({
   withName = false,
   withTrade = false,
   quiet = false,
+  secondEmail = false,
+  summary,
 }: {
   weddingId: string;
   role: "vendor" | "couple";
@@ -22,13 +26,32 @@ export async function InviteBlock({
   withName?: boolean;
   withTrade?: boolean;
   quiet?: boolean;
+  secondEmail?: boolean;
+  summary?: { title: string; date: string; venue: string };
 }) {
   const session = await requireSession();
-  const invitations = (await listInvitations(weddingId)).filter(
-    (row) => row.invited_by === session.userId,
-  );
+  const origin = publicLinkUrl();
+  const invitations = (await listInvitations(weddingId))
+    .filter((row) => row.invited_by === session.userId && row.accepted_at === null)
+    .map((row) => {
+      const concealContact = invitationHidesContact({
+        invitee_name: row.invitee_name,
+        invitee_trade: row.invitee_trade,
+        invite_source: row.invite_source,
+      });
+      return {
+        id: row.id,
+        invited_role: row.invited_role,
+        invitee_name: row.invitee_name,
+        invitee_trade: row.invitee_trade,
+        token: row.token,
+        concealContact,
+        email: concealContact ? "" : row.email,
+      };
+    });
   return (
     <LinkInvite
+      origin={origin}
       weddingId={weddingId}
       role={role}
       invitations={invitations}
@@ -39,6 +62,8 @@ export async function InviteBlock({
       withName={withName}
       withTrade={withTrade}
       quiet={quiet}
+      secondEmail={secondEmail}
+      summary={summary}
     />
   );
 }
@@ -49,7 +74,7 @@ export function AddVendorInvite({ weddingId }: { weddingId: string }) {
       weddingId={weddingId}
       role="vendor"
       title="Ajouter un prestataire"
-      intro="Un e-mail suffit. Le nom et le métier sont facultatifs. Le lien reste ici, et un message part si l'envoi est configuré."
+      intro="Un e-mail suffit. Le nom et le métier sont facultatifs. Le lien reste ici."
       emailLabel="E-mail du prestataire"
       submitLabel="Ajouter un prestataire"
       withName
@@ -58,15 +83,23 @@ export function AddVendorInvite({ weddingId }: { weddingId: string }) {
   );
 }
 
-export function InviteCoupleBlock({ weddingId }: { weddingId: string }) {
+export function InviteCoupleBlock({
+  weddingId,
+  summary,
+}: {
+  weddingId: string;
+  summary: { title: string; date: string; venue: string };
+}) {
   return (
     <InviteBlock
       weddingId={weddingId}
       role="couple"
       title="Inviter le couple"
-      intro="Un e-mail. S'ils ont déjà un compte, ils rejoignent le mariage en un geste après la connexion."
+      intro="Le mariage est déjà créé. Indiquez un ou deux e-mails : chacun reçoit son invitation."
       emailLabel="E-mail du couple"
       submitLabel="Envoyer l'invitation"
+      secondEmail
+      summary={summary}
     />
   );
 }

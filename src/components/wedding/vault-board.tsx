@@ -99,7 +99,7 @@ export function VaultBoard({
                       <input type="hidden" name="wedding_id" value={weddingId} />
                       <input type="hidden" name="id" value={file.id} />
                       <button type="submit" className="text-muted underline">
-                        Retirer
+                        Supprimer
                       </button>
                     </form>
                   </span>

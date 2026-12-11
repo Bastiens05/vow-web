@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { siteUrl } from "@/lib/env";
+import { coupleInviteContent } from "@/lib/domain/couple-invite-mail";
+import { publicLinkUrl, shareableUrl } from "@/server/site-url";
 import { sendEmail } from "@/server/mail";
 import { serviceClient } from "@/server/service";
 
@@ -9,7 +10,7 @@ type Client = SupabaseClient<Database>;
 export async function deliverOutbox(): Promise<number> {
   const admin = serviceClient();
   if (!admin || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return 0;
-  await admin.rpc("enqueue_product_mail", { p_site: siteUrl() });
+  await admin.rpc("enqueue_product_mail", { p_site: publicLinkUrl() });
   const { data } = await admin.rpc("claim_mail_outbox");
   const rows = data ?? [];
   await Promise.all(rows.map((row) => sendOutbox(row)));
@@ -26,7 +27,7 @@ async function sendOutbox(row: {
   unsubscribe_token: string | null;
 }) {
   const unsubscribeUrl = row.unsubscribe_token
-    ? `${siteUrl()}/desabonnement/${row.unsubscribe_token}`
+    ? shareableUrl(`/desabonnement/${row.unsubscribe_token}`)
     : undefined;
   await sendEmail({
     to: row.to_email,
@@ -44,15 +45,18 @@ export async function sendInvitationEmail(input: {
   title: string;
   url: string;
   role: "couple" | "vendor";
+  inviterName?: string;
 }) {
-  const body = input.role === "vendor"
-    ? "Les mariés vous ouvrent leur espace. Le lien vous y dépose directement."
-    : "Votre espace mariage est prêt. Le lien vous y dépose directement.";
+  if (input.role === "couple") {
+    const content = coupleInviteContent({ inviterName: input.inviterName ?? "", url: input.url });
+    await sendEmail({ to: input.to, ...content });
+    return;
+  }
   await sendEmail({
     to: input.to,
     subject: `Invitation · ${input.title}`,
     heading: input.title,
-    body,
+    body: "Les mariés vous ouvrent leur espace. Le lien vous y dépose directement.",
     buttonLabel: "Ouvrir mon espace",
     buttonUrl: input.url,
   });
@@ -70,7 +74,7 @@ export async function magicInvitationUrl(input: {
     type: "magiclink",
     email: input.email,
     options: {
-      redirectTo: `${siteUrl()}/auth/callback`,
+      redirectTo: `${publicLinkUrl()}/auth/callback`,
       data: { role: input.role, invitation_token: input.token },
     },
   });
@@ -151,16 +155,16 @@ export function testerGrantEmailContent(input: {
   const who = input.firstName?.trim() ? `${input.firstName.trim()}, ` : "";
   const offer =
     input.grantType === "lifetime"
-      ? `VOW vous offre ${input.planLabel} pour toujours.`
-      : `VOW vous offre ${input.planLabel} pendant un an, puis -${input.discountPercent} % à vie.`;
+      ? `Ringlink vous offre ${input.planLabel} pour toujours.`
+      : `Ringlink vous offre ${input.planLabel} pendant un an, puis -${input.discountPercent} % à vie.`;
   const body = input.existingAccount
-    ? `${who}${offer} Ouvrez VOW et touchez Activer.`
+    ? `${who}${offer} Ouvrez Ringlink et touchez Activer.`
     : input.grantType === "lifetime"
       ? `${who}un accès prestataire vous est offert pour toujours, avec la formule ${input.planLabel}.`
       : `${who}un accès prestataire vous est ouvert : un an avec la formule ${input.planLabel}, puis une remise de ${input.discountPercent} % sur les formules.`;
   return {
-    subject: "Invitation à rejoindre VOW",
-    heading: "Vous êtes invité sur VOW",
+    subject: "Invitation à rejoindre Ringlink",
+    heading: "Vous êtes invité sur Ringlink",
     body,
     buttonLabel: input.existingAccount ? "Activer l'offre" : "Rejoindre en tant que prestataire",
     buttonUrl: input.url,

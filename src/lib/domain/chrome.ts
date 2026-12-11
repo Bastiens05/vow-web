@@ -1,5 +1,20 @@
+const RINGLINK_QUIET = new Set(["/mentions-legales", "/confidentialite", "/cgu", "/tarifs"]);
+
+export function isImmersivePath(pathname: string): boolean {
+  return pathname === "/" || pathname === "/ringlink" || pathname.startsWith("/ringlink/") || pathname.startsWith("/apercu/");
+}
+
+export function isDayModePath(pathname: string): boolean {
+  return /^\/mariage\/[^/]+\/jour-j\/?$/.test(pathname) || /^\/mariage\/[^/]+\/echange\/[^/]+\/?$/.test(pathname);
+}
+
+export function isRinglinkQuietPath(pathname: string): boolean {
+  return RINGLINK_QUIET.has(pathname);
+}
+
 export function isPublicPath(pathname: string): boolean {
   return (
+    isImmersivePath(pathname) ||
     pathname === "/" ||
     pathname === "/connexion" ||
     pathname === "/inscription" ||
@@ -7,7 +22,11 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/mot-de-passe-oublie" ||
     pathname === "/bienvenue" ||
     pathname === "/cgu" ||
+    pathname === "/tarifs" ||
+    pathname === "/presentation" ||
+    pathname.startsWith("/presentation/") ||
     pathname === "/confidentialite" ||
+    pathname === "/mentions-legales" ||
     pathname.startsWith("/demande/") ||
     pathname.startsWith("/p/") ||
     pathname.startsWith("/invitation/") ||
@@ -15,7 +34,8 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/rsvp/") ||
     pathname.startsWith("/m/") ||
     pathname.startsWith("/equipe/") ||
-    pathname.startsWith("/r/")
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/apercu/accueil")
   );
 }
 
@@ -38,11 +58,12 @@ export function backTarget(
     const couple = actingAsCouple || role === "couple";
     if (couple) {
       if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
-      if (["jour", "pratique", "equipe", "documents", "budget", "messages", "bulles", "coffre"].includes(section)) return null;
-      if (!section) return { label: "Accueil", href: "/espace" };
-      return { label: "Mariage", href: `/mariage/${id}` };
+      if (!section) return null;
+      return { label: "Accueil", href: `/mariage/${id}` };
     }
-    return { label: "Mariages", href: "/mariages" };
+    if (section === "messages") return { label: "Messages", href: "/messages" };
+    if (!section) return { label: "Accueil", href: "/espace" };
+    return { label: "Accueil", href: `/mariage/${id}` };
   }
   if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };

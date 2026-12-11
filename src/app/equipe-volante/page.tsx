@@ -14,7 +14,7 @@ export default async function CrewPage() {
   if (!featureEnabled("crew")) notFound();
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "crew")) return <PlanLock feature="crew" />;
+  if (!hasFeature({ role: "vendor", plan: session.featurePlan }, "crew")) return <PlanLock feature="crew" />;
   const supabase = await createClient();
   const { data: members } = await supabase.from("crew_members").select("id, name, role, rate_cents, rate_kind, active").eq("vendor_id", session.vendor.id);
   const active = (members ?? []).filter((member) => member.active).length;

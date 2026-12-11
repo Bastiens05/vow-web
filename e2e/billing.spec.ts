@@ -5,7 +5,7 @@ import { passVendorWelcome, revealPasswordSignup } from "./password-auth";
 
 const password = "VowTest2026!";
 
-test("l'essai expiré ferme le prestataire, jamais les mariés", async ({ page, browser }) => {
+test("l'essai expiré laisse le prestataire sur Gratuit, sans redirection", async ({ page, browser }) => {
   const stamp = Date.now().toString(36);
   const vendorEmail = `essai.${stamp}@vow.test`;
   const coupleEmail = `maries.${stamp}@vow.test`;
@@ -20,10 +20,12 @@ test("l'essai expiré ferme le prestataire, jamais les mariés", async ({ page, 
     .from("vendor_billing")
     .update({ status: "trialing", trial_ends_at: "2020-01-01T00:00:00.000Z", tester_until: null })
     .eq("vendor_id", vendorId);
+  await admin.from("vendor_profiles").update({ created_at: "2020-01-01T00:00:00.000Z" }).eq("id", vendorId);
+  await admin.from("profiles").update({ created_at: "2020-01-01T00:00:00.000Z" }).eq("id", userId);
 
   await page.goto("/espace");
-  await expect(page).toHaveURL(/\/abonnement$/);
-  await expect(page.getByRole("button", { name: "Paiement bientôt disponible" })).toBeDisabled();
+  await expect(page).not.toHaveURL(/\/abonnement$/);
+  await expect(page.getByText("Votre essai est terminé, vous êtes sur l'offre Gratuite")).toBeVisible();
 
   const couple = await freshPage(browser);
   await signUpCouple(couple, coupleEmail);
@@ -40,7 +42,8 @@ test("l'essai expiré ferme le prestataire, jamais les mariés", async ({ page, 
   await admin.from("admins").delete().eq("user_id", userId);
 
   await page.goto("/espace");
-  await expect(page).toHaveURL(/\/abonnement$/);
+  await expect(page).not.toHaveURL(/\/abonnement$/);
+  await expect(page.getByText("Votre essai est terminé, vous êtes sur l'offre Gratuite")).toBeVisible();
 });
 
 async function signUpVendor(page: Page, email: string) {

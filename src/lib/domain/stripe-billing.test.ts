@@ -18,7 +18,7 @@ describe("Stripe billing", () => {
     expect(isStripeTestKey("")).toBe(false);
   });
 
-  it("saves a payment method without charging a gifted or trial account", () => {
+  it("saves a payment method without charging a gifted account, and does not require a card during the trial", () => {
     expect(
       checkoutDecision({
         plan: "studio",
@@ -30,17 +30,17 @@ describe("Stripe billing", () => {
         now,
       }).mode,
     ).toBe("setup");
-    expect(
-      checkoutDecision({
-        plan: "essentiel",
-        comped: false,
-        status: "trialing",
-        freeUntil: null,
-        testerUntil: null,
-        discountPercent: null,
-        now,
-      }).mode,
-    ).toBe("setup");
+    const trial = checkoutDecision({
+      plan: "pro",
+      comped: false,
+      status: "trialing",
+      freeUntil: null,
+      testerUntil: null,
+      discountPercent: null,
+      now,
+    });
+    expect(trial.mode).toBe("subscription");
+    expect(trial.lookupKey).toBe("vow_pro");
   });
 
   it("waits out the free year, then applies the 40% coupon", () => {
@@ -91,6 +91,8 @@ describe("Stripe billing", () => {
 
   it("activates the paid plan and ignores a failed invoice", () => {
     expect(planFromLookup("vow_essentiel")).toBe("essentiel");
+    expect(planFromLookup("vow_pro_annual")).toBe("pro");
+    expect(planFromLookup("vow_fondateur")).toBe("pro");
     const paid = billingPatchFromEvent(
       "invoice.paid",
       { customer: "cus_1", subscription: "sub_1", amount_paid: 4900 },

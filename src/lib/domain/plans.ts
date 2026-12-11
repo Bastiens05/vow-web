@@ -32,10 +32,26 @@ const MINIMUM: Record<FeatureKey, VendorPlan | "couple"> = {
 };
 
 export const PLAN_OFFERS = [
-  { id: "essentiel" as const, cents: 2900, label: "Essentiel", price: "29 €/mois" },
-  { id: "pro" as const, cents: 4900, label: "Pro", price: "49 € / mois" },
-  { id: "studio" as const, cents: 8900, label: "Studio", price: "89 € / mois" },
+  { id: "pro" as const, cents: 1900, annualCents: 19000, label: "Pro", price: "19 €/mois", annualPrice: "190 €/an" },
+  { id: "studio" as const, cents: 3900, annualCents: null, label: "Équipe", price: "39 €/mois", annualPrice: null },
 ];
+
+export const FREE_OFFER = {
+  id: "gratuit" as const,
+  label: "Gratuit",
+  price: "0 €",
+  summary: "Un seul mariage au total. Rien n'est supprimé.",
+};
+
+export const FOUNDER_OFFER = {
+  label: "Fondateur",
+  cents: 900,
+  price: "9 €/mois",
+  months: 12,
+  seats: 30,
+  lookup: "vow_fondateur",
+  text: "9 €/mois pendant 12 mois, pour les 30 premiers prestataires, puis 19 €/mois, vous êtes prévenu avant.",
+};
 
 export const PUBLIC_PLAN = PLAN_OFFERS[0];
 
@@ -50,22 +66,31 @@ export function planIncludes(plan: VendorPlan, required: VendorPlan): boolean {
 export type VendorAccount = {
   role: "vendor" | "couple";
   plan?: VendorPlan | null;
+  /** Essai Pro ou accès offert : au moins les fonctions Pro. */
+  elevated?: boolean;
 };
 
-/** Server-side gate. Studio includes Pro, which includes Essentiel. Couples stay free. */
+/** Server-side gate. Équipe comprend Pro, qui comprend Gratuit. Les couples restent gratuits. */
 export function hasFeature(account: VendorAccount, featureKey: FeatureKey): boolean {
   const minimum = MINIMUM[featureKey];
   if (minimum === "couple") return account.role === "couple";
   if (account.role === "couple") return false;
-  const plan = account.plan && isVendorPlan(account.plan) ? account.plan : "essentiel";
+  let plan = account.plan && isVendorPlan(account.plan) ? account.plan : "essentiel";
+  if (account.elevated && RANK[plan] < RANK.pro) plan = "pro";
   return planIncludes(plan, minimum);
 }
 
-export function featurePlanLabel(featureKey: FeatureKey): "Pro" | "Studio" | null {
+export function featurePlanLabel(featureKey: FeatureKey): "Pro" | "Équipe" | null {
   const minimum = MINIMUM[featureKey];
   if (minimum === "pro") return "Pro";
-  if (minimum === "studio") return "Studio";
+  if (minimum === "studio") return "Équipe";
   return null;
+}
+
+export function vendorFeaturePlan(plan: string | null | undefined, elevated: boolean): VendorPlan {
+  const stored = effectiveVendorPlan(plan);
+  if (elevated && RANK[stored] < RANK.pro) return "pro";
+  return stored;
 }
 
 export function coupleIsFree(): true {
@@ -104,35 +129,35 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
     text: "Le dossier pro reste privé, partagé seulement si vous l'ouvrez.",
   },
   cashflow: {
-    title: "Trésorerie de saison",
+    title: "Paiements",
     text: "Encaissements et charges de la saison, au même endroit.",
   },
   references: {
-    title: "Références prouvées",
-    text: "Des références publiées seulement après confirmation du couple.",
+    title: "Avis confirmés par le couple",
+    text: "Un mariage passé n'apparaît sur votre page que si le couple confirme que vous y étiez.",
   },
   anniversary: {
-    title: "Relance d'anniversaire",
-    text: "Un rappel discret, le moment venu, si vous l'avez relu.",
+    title: "Message pour recontacter un couple",
+    text: "Le message est préparé à l'avance et ne part qu'après votre relecture.",
   },
   vocal_briefing: {
-    title: "Briefing vocal",
-    text: "Le briefing du jour, au départ, jamais en lecture automatique.",
+    title: "Déroulé lu à voix haute",
+    text: "Le déroulé du jour peut être lu à voix haute, seulement si vous le lancez.",
   },
   speech_subtitles: {
-    title: "Sous-titres",
-    text: "Les prises de parole sont sous-titrées pour l'équipe qui en a besoin.",
+    title: "Discours affichés en texte",
+    text: "Les prises de parole du jour s'affichent en texte pour l'équipe.",
   },
   crew: {
-    title: "Équipe volante",
-    text: "Les renforts du jour sont visibles, sans mélange avec vos clients.",
+    title: "Personnes qui aident le jour J",
+    text: "Jusqu'à 15 personnes. Chacune ne voit que ses mariages, ses étapes et votre contact.",
   },
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
-  essentiel: "La vitrine, le couple, le déroulé, et les outils du jour.",
-  pro: "Comprend Essentiel, plus le suivi des couples.",
-  studio: "Comprend Pro, plus l'équipe volante.",
+  essentiel: "Un seul mariage au total, le déroulé et les outils du jour.",
+  pro: "Autant de mariages que vous voulez.",
+  studio: "Tout le Pro, plus les personnes qui vous aident le jour J.",
 };
 
 export type PlanFeatureSummary = { key: Exclude<FeatureKey, "core" | "guest_live">; title: string; text: string };
@@ -152,8 +177,8 @@ export function featuresIntroducedIn(plan: VendorPlan): PlanFeatureSummary[] {
 
 export function planLabel(plan: VendorPlan, comped = false): string {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
-  const label = offer?.label ?? "Essentiel";
-  return comped && plan === "studio" ? `${label} (offert)` : label;
+  const label = offer?.label ?? "Gratuit";
+  return comped ? `${label} (offert)` : label;
 }
 
 export function effectiveVendorPlan(plan: string | null | undefined): VendorPlan {

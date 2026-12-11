@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eurosToCents } from "@/lib/domain/money";
+import { rsvpHealthFields } from "@/lib/domain/rsvp";
+import { isTableShape } from "@/lib/domain/seating";
 import { slugify } from "@/lib/domain/slug";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { normalizeEmail } from "@/lib/domain/validation";
@@ -11,7 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { deliverOutbox } from "@/server/product-mail";
 import { sendEmail } from "@/server/mail";
-import { siteUrl } from "@/lib/env";
+import { shareableUrl } from "@/server/site-url";
+import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export async function inviteTeammate(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -29,7 +32,7 @@ export async function inviteTeammate(_prev: ActionState, formData: FormData): Pr
     token,
   });
   if (error) return { error: messageFromError(error) };
-  const url = `${siteUrl()}/equipe/${token}`;
+  const url = shareableUrl(`/equipe/${token}`);
   await sendEmail({
     to: email,
     subject: `Équipe · ${session.vendor.business_name}`,
@@ -108,7 +111,7 @@ export async function bookAppointment(_prev: ActionState, formData: FormData): P
   });
   if (error) return { error: messageFromError(error) };
   await deliverOutbox();
-  return { success: "Rendez-vous confirmé. Un e-mail part si l'envoi est configuré." };
+  return { success: "Rendez-vous confirmé." };
 }
 
 export async function cancelAppointment(formData: FormData) {
@@ -133,38 +136,120 @@ export async function ensureRsvp(formData: FormData) {
 
 export async function submitRsvp(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("submit_rsvp", {
-    p_token: String(formData.get("token") ?? ""),
-    p_name: String(formData.get("full_name") ?? ""),
-    p_attending: formData.get("attending") === "yes",
-    p_diet: String(formData.get("diet") ?? ""),
+  const consent = formData.get("health_consent") === "on";
+  const health = rsvpHealthFields({
+    consent,
+    diet: String(formData.get("diet") ?? ""),
+    allergies: String(formData.get("allergies") ?? ""),
   });
-  if (error) return { error: messageFromError(error) };
+  const token = String(formData.get("token") ?? "");
+  const name = String(formData.get("full_name") ?? "");
+  const attending = formData.get("attending") === "yes";
+  const call = supabase.rpc.bind(supabase) as unknown as (
+    fn: "submit_rsvp",
+    args: Record<string, string | boolean>,
+  ) => Promise<{ error: { code?: string; message?: string } | null }>;
+  const withConsent = await call("submit_rsvp", {
+    p_token: token,
+    p_name: name,
+    p_attending: attending,
+    p_diet: health.diet,
+    p_allergens: health.allergies,
+    p_consent: consent,
+  });
+  const message = withConsent.error?.message ?? "";
+  const missing = withConsent.error?.code === "PGRST202" || /could not find the function|schema cache/i.test(message);
+  const { error } = missing
+    ? await supabase.rpc("submit_rsvp", {
+        p_token: token,
+        p_name: name,
+        p_attending: attending,
+        p_diet: health.storedDiet,
+      })
+    : withConsent;
+  if (error?.message) return { error: messageFromError({ message: error.message }) };
+  if (error) return { error: "La réponse n'a pas pu être enregistrée." };
   return { success: "Réponse enregistrée. Merci." };
 }
 
+async function coupleTables(weddingId: string) {
+  const space = await getWeddingSpace(weddingId);
+  if (!(space.role === "couple" || space.actingAsCouple)) return null;
+  return createClient();
+}
+
 export async function addTable(formData: FormData) {
-  await requireSession();
   const weddingId = String(formData.get("wedding_id") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  if (name.length < 1) redirect(`/mariage/${weddingId}/tables`);
-  const supabase = await createClient();
-  await supabase.from("seating_tables").insert({ wedding_id: weddingId, name });
+  const supabase = await coupleTables(weddingId);
+  if (!supabase) redirect(`/mariage/${weddingId}/tables`);
+  const name = String(formData.get("name") ?? "").trim().slice(0, 40);
+  const shapeValue = String(formData.get("shape") ?? "round");
+  const capacity = Number(formData.get("capacity") ?? 8);
+  if (name.length < 1 || !Number.isInteger(capacity) || capacity < 1 || capacity > 30) redirect(`/mariage/${weddingId}/tables`);
+  const shape = isTableShape(shapeValue) ? shapeValue : "round";
+  const { count } = await supabase.from("seating_tables").select("id", { count: "exact", head: true }).eq("wedding_id", weddingId);
+  const { error } = await supabase.from("seating_tables").insert({
+    wedding_id: weddingId,
+    name,
+    capacity,
+    shape,
+    sort_order: Math.min(200, count ?? 0),
+  });
+  if (error && /shape/i.test(error.message)) {
+    await supabase.from("seating_tables").insert({ wedding_id: weddingId, name, capacity, sort_order: Math.min(200, count ?? 0) });
+  }
   revalidatePath(`/mariage/${weddingId}/tables`);
 }
 
-export async function assignSeat(formData: FormData) {
-  await requireSession();
+export async function updateTable(formData: FormData) {
   const weddingId = String(formData.get("wedding_id") ?? "");
+  const supabase = await coupleTables(weddingId);
+  if (!supabase) redirect(`/mariage/${weddingId}/tables`);
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 40);
+  const shapeValue = String(formData.get("shape") ?? "round");
+  const capacity = Number(formData.get("capacity") ?? 8);
+  if (name.length < 1 || !Number.isInteger(capacity) || capacity < 1 || capacity > 30) redirect(`/mariage/${weddingId}/tables`);
+  const shape = isTableShape(shapeValue) ? shapeValue : "round";
+  await supabase.from("seating_tables").update({ name, capacity, shape }).eq("id", id).eq("wedding_id", weddingId);
+  revalidatePath(`/mariage/${weddingId}/tables`);
+}
+
+export async function removeTable(formData: FormData) {
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const supabase = await coupleTables(weddingId);
+  if (!supabase) redirect(`/mariage/${weddingId}/tables`);
+  const id = String(formData.get("id") ?? "");
+  await supabase.from("seating_tables").delete().eq("id", id).eq("wedding_id", weddingId);
+  revalidatePath(`/mariage/${weddingId}/tables`);
+}
+
+export async function assignSeat(formData: FormData): Promise<ActionState> {
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const supabase = await coupleTables(weddingId);
+  if (!supabase) return { error: "Réservé aux mariés." };
   const guestId = String(formData.get("guest_id") ?? "");
   const tableId = String(formData.get("table_id") ?? "");
-  const supabase = await createClient();
+  const { data: guest } = await supabase.from("guests").select("id").eq("id", guestId).eq("wedding_id", weddingId).maybeSingle();
+  if (!guest) return { error: "Invité introuvable." };
   if (!tableId) {
-    await supabase.from("seating_assignments").delete().eq("guest_id", guestId);
-  } else {
-    await supabase.from("seating_assignments").upsert({ guest_id: guestId, table_id: tableId });
+    const { error } = await supabase.from("seating_assignments").delete().eq("guest_id", guestId);
+    if (error) return { error: messageFromError(error) };
+    revalidatePath(`/mariage/${weddingId}/tables`);
+    return { success: "Invité retiré." };
   }
+  const { data: table } = await supabase.from("seating_tables").select("id, capacity").eq("id", tableId).eq("wedding_id", weddingId).maybeSingle();
+  if (!table) return { error: "Table introuvable." };
+  const [{ count }, current] = await Promise.all([
+    supabase.from("seating_assignments").select("guest_id", { count: "exact", head: true }).eq("table_id", tableId),
+    supabase.from("seating_assignments").select("table_id").eq("guest_id", guestId).maybeSingle(),
+  ]);
+  const alreadyThere = current.data?.table_id === tableId;
+  if (!alreadyThere && (count ?? 0) >= table.capacity) return { error: "Cette table est pleine." };
+  const { error } = await supabase.from("seating_assignments").upsert({ guest_id: guestId, table_id: tableId });
+  if (error) return { error: messageFromError(error) };
   revalidatePath(`/mariage/${weddingId}/tables`);
+  return { success: "Placé." };
 }
 
 export async function saveBudget(formData: FormData) {

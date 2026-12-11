@@ -12,7 +12,16 @@ export type VendorCategory =
   | "planner"
   | "beauty"
   | "officiant"
-  | "other";
+  | "other"
+  | "cake"
+  | "wine"
+  | "animation"
+  | "decor"
+  | "hair"
+  | "makeup"
+  | "attire"
+  | "stationery"
+  | "transport";
 
 type Table<Row, Insert, Update> = {
   Row: Row;
@@ -81,6 +90,8 @@ export type Database = {
           logo_path: string | null;
           share_phone: boolean;
           share_email: boolean;
+          discoverable?: boolean;
+          music_kind?: string | null;
           stripe_account_id: string | null;
           created_at: string;
           updated_at: string;
@@ -99,6 +110,7 @@ export type Database = {
           website?: string;
           instagram?: string;
           weddings_per_year?: string;
+          music_kind?: string | null;
           starting_price_cents?: number | null;
           currency?: string;
           published?: boolean;
@@ -110,6 +122,8 @@ export type Database = {
           logo_path?: string | null;
           share_phone?: boolean;
           share_email?: boolean;
+          discoverable?: boolean;
+          music_kind?: string | null;
           stripe_account_id?: string | null;
           city?: string;
           zone?: string;
@@ -246,6 +260,7 @@ export type Database = {
           accepted_by: string | null;
           invitee_name: string;
           invitee_trade: string;
+          invite_source: string;
           created_at: string;
         },
         {
@@ -260,6 +275,7 @@ export type Database = {
           accepted_by?: string | null;
           invitee_name?: string;
           invitee_trade?: string;
+          invite_source?: string;
         },
         { accepted_at?: string | null; accepted_by?: string | null }
       >;
@@ -315,6 +331,11 @@ export type Database = {
         },
         { title?: string; starts_at?: string; place?: string; notes?: string; sort_order?: number }
       >;
+      timeline_personal_shifts: Table<
+        { slot_id: string; user_id: string; minutes: number; updated_at: string },
+        { slot_id: string; user_id: string; minutes: number },
+        { minutes?: number }
+      >;
       timeline_comments: Table<
         { id: string; slot_id: string; author_id: string; body: string; created_at: string },
         { id?: string; slot_id: string; author_id: string; body: string },
@@ -324,6 +345,80 @@ export type Database = {
         { wedding_id: string; notes: string },
         { wedding_id: string; notes?: string },
         { notes?: string }
+      >;
+      wedding_songs: Table<
+        {
+          id: string;
+          wedding_id: string;
+          moment: string;
+          title: string;
+          artist: string;
+          album: string;
+          artwork_url: string;
+          preview_url: string;
+          apple_url: string;
+          itunes_id: string;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          moment: string;
+          title: string;
+          artist: string;
+          album?: string;
+          artwork_url?: string;
+          preview_url?: string;
+          apple_url?: string;
+          itunes_id?: string;
+          sort_order?: number;
+        },
+        { moment?: string; sort_order?: number }
+      >;
+      wedding_places: Table<
+        {
+          id: string;
+          wedding_id: string;
+          kind: string;
+          label: string;
+          latitude: number;
+          longitude: number;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          kind: string;
+          label: string;
+          latitude: number;
+          longitude: number;
+          sort_order?: number;
+        },
+        { kind?: string; label?: string; latitude?: number; longitude?: number; sort_order?: number }
+      >;
+      wedding_tasks: Table<
+        {
+          id: string;
+          wedding_id: string;
+          title: string;
+          due_on: string;
+          done: boolean;
+          source_key: string | null;
+          removed: boolean;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          title: string;
+          due_on: string;
+          done?: boolean;
+          source_key?: string | null;
+          removed?: boolean;
+        },
+        { title?: string; due_on?: string; done?: boolean; removed?: boolean }
       >;
       wedding_practical: Table<
         {
@@ -393,6 +488,26 @@ export type Database = {
           sort_order?: number;
         },
         { full_name?: string; table_label?: string; dietary?: string; notes?: string; sort_order?: number }
+      >;
+      guest_diets: Table<
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet: string;
+          allergens: string[];
+          note: string;
+          updated_at: string;
+        },
+        {
+          guest_id: string;
+          wedding_id: string;
+          full_name: string;
+          diet?: string;
+          allergens?: string[];
+          note?: string;
+        },
+        { diet?: string; allergens?: string[]; note?: string }
       >;
       wedding_notifications: Table<
         {
@@ -794,9 +909,103 @@ export type Database = {
           prompt: string;
           answer: string;
           sort_order: number;
+          field_type: string;
+          choices: string;
         },
-        { id?: string; questionnaire_id: string; prompt: string; answer?: string; sort_order?: number },
-        { prompt?: string; answer?: string; sort_order?: number }
+        { id?: string; questionnaire_id: string; prompt: string; answer?: string; sort_order?: number; field_type?: string; choices?: string },
+        { prompt?: string; answer?: string; sort_order?: number; field_type?: string; choices?: string }
+      >;
+      questionnaire_drafts: Table<
+        { item_id: string; wedding_id: string; body: string; updated_at: string },
+        { item_id: string; wedding_id: string; body?: string },
+        { body?: string }
+      >;
+      shot_items: Table<
+        {
+          id: string;
+          wedding_id: string;
+          kind: string;
+          title: string;
+          people: string;
+          sort_order: number;
+          done_at: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          kind: string;
+          title: string;
+          people?: string;
+          sort_order?: number;
+          done_at?: string | null;
+        },
+        { title?: string; people?: string; sort_order?: number; done_at?: string | null }
+      >;
+      guest_families: Table<
+        { id: string; wedding_id: string; label: string; side: string; created_at: string },
+        { id?: string; wedding_id: string; label: string; side: string },
+        { label?: string; side?: string }
+      >;
+      guest_family_members: Table<
+        { guest_id: string; family_id: string; wedding_id: string },
+        { guest_id: string; family_id: string; wedding_id: string },
+        Record<string, never>
+      >;
+      beauty_plans: Table<
+        { wedding_id: string; depart_at: string; service_order: string },
+        { wedding_id: string; depart_at: string; service_order?: string },
+        { depart_at?: string; service_order?: string }
+      >;
+      beauty_slots: Table<
+        {
+          id: string;
+          wedding_id: string;
+          person: string;
+          service: string;
+          starts_at: string | null;
+          duration_min: number;
+          stylist: string;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          person: string;
+          service: string;
+          starts_at?: string | null;
+          duration_min: number;
+          stylist?: string;
+          sort_order?: number;
+        },
+        { person?: string; service?: string; starts_at?: string | null; duration_min?: number; stylist?: string; sort_order?: number }
+      >;
+      bubble_documents: Table<
+        {
+          id: string;
+          wedding_id: string;
+          vendor_user_id: string;
+          kind: string;
+          title: string;
+          file_name: string;
+          storage_path: string;
+          amount_cents: number | null;
+          status: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          vendor_user_id: string;
+          kind: string;
+          title: string;
+          file_name: string;
+          storage_path: string;
+          amount_cents?: number | null;
+          status?: string;
+        },
+        { title?: string; status?: string; amount_cents?: number | null }
       >;
       wedding_stops: Table<
         {
@@ -910,9 +1119,9 @@ export type Database = {
         { diet?: string }
       >;
       seating_tables: Table<
-        { id: string; wedding_id: string; name: string; capacity: number; sort_order: number },
-        { wedding_id: string; name: string; capacity?: number; sort_order?: number },
-        { name?: string; capacity?: number }
+        { id: string; wedding_id: string; name: string; capacity: number; sort_order: number; shape: string },
+        { wedding_id: string; name: string; capacity?: number; sort_order?: number; shape?: string },
+        { name?: string; capacity?: number; shape?: string }
       >;
       seating_assignments: Table<
         { guest_id: string; table_id: string },
@@ -943,6 +1152,46 @@ export type Database = {
           vendor_user_id?: string | null;
         },
         { label?: string; amount_cents?: number; paid?: boolean; vendor_user_id?: string | null }
+      >;
+      budget_posts: Table<
+        {
+          id: string;
+          wedding_id: string;
+          category: string;
+          label: string;
+          planned_cents: number;
+          actual_cents: number;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          wedding_id: string;
+          category?: string;
+          label: string;
+          planned_cents?: number;
+          actual_cents?: number;
+          sort_order?: number;
+        },
+        { label?: string; planned_cents?: number; actual_cents?: number; sort_order?: number }
+      >;
+      budget_deposits: Table<
+        {
+          id: string;
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on: string | null;
+          paid_on: string | null;
+          created_at: string;
+        },
+        {
+          post_id: string;
+          wedding_id: string;
+          amount_cents: number;
+          due_on?: string | null;
+          paid_on?: string | null;
+        },
+        { amount_cents?: number; due_on?: string | null; paid_on?: string | null }
       >;
       wedding_sites: Table<
         { wedding_id: string; slug: string; published: boolean; place: string; programme: string; note: string },
@@ -1400,10 +1649,46 @@ export type Database = {
         Returns: string;
       };
       my_profile_slice: { Args: { p_wedding: string }; Returns: Json };
+      remove_circle_vendor: { Args: { p_wedding: string; p_vendor: string }; Returns: undefined };
+      confirm_circle_facts: { Args: { p_wedding: string }; Returns: undefined };
+      circle_status: { Args: { p_wedding: string }; Returns: { user_id: string; confirmed_at: string }[] };
       notify_shift_personal: { Args: { p_wedding: string; p_user: string; p_body: string }; Returns: string };
       due_day_briefs: { Args: { p_day: string }; Returns: { wedding_id: string; user_id: string; email: string }[] };
       rebuild_cashflow: { Args: Record<string, never>; Returns: undefined };
       mark_brief_sent: { Args: { p_wedding: string; p_user: string; p_day: string }; Returns: undefined };
+      search_discoverable_vendors: {
+        Args: { p_query: string; p_category: string };
+        Returns: {
+          user_id: string;
+          business_name: string;
+          person_name: string;
+          category: string;
+          city: string;
+          logo_path: string | null;
+        }[];
+      };
+      invite_discovered_vendor: {
+        Args: { p_wedding: string; p_vendor: string; p_token: string };
+        Returns: Json;
+      };
+      couple_invitation_cards: {
+        Args: { p_wedding: string };
+        Returns: {
+          id: string;
+          wedding_id: string;
+          email: string | null;
+          token: string;
+          invited_role: AppRole;
+          invited_by: string;
+          expires_at: string;
+          accepted_at: string | null;
+          accepted_by: string | null;
+          invitee_name: string;
+          invitee_trade: string;
+          invite_source: string;
+          created_at: string;
+        }[];
+      };
       create_invitation: {
         Args: {
           p_wedding_id: string;
@@ -1426,6 +1711,10 @@ export type Database = {
       shift_timeline_slot: {
         Args: { p_slot_id: string; p_new_time: string; p_cascade: boolean };
         Returns: Json;
+      };
+      post_shift_note: {
+        Args: { p_wedding: string; p_body: string };
+        Returns: string;
       };
       post_wedding_alert: {
         Args: { p_wedding_id: string; p_message: string };
@@ -1558,6 +1847,40 @@ export type Database = {
       mark_grant_notices_seen: { Args: Record<string, never>; Returns: undefined };
       decline_invitation: { Args: { p_token: string }; Returns: undefined };
       merge_weddings: { Args: { p_keep: string; p_drop: string }; Returns: string };
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      account_deletion_ready: { Args: Record<string, never>; Returns: undefined };
+      my_account_files: { Args: Record<string, never>; Returns: { bucket: string; path: string }[] };
+      wedding_invoice_vendors: {
+        Args: { p_wedding: string };
+        Returns: { vendor_id: string; user_id: string }[];
+      };
+      wedding_guest_names: {
+        Args: { p_wedding: string };
+        Returns: { full_name: string }[];
+      };
+      shot_guest_names: {
+        Args: { p_wedding: string };
+        Returns: { full_name: string }[];
+      };
+      shared_vault_files: {
+        Args: { p_wedding: string; p_vendor_user: string };
+        Returns: { id: string; title: string; file_name: string; category: string; storage_path: string; expires_on: string | null; alert_days: number }[];
+      };
+      notify_couple_session: { Args: { p_wedding: string; p_body: string }; Returns: undefined };
+      respond_couple_session: {
+        Args: { p_suggestion: string; p_choice: string; p_time: string; p_place: string };
+        Returns: undefined;
+      };
+      compose_named_photo_group: {
+        Args: { p_wedding: string; p_title: string; p_names: string[] };
+        Returns: string;
+      };
+      answer_couple_counter: { Args: { p_suggestion: string; p_choice: string }; Returns: undefined };
+      pending_storage_relocations: {
+        Args: Record<string, never>;
+        Returns: { id: string; bucket_id: string; from_path: string; to_path: string }[];
+      };
+      finish_storage_relocation: { Args: { p_id: string; p_missing: boolean }; Returns: undefined };
       my_pending_invitations: {
         Args: Record<string, never>;
         Returns: { token: string; invited_role: string; title: string }[];

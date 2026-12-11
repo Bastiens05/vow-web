@@ -3,7 +3,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { hasPublicSupabaseEnv } from "@/lib/env";
 import type { Tables } from "@/lib/database.types";
+import type { VendorPlan } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
+import { isComplimentaryVendor } from "@/server/complimentary";
+import { sessionFeaturePlan } from "@/server/access";
 
 export type SessionProfile = {
   userId: string;
@@ -12,6 +15,8 @@ export type SessionProfile = {
   vendor: Tables<"vendor_profiles"> | null;
   billing: Tables<"vendor_billing"> | null;
   isAdmin: boolean;
+  complimentary: boolean;
+  featurePlan: VendorPlan;
 };
 
 async function hintedUserId(): Promise<string | null | "anonymous"> {
@@ -57,13 +62,19 @@ export const getSession = cache(async (): Promise<SessionProfile | null> => {
       : Promise.resolve({ data: null }),
   ]);
 
-  return {
-    userId,
-    email: email ?? profile.email,
+  const complimentary = isComplimentaryVendor(email ?? profile.email);
+  const draft = {
     profile,
     vendor,
     billing: billingResult.data,
     isAdmin: Boolean(adminRow),
+    complimentary,
+  };
+  return {
+    userId,
+    email: email ?? profile.email,
+    ...draft,
+    featurePlan: sessionFeaturePlan(draft),
   };
 });
 

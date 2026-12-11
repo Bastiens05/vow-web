@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backTarget, isPublicPath, isTopLevelPath } from "./chrome";
+import { backTarget, isImmersivePath, isPublicPath, isRinglinkQuietPath, isTopLevelPath } from "./chrome";
 
 describe("isPublicPath", () => {
   it("keeps marketing, auth, showcase and quote requests public", () => {
@@ -8,6 +8,11 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/inscription")).toBe(true);
     expect(isPublicPath("/demande/atelier-lumiere")).toBe(true);
     expect(isPublicPath("/p/atelier-lumiere")).toBe(true);
+    expect(isPublicPath("/ringlink")).toBe(true);
+    expect(isPublicPath("/ringlinking")).toBe(false);
+    expect(isImmersivePath("/ringlink")).toBe(true);
+    expect(isRinglinkQuietPath("/mentions-legales")).toBe(true);
+    expect(isRinglinkQuietPath("/ringlink")).toBe(false);
     expect(isPublicPath("/espace")).toBe(false);
     expect(isPublicPath("/mariages")).toBe(false);
   });
@@ -21,10 +26,14 @@ describe("backTarget", () => {
     }
   });
 
-  it("sends a wedding back to the list, and a sheet back to the wedding", () => {
-    expect(backTarget("/mariage/abc", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
-    expect(backTarget("/mariage/abc", "couple", true)).toEqual({ label: "Accueil", href: "/espace" });
-    expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
+  it("sends a vendor wedding home back to the vendor home, and a sheet back to that wedding", () => {
+    expect(backTarget("/mariage/abc", "vendor", false)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/mariage/abc", "couple", true)).toBeNull();
+    expect(backTarget("/mariage/abc/devis", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/documents", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/budget", "couple", true)).toEqual({ label: "Accueil", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/messages", "vendor", false)).toEqual({ label: "Messages", href: "/messages" });
+    expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Accueil", href: "/mariage/abc" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariage/abc/devis");
   });
 });

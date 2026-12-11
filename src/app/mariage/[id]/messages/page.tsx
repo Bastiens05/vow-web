@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { HeroPhoto } from "@/components/brand/hero-photo";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
-import { todayIso } from "@/lib/domain/format";
+import { ThreadFrame } from "@/components/wedding/thread-frame";
+import { vendorTradeLabel } from "@/lib/domain/categories";
+import { formatParisClock } from "@/lib/domain/format";
 import { threadHasUnread } from "@/lib/domain/message-reads";
+import { threadBackHref } from "@/lib/domain/messages-nav";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMessages, messageReadIds } from "@/server/data";
@@ -66,7 +66,7 @@ export default async function MessagesPage({
   );
   const threads: Thread[] = couple
     ? vendors.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+        const trade = vendorTradeLabel(person.category);
         const last = latest.get(person.user_id);
         return {
           userId: person.user_id,
@@ -89,20 +89,16 @@ export default async function MessagesPage({
           unread: threadUnread(history, space.session.userId, space.session.userId, readIds, latest.get(space.session.userId)?.authorId),
         },
       ];
-  const requested = couple ? query.avec ?? "" : query.avec ?? space.session.userId;
-  const fallbackId =
-    (recent ?? []).find((row) => row.vendor_user_id && threads.some((thread) => thread.userId === row.vendor_user_id))?.vendor_user_id ??
-    threads[0]?.userId ??
-    "";
-  const active = threads.find((thread) => thread.userId === requested) ?? threads.find((thread) => thread.userId === fallbackId) ?? null;
-  const mobileOpen = Boolean(query.avec && active && active.userId === query.avec) || (!couple && Boolean(query.avec));
-  const messages = active ? await listMessages(id, space.session.userId, couple ? active.userId : space.session.userId) : [];
-  const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
-  const avatars: Record<string, string | null> = {};
-  for (const [userId, url] of avatarOf) avatars[userId] = url;
+  const direct = !couple;
+  const requested = direct ? space.session.userId : query.avec ?? "";
+  const active = direct
+    ? threads.find((thread) => thread.userId === space.session.userId) ?? threads[0] ?? null
+    : threads.find((thread) => thread.userId === requested) ?? null;
+  const open = direct || Boolean(active && query.avec === active.userId);
+  const messages = active && open ? await listMessages(id, space.session.userId, couple ? active.userId : space.session.userId) : [];
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className={couple ? "md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]" : "md:h-[calc(100dvh-7rem)]"}>
       <RealtimeRefresh
         channel={`messages-picker-${id}`}
         subscriptions={[
@@ -110,18 +106,19 @@ export default async function MessagesPage({
           { table: "message_reads", event: "INSERT" },
         ]}
       />
-      <aside className={`${mobileOpen ? "hidden md:flex" : "flex"} min-h-[70dvh] flex-col border-line md:min-h-0 md:border-r`}>
-        <div className="px-5 pb-3 pt-5">
+      {couple ? (
+      <aside className={`${open ? "hidden md:flex" : "flex"} min-h-[70dvh] flex-col px-4 md:min-h-0 md:border-r md:border-line md:px-0`}>
+        <div className="px-1 pb-3 pt-5">
           <h2 className="text-3xl font-semibold tracking-tight text-ink">Messages</h2>
-          <p className="mt-1 text-sm leading-6 text-ink">Échanges avec vos prestataires et partenaires</p>
+          <p className="mt-1 text-sm leading-6 text-ink">Échanges avec vos prestataires</p>
         </div>
         {threads.length === 0 ? (
-          <div className="px-5 pb-5">
+          <div className="px-1 pb-5">
             <p className="text-sm text-ink">Aucun prestataire pour l&apos;instant.</p>
             <AddVendorInvite weddingId={id} />
           </div>
         ) : (
-          <ul className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+          <ul className="flex-1 space-y-1 overflow-y-auto pb-4">
             {threads.map((thread) => {
               const selected = active?.userId === thread.userId;
               return (
@@ -148,41 +145,47 @@ export default async function MessagesPage({
           </ul>
         )}
       </aside>
-      <section className={`${mobileOpen ? "flex" : "hidden md:flex"} relative min-h-[70dvh] flex-col overflow-hidden md:min-h-0`}>
-        <HeroPhoto src="/hero/venue-golden.jpg" position="center 72%" sizes="70vw" veil="chat" soft />
-        {active ? (
-          <>
-            <div className="relative z-10 flex items-center gap-3 border-b border-white/50 bg-white/40 px-4 py-3 backdrop-blur-md">
-              <Link href={`/mariage/${id}/messages`} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-ink md:hidden" aria-label="Retour">
-                <ChevronLeft className="h-5 w-5" aria-hidden />
-              </Link>
-              <RoundAvatar name={active.name} src={active.avatar} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-medium text-ink">{active.name}</p>
-                <p className="text-sm text-ink">{active.role}</p>
-              </div>
-              <span className="rounded-full border border-accent bg-white/75 px-3 py-1 font-serif text-lg text-ink">{figure}</span>
+      ) : null}
+      {open && active ? (
+        <ThreadFrame>
+          <header className="flex shrink-0 items-center gap-2 border-b border-line bg-ivory px-1 pt-[env(safe-area-inset-top)] md:pt-0">
+            <Link
+              href={threadBackHref({
+                role: couple ? "couple" : "vendor",
+                actingAsCouple: space.actingAsCouple,
+                weddingId: id,
+              })}
+              className="inline-flex h-11 w-11 items-center justify-center text-ink"
+              aria-label="Retour aux messages"
+            >
+              <ChevronLeft className="h-6 w-6" aria-hidden />
+            </Link>
+            <RoundAvatar name={active.name} src={active.avatar} compact />
+            <div className="min-w-0 py-2">
+              <p className="truncate text-base font-medium text-ink">{active.name}</p>
+              <p className="truncate text-sm text-muted">{active.role}</p>
             </div>
-            <MarkThreadRead
-              weddingId={id}
-              vendorUserId={couple ? active.userId : space.session.userId}
-              cursor={messages.at(-1)?.id ?? ""}
-              mobileOpen={mobileOpen}
-            />
-            <MessageThread weddingId={id} vendorUserId={couple ? active.userId : space.session.userId} messages={messages} avatars={avatars} />
-          </>
-        ) : (
-          <p className="relative z-10 m-auto max-w-xs px-6 text-center text-base text-ink">Choisissez une conversation.</p>
-        )}
-      </section>
+          </header>
+          <MarkThreadRead
+            weddingId={id}
+            vendorUserId={couple ? active.userId : space.session.userId}
+            cursor={messages.at(-1)?.id ?? ""}
+            mobileOpen={open}
+          />
+          <MessageThread weddingId={id} vendorUserId={couple ? active.userId : space.session.userId} messages={messages} />
+        </ThreadFrame>
+      ) : couple ? (
+        <p className="m-auto hidden max-w-xs px-6 text-center text-base text-ink md:block">Choisissez une conversation.</p>
+      ) : null}
     </div>
   );
 }
 
-function RoundAvatar({ name, src }: { name: string; src: string | null }) {
-  if (src) return <img src={src} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />;
+function RoundAvatar({ name, src, compact = false }: { name: string; src: string | null; compact?: boolean }) {
+  const size = compact ? "h-9 w-9 text-sm" : "h-14 w-14 text-base";
+  if (src) return <img src={src} alt="" className={`${size} shrink-0 rounded-full object-cover`} />;
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-base font-medium text-ink">
+    <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-accent-soft font-medium text-ink`}>
       {initials(name)}
     </span>
   );
@@ -212,11 +215,5 @@ function excerptOf(body: string) {
 }
 
 function threadTime(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-  }
-  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return formatParisClock(iso);
 }

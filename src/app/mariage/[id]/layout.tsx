@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { WeddingChrome } from "@/components/wedding/wedding-chrome";
 import { categoryLabel } from "@/lib/domain/categories";
-import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -31,20 +30,16 @@ export default async function WeddingLayout({
   const weddings = await listMyWeddings(space.session.userId);
   const vendor = space.session.profile.role === "vendor";
   const coupleView = space.role === "couple" || space.actingAsCouple;
-  const fullNames = coupleFullNames(
-    space.wedding.partner_one_name,
-    space.wedding.partner_one_last_name,
-    space.wedding.partner_two_name,
-    space.wedding.partner_two_last_name,
-  );
-  const venue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser";
-  const place = space.wedding.venue_name.trim() || space.wedding.venue_city.trim() || "Lieu à préciser";
+  const namedVenue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ");
+  const { data: stepPlaces } = namedVenue
+    ? { data: [] as { place: string }[] }
+    : await supabase.from("timeline_slots").select("place").eq("wedding_id", id).order("sort_order");
+  const venue = namedVenue || (stepPlaces ?? []).map((slot) => slot.place.trim()).find((place) => place.length > 0) || "";
   const roleLine = coupleView
     ? "Espace mariés"
     : vendor
       ? `Espace prestataire${space.session.vendor ? ` · ${categoryLabel(space.session.vendor.category)}` : ""}`
       : "Espace";
-  const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
   return (
     <WeddingChrome
       id={id}
@@ -57,11 +52,10 @@ export default async function WeddingLayout({
       }))}
       title={space.title}
       dateLabel={formatLongDate(space.wedding.wedding_date)}
-      place={place}
       venue={venue}
-      fullNames={fullNames}
       roleLine={roleLine}
-      figure={figure}
+      inviteHref={!coupleView && vendor && !space.members.some((member) => member.role === "couple") ? `/mariage/${id}/inviter` : null}
+      readOnly={space.readOnly}
     >
       {children}
     </WeddingChrome>

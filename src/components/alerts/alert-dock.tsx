@@ -1,41 +1,86 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
+import { Logo } from "@/components/brand/logo";
 import { createClient } from "@/lib/supabase/client";
+import { presentStoredBrand } from "@/lib/domain/brand";
+import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
+import { dismissNotice } from "@/server/actions/day";
 
 export function AlertDock({
   initialToast = null,
   initialToastHref = null,
+  initialToastId = null,
+  initialToastSource = null,
   initialUnread = 0,
   inApp = true,
   calm = false,
+  viewerRole = "vendor",
+  leading,
+  children,
 }: {
   initialToast?: string | null;
   initialToastHref?: string | null;
+  initialToastId?: string | null;
+  initialToastSource?: "wedding" | "grant" | "admin" | null;
   initialUnread?: number;
   inApp?: boolean;
   calm?: boolean;
+  viewerRole?: NoticeViewerRole;
+  leading?: ReactNode;
+  children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
   const timer = useRef<number | null>(null);
   const [userId, setUserId] = useState<string | null>(initialToast ? "known" : null);
   const [unread, setUnread] = useState(initialUnread);
-  const [toast, setToast] = useState<string | null>(inApp ? initialToast : null);
-  const [toastHref, setToastHref] = useState<string | null>(inApp ? initialToastHref : null);
+  const blocked = initialToastSource === "admin";
+  const [toast, setToast] = useState<string | null>(inApp && !blocked ? initialToast : null);
+  const [toastHref, setToastHref] = useState<string | null>(inApp && !blocked ? initialToastHref : null);
+  const [toastId, setToastId] = useState<string | null>(inApp && !blocked ? initialToastId : null);
+  const [toastSource, setToastSource] = useState<"wedding" | "grant" | "admin" | null>(inApp && !blocked ? initialToastSource : null);
   const [open, setOpen] = useState(false);
   const [invites, setInvites] = useState<{ token: string; invited_role: string; title: string }[]>([]);
 
-  function showToast(body: string, href: string | null) {
+  function hideToast() {
     if (timer.current) window.clearTimeout(timer.current);
-    setToast(body);
+    if (toastId && toastSource) {
+      sessionStorage.setItem("vow-dismissed", toastId);
+      void dismissNotice(toastId, toastSource);
+    }
+    setToast(null);
+    setToastHref(null);
+    setToastId(null);
+    setToastSource(null);
+  }
+
+  function showToast(body: string, href: string | null, id: string | null = null, source: "wedding" | "grant" | "admin" | null = null) {
+    if (source === "admin") return;
+    if (timer.current) window.clearTimeout(timer.current);
+    setToast(presentStoredBrand(body));
     setToastHref(href);
+    setToastId(id);
+    setToastSource(source);
     timer.current = window.setTimeout(() => {
+      if (id && source) {
+        sessionStorage.setItem("vow-dismissed", id);
+        void dismissNotice(id, source);
+      }
       setToast(null);
       setToastHref(null);
+      setToastId(null);
+      setToastSource(null);
     }, 8000);
   }
+
+  useEffect(() => {
+    if (!initialToastId || !initialToastSource || initialToastSource === "admin") return;
+    sessionStorage.setItem("vow-dismissed", initialToastId);
+    void dismissNotice(initialToastId, initialToastSource);
+  }, [initialToastId, initialToastSource]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -50,24 +95,28 @@ export function AlertDock({
       if (session.session?.access_token) {
         await supabase.realtime.setAuth(session.session.access_token);
       }
-      const [{ data: notes }, { data: offers }, { data: signups }, { data: pendingInvites }] = await Promise.all([
+      const [{ data: notes }, { data: offers }, { data: pendingInvites }] = await Promise.all([
         supabase
           .from("wedding_notifications")
           .select("id, body, created_at, author_id, wedding_id, kind")
           .order("created_at", { ascending: false })
           .limit(30),
         supabase.from("grant_notices").select("id, body, seen_at, activated_at").is("activated_at", null),
-        supabase.from("admin_notices").select("id, body, href").order("created_at", { ascending: false }).limit(10),
         supabase.rpc("my_pending_invitations"),
       ]);
       setInvites(pendingInvites ?? []);
-      const signupIds = (signups ?? []).map((notice) => notice.id);
-      const { data: seenSignups } = signupIds.length
-        ? await supabase.from("admin_notice_reads").select("notice_id").in("notice_id", signupIds)
-        : { data: [] };
-      const seenSignupIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
-      const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id));
-      const others = (notes ?? []).filter((note) => note.author_id !== currentUserId);
+      const { data: memberships } = await supabase.from("wedding_members").select("wedding_id, created_at").eq("user_id", currentUserId);
+      const joinedAt = new Map((memberships ?? []).map((row) => [row.wedding_id, row.created_at]));
+      const others = (notes ?? []).filter((note) =>
+        joinNoticeVisible({
+          body: note.body,
+          authorId: note.author_id,
+          viewerId: currentUserId,
+          viewerRole,
+          noticeAt: note.created_at,
+          membershipAt: joinedAt.get(note.wedding_id) ?? null,
+        }),
+      );
       const ids = others.map((note) => note.id);
       const { data: reads } = ids.length
         ? await supabase.from("notification_reads").select("notification_id").in("notification_id", ids)
@@ -76,19 +125,20 @@ export function AlertDock({
       const fresh = others.filter((note) => !seen.has(note.id));
       const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at);
       if (!active) return;
-      setUnread(fresh.length + pendingOffers.length + freshSignups.length + (pendingInvites ?? []).length);
-      const latestSignup = freshSignups[0];
+      setUnread(fresh.length + pendingOffers.length + (pendingInvites ?? []).length);
       const latestOffer = pendingOffers[0];
       const latestNote = fresh[0];
-      const latest = latestSignup ?? latestOffer ?? latestNote;
+      const latest = latestOffer ?? latestNote;
       if (inApp && announce && latest && sessionStorage.getItem("vow-toast") !== latest.id) {
         sessionStorage.setItem("vow-toast", latest.id);
-        const href = latestSignup
-          ? latestSignup.href
-          : latestNote && !latestSignup && !latestOffer && latestNote.kind === "message"
+        const href =
+          latestNote && !latestOffer && latestNote.kind === "message"
             ? `/mariage/${latestNote.wedding_id}/messages?avec=${latestNote.author_id}`
-            : null;
-        showToast(latest.body, href);
+            : latestOffer
+              ? "/nouveautes"
+              : null;
+        const source = latestOffer ? "grant" : "wedding";
+        showToast(latest.body, href, latest.id, source);
       }
     }
 
@@ -111,19 +161,16 @@ export function AlertDock({
           { event: "INSERT", schema: "public", table: "wedding_notifications" },
           (payload) => {
             const row = payload.new as { body?: string; author_id?: string; wedding_id?: string; kind?: string };
-            if (!inApp || !row.body || row.author_id === me.current) return;
+            if (!inApp || !row.body || !joinNoticeVisible({
+              body: row.body,
+              authorId: row.author_id ?? "",
+              viewerId: me.current ?? "",
+              viewerRole,
+              noticeAt: new Date().toISOString(),
+              membershipAt: null,
+            })) return;
             const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
-            showToast(row.body, href);
-            setUnread((count) => count + 1);
-          },
-        )
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "admin_notices" },
-          (payload) => {
-            const row = payload.new as { body?: string; href?: string };
-            if (!inApp || !row.body) return;
-            showToast(row.body, row.href || "/admin");
+            showToast(row.body, href, typeof payload.new === "object" && payload.new && "id" in payload.new ? String((payload.new as { id?: string }).id ?? "") : null, "wedding");
             setUnread((count) => count + 1);
           },
         )
@@ -134,7 +181,7 @@ export function AlertDock({
             const row = payload.new as { body?: string; user_id?: string };
             if (row.user_id && row.user_id !== me.current) return;
             if (!inApp || !row.body) return;
-            showToast(row.body, "/nouveautes");
+            showToast(row.body, "/nouveautes", typeof payload.new === "object" && payload.new && "id" in payload.new ? String((payload.new as { id?: string }).id ?? "") : null, "grant");
             setUnread((count) => count + 1);
           },
         )
@@ -169,13 +216,45 @@ export function AlertDock({
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [inApp]);
+  }, [inApp, viewerRole]);
 
-  if (!userId && !toast) return null;
+  const path = usePathname() ?? "";
+  const [coupleMark, setCoupleMark] = useState(false);
+  useEffect(() => {
+    const sync = () => setCoupleMark(document.documentElement.hasAttribute("data-couple-home"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-couple-home"] });
+    return () => observer.disconnect();
+  }, [path]);
+  const coupleHome = coupleMark || (viewerRole === "couple" && (path === "/espace" || /^\/mariage\/[^/]+\/?$/.test(path)));
+  const dockClass = coupleHome
+    ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
+    : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]";
+  if (!userId && !toast) {
+    return (
+      <div data-vow-alert-dock="" className={dockClass}>
+        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
+            <Logo />
+          </Link>
+          <div className="hidden min-w-0 md:block">{leading}</div>
+          <div className="ml-auto flex items-center">{children}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
-      <div className="relative">
+      <div data-vow-alert-dock="" className={dockClass}>
+        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
+            <Logo />
+          </Link>
+          <div className="hidden min-w-0 md:block">{leading}</div>
+          <div className="ml-auto flex items-center">{children}</div>
+          <div className="relative">
         <button
           type="button"
           className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition active:scale-95 hover:bg-ink/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -216,28 +295,13 @@ export function AlertDock({
             </Link>
           </div>
         ) : null}
+          </div>
+        </div>
       </div>
       {toast ? (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-24 z-50 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:bottom-auto md:left-auto md:right-6 md:top-16 md:max-w-sm"
-        >
-          {toastHref ? (
-            <Link href={toastHref} className="block text-ivory">
-              {toast}
-            </Link>
-          ) : (
-            <p>{toast}</p>
-          )}
-          <button
-            type="button"
-            className="mt-2 text-xs text-ivory/80"
-            onClick={() => {
-              if (timer.current) window.clearTimeout(timer.current);
-              setToast(null);
-              setToastHref(null);
-            }}
-          >
+        <div role="status" className="mx-4 mb-2 mt-3 max-w-sm rounded-[12px] border border-line bg-paper px-4 py-4 text-sm leading-6 text-ink shadow-[0_8px_24px_rgba(18,20,23,0.06)] md:mx-auto md:mt-4 md:max-w-[1200px]">
+          {toastHref ? <Link href={toastHref} className="block text-ink">{toast}</Link> : <p>{toast}</p>}
+          <button type="button" className="mt-2 min-h-11 text-sm text-muted" onClick={hideToast}>
             Fermer
           </button>
         </div>

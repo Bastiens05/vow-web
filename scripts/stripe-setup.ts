@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { STRIPE_LOOKUP, STRIPE_PRICE_CENTS, TESTER_COUPON_ID } from "../src/lib/domain/stripe-billing";
+import { STRIPE_ANNUAL, STRIPE_FOUNDER, STRIPE_LOOKUP, STRIPE_PRICE_CENTS, TESTER_COUPON_ID } from "../src/lib/domain/stripe-billing";
 import type { VendorPlan } from "../src/lib/domain/plans";
 
 loadEnv(resolve(process.cwd(), ".env.local"));
@@ -12,10 +12,11 @@ if (!key.startsWith("sk_test_")) {
   process.exit(1);
 }
 
-const PLANS: { plan: VendorPlan; name: string }[] = [
-  { plan: "essentiel", name: "VOW Essentiel" },
-  { plan: "pro", name: "VOW Pro" },
-  { plan: "studio", name: "VOW Studio" },
+const PRICES: { lookup: string; name: string; cents: number; interval: "month" | "year"; plan: VendorPlan }[] = [
+  { lookup: STRIPE_LOOKUP.pro, name: "Ringlink Pro", cents: STRIPE_PRICE_CENTS.pro, interval: "month", plan: "pro" },
+  { lookup: STRIPE_ANNUAL.lookup, name: "Ringlink Pro annuel", cents: STRIPE_ANNUAL.cents, interval: "year", plan: "pro" },
+  { lookup: STRIPE_LOOKUP.studio, name: "Ringlink Équipe", cents: STRIPE_PRICE_CENTS.studio, interval: "month", plan: "studio" },
+  { lookup: STRIPE_FOUNDER.lookup, name: "Ringlink Fondateur", cents: STRIPE_FOUNDER.cents, interval: "month", plan: "pro" },
 ];
 
 async function stripe(path: string, method: "GET" | "POST", body?: URLSearchParams): Promise<{ status: number; json: Record<string, unknown> }> {
@@ -31,23 +32,23 @@ async function stripe(path: string, method: "GET" | "POST", body?: URLSearchPara
   return { status: response.status, json };
 }
 
-async function ensurePrice(plan: VendorPlan, name: string) {
-  const lookup = STRIPE_LOOKUP[plan];
+async function ensurePrice(plan: VendorPlan, name: string, lookup: string, cents: number, interval: "month" | "year") {
   const existing = await stripe(`prices?lookup_keys[]=${encodeURIComponent(lookup)}&active=true&limit=1`, "GET");
   const data = Array.isArray(existing.json.data) ? existing.json.data : [];
   const price = data[0] as { id?: string; unit_amount?: number; product?: string | { id?: string } } | undefined;
-  if (price?.id) {
+  if (price?.id && price.unit_amount === cents) {
     const productId = typeof price.product === "string" ? price.product : price.product?.id ?? "";
-    console.log(`${lookup} existe déjà (${price.id}).`);
+    console.log(`${lookup} existe déjà (${price.id}, ${cents / 100} €).`);
     return { priceId: price.id, productId };
   }
-  const product = await stripe(
-    "products",
-    "POST",
-    new URLSearchParams({ name, "metadata[plan]": plan }),
-  );
-  const productId = typeof product.json.id === "string" ? product.json.id : "";
-  if (!productId) {
+  const productId = price
+    ? (typeof price.product === "string" ? price.product : price.product?.id ?? "")
+    : "";
+  const product = productId
+    ? { json: { id: productId } }
+    : await stripe("products", "POST", new URLSearchParams({ name, "metadata[plan]": plan }));
+  const resolvedProduct = typeof product.json.id === "string" ? product.json.id : "";
+  if (!resolvedProduct) {
     console.error(`Produit ${name} non créé.`);
     process.exit(1);
   }
@@ -55,11 +56,12 @@ async function ensurePrice(plan: VendorPlan, name: string) {
     "prices",
     "POST",
     new URLSearchParams({
-      product: productId,
+      product: resolvedProduct,
       currency: "eur",
-      unit_amount: String(STRIPE_PRICE_CENTS[plan]),
-      "recurring[interval]": "month",
+      unit_amount: String(cents),
+      "recurring[interval]": interval,
       lookup_key: lookup,
+      transfer_lookup_key: "true",
       "metadata[plan]": plan,
     }),
   );
@@ -68,8 +70,8 @@ async function ensurePrice(plan: VendorPlan, name: string) {
     console.error(`Prix ${lookup} non créé.`);
     process.exit(1);
   }
-  console.log(`${lookup} créé (${priceId}, ${STRIPE_PRICE_CENTS[plan] / 100} €/mois).`);
-  return { priceId, productId };
+  console.log(`${lookup} créé (${priceId}, ${cents / 100} €/${interval === "year" ? "an" : "mois"}).`);
+  return { priceId, productId: resolvedProduct };
 }
 
 async function ensureCoupon() {
@@ -85,7 +87,7 @@ async function ensureCoupon() {
       id: TESTER_COUPON_ID,
       percent_off: "40",
       duration: "forever",
-      name: "Testeur VOW −40 %",
+      name: "Testeur Ringlink −40 %",
     }),
   );
   if (created.status >= 400) {
@@ -110,7 +112,7 @@ async function ensurePortal(products: { productId: string; priceId: string }[]) 
     return products.every((item) => prices.includes(item.priceId)) && prices.every((price) => wanted.has(price));
   });
   if (already) {
-    console.log("Le portail client connaît déjà les trois formules.");
+    console.log("Le portail client connaît déjà ces prix.");
     return;
   }
   const body = new URLSearchParams({
@@ -136,8 +138,8 @@ async function ensurePortal(products: { productId: string; priceId: string }[]) 
 
 async function main() {
   const products = [];
-  for (const plan of PLANS) {
-    products.push(await ensurePrice(plan.plan, plan.name));
+  for (const price of PRICES) {
+    products.push(await ensurePrice(price.plan, price.name, price.lookup, price.cents, price.interval));
   }
   await ensureCoupon();
   await ensurePortal(products);
