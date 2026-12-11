@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { daysUntil } from "@/lib/domain/next-actions";
 import "./photographer-maquette.css";
 
-type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil";
+type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil" | "nouveau" | "inviter" | "document";
 
 type Step = { label: string; done: boolean; detail: string };
 type Doc = { label: string; status: string; done: boolean };
@@ -225,15 +225,18 @@ export function PhotographerMaquette() {
         {view === "messages" ? <MessageList onOpen={(id) => open("fil", id)} /> : null}
         {view === "fil" ? <Thread wedding={wedding} onBack={() => open("messages")} /> : null}
         {view === "profil" ? <Profile signedOut={signedOut} onSignOut={() => setSignedOut(true)} /> : null}
+        {view === "nouveau" ? <NewWedding /> : null}
+        {view === "inviter" ? <InviteCouple wedding={WEDDINGS.find((item) => item.id === "ines") ?? WEDDINGS[2]} /> : null}
+        {view === "document" ? <SendDocument /> : null}
       </main>
 
       {plus ? <button type="button" className="photo-maquette-scrim" aria-label="Fermer" onClick={() => setPlus(false)} /> : null}
       {plus ? (
         <div className="photo-maquette-menu" role="dialog" aria-modal="true" aria-label="Ajouter">
           <ul>
-            <li><button type="button" onClick={() => open("mariages")}><Icon kind="plus" /><span><strong>Nouveau mariage</strong><small>Ouvrir un dossier</small></span></button></li>
-            <li><button type="button" onClick={() => open("fiche", "lea")}><Icon kind="invite" /><span><strong>Inviter le couple</strong><small>Léa & Hugo, ou un autre mariage</small></span></button></li>
-            <li><button type="button" onClick={() => open("fiche", "lea")}><Icon kind="file" /><span><strong>Envoyer un document</strong><small>Contrat, devis, planning</small></span></button></li>
+            <li><button type="button" onClick={() => open("nouveau")}><Icon kind="plus" /><span><strong>Nouveau mariage</strong><small>Ouvrir un dossier fictif</small></span></button></li>
+            <li><button type="button" onClick={() => open("inviter", "ines")}><Icon kind="invite" /><span><strong>Inviter le couple</strong><small>Inès & Marc · non invité</small></span></button></li>
+            <li><button type="button" onClick={() => open("document")}><Icon kind="file" /><span><strong>Envoyer un document</strong><small>Contrat, devis, planning</small></span></button></li>
           </ul>
         </div>
       ) : null}
@@ -256,7 +259,7 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
       <p className="photo-maquette-hello">Bonjour</p>
       <h1>Bastien</h1>
       <p className="photo-maquette-lead">{WEDDINGS.length} mariages à venir · {unreadLabel(unread)}</p>
-      <CardList onOpen={onOpen} />
+      <CardList compact onOpen={onOpen} />
     </>
   );
 }
@@ -272,9 +275,9 @@ function WeddingList({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-function CardList({ onOpen }: { onOpen: (id: string) => void }) {
+function CardList({ onOpen, compact = false }: { onOpen: (id: string) => void; compact?: boolean }) {
   return (
-    <ul className="photo-maquette-cards">
+    <ul className={compact ? "photo-maquette-cards is-compact" : "photo-maquette-cards"}>
       {WEDDINGS.map((wedding) => (
         <li key={wedding.id}>
           <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? ({ "--card-photo": `url(${wedding.photo})` } as React.CSSProperties) : undefined}>
@@ -398,16 +401,29 @@ function MessageList({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
+  const [draft, setDraft] = useState("");
+  const [sent, setSent] = useState<Note[]>([]);
+  const notes = [...wedding.thread, ...sent];
+  const ready = draft.trim().length > 0;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    setSent((items) => [...items, { them: false, from: "Vous", when: "à l'instant", text }]);
+    setDraft("");
+  }
+
   return (
     <>
       <button type="button" className="photo-maquette-back" onClick={onBack}>Toutes les conversations</button>
       <p className="photo-maquette-kicker">{wedding.place}</p>
       <h1>{wedding.names}</h1>
       <p className="photo-maquette-lead">{wedding.unread > 0 ? unreadLabel(wedding.unread) : "À jour"}</p>
-      {wedding.thread.length ? (
+      {notes.length ? (
         <ul className="photo-maquette-thread">
-          {wedding.thread.map((note) => (
-            <li key={`${note.from}-${note.when}`} className={note.them ? "is-them" : ""}>
+          {notes.map((note) => (
+            <li key={`${note.from}-${note.when}-${note.text}`} className={note.them ? "is-them" : ""}>
               <p>{note.text}</p>
               <time>{note.from} · {note.when}</time>
             </li>
@@ -416,7 +432,108 @@ function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
       ) : (
         <p className="photo-maquette-hint">Pas encore de message avec {wedding.names}.</p>
       )}
-      <p className="photo-maquette-composer">Écrire un message</p>
+      <form className="photo-maquette-composer" onSubmit={submit} noValidate>
+        <label className="photo-maquette-sr" htmlFor="photo-maquette-draft">Message</label>
+        <input id="photo-maquette-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Écrire un message" autoComplete="off" />
+        <button type="submit" disabled={!ready}>Envoyer</button>
+      </form>
+      <p className="photo-maquette-hint">Le message reste dans cette conversation. Il n'est envoyé nulle part.</p>
+    </>
+  );
+}
+
+function NewWedding() {
+  const [names, setNames] = useState("");
+  const [date, setDate] = useState("");
+  const [place, setPlace] = useState("");
+  const [done, setDone] = useState(false);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!names.trim()) return;
+    setDone(true);
+  }
+
+  return (
+    <>
+      <p className="photo-maquette-kicker">Maquette</p>
+      <h1>Nouveau mariage</h1>
+      <p className="photo-maquette-lead">Le dossier reste sur cet écran.</p>
+      <form className="photo-maquette-form" onSubmit={submit} noValidate>
+        <label>Prénoms du couple<input value={names} onChange={(event) => setNames(event.target.value)} placeholder="Camille & Léo" autoComplete="off" /></label>
+        <label>Date<input value={date} onChange={(event) => setDate(event.target.value)} placeholder="12 juin 2027" autoComplete="off" /></label>
+        <label>Lieu<input value={place} onChange={(event) => setPlace(event.target.value)} placeholder="Domaine des Glycines" autoComplete="off" /></label>
+        <button type="submit" disabled={!names.trim() || done}>Créer le dossier</button>
+      </form>
+      <p className="photo-maquette-hint">Rien n'est enregistré. Aucune donnée ne quitte la maquette.</p>
+      {done ? <p className="photo-maquette-status" role="status">Dossier fictif préparé{names.trim() ? ` pour ${names.trim()}` : ""}. Il n'a pas été créé.</p> : null}
+    </>
+  );
+}
+
+function InviteCouple({ wedding }: { wedding: Wedding }) {
+  const [email, setEmail] = useState("");
+  const [done, setDone] = useState(false);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    setDone(true);
+  }
+
+  return (
+    <>
+      <p className="photo-maquette-kicker">Maquette</p>
+      <h1>Inviter le couple</h1>
+      <p className="photo-maquette-lead">{wedding.names}</p>
+      <p className="photo-maquette-badge">Non invité</p>
+      <p className="photo-maquette-meta">{wedding.place}, {wedding.city} · {wedding.date}</p>
+      <form className="photo-maquette-form" onSubmit={submit} noValidate>
+        <label>E-mail du couple<input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="couple@exemple.fr" autoComplete="off" /></label>
+        <button type="submit" disabled={!email.trim() || done}>Préparer l'invitation</button>
+      </form>
+      <p className="photo-maquette-hint">Aucun e-mail n'est envoyé. L'invitation reste dans la maquette.</p>
+      {done ? <p className="photo-maquette-status" role="status">Invitation préparée pour {wedding.names}. Rien n'a été envoyé.</p> : null}
+    </>
+  );
+}
+
+function SendDocument() {
+  const [weddingId, setWeddingId] = useState("lea");
+  const [kind, setKind] = useState("Contrat");
+  const [title, setTitle] = useState("");
+  const [done, setDone] = useState(false);
+  const wedding = WEDDINGS.find((item) => item.id === weddingId) ?? WEDDINGS[0];
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!title.trim()) return;
+    setDone(true);
+  }
+
+  return (
+    <>
+      <p className="photo-maquette-kicker">Maquette</p>
+      <h1>Envoyer un document</h1>
+      <p className="photo-maquette-lead">Aucun fichier ne part d'ici.</p>
+      <form className="photo-maquette-form" onSubmit={submit} noValidate>
+        <label>Mariage
+          <select value={weddingId} onChange={(event) => setWeddingId(event.target.value)}>
+            {WEDDINGS.map((item) => <option key={item.id} value={item.id}>{item.names}</option>)}
+          </select>
+        </label>
+        <label>Type
+          <select value={kind} onChange={(event) => setKind(event.target.value)}>
+            <option>Contrat</option>
+            <option>Devis</option>
+            <option>Planning</option>
+          </select>
+        </label>
+        <label>Nom du document<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Liste des prises" autoComplete="off" /></label>
+        <button type="submit" disabled={!title.trim() || done}>Déposer dans le dossier</button>
+      </form>
+      <p className="photo-maquette-hint">Aucun envoi réel. Le document n'est pas transmis à {wedding.names}.</p>
+      {done ? <p className="photo-maquette-status" role="status">{kind} « {title.trim()} » préparé pour {wedding.names}. Rien n'a été envoyé.</p> : null}
     </>
   );
 }

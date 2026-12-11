@@ -94,7 +94,7 @@
   max-width: 16em;
   color: #f6f1e8;
   font-family: "Iowan Old Style", Palatino, Georgia, serif;
-  font-size: clamp(2.6rem, 10vw, 3.4rem);
+  font-size: clamp(2.15rem, 8vw, 3.15rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -114,6 +114,31 @@
   margin: 1.4rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.photo-maquette-cards.is-compact {
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.photo-maquette-cards.is-compact article {
+  gap: 0.18rem;
+  padding: 0.58rem 0.85rem 0.55rem;
+}
+
+.photo-maquette-cards.is-compact .photo-maquette-count {
+  font-size: clamp(1.7rem, 6.4vw, 2.15rem);
+}
+
+.photo-maquette-cards.is-compact h2,
+.photo-maquette-cards.is-compact .photo-maquette-title-row h2 {
+  font-size: 1.35rem;
+}
+
+.photo-maquette-cards.is-compact .photo-maquette-invite,
+.photo-maquette-cards.is-compact .photo-maquette-open {
+  min-height: 2.35rem;
+  margin-top: 0.08rem;
 }
 
 .photo-maquette-cards article {
@@ -376,8 +401,7 @@
 }
 
 .photo-maquette-invite,
-.photo-maquette-open,
-.photo-maquette-composer {
+.photo-maquette-open {
   display: flex;
   width: 100%;
   box-sizing: border-box;
@@ -534,6 +558,103 @@
   color: #d9d3c8;
 }
 
+.photo-maquette-composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  margin-top: 0.9rem;
+  background: transparent;
+}
+
+.photo-maquette-composer input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.1rem;
+  border: 1px solid rgba(246, 241, 232, 0.4);
+  border-radius: 999px;
+  background: #141414;
+  color: #f6f1e8;
+  padding: 0 1rem;
+  font: inherit;
+}
+
+.photo-maquette-composer input::placeholder {
+  color: #c8c2b8;
+}
+
+.photo-maquette-composer button,
+.photo-maquette-form button {
+  flex: none;
+  min-height: 3.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f1e8;
+  color: #121417;
+  padding: 0 1.05rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-maquette-composer button:disabled,
+.photo-maquette-form button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.photo-maquette-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.photo-maquette-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: #e7e0d6;
+  font-size: 0.82rem;
+}
+
+.photo-maquette-form input,
+.photo-maquette-form select {
+  min-height: 3.1rem;
+  border: 1px solid rgba(246, 241, 232, 0.4);
+  border-radius: 16px;
+  background: #141414;
+  color: #f6f1e8;
+  padding: 0 0.9rem;
+  font: inherit;
+}
+
+.photo-maquette-badge {
+  justify-self: start;
+  margin: 0.7rem 0 0;
+  border-radius: 999px;
+  background: #c6a15b;
+  padding: 0.28rem 0.7rem;
+  color: #141414;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.photo-maquette-status {
+  margin: 0.8rem 0 0;
+  color: #d9f6e6;
+  font-size: 0.95rem;
+}
+
+.photo-maquette-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .photo-maquette-bar {
   position: fixed;
   right: 0.65rem;
@@ -548,6 +669,17 @@
   border-radius: 28px;
   background: rgba(12, 12, 12, 0.94);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.photo-maquette-bar::before {
+  content: "";
+  position: absolute;
+  right: -0.65rem;
+  bottom: 100%;
+  left: -0.65rem;
+  height: 0.7rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 88%);
+  pointer-events: none;
 }
 
 .photo-maquette-bar button {
@@ -666,6 +798,14 @@
     max-width: 1100px;
     margin: 0 auto;
     padding-top: 8.5rem;
+  }
+
+  .photo-maquette-main:not(.is-sheet) {
+    padding-top: 6.6rem;
+  }
+
+  .photo-maquette-main:not(.is-sheet) h1 {
+    font-size: 3.15rem;
   }
 
   .photo-maquette-cards article.has-photo {
