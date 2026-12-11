@@ -270,7 +270,7 @@ function WeddingList({ onOpen }: { onOpen: (id: string) => void }) {
       <p className="photo-maquette-kicker">Vos dossiers</p>
       <h1>Mariages</h1>
       <p className="photo-maquette-lead">{WEDDINGS.length} mariages à venir</p>
-      <CardList onOpen={onOpen} />
+      <CardList compact onOpen={onOpen} />
     </>
   );
 }
