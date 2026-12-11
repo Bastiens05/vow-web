@@ -5,67 +5,205 @@ import { RingsMark } from "@/components/brand/logo";
 import { daysUntil } from "@/lib/domain/next-actions";
 import "./photographer-maquette.css";
 
-type View = "accueil" | "mariage" | "messages";
+type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil";
 
-const WEDDINGS = [
+type Step = { label: string; done: boolean; detail: string };
+type Doc = { label: string; status: string; done: boolean };
+type Note = { them: boolean; from: string; when: string; text: string };
+type Slot = { time: string; label: string };
+
+type Wedding = {
+  id: string;
+  names: string;
+  date: string;
+  iso: string;
+  place: string;
+  city: string;
+  next: string;
+  photo: string;
+  steps: Step[];
+  docs: Doc[];
+  day: Slot[];
+  invite: boolean;
+  total: string;
+  deposit: string;
+  balance: string;
+  due: string;
+  deliveryIso: string;
+  delivery: string;
+  gallery: string;
+  unread: number;
+  from: string;
+  preview: string;
+  thread: Note[];
+};
+
+const PAYMENT_HINT = "Montant indicatif, à régler directement au prestataire";
+
+const WEDDINGS: Wedding[] = [
   {
     id: "lea",
     names: "Léa & Hugo",
     date: "24 avril 2027",
-    countdown: "J-137",
+    iso: "2027-04-24",
     place: "Château de la Louvière",
     city: "Léognan",
     next: "Valider la liste de prises",
     photo: "/images/fond-ivoire-mariage.webp",
     steps: [
-      { label: "Contrat signé", done: true },
-      { label: "Acompte reçu", done: true },
-      { label: "Documents complets", done: false },
+      { label: "Contrat signé", done: true, detail: "Le 2 décembre" },
+      { label: "Acompte reçu", done: true, detail: "1 200 € notés" },
+      { label: "Documents complets", done: false, detail: "Il manque la liste des proches" },
+    ],
+    docs: [
+      { label: "Contrat", status: "Signé", done: true },
+      { label: "Devis soirée", status: "Envoyé", done: true },
+      { label: "Liste des prises", status: "À valider", done: false },
+      { label: "Liste des proches", status: "Manquante", done: false },
+    ],
+    day: [
+      { time: "14:00", label: "Préparatifs, suite parentale" },
+      { time: "16:00", label: "Cérémonie au jardin des tilleuls" },
+      { time: "19:30", label: "Portraits dans l'orangerie" },
+      { time: "22:30", label: "Ouverture du bal" },
     ],
     invite: false,
+    total: "3 000 €",
+    deposit: "1 200 €",
+    balance: "1 800 €",
+    due: "24/04",
+    deliveryIso: "2027-06-05",
+    delivery: "5 juin 2027",
+    gallery: "https://leaethugo.pixieset.com",
+    unread: 2,
+    from: "Hugo",
+    preview: "On vous envoie la liste des proches cette semaine.",
+    thread: [
+      { them: true, from: "Léa", when: "hier", text: "Bonjour Bastien, est-ce que la cérémonie au jardin vous va pour la lumière de 16 h ?" },
+      { them: false, from: "Vous", when: "hier", text: "Oui. Je serai là dès 14 h pour les préparatifs, puis les portraits dans l'orangerie." },
+      { them: true, from: "Hugo", when: "ce matin", text: "Parfait. On vous envoie la liste des proches cette semaine." },
+    ],
   },
   {
     id: "camille",
     names: "Camille & Léo",
     date: "12 juin 2027",
-    countdown: "J-186",
+    iso: "2027-06-12",
     place: "Domaine des Glycines",
     city: "Bordeaux",
     next: "Envoyer le devis de la soirée",
     photo: "",
     steps: [
-      { label: "Contrat signé", done: false },
-      { label: "Acompte reçu", done: false },
-      { label: "Documents complets", done: false },
+      { label: "Contrat signé", done: false, detail: "Devis à envoyer" },
+      { label: "Acompte reçu", done: false, detail: "Rien de noté" },
+      { label: "Documents complets", done: false, detail: "Dossier pas encore ouvert" },
+    ],
+    docs: [
+      { label: "Devis soirée", status: "À envoyer", done: false },
+      { label: "Contrat", status: "Pas envoyé", done: false },
+      { label: "Liste des proches", status: "Manquante", done: false },
+    ],
+    day: [
+      { time: "15:00", label: "Préparatifs" },
+      { time: "17:00", label: "Cérémonie laïque" },
     ],
     invite: true,
+    total: "2 400 €",
+    deposit: "0 €",
+    balance: "2 400 €",
+    due: "12/06",
+    deliveryIso: "2027-07-24",
+    delivery: "24 juillet 2027",
+    gallery: "https://camilleetleo.pixieset.com",
+    unread: 1,
+    from: "Camille",
+    preview: "Pouvez-vous nous envoyer le devis de la soirée ?",
+    thread: [
+      { them: true, from: "Camille", when: "hier", text: "Pouvez-vous nous envoyer le devis de la soirée ?" },
+    ],
   },
   {
     id: "ines",
     names: "Inès & Marc",
     date: "18 septembre 2027",
-    countdown: "J-284",
+    iso: "2027-09-18",
     place: "Villa des Pins",
     city: "Arcachon",
     next: "Inviter le couple",
     photo: "/images/fond-coucher-mariage.webp",
     steps: [
-      { label: "Contrat signé", done: false },
-      { label: "Acompte reçu", done: false },
-      { label: "Documents complets", done: false },
+      { label: "Contrat signé", done: false, detail: "Invitation pas envoyée" },
+      { label: "Acompte reçu", done: false, detail: "Rien de noté" },
+      { label: "Documents complets", done: false, detail: "En attente du couple" },
+    ],
+    docs: [
+      { label: "Contrat", status: "Pas envoyé", done: false },
+      { label: "Liste des proches", status: "Manquante", done: false },
+    ],
+    day: [
+      { time: "16:30", label: "Cérémonie sur la dune" },
+      { time: "19:00", label: "Portraits au coucher du soleil" },
     ],
     invite: true,
+    total: "2 600 €",
+    deposit: "0 €",
+    balance: "2 600 €",
+    due: "18/09",
+    deliveryIso: "2027-10-30",
+    delivery: "30 octobre 2027",
+    gallery: "https://inesetmarc.pixieset.com",
+    unread: 0,
+    from: "",
+    preview: "Pas encore de message.",
+    thread: [],
   },
-] as const;
+];
+
+function parisToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+function countdownLabel(iso: string) {
+  const days = daysUntil(iso, parisToday());
+  if (days === null) return "Date à confirmer";
+  if (days > 0) return `J-${days}`;
+  if (days === 0) return "Jour J";
+  return "Passé";
+}
+
+function deliveryLabel(iso: string) {
+  const days = daysUntil(iso, parisToday());
+  if (days === null || days < 0) return "Livraison passée";
+  if (days === 0) return "Livraison aujourd'hui";
+  return `Livraison dans ${days} jour${days > 1 ? "s" : ""}`;
+}
+
+function unreadLabel(count: number) {
+  return `${count} non lu${count > 1 ? "s" : ""}`;
+}
+
+function stateLabel(done: boolean) {
+  return done ? "✓ fait" : "○ à faire";
+}
+
+function balanceLabel(wedding: Wedding) {
+  return `Solde : ${wedding.balance} avant le ${wedding.due}`;
+}
 
 export function PhotographerMaquette() {
   const [view, setView] = useState<View>("accueil");
   const [plus, setPlus] = useState(false);
+  const [weddingId, setWeddingId] = useState("lea");
+  const [signedOut, setSignedOut] = useState(false);
+  const wedding = WEDDINGS.find((item) => item.id === weddingId) ?? WEDDINGS[0];
 
-  function open(next: View) {
+  function open(next: View, id?: string) {
+    if (id) setWeddingId(id);
     setPlus(false);
     setView(next);
   }
+
+  const sheet = view !== "accueil";
 
   return (
     <div className="photo-maquette">
@@ -80,72 +218,178 @@ export function PhotographerMaquette() {
         <span className="photo-maquette-avatar" aria-label="Bastien Sellier">BS</span>
       </header>
 
-      <main className={view === "accueil" ? "photo-maquette-main" : "photo-maquette-main is-sheet"}>
-        {view === "accueil" ? <Home onOpen={() => open("mariage")} /> : null}
-        {view === "mariage" ? <Wedding onMessages={() => open("messages")} /> : null}
-        {view === "messages" ? <Messages /> : null}
+      <main className={sheet ? "photo-maquette-main is-sheet" : "photo-maquette-main"}>
+        {view === "accueil" ? <Home onOpen={(id) => open("fiche", id)} /> : null}
+        {view === "mariages" ? <WeddingList onOpen={(id) => open("fiche", id)} /> : null}
+        {view === "fiche" ? <WeddingFile wedding={wedding} onMessages={() => open("fil")} /> : null}
+        {view === "messages" ? <MessageList onOpen={(id) => open("fil", id)} /> : null}
+        {view === "fil" ? <Thread wedding={wedding} onBack={() => open("messages")} /> : null}
+        {view === "profil" ? <Profile signedOut={signedOut} onSignOut={() => setSignedOut(true)} /> : null}
       </main>
 
       {plus ? <button type="button" className="photo-maquette-scrim" aria-label="Fermer" onClick={() => setPlus(false)} /> : null}
       {plus ? (
         <div className="photo-maquette-menu" role="dialog" aria-modal="true" aria-label="Ajouter">
           <ul>
-            <li><button type="button" onClick={() => open("accueil")}><Icon kind="plus" /><span><strong>Nouveau mariage</strong><small>Ouvrir un dossier</small></span></button></li>
-            <li><button type="button" onClick={() => open("mariage")}><Icon kind="invite" /><span><strong>Inviter le couple</strong><small>Léa & Hugo, ou un autre mariage</small></span></button></li>
-            <li><button type="button" onClick={() => open("mariage")}><Icon kind="file" /><span><strong>Envoyer un document</strong><small>Contrat, devis, planning</small></span></button></li>
+            <li><button type="button" onClick={() => open("mariages")}><Icon kind="plus" /><span><strong>Nouveau mariage</strong><small>Ouvrir un dossier</small></span></button></li>
+            <li><button type="button" onClick={() => open("fiche", "lea")}><Icon kind="invite" /><span><strong>Inviter le couple</strong><small>Léa & Hugo, ou un autre mariage</small></span></button></li>
+            <li><button type="button" onClick={() => open("fiche", "lea")}><Icon kind="file" /><span><strong>Envoyer un document</strong><small>Contrat, devis, planning</small></span></button></li>
           </ul>
         </div>
       ) : null}
 
       <nav className="photo-maquette-bar" aria-label="Espace photographe">
-        <button type="button" onClick={() => open("accueil")}><Icon kind="home" />Accueil</button>
-        <button type="button" onClick={() => open("mariage")}><Icon kind="book" />Mariage</button>
+        <button type="button" className={view === "accueil" ? "is-current" : ""} aria-current={view === "accueil" ? "page" : undefined} onClick={() => open("accueil")}><Icon kind="home" />Accueil</button>
+        <button type="button" className={view === "mariages" || view === "fiche" ? "is-current" : ""} aria-current={view === "mariages" || view === "fiche" ? "page" : undefined} onClick={() => open("mariages")}><Icon kind="book" />Mariages</button>
         <button type="button" className={`photo-maquette-plus${plus ? " is-open" : ""}`} aria-expanded={plus} aria-label={plus ? "Fermer" : "Ajouter"} onClick={() => setPlus((value) => !value)}>+</button>
-        <button type="button" onClick={() => open("messages")}><Icon kind="message" />Messages</button>
-        <button type="button" onClick={() => open("accueil")}><Icon kind="user" />Profil</button>
+        <button type="button" className={view === "messages" || view === "fil" ? "is-current" : ""} aria-current={view === "messages" || view === "fil" ? "page" : undefined} onClick={() => open("messages")}><Icon kind="message" />Messages</button>
+        <button type="button" className={view === "profil" ? "is-current" : ""} aria-current={view === "profil" ? "page" : undefined} onClick={() => open("profil")}><Icon kind="user" />Profil</button>
       </nav>
     </div>
   );
 }
 
-const DELIVERY_ISO = "2027-06-05";
-
-function parisToday() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-}
-
-function deliveryLabel() {
-  const days = daysUntil(DELIVERY_ISO, parisToday());
-  if (days === null || days < 0) return "Livraison passée";
-  if (days === 0) return "Livraison aujourd'hui";
-  return `Livraison dans ${days} jour${days > 1 ? "s" : ""}`;
-}
-
-function Home({ onOpen }: { onOpen: () => void }) {
+function Home({ onOpen }: { onOpen: (id: string) => void }) {
+  const unread = WEDDINGS.reduce((sum, wedding) => sum + wedding.unread, 0);
   return (
     <>
       <p className="photo-maquette-hello">Bonjour</p>
       <h1>Bastien</h1>
-      <p className="photo-maquette-lead">3 mariages à venir · 2 messages non lus</p>
-      <ul className="photo-maquette-cards">
+      <p className="photo-maquette-lead">{WEDDINGS.length} mariages à venir · {unreadLabel(unread)}</p>
+      <CardList onOpen={onOpen} />
+    </>
+  );
+}
+
+function WeddingList({ onOpen }: { onOpen: (id: string) => void }) {
+  return (
+    <>
+      <p className="photo-maquette-kicker">Vos dossiers</p>
+      <h1>Mariages</h1>
+      <p className="photo-maquette-lead">{WEDDINGS.length} mariages à venir</p>
+      <CardList onOpen={onOpen} />
+    </>
+  );
+}
+
+function CardList({ onOpen }: { onOpen: (id: string) => void }) {
+  return (
+    <ul className="photo-maquette-cards">
+      {WEDDINGS.map((wedding) => (
+        <li key={wedding.id}>
+          <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? ({ "--card-photo": `url(${wedding.photo})` } as React.CSSProperties) : undefined}>
+            <p className="photo-maquette-count">{countdownLabel(wedding.iso)}</p>
+            <div className="photo-maquette-title-row">
+              <h2>{wedding.names}</h2>
+              {wedding.unread > 0 ? <span className="photo-maquette-unread">{unreadLabel(wedding.unread)}</span> : null}
+            </div>
+            <p className="photo-maquette-meta">{wedding.date} · {wedding.place}</p>
+            <p className="photo-maquette-meta">Livraison galerie · <time dateTime={wedding.deliveryIso}>{wedding.delivery}</time></p>
+            <p className="photo-maquette-next"><span>Prochaine étape</span>{wedding.next}</p>
+            <StepPills steps={wedding.steps} />
+            <p className="photo-maquette-balance">{balanceLabel(wedding)}</p>
+            <p className="photo-maquette-hint">{PAYMENT_HINT}</p>
+            {wedding.invite ? (
+              <button type="button" className="photo-maquette-invite" onClick={() => onOpen(wedding.id)}>Inviter le couple</button>
+            ) : (
+              <button type="button" className="photo-maquette-open" onClick={() => onOpen(wedding.id)}>Ouvrir le dossier</button>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StepPills({ steps }: { steps: Step[] }) {
+  return (
+    <ul className="photo-maquette-pills">
+      {steps.map((step) => (
+        <li key={step.label} className={step.done ? "is-done" : ""}>{step.label} · {stateLabel(step.done)}</li>
+      ))}
+    </ul>
+  );
+}
+
+function WeddingFile({ wedding, onMessages }: { wedding: Wedding; onMessages: () => void }) {
+  const documentsDone = wedding.steps.find((step) => step.label === "Documents complets");
+  return (
+    <>
+      <p className="photo-maquette-kicker">{wedding.date} · {countdownLabel(wedding.iso)}</p>
+      <h1>{wedding.names}</h1>
+      <p className="photo-maquette-lead">{wedding.place}, {wedding.city}</p>
+      <section>
+        <h2>Règlement</h2>
+        <ul className="photo-maquette-money">
+          <li><span>Total</span><strong>{wedding.total}</strong></li>
+          <li><span>Acompte noté</span><strong>{wedding.deposit}</strong></li>
+          <li className="is-balance"><strong>{balanceLabel(wedding)}</strong></li>
+        </ul>
+        <p className="photo-maquette-hint">{PAYMENT_HINT}</p>
+      </section>
+      <section>
+        <h2>Étapes</h2>
+        <ul className="photo-maquette-steps">
+          {wedding.steps.map((step) => (
+            <li key={step.label} className={step.done ? "is-done" : ""}>
+              <b>{step.done ? "✓" : "○"}</b>
+              <span><strong>{step.label}</strong><small>{stateLabel(step.done)} · {step.detail}</small></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Documents</h2>
+        {documentsDone ? <p className="photo-maquette-hint">Documents complets · {stateLabel(documentsDone.done)}. {documentsDone.detail}.</p> : null}
+        <ul className="photo-maquette-docs">
+          {wedding.docs.map((doc) => (
+            <li key={doc.label}><span>{doc.label}</span><em className={doc.done ? "is-done" : ""}>{doc.status}</em></li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Planning du Jour J</h2>
+        <ol className="photo-maquette-day">
+          {wedding.day.map((slot) => (
+            <li key={slot.time}><time>{slot.time}</time><span>{slot.label}</span></li>
+          ))}
+        </ol>
+      </section>
+      <section>
+        <h2>Galerie</h2>
+        <article className="photo-maquette-gallery-card">
+          <span className="photo-maquette-cover" style={{ backgroundImage: `url(${wedding.photo || "/images/fond-ivoire-mariage.webp"})` }} />
+          <div>
+            <p className="photo-maquette-delivery">{deliveryLabel(wedding.deliveryIso)}</p>
+            <p className="photo-maquette-meta">Livraison promise au contrat · <time dateTime={wedding.deliveryIso}>{wedding.delivery}</time></p>
+            <a href={wedding.gallery} target="_blank" rel="noreferrer">{wedding.gallery.replace("https://", "")}</a>
+          </div>
+          <a className="photo-maquette-invite" href={wedding.gallery} target="_blank" rel="noreferrer">Ouvrir la galerie</a>
+        </article>
+      </section>
+      <button type="button" className="photo-maquette-invite" onClick={onMessages}>Écrire à {wedding.names}</button>
+    </>
+  );
+}
+
+function MessageList({ onOpen }: { onOpen: (id: string) => void }) {
+  const unread = WEDDINGS.reduce((sum, wedding) => sum + wedding.unread, 0);
+  return (
+    <>
+      <p className="photo-maquette-kicker">Classées par mariage</p>
+      <h1>Messages</h1>
+      <p className="photo-maquette-lead">{unreadLabel(unread)}</p>
+      <ul className="photo-maquette-convos">
         {WEDDINGS.map((wedding) => (
           <li key={wedding.id}>
-            <article className={wedding.photo ? "has-photo" : ""} style={wedding.photo ? ({ "--card-photo": `url(${wedding.photo})` } as React.CSSProperties) : undefined}>
-              <p className="photo-maquette-count">{wedding.countdown}</p>
-              <h2>{wedding.names}</h2>
-              <p className="photo-maquette-meta">{wedding.date} · {wedding.place}</p>
-              <p className="photo-maquette-next"><span>Prochaine étape</span>{wedding.next}</p>
-              <ul className="photo-maquette-pills">
-                {wedding.steps.map((step) => (
-                  <li key={step.label} className={step.done ? "is-done" : ""}>{step.label}</li>
-                ))}
-              </ul>
-              {wedding.invite ? (
-                <button type="button" className="photo-maquette-invite" onClick={onOpen}>Inviter le couple</button>
-              ) : (
-                <button type="button" className="photo-maquette-open" onClick={onOpen}>Ouvrir le dossier</button>
-              )}
-            </article>
+            <button type="button" onClick={() => onOpen(wedding.id)}>
+              <span className="photo-maquette-title-row">
+                <strong>{wedding.names}</strong>
+                {wedding.unread > 0 ? <span className="photo-maquette-unread">{unreadLabel(wedding.unread)}</span> : null}
+              </span>
+              <small>{wedding.place}</small>
+              <p>{wedding.from ? `${wedding.from} · ${wedding.preview}` : wedding.preview}</p>
+            </button>
           </li>
         ))}
       </ul>
@@ -153,75 +397,57 @@ function Home({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function Wedding({ onMessages }: { onMessages: () => void }) {
+function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
   return (
     <>
-      <p className="photo-maquette-kicker">Photographe · Léa & Hugo</p>
-      <h1>Château de la Louvière</h1>
-      <p className="photo-maquette-lead">24 avril 2027 · Léognan · J-137</p>
-      <section>
-        <h2>Étapes</h2>
-        <ul className="photo-maquette-steps">
-          <li className="is-done"><b>1</b><span><strong>Contrat signé</strong><small>Le 2 décembre</small></span></li>
-          <li className="is-done"><b>2</b><span><strong>Acompte reçu</strong><small>1 200 € encaissés</small></span></li>
-          <li><b>3</b><span><strong>Documents complets</strong><small>Il manque la liste des proches</small></span></li>
+      <button type="button" className="photo-maquette-back" onClick={onBack}>Toutes les conversations</button>
+      <p className="photo-maquette-kicker">{wedding.place}</p>
+      <h1>{wedding.names}</h1>
+      <p className="photo-maquette-lead">{wedding.unread > 0 ? unreadLabel(wedding.unread) : "À jour"}</p>
+      {wedding.thread.length ? (
+        <ul className="photo-maquette-thread">
+          {wedding.thread.map((note) => (
+            <li key={`${note.from}-${note.when}`} className={note.them ? "is-them" : ""}>
+              <p>{note.text}</p>
+              <time>{note.from} · {note.when}</time>
+            </li>
+          ))}
         </ul>
-      </section>
-      <section>
-        <h2>Documents</h2>
-        <ul className="photo-maquette-docs">
-          <li><span>Contrat</span><em>Signé</em></li>
-          <li><span>Devis soirée</span><em>Envoyé</em></li>
-          <li><span>Liste des prises</span><em>À valider</em></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Planning du Jour J</h2>
-        <ol className="photo-maquette-day">
-          <li><time>14:00</time><span>Préparatifs, suite parentale</span></li>
-          <li><time>16:00</time><span>Cérémonie au jardin des tilleuls</span></li>
-          <li><time>19:30</time><span>Portraits dans l'orangerie</span></li>
-          <li><time>22:30</time><span>Ouverture du bal</span></li>
-        </ol>
-      </section>
-      <section>
-        <h2>Galerie</h2>
-        <article className="photo-maquette-gallery-card">
-          <span className="photo-maquette-cover" style={{ backgroundImage: "url(/images/fond-ivoire-mariage.webp)" }} />
-          <div>
-            <p className="photo-maquette-delivery">{deliveryLabel()}</p>
-            <p className="photo-maquette-meta">Livraison promise au contrat · <time dateTime={DELIVERY_ISO}>5 juin 2027</time></p>
-            <a href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">leaethugo.pixieset.com</a>
-          </div>
-          <a className="photo-maquette-invite" href="https://leaethugo.pixieset.com" target="_blank" rel="noreferrer">Ouvrir la galerie</a>
-        </article>
-      </section>
-      <button type="button" className="photo-maquette-invite" onClick={onMessages}>Écrire à Léa & Hugo</button>
+      ) : (
+        <p className="photo-maquette-hint">Pas encore de message avec {wedding.names}.</p>
+      )}
+      <p className="photo-maquette-composer">Écrire un message</p>
     </>
   );
 }
 
-function Messages() {
+function Profile({ signedOut, onSignOut }: { signedOut: boolean; onSignOut: () => void }) {
   return (
     <>
-      <p className="photo-maquette-kicker">Messages</p>
-      <h1>Léa & Hugo</h1>
-      <p className="photo-maquette-lead">Château de la Louvière · 2 non lus</p>
-      <ul className="photo-maquette-thread">
-        <li className="is-them">
-          <p>Bonjour Bastien, est-ce que la cérémonie au jardin vous va pour la lumière de 16 h ?</p>
-          <time>Léa · hier</time>
-        </li>
-        <li>
-          <p>Oui. Je serai là dès 14 h pour les préparatifs, puis les portraits dans l'orangerie.</p>
-          <time>Vous · hier</time>
-        </li>
-        <li className="is-them">
-          <p>Parfait. On vous envoie la liste des proches cette semaine.</p>
-          <time>Hugo · ce matin</time>
-        </li>
-      </ul>
-      <p className="photo-maquette-composer">Écrire un message</p>
+      <p className="photo-maquette-kicker">Votre compte</p>
+      <h1>Profil</h1>
+      <section className="photo-maquette-identity">
+        <span className="photo-maquette-portrait" aria-hidden="true">BS</span>
+        <div>
+          <h2>Bastien Sellier</h2>
+          <p>Photographe</p>
+          <p>Bordeaux</p>
+        </div>
+      </section>
+      <section>
+        <h2>Formule</h2>
+        <ul className="photo-maquette-docs">
+          <li><span>Pro (essai)</span><em className="is-done">En cours</em></li>
+          <li><span>Fin de l'essai</span><em>22 décembre 2026</em></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Galerie</h2>
+        <p className="photo-maquette-meta">Le lien de votre galerie, distinct de celles des mariages.</p>
+        <a className="photo-maquette-text-link" href="https://bastien.pixieset.com" target="_blank" rel="noreferrer">bastien.pixieset.com</a>
+      </section>
+      <button type="button" className="photo-maquette-open" onClick={onSignOut}>Se déconnecter</button>
+      {signedOut ? <p className="photo-maquette-hint" role="status">Déconnexion fictive. La maquette reste ouverte, aucune session n'a été fermée.</p> : null}
     </>
   );
 }
