@@ -847,6 +847,200 @@
   }
 }
 
+.photo-invoice-screen {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.photo-invoice-lock {
+  margin: 0.55rem 0 0;
+  border: 1px solid #c6a15b;
+  border-radius: 16px;
+  padding: 0.7rem 0.85rem;
+  color: #f6f1e8;
+}
+
+.photo-invoice-regime {
+  margin: 0;
+  border: 1px solid rgba(246, 241, 232, 0.24);
+  border-radius: 16px;
+  padding: 0.75rem 0.85rem 0.85rem;
+}
+
+.photo-invoice-regime legend {
+  padding: 0 0.3rem;
+  color: #c6a15b;
+  font-size: 0.78rem;
+}
+
+.photo-invoice-regime label,
+.photo-invoice-check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin-top: 0.45rem;
+  color: #f6f1e8;
+}
+
+.photo-invoice-regime input,
+.photo-invoice-check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  margin-top: 0.15rem;
+  accent-color: #c6a15b;
+}
+
+.photo-invoice-line-fields {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  gap: 0.4rem;
+}
+
+.photo-invoice-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.photo-invoice-actions button {
+  width: 100%;
+}
+
+.photo-invoice-actions .photo-maquette-open {
+  background: transparent;
+  color: #f6f1e8;
+  border: 1px solid rgba(246, 241, 232, 0.35);
+}
+
+.photo-invoice-soon {
+  margin: 0.2rem 0 0;
+  color: #c6a15b;
+  font-size: 0.78rem;
+}
+
+.photo-invoice-paper {
+  margin-top: 0.8rem;
+  border-radius: 18px;
+  background: #fff;
+  color: #121417;
+  padding: 1rem 0.9rem 1.15rem;
+}
+
+.photo-invoice-paper header,
+.photo-invoice-paper section,
+.photo-invoice-paper footer {
+  color: #121417;
+}
+
+.photo-invoice-paper p {
+  margin: 0;
+  color: #121417;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.photo-maquette-main .photo-invoice-paper h2 {
+  margin: 0.9rem 0 0.25rem;
+  color: #121417;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.photo-invoice-paper header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.photo-invoice-seller,
+.photo-invoice-doc {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.25rem !important;
+}
+
+.photo-invoice-table {
+  width: 100%;
+  margin-top: 0.9rem;
+  border-collapse: collapse;
+  color: #121417;
+  font-size: 0.78rem;
+}
+
+.photo-invoice-table th,
+.photo-invoice-table td {
+  padding: 0.4rem 0.2rem;
+  border-bottom: 1px solid #e4dccf;
+  color: #121417;
+  text-align: left;
+  vertical-align: top;
+}
+
+.photo-invoice-table th:not(:first-child),
+.photo-invoice-table td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.photo-invoice-sums {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-invoice-sums li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #121417;
+}
+
+.photo-invoice-sums strong {
+  color: #121417;
+}
+
+.photo-invoice-paper footer {
+  margin-top: 0.9rem;
+}
+
+.photo-invoice-paper footer p + p {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 520px) {
+  .photo-invoice-paper header {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .photo-maquette-photo,
+  .photo-maquette-veil,
+  .photo-maquette-fade,
+  .photo-maquette-top,
+  .photo-maquette-bar,
+  .photo-maquette-bar::before,
+  .photo-invoice-actions,
+  .photo-invoice-soon,
+  .photo-maquette-back {
+    display: none !important;
+  }
+
+  .photo-maquette,
+  .photo-maquette-main {
+    background: #fff !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .photo-invoice-paper {
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-maquette-plus {
     transition: none;

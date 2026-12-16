@@ -3,9 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { daysUntil } from "@/lib/domain/next-actions";
+import { draftCredit, draftInvoice, InvoiceEditor, InvoicePreview, type Bill } from "@/components/vendor/photographer-invoice";
 import "./photographer-maquette.css";
 
-type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil" | "nouveau" | "inviter" | "document";
+type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil" | "nouveau" | "inviter" | "document" | "facture" | "avoir" | "facture-pdf" | "avoir-pdf";
 
 type Step = { label: string; done: boolean; detail: string };
 type Doc = { label: string; status: string; done: boolean };
@@ -195,6 +196,8 @@ export function PhotographerMaquette() {
   const [plus, setPlus] = useState(false);
   const [weddingId, setWeddingId] = useState("lea");
   const [signedOut, setSignedOut] = useState(false);
+  const [invoice, setInvoice] = useState<Bill | null>(null);
+  const [credit, setCredit] = useState<Bill | null>(null);
   const wedding = WEDDINGS.find((item) => item.id === weddingId) ?? WEDDINGS[0];
 
   function open(next: View, id?: string) {
@@ -221,7 +224,42 @@ export function PhotographerMaquette() {
       <main className={sheet ? "photo-maquette-main is-sheet" : "photo-maquette-main"}>
         {view === "accueil" ? <Home onOpen={(id) => open("fiche", id)} /> : null}
         {view === "mariages" ? <WeddingList onOpen={(id) => open("fiche", id)} /> : null}
-        {view === "fiche" ? <WeddingFile wedding={wedding} onMessages={() => open("fil")} /> : null}
+        {view === "fiche" ? (
+          <WeddingFile
+            wedding={wedding}
+            onMessages={() => open("fil")}
+            invoiceLabel={wedding.id === "lea" ? (invoice ? `Voir la facture ${invoice.number}` : "Créer la facture") : null}
+            onInvoice={wedding.id === "lea" ? () => {
+              if (!invoice) setInvoice(draftInvoice());
+              open("facture");
+            } : undefined}
+          />
+        ) : null}
+        {view === "facture" && invoice ? (
+          <InvoiceEditor
+            bill={invoice}
+            onChange={setInvoice}
+            onIssue={() => setInvoice({ ...invoice, status: "émise" })}
+            onCredit={invoice.status === "émise" ? () => {
+              const next = credit ?? draftCredit(invoice);
+              if (!credit) setCredit(next);
+              open("avoir");
+            } : undefined}
+            onPreview={() => open("facture-pdf")}
+            onBack={() => open("fiche", "lea")}
+          />
+        ) : null}
+        {view === "avoir" && credit ? (
+          <InvoiceEditor
+            bill={credit}
+            onChange={setCredit}
+            onIssue={() => setCredit({ ...credit, status: "émise" })}
+            onPreview={() => open("avoir-pdf")}
+            onBack={() => open("facture")}
+          />
+        ) : null}
+        {view === "facture-pdf" && invoice ? <InvoicePreview bill={invoice} onBack={() => open("facture")} /> : null}
+        {view === "avoir-pdf" && credit ? <InvoicePreview bill={credit} onBack={() => open("avoir")} /> : null}
         {view === "messages" ? <MessageList onOpen={(id) => open("fil", id)} /> : null}
         {view === "fil" ? <Thread wedding={wedding} onBack={() => open("messages")} /> : null}
         {view === "profil" ? <Profile signedOut={signedOut} onSignOut={() => setSignedOut(true)} /> : null}
@@ -243,7 +281,7 @@ export function PhotographerMaquette() {
 
       <nav className="photo-maquette-bar" aria-label="Espace photographe">
         <button type="button" className={view === "accueil" ? "is-current" : ""} aria-current={view === "accueil" ? "page" : undefined} onClick={() => open("accueil")}><Icon kind="home" />Accueil</button>
-        <button type="button" className={view === "mariages" || view === "fiche" ? "is-current" : ""} aria-current={view === "mariages" || view === "fiche" ? "page" : undefined} onClick={() => open("mariages")}><Icon kind="book" />Mariages</button>
+        <button type="button" className={view === "mariages" || view === "fiche" || view.startsWith("facture") || view === "avoir" || view === "avoir-pdf" ? "is-current" : ""} aria-current={view === "mariages" || view === "fiche" || view.startsWith("facture") || view === "avoir" || view === "avoir-pdf" ? "page" : undefined} onClick={() => open("mariages")}><Icon kind="book" />Mariages</button>
         <button type="button" className={`photo-maquette-plus${plus ? " is-open" : ""}`} aria-expanded={plus} aria-label={plus ? "Fermer" : "Ajouter"} onClick={() => setPlus((value) => !value)}>+</button>
         <button type="button" className={view === "messages" || view === "fil" ? "is-current" : ""} aria-current={view === "messages" || view === "fil" ? "page" : undefined} onClick={() => open("messages")}><Icon kind="message" />Messages</button>
         <button type="button" className={view === "profil" ? "is-current" : ""} aria-current={view === "profil" ? "page" : undefined} onClick={() => open("profil")}><Icon kind="user" />Profil</button>
@@ -314,13 +352,25 @@ function StepPills({ steps }: { steps: Step[] }) {
   );
 }
 
-function WeddingFile({ wedding, onMessages }: { wedding: Wedding; onMessages: () => void }) {
+function WeddingFile({ wedding, onMessages, onInvoice, invoiceLabel }: { wedding: Wedding; onMessages: () => void; onInvoice?: () => void; invoiceLabel?: string | null }) {
   const documentsDone = wedding.steps.find((step) => step.label === "Documents complets");
   return (
     <>
       <p className="photo-maquette-kicker">{wedding.date} · {countdownLabel(wedding.iso)}</p>
       <h1>{wedding.names}</h1>
       <p className="photo-maquette-lead">{wedding.place}, {wedding.city}</p>
+      {onInvoice && invoiceLabel ? (
+        <section>
+          <h2>Devis accepté</h2>
+          <ul className="photo-maquette-docs">
+            <li><span>Reportage de la journée</span><em className="is-done">2 200 €</em></li>
+            <li><span>Séance engagement</span><em className="is-done">400 €</em></li>
+            <li><span>Album photo 30×30</span><em className="is-done">400 €</em></li>
+            <li><span>Acompte déjà versé</span><em className="is-done">1 200 €</em></li>
+          </ul>
+          <button type="button" className="photo-maquette-invite" onClick={onInvoice}>{invoiceLabel}</button>
+        </section>
+      ) : null}
       <section>
         <h2>Règlement</h2>
         <ul className="photo-maquette-money">
