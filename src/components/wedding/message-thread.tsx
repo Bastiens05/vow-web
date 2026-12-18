@@ -24,6 +24,7 @@ export function MessageThread({
   const [state, formAction, pending] = useActionState(action, {});
   const [optimistic, setOptimistic] = useState<MessageView[]>([]);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
   const draftKey = `vow-draft:${weddingId}:${vendorUserId}`;
   const shown = [...messages, ...optimistic.filter((item) => !messages.some((message) => message.body === item.body && message.mine))];
@@ -102,9 +103,21 @@ export function MessageThread({
     };
   }, [router, weddingId, vendorUserId]);
 
+  useEffect(() => {
+    const list = listRef.current;
+    const viewport = window.visualViewport;
+    const pin = () => {
+      if (!list) return;
+      list.scrollTop = list.scrollHeight;
+    };
+    pin();
+    viewport?.addEventListener("resize", pin);
+    return () => viewport?.removeEventListener("resize", pin);
+  }, [shown.length]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-ivory">
-      <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-4 py-3">
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-4 py-3">
         <div className="flex w-full flex-col gap-2">
         {shown.length === 0 ? <p className="text-base text-ink">Écrivez le premier message.</p> : null}
         {shown.map((message) => (

@@ -23,6 +23,7 @@ import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
 import "./globals.css";
+import "./vendor-night.css";
 
 const metadataBase = publicMetadataBase();
 
@@ -63,8 +64,10 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const landingOnly = process.env.LANDING_ONLY === "1";
+  const session = landingOnly ? null : await getSession();
+  const vendorSpace = session?.profile.role === "vendor";
   return (
-    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} style={{ colorScheme: "light" }}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} style={{ colorScheme: vendorSpace ? "dark" : "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
           landingOnly={landingOnly}

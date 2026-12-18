@@ -16,7 +16,9 @@ import { firstRunSteps } from "@/lib/domain/checklist";
 import { canSeeShots } from "@/lib/domain/trades";
 import { loadHomeCounts, loadPlaceLines } from "@/server/home-counts";
 import { loadHomeQuick } from "@/server/home-quick";
-import { todayIso } from "@/lib/domain/format";
+import { formatLongDate, todayIso } from "@/lib/domain/format";
+import { effectiveTrialEnd } from "@/lib/domain/billing";
+import { effectiveVendorPlan, planLabel } from "@/lib/domain/plans";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { formatEuros } from "@/lib/domain/money";
 import { nextStepLabel, unreadLabel, type VendorTodo } from "@/lib/domain/vendor-home";
@@ -118,9 +120,17 @@ export default async function DashboardPage() {
       {isVendor ? (
         <header className="mb-7 max-w-2xl">
           <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
-          <p className="mt-3 text-base leading-7 text-ink">
+          <p className="mt-3 text-base leading-7 text-[#f6f1e8]">
             {name || "Votre espace"}
             {session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}
+          </p>
+          <p className="mt-2 text-sm text-[#c6a15b]">
+            {(() => {
+              const plan = effectiveVendorPlan(session.billing?.plan);
+              const trial = effectiveTrialEnd(session.billing?.trial_ends_at, session.vendor?.created_at ?? session.profile.created_at);
+              if (plan === "essentiel") return trial ? `Essai Pro · jusqu'au ${formatLongDate(trial)}, puis Gratuit` : "Formule Gratuit";
+              return `Formule ${planLabel(plan)}`;
+            })()}
           </p>
         </header>
       ) : primary ? null : (

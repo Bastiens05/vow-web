@@ -15,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 import { invoiceQuote, markInvoicePaid, payDeposit, setQuoteStatus } from "@/server/actions/ledger";
 import { getWeddingSpace } from "@/server/data";
 import { AgreedPriceForm, QuoteForm, DepositForm, PaymentForm } from "@/components/wedding/ledger-forms";
+import { BillingDesk } from "@/components/vendor/billing-desk";
+import { loadBillingDesk } from "@/server/billing-documents";
 
 export const metadata: Metadata = { title: "Devis" };
 
@@ -49,6 +51,8 @@ export default async function QuotesPage({
     supabase.from("invoice_payments").select("*").eq("wedding_id", id).order("paid_on"),
   ]);
   const canWrite = space.host && Boolean(vendorId);
+  const desk = vendorId ? await loadBillingDesk(vendorId, id) : null;
+  const acceptedQuote = (quotes.data ?? []).find((quote) => quote.vendor_id === vendorId && quote.status === "accepted") ?? null;
   const payments = paymentsResult.error ? [] : paymentsResult.data ?? [];
   const agreed = [...(quotes.data ?? [])].reverse().find((quote) => quote.vendor_id === vendorId && quote.status !== "invoiced");
   const agreedAmount = agreed ? centsInput(agreed.amount_cents) : "";
@@ -68,6 +72,15 @@ export default async function QuotesPage({
           </div>
         ) : null}
       </Card>
+      {desk ? (
+        <BillingDesk
+          weddingId={id}
+          quoteId={acceptedQuote?.id ?? null}
+          ready={desk.ready}
+          reason={desk.ready ? "" : desk.reason}
+          documents={desk.ready ? desk.documents : []}
+        />
+      ) : null}
       {(quotes.data ?? []).map((quote) => {
         const year = new Date(quote.created_at).getFullYear();
         return (

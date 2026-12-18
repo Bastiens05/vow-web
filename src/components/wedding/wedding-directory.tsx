@@ -133,7 +133,7 @@ function WeddingSteps({ steps }: { steps: WeddingStep[] }) {
           >
             {step.done ? <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden /> : null}
           </span>
-          {step.label}
+          {step.label} · {step.done ? "✓ fait" : "○ à faire"}
         </span>
       ))}
     </div>

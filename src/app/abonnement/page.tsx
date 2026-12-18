@@ -9,6 +9,8 @@ import { sessionAccess } from "@/server/access";
 import { categoryLabel } from "@/lib/domain/categories";
 import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
+import { BillingIdentityForm } from "@/components/vendor/billing-desk";
+import { loadBillingIdentity } from "@/server/billing-documents";
 
 export const metadata: Metadata = { title: "Abonnement" };
 
@@ -38,6 +40,7 @@ export default async function SubscriptionPage({
       {access.reason === "trial" ? (
         <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
       ) : null}
+      {session.vendor ? <BillingIdentityForm identity={await loadBillingIdentity(session.vendor.id)} /> : null}
       {access.reason === "gratuit" ? (
         <p className="mt-4 text-sm">L&apos;essai est terminé. Vous êtes sur l&apos;offre Gratuite : un seul mariage au total. Un mariage terminé reste consultable.</p>
       ) : null}

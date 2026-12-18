@@ -293,7 +293,7 @@ export function InvoicePaper({ bill }: { bill: Bill }) {
         <div>
           <p className="photo-invoice-doc">{heading} {bill.number}</p>
           <p>Date : {bill.issuedOn}</p>
-          <p>Échéance : {bill.dueOn}</p>
+          {bill.kind === "avoir" ? null : <p>Échéance : {bill.dueOn}</p>}
           {bill.reference ? <p>En référence à la facture {bill.reference}</p> : null}
           <p>Régime : {regimeLabel(bill.regime)}</p>
           <p>{statusLabel(bill)}</p>
@@ -337,8 +337,12 @@ export function InvoicePaper({ bill }: { bill: Bill }) {
         {bill.regime === "micro" ? <p>TVA non applicable, art. 293 B du CGI.</p> : null}
         {bill.regime === "tva" && bill.vatOnDebit ? <p>Option pour le paiement de la TVA d'après les débits.</p> : null}
         <p>Nature de l'opération : {bill.nature}.</p>
-        <p>Échéance : {bill.dueOn}. En cas de retard de paiement, pénalités au taux de trois fois l'intérêt légal.</p>
-        <p>Indemnité forfaitaire pour frais de recouvrement : 40 €.</p>
+        {bill.kind === "avoir" ? null : (
+          <>
+            <p>Échéance : {bill.dueOn}. En cas de retard de paiement, pénalités au taux de trois fois l'intérêt légal.</p>
+            <p>Indemnité forfaitaire pour frais de recouvrement : 40 €.</p>
+          </>
+        )}
       </footer>
     </article>
   );

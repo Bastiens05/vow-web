@@ -566,13 +566,40 @@
   color: #d9d3c8;
 }
 
+.photo-thread-layout {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--photo-bar-space) - 5.8rem);
+  min-height: 14rem;
+}
+
+.photo-thread-layout .photo-maquette-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.photo-thread-layout .photo-maquette-composer-dock {
+  position: static;
+  flex: none;
+  margin-top: 0.45rem;
+  background: #000;
+}
+
+html[data-keyboard] .photo-maquette-bar {
+  display: none;
+}
+
+html[data-keyboard] .photo-thread-layout {
+  max-height: calc(100svh - 5.4rem);
+}
+
 .photo-maquette-composer-dock {
-  position: sticky;
-  bottom: var(--photo-bar-space);
+  position: static;
   z-index: 3;
   margin-top: 0.85rem;
-  padding-top: 0.55rem;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 36%);
+  padding-top: 0.35rem;
+  background: #000;
 }
 
 .photo-maquette-composer {

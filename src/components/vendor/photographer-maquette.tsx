@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { draftInvoice, formatSiren, issuedCredit, InvoiceEditor, InvoicePreview, sirenDigits, type Bill } from "@/components/vendor/photographer-invoice";
@@ -207,6 +207,30 @@ export function PhotographerMaquette() {
   }
 
   const sheet = view !== "accueil";
+
+  useEffect(() => {
+    if (view !== "fil") return;
+    const node = document.querySelector(".photo-thread-layout");
+    const viewport = window.visualViewport;
+    if (!(node instanceof HTMLElement)) return;
+    const apply = () => {
+      const bar = document.querySelector(".photo-maquette-bar");
+      const barVisible = bar instanceof HTMLElement && getComputedStyle(bar).display !== "none";
+      const top = node.getBoundingClientRect().top;
+      const floor = barVisible
+        ? bar.getBoundingClientRect().top
+        : (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+      node.style.maxHeight = `${Math.max(160, Math.round(floor - top - 12))}px`;
+    };
+    apply();
+    viewport?.addEventListener("resize", apply);
+    viewport?.addEventListener("scroll", apply);
+    return () => {
+      viewport?.removeEventListener("resize", apply);
+      viewport?.removeEventListener("scroll", apply);
+      node.style.maxHeight = "";
+    };
+  }, [view]);
 
   return (
     <div className="photo-maquette">
@@ -464,11 +488,13 @@ function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
   }
 
   return (
-    <>
-      <button type="button" className="photo-maquette-back" onClick={onBack}>Toutes les conversations</button>
-      <p className="photo-maquette-kicker">{wedding.place}</p>
-      <h1>{wedding.names}</h1>
-      <p className="photo-maquette-lead">{wedding.unread > 0 ? unreadLabel(wedding.unread) : "À jour"}</p>
+    <div className="photo-thread-layout">
+      <div className="photo-thread-head">
+        <button type="button" className="photo-maquette-back" onClick={onBack}>Toutes les conversations</button>
+        <p className="photo-maquette-kicker">{wedding.place}</p>
+        <h1>{wedding.names}</h1>
+        <p className="photo-maquette-lead">{wedding.unread > 0 ? unreadLabel(wedding.unread) : "À jour"}</p>
+      </div>
       {notes.length ? (
         <ul className="photo-maquette-thread">
           {notes.map((note) => (
@@ -489,7 +515,7 @@ function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
         </form>
         <p className="photo-maquette-hint">Le message reste dans cette conversation. Il n'est envoyé nulle part.</p>
       </div>
-    </>
+    </div>
   );
 }
 
