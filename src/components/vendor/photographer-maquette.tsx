@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { RingsMark } from "@/components/brand/logo";
 import { daysUntil } from "@/lib/domain/next-actions";
-import { draftCredit, draftInvoice, InvoiceEditor, InvoicePreview, type Bill } from "@/components/vendor/photographer-invoice";
+import { draftInvoice, formatSiren, issuedCredit, InvoiceEditor, InvoicePreview, sirenDigits, type Bill } from "@/components/vendor/photographer-invoice";
 import "./photographer-maquette.css";
 
 type View = "accueil" | "mariages" | "fiche" | "messages" | "fil" | "profil" | "nouveau" | "inviter" | "document" | "facture" | "avoir" | "facture-pdf" | "avoir-pdf";
@@ -239,10 +239,9 @@ export function PhotographerMaquette() {
           <InvoiceEditor
             bill={invoice}
             onChange={setInvoice}
-            onIssue={() => setInvoice({ ...invoice, status: "émise" })}
+            onIssue={() => setInvoice((current) => current ? { ...current, clientSiren: /^\d{9}$/.test(sirenDigits(current.clientSiren)) ? formatSiren(current.clientSiren) : current.clientSiren, status: "émise" } : current)}
             onCredit={invoice.status === "émise" ? () => {
-              const next = credit ?? draftCredit(invoice);
-              if (!credit) setCredit(next);
+              setCredit((current) => current ?? issuedCredit(invoice));
               open("avoir");
             } : undefined}
             onPreview={() => open("facture-pdf")}
@@ -482,12 +481,14 @@ function Thread({ wedding, onBack }: { wedding: Wedding; onBack: () => void }) {
       ) : (
         <p className="photo-maquette-hint">Pas encore de message avec {wedding.names}.</p>
       )}
-      <form className="photo-maquette-composer" onSubmit={submit} noValidate>
-        <label className="photo-maquette-sr" htmlFor="photo-maquette-draft">Message</label>
-        <input id="photo-maquette-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Écrire un message" autoComplete="off" />
-        <button type="submit" disabled={!ready}>Envoyer</button>
-      </form>
-      <p className="photo-maquette-hint">Le message reste dans cette conversation. Il n'est envoyé nulle part.</p>
+      <div className="photo-maquette-composer-dock">
+        <form className="photo-maquette-composer" onSubmit={submit} noValidate>
+          <label className="photo-maquette-sr" htmlFor="photo-maquette-draft">Message</label>
+          <input id="photo-maquette-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Écrire un message" autoComplete="off" />
+          <button type="submit" disabled={!ready}>Envoyer</button>
+        </form>
+        <p className="photo-maquette-hint">Le message reste dans cette conversation. Il n'est envoyé nulle part.</p>
+      </div>
     </>
   );
 }

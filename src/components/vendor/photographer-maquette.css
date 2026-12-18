@@ -1,5 +1,6 @@
 .photo-maquette {
   --photo-bar-space: calc(8.75rem + env(safe-area-inset-bottom));
+  color-scheme: dark;
   position: relative;
   min-height: 100dvh;
   background: #000;
@@ -565,12 +566,21 @@
   color: #d9d3c8;
 }
 
+.photo-maquette-composer-dock {
+  position: sticky;
+  bottom: var(--photo-bar-space);
+  z-index: 3;
+  margin-top: 0.85rem;
+  padding-top: 0.55rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 36%);
+}
+
 .photo-maquette-composer {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   width: 100%;
-  margin-top: 0.9rem;
+  margin-top: 0;
   background: transparent;
 }
 
@@ -627,10 +637,16 @@
   min-height: 3.1rem;
   border: 1px solid rgba(246, 241, 232, 0.4);
   border-radius: 16px;
-  background: #141414;
+  background-color: #141414;
   color: #f6f1e8;
+  color-scheme: dark;
   padding: 0 0.9rem;
   font: inherit;
+}
+
+.photo-maquette-form select option {
+  background-color: #141414;
+  color: #f6f1e8;
 }
 
 .photo-maquette-badge {
@@ -916,6 +932,22 @@
   margin: 0.2rem 0 0;
   color: #c6a15b;
   font-size: 0.78rem;
+}
+
+.photo-invoice-regime-text {
+  margin: 0.35rem 0 0;
+  border: 1px solid #c6a15b;
+  border-radius: 16px;
+  padding: 0.75rem 0.85rem;
+  color: #f6f1e8;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.photo-invoice-error {
+  margin: -0.2rem 0 0;
+  color: #ffb4aa;
+  font-size: 0.9rem;
 }
 
 .photo-invoice-paper {
