@@ -116,9 +116,9 @@ export function MessageThread({
   }, [shown.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-ivory">
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-4 py-3">
-        <div className="flex w-full flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-ivory">
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+        <div className="flex min-h-full flex-col justify-end gap-2">
         {shown.length === 0 ? <p className="text-base text-ink">Écrivez le premier message.</p> : null}
         {shown.map((message) => (
           <article key={message.id} className={`flex w-full ${message.mine ? "justify-end" : "justify-start"}`}>
@@ -149,7 +149,7 @@ export function MessageThread({
             formAction(data);
           });
         }}
-        className="flex shrink-0 items-end gap-2 border-t border-line bg-ivory px-3 py-2 pb-[max(0.85rem,env(safe-area-inset-bottom))]"
+        className="flex shrink-0 items-end gap-2 border-t border-line bg-ivory px-3 py-2"
       >
         <label className="sr-only" htmlFor="chat-body">Message</label>
         <textarea

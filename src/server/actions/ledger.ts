@@ -192,20 +192,47 @@ export async function saveBillingIdentity(_prev: ActionState, formData: FormData
   const legalAddress = String(formData.get("legal_address") ?? "").trim();
   const paymentTerms = String(formData.get("payment_terms") ?? "").trim();
   const vatExempt = formData.get("vat_exempt") === "on";
+  const vatNumber = String(formData.get("vat_number") ?? "").replace(/\s/g, "").toUpperCase();
+  const legalName = String(formData.get("legal_name") ?? "").trim();
+  const vatOnDebit = formData.get("vat_on_debit") === "on" || formData.get("vat_on_debit") === "1";
   if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET comporte 14 chiffres." };
   if (legalAddress.length > 240) return { error: "L'adresse est trop longue." };
   if (paymentTerms.length < 2 || paymentTerms.length > 240) return { error: "Indiquez les conditions de paiement." };
+  if (vatNumber && !/^FR[0-9A-Z]{2}[0-9]{9}$/.test(vatNumber)) return { error: "Le numéro de TVA intracommunautaire n'est pas au format attendu." };
+  if (!vatExempt && !vatNumber) return { error: "Indiquez le n° TVA intracommunautaire, requis en régime assujetti à la TVA." };
   const supabase = await createClient();
-  const { error } = await supabase.from("vendor_billing_identity").upsert(
+  const extended = await (supabase as unknown as {
+    from: (table: string) => {
+      upsert: (row: Record<string, unknown>, options: { onConflict: string }) => Promise<{ error: { code?: string; message?: string } | null }>;
+    };
+  }).from("vendor_billing_identity").upsert(
     {
       vendor_id: session.vendor.id,
+      legal_name: legalName,
       siret,
       legal_address: legalAddress,
       vat_exempt: vatExempt,
+      vat_number: vatNumber,
+      vat_on_debit: vatExempt ? false : vatOnDebit,
       payment_terms: paymentTerms,
+      updated_at: new Date().toISOString(),
     },
     { onConflict: "vendor_id" },
   );
+  const error = extended.error
+    ? (
+        await supabase.from("vendor_billing_identity").upsert(
+          {
+            vendor_id: session.vendor.id,
+            siret,
+            legal_address: legalAddress,
+            vat_exempt: vatExempt,
+            payment_terms: paymentTerms,
+          },
+          { onConflict: "vendor_id" },
+        )
+      ).error
+    : null;
   if (error) {
     if (relationMissing(error)) return { error: "Les mentions légales ne sont pas encore ouvertes." };
     return { error: messageFromError(error) };

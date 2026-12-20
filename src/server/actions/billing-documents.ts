@@ -65,8 +65,11 @@ export async function saveBillingIdentity(formData: FormData): Promise<{ error?:
   const vatExempt = String(formData.get("vat_exempt") ?? "") === "1";
   const vatOnDebit = String(formData.get("vat_on_debit") ?? "") === "1";
   if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET doit comporter 14 chiffres." };
-  if (!vatExempt && vatNumber && !/^FR[0-9A-Z]{2}[0-9]{9}$/.test(vatNumber)) {
+  if (vatNumber && !/^FR[0-9A-Z]{2}[0-9]{9}$/.test(vatNumber)) {
     return { error: "Le numéro de TVA intracommunautaire n'est pas au format attendu." };
+  }
+  if (!vatExempt && !vatNumber) {
+    return { error: "Indiquez le n° TVA intracommunautaire, requis en régime assujetti à la TVA." };
   }
   const supabase = await writer();
   const payload = {
@@ -75,7 +78,7 @@ export async function saveBillingIdentity(formData: FormData): Promise<{ error?:
     siret,
     legal_address: address,
     vat_exempt: vatExempt,
-    vat_number: vatExempt ? "" : vatNumber,
+    vat_number: vatNumber,
     vat_on_debit: vatExempt ? false : vatOnDebit,
     updated_at: new Date().toISOString(),
   };
@@ -98,10 +101,11 @@ export async function saveBillingIdentity(formData: FormData): Promise<{ error?:
   }
   if (extended.error) return { error: extended.error.message || "L'identité de facturation n'a pas été enregistrée." };
   const saved = await loadBillingIdentity(session.vendor.id);
-  if (saved.extended && (saved.legalName !== legalName || saved.siret !== siret || saved.address !== address || saved.vatExempt !== vatExempt)) {
+  if (saved.extended && (saved.legalName !== legalName || saved.siret !== siret || saved.address !== address || saved.vatExempt !== vatExempt || saved.vatNumber !== vatNumber)) {
     return { error: "Les mentions n'ont pas été relues après l'enregistrement." };
   }
   revalidatePath("/abonnement");
+  revalidatePath("/reglages");
   return { ok: true };
 }
 
@@ -277,6 +281,15 @@ export async function createLegalCreditNote(formData: FormData): Promise<{ error
   const source = await loadBillingDocument(sourceId);
   if (!source || source.kind !== "invoice" || source.status !== "issued") {
     return { error: "L'avoir ne peut être créé qu'à partir d'une facture émise." };
+  }
+  const existingCredit = await (await writer())
+    .from("billing_documents")
+    .select("id, number_label")
+    .eq("source_id", source.id)
+    .eq("kind", "credit_note")
+    .maybeSingle();
+  if (existingCredit.data?.id) {
+    return { error: `Un avoir existe déjà${existingCredit.data.number_label ? ` : ${String(existingCredit.data.number_label)}` : ""}.` };
   }
   const inserted = await (await writer()).from("billing_documents").insert({
     vendor_id: vendorId,

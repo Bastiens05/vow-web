@@ -19,6 +19,7 @@ export type InviteCard = {
   token: string;
   email: string;
   concealContact: boolean;
+  createdAt?: string;
 };
 
 export function LinkInvite({
@@ -145,9 +146,12 @@ function PendingInvite({ weddingId, invitation, origin }: { weddingId: string; i
         <Badge>En attente</Badge>
         {trade ? <Badge>{trade}</Badge> : null}
       </div>
-      {!invitation.concealContact && invitation.invitee_name ? <p className="mt-1 text-sm text-muted">{invitation.email}</p> : null}
-      <code className="mt-3 block overflow-x-auto rounded-lg bg-paper px-3 py-2 text-xs">{link}</code>
+      {!invitation.concealContact && invitation.email ? <p className="mt-1 text-sm text-muted">{invitation.email}</p> : null}
+      {invitation.createdAt ? <p className="mt-1 text-sm text-muted">Envoyée le {new Date(invitation.createdAt).toLocaleDateString("fr-FR")}</p> : null}
+      <p className="mt-1 text-sm">Statut : en attente</p>
+      {invitation.token ? <code className="mt-3 block overflow-x-auto rounded-lg bg-paper px-3 py-2 text-xs">{link}</code> : <p className="mt-3 text-sm text-muted">Lien indisponible pour le moment.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
+        {invitation.token ? (
         <button
           type="button"
           className="rounded-full border border-line bg-paper px-3 py-2 text-sm"
@@ -158,6 +162,7 @@ function PendingInvite({ weddingId, invitation, origin }: { weddingId: string; i
         >
           {copied ? "Copié" : "Copier le lien"}
         </button>
+        ) : null}
         {!invitation.concealContact ? (
           <a
             className="rounded-full border border-line bg-paper px-3 py-2 text-sm"

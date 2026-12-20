@@ -6,6 +6,7 @@ import { isOfferedCategory } from "@/lib/domain/categories";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
+import { coupleCanAcceptQuote, quoteAcceptWroteOne } from "@/lib/domain/quote-accept";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { serviceClient } from "@/server/service";
@@ -45,17 +46,48 @@ async function tryExtract(fileName: string): Promise<QuoteDraft> {
   }
 }
 
-export async function acceptQuote(formData: FormData) {
+export async function acceptQuote(formData: FormData): Promise<ActionState> {
   const weddingId = String(formData.get("wedding_id") ?? "");
   const id = String(formData.get("id") ?? "");
-  const supabase = await coupleClient(weddingId);
-  if (!supabase) return;
+  const session = await requireSession();
+  const space = await getWeddingSpace(weddingId);
+  const supabase = await createClient();
+  const { data: membership } = await supabase
+    .from("wedding_members")
+    .select("member_role")
+    .eq("wedding_id", weddingId)
+    .eq("user_id", session.userId)
+    .maybeSingle();
   const { data: quote } = await supabase.from("quotes").select("id, status, wedding_id").eq("id", id).eq("wedding_id", weddingId).maybeSingle();
-  if (!quote || quote.status !== "sent") return;
+  const allowed = coupleCanAcceptQuote({
+    isCoupleMember: membership?.member_role === "couple" || space.actingAsCouple,
+    quoteWeddingId: quote?.wedding_id ?? "",
+    weddingId,
+    status: quote?.status ?? "",
+  });
+  if (!allowed.ok) return { error: allowed.error };
+
+  const rpc = await supabase.rpc("accept_wedding_quote", { p_quote: id });
+  if (!rpc.error && rpc.data) {
+    revalidatePath(`/mariage/${weddingId}/devis`);
+    return { success: "Devis accepté." };
+  }
+
   const admin = serviceClient();
-  if (!admin) return;
-  await admin.from("quotes").update({ status: "accepted" }).eq("id", id).eq("wedding_id", weddingId).eq("status", "sent");
-  revalidatePath(`/mariage/${weddingId}/devis`);
+  if (admin) {
+    const updated = await admin.from("quotes").update({ status: "accepted" }).eq("id", id).eq("wedding_id", weddingId).eq("status", "sent").select("id");
+    if (!updated.error && quoteAcceptWroteOne(updated.data?.length ?? 0)) {
+      revalidatePath(`/mariage/${weddingId}/devis`);
+      return { success: "Devis accepté." };
+    }
+  }
+
+  const direct = await supabase.from("quotes").update({ status: "accepted" }).eq("id", id).eq("wedding_id", weddingId).eq("status", "sent").select("id");
+  if (!direct.error && quoteAcceptWroteOne(direct.data?.length ?? 0)) {
+    revalidatePath(`/mariage/${weddingId}/devis`);
+    return { success: "Devis accepté." };
+  }
+  return { error: "Le devis n'a pas pu être accepté. Aucune ligne n'a été mise à jour." };
 }
 
 export async function startQuoteIntake(

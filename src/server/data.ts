@@ -376,6 +376,24 @@ export async function listInvitations(weddingId: string) {
     if (cards.error && !missingInvitationCards(cards.error)) return [];
   }
   if (session) {
+    const cards = await supabase.rpc("vendor_invitation_cards", { p_wedding: weddingId });
+    if (!cards.error && cards.data) {
+      return cards.data.map((row) => ({
+        id: row.id,
+        wedding_id: row.wedding_id,
+        email: row.email ?? "",
+        token: row.token,
+        invited_role: row.invited_role,
+        invited_by: row.invited_by,
+        expires_at: row.expires_at,
+        accepted_at: row.accepted_at,
+        accepted_by: row.accepted_by,
+        invitee_name: row.invitee_name,
+        invitee_trade: row.invitee_trade,
+        invite_source: row.invite_source,
+        created_at: row.created_at,
+      }));
+    }
     const { data: member } = await supabase
       .from("wedding_members")
       .select("user_id")

@@ -47,6 +47,7 @@ export async function InviteBlock({
         token: row.token,
         concealContact,
         email: concealContact ? "" : row.email,
+        createdAt: row.created_at,
       };
     });
   return (

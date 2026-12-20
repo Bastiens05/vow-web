@@ -1671,6 +1671,37 @@ export type Database = {
         Args: { p_wedding: string; p_vendor: string; p_token: string };
         Returns: Json;
       };
+      accept_wedding_quote: {
+        Args: { p_quote: string };
+        Returns: {
+          id: string;
+          wedding_id: string;
+          vendor_id: string;
+          number: number;
+          title: string;
+          amount_cents: number;
+          status: string;
+          created_at: string;
+        };
+      };
+      vendor_invitation_cards: {
+        Args: { p_wedding: string };
+        Returns: {
+          id: string;
+          wedding_id: string;
+          email: string | null;
+          token: string;
+          invited_role: AppRole;
+          invited_by: string;
+          expires_at: string;
+          accepted_at: string | null;
+          accepted_by: string | null;
+          invitee_name: string;
+          invitee_trade: string;
+          invite_source: string;
+          created_at: string;
+        }[];
+      };
       couple_invitation_cards: {
         Args: { p_wedding: string };
         Returns: {

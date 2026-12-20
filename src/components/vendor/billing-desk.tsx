@@ -19,6 +19,7 @@ import {
   sirenError,
   type OperationNature,
 } from "@/lib/domain/legal-billing";
+import { creditNoteLabel, invoiceHasCreditNote } from "@/lib/domain/billing-credit";
 import { formatEuros } from "@/lib/domain/money";
 
 type QuoteOption = {
@@ -68,9 +69,9 @@ export function BillingDesk({
       </div>
 
       {canWrite
-        ? quotes.map((quote) => {
-            const accepted = quote.status === "accepted" || quote.status === "invoiced";
-            const already = invoiceByQuote.has(quote.id);
+        ? quotes.filter((quote) => quote.status !== "invoiced" && !invoiceByQuote.has(quote.id)).map((quote) => {
+            const accepted = quote.status === "accepted";
+            const already = false;
             return (
               <form
                 key={quote.id}
@@ -144,6 +145,8 @@ export function BillingDesk({
           weddingId={weddingId}
           document={open}
           sourceLabel={documents.find((document) => document.id === open.source_id)?.number_label ?? null}
+          creditLabel={creditNoteLabel(documents, open.id)}
+          hasCredit={invoiceHasCreditNote(documents, open.id)}
           canWrite={canWrite}
           pending={pending}
           onPending={setPending}
@@ -159,6 +162,8 @@ function DocumentCard({
   weddingId,
   document,
   sourceLabel,
+  creditLabel,
+  hasCredit,
   canWrite,
   pending,
   onPending,
@@ -167,6 +172,8 @@ function DocumentCard({
   weddingId: string;
   document: BillingDocumentRow;
   sourceLabel: string | null;
+  creditLabel: string | null;
+  hasCredit: boolean;
   canWrite: boolean;
   pending: boolean;
   onPending: (value: boolean) => void;
@@ -219,6 +226,9 @@ function DocumentCard({
         {locked ? ". Cette pièce reprend les éléments figés et ne peut plus être modifiée." : ". Les montants viennent du devis accepté."}
       </p>
       {credit && sourceLabel ? <p className="text-sm">En référence à la facture {sourceLabel}</p> : null}
+      {document.vat_regime === "standard" ? (
+        <p className="text-sm">N° TVA : {sellerVatNumber(document) || "à renseigner dans les réglages"}</p>
+      ) : null}
       {locked ? (
         <p className="text-sm">Régime : {regimeLabel(document.vat_regime)}</p>
       ) : (
@@ -313,14 +323,25 @@ function DocumentCard({
             </button>
           </>
         )}
-        {canWrite && document.kind === "invoice" && document.status === "issued" ? (
+        {canWrite && document.kind === "invoice" && document.status === "issued" && !hasCredit ? (
           <button type="button" className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm" disabled={pending} onClick={() => void creditNote()}>
             Créer un avoir
           </button>
         ) : null}
+        {document.kind === "invoice" && hasCredit ? (
+          <p className="text-sm text-muted">Avoir émis{creditLabel ? ` : ${creditLabel}` : ""}</p>
+        ) : null}
       </div>
     </form>
   );
+}
+
+function sellerVatNumber(document: BillingDocumentRow) {
+  const snapshot = document.seller_snapshot;
+  if (!snapshot || typeof snapshot !== "object") return "";
+  if ("vatNumber" in snapshot && snapshot.vatNumber) return String(snapshot.vatNumber);
+  if ("vat_number" in snapshot && snapshot.vat_number) return String(snapshot.vat_number);
+  return "";
 }
 
 export function BillingIdentityForm({ identity }: { identity: BillingIdentity }) {
@@ -351,7 +372,8 @@ export function BillingIdentityForm({ identity }: { identity: BillingIdentity })
         Micro-entreprise (TVA non applicable)
       </label>
       <label className="grid gap-1 text-sm">N° TVA intracommunautaire
-        <input name="vat_number" defaultValue={identity.vatNumber} className="min-h-11 rounded-xl border border-line bg-transparent px-3" />
+        <span className="text-xs text-muted">Requis en régime assujetti à la TVA, par exemple FR12345678901.</span>
+        <input name="vat_number" defaultValue={identity.vatNumber} placeholder="FR12345678901" className="min-h-11 rounded-xl border border-line bg-transparent px-3" />
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="vat_on_debit" value="1" defaultChecked={identity.vatOnDebit} />

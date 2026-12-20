@@ -28,6 +28,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     vendor?.business_name ?? "",
   );
   const seller = snapshotFromUnknown(document.seller_snapshot, fallback) as SellerSnapshot;
+  if (document.vat_regime === "standard" && !seller.vatNumber && fallback.vatNumber) seller.vatNumber = fallback.vatNumber;
   const names = wedding
     ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name)
     : "";

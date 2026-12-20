@@ -55,6 +55,25 @@ describe("legal billing", () => {
     expect(text).not.toContain("à déduire");
   });
 
+  it("prints the VAT number on a standard invoice", () => {
+    const lines = legalDocumentLines({
+      kind: "invoice",
+      status: "issued",
+      numberLabel: "FA-2026-0002",
+      issuedOn: "20 décembre 2026",
+      dueOn: "2027-01-19",
+      seller: { legalName: "Studio", siret: "12345678901234", address: "Lyon", vatExempt: false, vatNumber: "FR12345678901", vatOnDebit: false },
+      clientName: "Zoé & Yann",
+      clientSiren: "",
+      nature: "Prestation de services",
+      vatRegime: "standard",
+      vatOnDebit: false,
+      lines: [{ label: "Reportage", qty: 1, unit_ht_cents: 300_000 }],
+      depositCents: 0,
+    });
+    expect(lines.join("\n")).toContain("N° TVA : FR12345678901");
+  });
+
   it("omits due date, remaining balance and late penalties on a credit note", () => {
     const lines = legalDocumentLines({
       kind: "credit_note",

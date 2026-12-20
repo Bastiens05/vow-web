@@ -7,7 +7,7 @@ import { documentNumber, formatEuros } from "@/lib/domain/money";
 import { stripeEnabled } from "@/server/stripe";
 import { createClient } from "@/lib/supabase/server";
 import { payDeposit, setQuoteStatus } from "@/server/actions/ledger";
-import { acceptQuote } from "@/server/actions/quotes";
+import { AcceptQuoteForm } from "@/components/wedding/accept-quote-form";
 import { getWeddingSpace } from "@/server/data";
 import { AgreedPriceForm, QuoteForm, DepositForm } from "@/components/wedding/ledger-forms";
 import { BillingDesk } from "@/components/vendor/billing-desk";
@@ -95,13 +95,7 @@ export default async function QuotesPage({
                     <Button type="submit" variant="secondary">Marquer accepté</Button>
                   </form>
                 ) : null}
-                {coupleView && quote.status === "sent" ? (
-                  <form action={acceptQuote}>
-                    <input type="hidden" name="id" value={quote.id} />
-                    <input type="hidden" name="wedding_id" value={id} />
-                    <Button type="submit">Accepter le devis</Button>
-                  </form>
-                ) : null}
+                {coupleView && quote.status === "sent" ? <AcceptQuoteForm quoteId={quote.id} weddingId={id} /> : null}
               </div>
             </Card>
           );
@@ -130,6 +124,9 @@ export default async function QuotesPage({
               <h3 className="text-xl font-semibold">{document.kind === "credit_note" ? "Avoir" : "Facture"}</h3>
               <p>{formatEuros(document.kind === "credit_note" ? -document.ttc_cents : document.ttc_cents)} · {document.kind === "credit_note" ? "Émis" : "Émise"}</p>
               {document.kind === "invoice" ? <p className="text-sm">Nature de l&apos;opération : {document.operation_nature}</p> : null}
+              {document.vat_regime === "standard" && document.seller_snapshot && typeof document.seller_snapshot === "object" && "vatNumber" in document.seller_snapshot && document.seller_snapshot.vatNumber ? (
+                <p className="text-sm">N° TVA : {String(document.seller_snapshot.vatNumber)}</p>
+              ) : null}
               {document.kind === "invoice" && document.due_on ? <p className="text-sm">Échéance : {formatLongDate(document.due_on)}</p> : null}
               {document.kind === "invoice" ? <p className="text-sm">Reste à payer {formatEuros(Math.max(0, document.ttc_cents - document.deposit_cents))}</p> : null}
               <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm" href={`/api/billing-documents/${document.id}/pdf`}>PDF</a>

@@ -17,19 +17,28 @@ import { changePassword, saveAccountName, saveBusinessBasics, saveNotificationPr
 import { saveBillingIdentity } from "@/server/actions/ledger";
 
 export function BillingIdentityForm({
+  legalName,
   siret,
   address,
   vatExempt,
+  vatNumber,
+  vatOnDebit,
   paymentTerms,
 }: {
+  legalName: string;
   siret: string;
   address: string;
   vatExempt: boolean;
+  vatNumber: string;
+  vatOnDebit: boolean;
   paymentTerms: string;
 }) {
   const [state, action, pending] = useActionState(saveBillingIdentity, {});
   return (
     <form action={action} className="space-y-3">
+      <Field label="Nom ou raison sociale">
+        <TextInput name="legal_name" defaultValue={legalName} />
+      </Field>
       <Field label="SIRET" hint="14 chiffres, repris sur chaque facture.">
         <TextInput name="siret" inputMode="numeric" defaultValue={siret} placeholder="12345678901234" />
       </Field>
@@ -42,6 +51,13 @@ export function BillingIdentityForm({
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="vat_exempt" defaultChecked={vatExempt} className="mt-1" />
         <span>TVA non applicable, art. 293 B du CGI</span>
+      </label>
+      <Field label="N° TVA intracommunautaire" hint="Requis en régime assujetti à la TVA, par exemple FR12345678901.">
+        <TextInput name="vat_number" defaultValue={vatNumber} placeholder="FR12345678901" />
+      </Field>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="vat_on_debit" defaultChecked={vatOnDebit} className="mt-1" />
+        <span>Option pour le paiement de la TVA d&apos;après les débits</span>
       </label>
       {state.error ? <Alert>{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}

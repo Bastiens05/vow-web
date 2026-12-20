@@ -385,6 +385,15 @@ describe("migration", () => {
     expect(file).toContain("revoke insert, update, delete on table public.admin_notices from authenticated");
   });
 
+  it("lets the couple accept a sent quote and the vendor read issued invitations", () => {
+    const file = readFileSync("supabase/migrations/20261220140000_couple_quote_accept_vendor_invites.sql", "utf8");
+    expect(file).toContain("function public.accept_wedding_quote(p_quote uuid)");
+    expect(file).toContain("Seul le couple peut accepter ce devis");
+    expect(file).toContain("function public.vendor_invitation_cards(p_wedding uuid)");
+    expect(file).toContain("i.invited_by = auth.uid()");
+    expect(file).toContain("Ne pas l'exécuter tant que Bastien ne l'a pas accepté");
+  });
+
   it("does not embed a shared access code", () => {
     expect(sql.toLowerCase()).not.toContain("access_code");
     expect(sql).not.toMatch(/password\s+text/i);
