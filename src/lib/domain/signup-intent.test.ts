@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coupleProfileName, intentMetadata, readSignupIntent, signupMissing, vendorInviteReady } from "./signup-intent";
+import { coupleNamesReady, coupleProfileName, fillCoupleNames, intentMetadata, readSignupIntent, signupMissing, splitCoupleFirstNames, vendorInviteReady } from "./signup-intent";
 
 describe("couple profile name", () => {
   it("uses the first partner's first and last name, without a separate full name", () => {
@@ -12,6 +12,16 @@ describe("couple profile name", () => {
     const intent = readSignupIntent(form, "couple");
     expect(coupleProfileName(intent)).toBe("Bastien Sellier");
     expect(intentMetadata(intent).full_name).toBe("Bastien Sellier");
+  });
+
+  it("reads both first names from an invitation full name", () => {
+    expect(splitCoupleFirstNames("Zoé & Yann")).toEqual({ partnerOne: "Zoé", partnerTwo: "Yann" });
+    const form = new FormData();
+    form.set("full_name", "Zoé & Yann");
+    const intent = fillCoupleNames(readSignupIntent(form, "couple"));
+    expect(coupleNamesReady(intent)).toBe(true);
+    expect(intent.partnerOne).toBe("Zoé");
+    expect(intent.partnerTwo).toBe("Yann");
   });
 });
 

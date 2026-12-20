@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
+import { serviceClient } from "@/server/service";
 import { createInvitation } from "@/server/actions/weddings";
 
 async function coupleClient(weddingId: string) {
@@ -42,6 +43,19 @@ async function tryExtract(fileName: string): Promise<QuoteDraft> {
   } catch {
     return draftFromModelText("");
   }
+}
+
+export async function acceptQuote(formData: FormData) {
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const id = String(formData.get("id") ?? "");
+  const supabase = await coupleClient(weddingId);
+  if (!supabase) return;
+  const { data: quote } = await supabase.from("quotes").select("id, status, wedding_id").eq("id", id).eq("wedding_id", weddingId).maybeSingle();
+  if (!quote || quote.status !== "sent") return;
+  const admin = serviceClient();
+  if (!admin) return;
+  await admin.from("quotes").update({ status: "accepted" }).eq("id", id).eq("wedding_id", weddingId).eq("status", "sent");
+  revalidatePath(`/mariage/${weddingId}/devis`);
 }
 
 export async function startQuoteIntake(

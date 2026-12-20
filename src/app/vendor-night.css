@@ -19,6 +19,17 @@ html[data-vendor-space="true"] .bg-paper {
   color: #f6f1e8;
 }
 
+html[data-vendor-space="true"] .bg-accent-soft {
+  background-color: #2a2418;
+  color: #f6f1e8;
+}
+
+html[data-vendor-space="true"] input::placeholder,
+html[data-vendor-space="true"] textarea::placeholder {
+  color: #c8c2b8;
+  opacity: 1;
+}
+
 html[data-vendor-space="true"] [data-vow-tabbar] {
   right: 0.65rem;
   bottom: max(0.55rem, env(safe-area-inset-bottom));
@@ -33,4 +44,9 @@ html[data-vendor-space="true"] [data-vow-tabbar] {
 html[data-vendor-space="true"] [data-vow-tabbar] a,
 html[data-vendor-space="true"] [data-vow-tabbar] button {
   color: #f6f1e8;
+}
+
+html[data-vendor-space="true"] [data-vow-thread] form button[aria-label="Envoyer"] {
+  background: #f6f1e8;
+  color: #121417;
 }

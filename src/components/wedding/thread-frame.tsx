@@ -21,11 +21,12 @@ export function ThreadFrame({ children }: { children: ReactNode }) {
       const view = viewport ?? { height: document.documentElement.clientHeight, offsetTop: 0 };
       const keyboard = Math.max(0, window.innerHeight - view.height - view.offsetTop);
       const tab = document.querySelector("[data-vow-tabbar]");
-      const tabHeight = tab instanceof HTMLElement && keyboard < 8 ? tab.getBoundingClientRect().height : 0;
+      const tabBox = tab instanceof HTMLElement && keyboard < 8 ? tab.getBoundingClientRect() : null;
+      const tabClearance = tabBox ? Math.max(0, window.innerHeight - tabBox.top) + 12 : 0;
       node.style.left = "0px";
       node.style.right = "0px";
       node.style.top = `${view.offsetTop}px`;
-      node.style.height = `${Math.max(0, view.height - tabHeight)}px`;
+      node.style.height = `${Math.max(0, view.height - tabClearance)}px`;
     };
     apply();
     viewport?.addEventListener("resize", apply);

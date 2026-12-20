@@ -24,26 +24,92 @@ export function formatBudgetEuros(cents: number): string {
   return `${text}\u00a0€`;
 }
 
-const EXTRA: Record<string, number> = {
-  "é": 0xe9, "è": 0xe8, "ê": 0xea, "à": 0xe0, "ù": 0xf9, "ç": 0xe7, "É": 0xc9, "€": 0x80,
+const WIN_ANSI: Record<string, number> = {
+  "€": 0x80,
+  "‚": 0x82,
+  "ƒ": 0x83,
+  "„": 0x84,
+  "…": 0x85,
+  "†": 0x86,
+  "‡": 0x87,
+  "ˆ": 0x88,
+  "‰": 0x89,
+  "Š": 0x8a,
+  "‹": 0x8b,
+  "Œ": 0x8c,
+  "Ž": 0x8e,
+  "‘": 0x91,
+  "’": 0x92,
+  "“": 0x93,
+  "”": 0x94,
+  "•": 0x95,
+  "–": 0x96,
+  "—": 0x97,
+  "˜": 0x98,
+  "™": 0x99,
+  "š": 0x9a,
+  "›": 0x9b,
+  "œ": 0x9c,
+  "ž": 0x9e,
+  "Ÿ": 0x9f,
 };
+
+export function normalizePdfText(value: string): string {
+  return value
+    .replace(/[\u00A0\u202F\u2007\u2008\u2009\u200A]/g, " ")
+    .replace(/[\u2011\u2010]/g, "-")
+    .replace(/\u2019/g, "'")
+    .replace(/\u2018/g, "'");
+}
+
+function winAnsiCode(char: string): number | null {
+  if (WIN_ANSI[char] !== undefined) return WIN_ANSI[char];
+  const code = char.charCodeAt(0);
+  if (code >= 32 && code <= 126) return code;
+  if (code >= 160 && code <= 255) return code;
+  return null;
+}
 
 function pdfText(value: string): string {
   let out = "";
-  for (const char of value) {
-    const code = EXTRA[char] ?? char.charCodeAt(0);
+  for (const char of normalizePdfText(value)) {
+    const code = winAnsiCode(char);
+    if (code === null) {
+      out += "?";
+      continue;
+    }
     if (code === 0x28 || code === 0x29 || code === 0x5c) out += `\\${String.fromCharCode(code)}`;
     else if (code >= 32 && code <= 126) out += String.fromCharCode(code);
-    else if (code <= 255) out += `\\${code.toString(8).padStart(3, "0")}`;
-    else out += "?";
+    else out += `\\${code.toString(8).padStart(3, "0")}`;
   }
   return `(${out})`;
 }
 
+export function wrapPdfLines(lines: readonly string[], width = 78): string[] {
+  const wrapped: string[] = [];
+  for (const line of lines) {
+    const clean = normalizePdfText(line);
+    if (clean.length <= width) {
+      wrapped.push(clean);
+      continue;
+    }
+    let rest = clean;
+    while (rest.length > width) {
+      let cut = rest.lastIndexOf(" ", width);
+      if (cut < Math.floor(width / 2)) cut = width;
+      wrapped.push(rest.slice(0, cut).trimEnd());
+      rest = rest.slice(cut).trimStart();
+    }
+    if (rest) wrapped.push(rest);
+  }
+  return wrapped;
+}
+
 export function textPdf(lines: string[]): Uint8Array {
-  const commands = ["BT", "/F1 14 Tf", "50 780 Td"];
-  lines.forEach((line, index) => {
-    commands.push(index === 0 ? `${pdfText(line)} Tj` : `0 -22 Td ${pdfText(line)} Tj`);
+  const wrapped = wrapPdfLines(lines);
+  const commands = ["BT", "/F1 11 Tf", "50 790 Td"];
+  wrapped.forEach((line, index) => {
+    commands.push(index === 0 ? `${pdfText(line)} Tj` : `0 -16 Td ${pdfText(line)} Tj`);
   });
   commands.push("ET");
   const stream = commands.join("\n");
@@ -52,7 +118,7 @@ export function textPdf(lines: string[]): Uint8Array {
     "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
     `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
   ];
   let body = "%PDF-1.4\n";
   const offsets = [0];

@@ -108,10 +108,17 @@ async function WeddingOverviewPage({
           </Link>
         </div>
       </section>
-      {viewerRole === "vendor" && !space.members.some((member) => member.role === "couple") ? (
-        <Link href={`/mariage/${id}/inviter`} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
-          Inviter le couple
-        </Link>
+      {viewerRole === "vendor" ? (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href={`/mariage/${id}/devis`} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
+            Devis et factures
+          </Link>
+          {!space.members.some((member) => member.role === "couple") ? (
+            <Link href={`/mariage/${id}/inviter`} className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-line px-5 text-base font-medium text-ink sm:w-auto">
+              Inviter le couple
+            </Link>
+          ) : null}
+        </div>
       ) : null}
       <AppHome
         days={days}

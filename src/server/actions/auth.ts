@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { safeNextPath } from "@/lib/domain/paths";
-import { coupleNamesReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady, vendorInviteReady } from "@/lib/domain/signup-intent";
+import { coupleNamesReady, coupleProfileName, fillCoupleNames, intentMetadata, readSignupIntent, vendorIntentReady, vendorInviteReady } from "@/lib/domain/signup-intent";
 import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
@@ -45,7 +45,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const password = String(formData.get("password") ?? "");
   const role = readRole(formData.get("role"));
-  const intent = readSignupIntent(formData, role);
+  const intent = fillCoupleNames(readSignupIntent(formData, role));
   const coupleName = coupleProfileName(intent);
   const fullName = role === "couple" && coupleNamesReady(intent)
     ? coupleName
@@ -118,7 +118,7 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const next = safeNextPath(formData.get("next"), "/espace");
   const role = readRole(formData.get("role"));
-  const intent = readSignupIntent(formData, role);
+  const intent = fillCoupleNames(readSignupIntent(formData, role));
   const create = formData.get("create") === "1";
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   if (create && role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {

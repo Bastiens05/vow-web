@@ -107,43 +107,8 @@ export async function setAgreedPrice(weddingId: string, _prev: ActionState, form
 }
 
 export async function invoiceQuote(formData: FormData) {
-  const session = await requireSession();
-  if (!session.vendor) return;
-  const quoteId = String(formData.get("id") ?? "");
   const weddingId = String(formData.get("wedding_id") ?? "");
-  const supabase = await createClient();
-  const { data: quote } = await supabase.from("quotes").select("*").eq("id", quoteId).maybeSingle();
-  if (!quote || quote.vendor_id !== session.vendor.id || quote.status === "invoiced") return;
-  const issued = await supabase.rpc("issue_invoice_from_quote", { p_quote: quoteId });
-  if (issued.error && !relationMissing(issued.error)) {
-    redirect(`/mariage/${weddingId}/devis?facture=erreur`);
-  }
-  if (issued.error) {
-    const due = new Date();
-    due.setUTCDate(due.getUTCDate() + 14);
-    const { error } = await supabase.from("invoices").insert({
-      wedding_id: quote.wedding_id,
-      vendor_id: quote.vendor_id,
-      quote_id: quote.id,
-      number: await nextNumber("invoices", session.vendor.id),
-      title: quote.title,
-      amount_cents: quote.amount_cents,
-      due_on: due.toISOString().slice(0, 10),
-    });
-    if (error) redirect(`/mariage/${weddingId}/devis?facture=erreur`);
-    await supabase.from("quotes").update({ status: "invoiced" }).eq("id", quote.id);
-  }
-  const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
-  await sendCoupleMail(supabase, weddingId, {
-    subject: `Facture · ${quote.title}`,
-    heading: "Votre facture",
-    body: `${quote.title}, ${euros} €. L'échéance est dans 14 jours.`,
-    buttonLabel: "Voir la facture",
-    path: `/mariage/${weddingId}/devis`,
-  });
-  revalidatePath(`/mariage/${weddingId}/devis`);
-  revalidatePath("/espace");
-  revalidatePath("/tresorerie");
+  redirect(`/mariage/${weddingId}/devis`);
 }
 
 export async function markInvoicePaid(formData: FormData) {

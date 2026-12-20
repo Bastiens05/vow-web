@@ -149,7 +149,7 @@ export function MessageThread({
             formAction(data);
           });
         }}
-        className="flex shrink-0 items-end gap-2 border-t border-line bg-ivory px-3 py-2"
+        className="flex shrink-0 items-end gap-2 border-t border-line bg-ivory px-3 py-2 pb-[max(0.85rem,env(safe-area-inset-bottom))]"
       >
         <label className="sr-only" htmlFor="chat-body">Message</label>
         <textarea
@@ -160,7 +160,7 @@ export function MessageThread({
           required
           placeholder="Écrire un message…"
           disabled={pending}
-          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-4 py-2 text-base text-ink outline-none disabled:opacity-60"
+          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-4 py-2 text-base text-ink outline-none placeholder:text-[#c8c2b8] disabled:opacity-60"
           onKeyDown={(event) => {
             if (
               !enterSendsMessage(
@@ -185,7 +185,7 @@ export function MessageThread({
           type="submit"
           aria-label="Envoyer"
           disabled={pending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-ink disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f6f1e8] text-[#121417] disabled:opacity-50"
         >
           <Send className="h-5 w-5" aria-hidden />
         </button>

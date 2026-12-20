@@ -7,6 +7,7 @@ import { sortTimelineSlots, todayIso, weddingTitle } from "@/lib/domain/format";
 import { sessionAccess } from "@/server/access";
 import { createClient } from "@/lib/supabase/server";
 import { getSession, requireSession, type SessionProfile } from "@/server/session";
+import { serviceClient } from "@/server/service";
 
 export type WeddingCard = Tables<"weddings"> & { memberRole: AppRole; coupleJoined: boolean };
 
@@ -373,6 +374,24 @@ export async function listInvitations(weddingId: string) {
       }));
     }
     if (cards.error && !missingInvitationCards(cards.error)) return [];
+  }
+  if (session) {
+    const { data: member } = await supabase
+      .from("wedding_members")
+      .select("user_id")
+      .eq("wedding_id", weddingId)
+      .eq("user_id", session.userId)
+      .maybeSingle();
+    const admin = member ? serviceClient() : null;
+    if (admin) {
+      const issued = await admin
+        .from("invitations")
+        .select("id, wedding_id, email, token, invited_role, invited_by, expires_at, accepted_at, accepted_by, invitee_name, invitee_trade, invite_source, created_at")
+        .eq("wedding_id", weddingId)
+        .eq("invited_by", session.userId)
+        .order("created_at", { ascending: false });
+      if (!issued.error) return issued.data ?? [];
+    }
   }
   const { data } = await supabase
     .from("invitations")

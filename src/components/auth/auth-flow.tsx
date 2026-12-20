@@ -41,18 +41,21 @@ export function AuthFlow({
 }) {
   const invite = nextPath.startsWith("/invitation/") || nextPath.startsWith("/equipe/");
   const vendorInvite = invite && lockedRole === "vendor";
+  const coupleInvite = invite && lockedRole !== "vendor";
   const [step, setStep] = useState<Step>(
     mode === "login"
       ? "invite"
       : vendorInvite
         ? "vendor"
-        : invite
+        : coupleInvite
           ? "invite"
-          : lockedRole === "vendor"
-            ? "vendor"
-            : lockedRole === "couple"
-              ? "couple"
-              : "choose",
+          : invite
+            ? "invite"
+            : lockedRole === "vendor"
+              ? "vendor"
+              : lockedRole === "couple"
+                ? "couple"
+                : "choose",
   );
   const [email, setEmail] = useState(initialEmail);
   const [category, setCategory] = useState<VendorCategory | null>(
@@ -89,7 +92,9 @@ export function AuthFlow({
           ? "Le métier, le nom de l'activité, l'e-mail et le mot de passe."
           : step === "couple"
             ? "Les deux prénoms suffisent. Le compte est gratuit pour les mariés."
-            : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
+            : coupleInvite
+              ? "Les deux prénoms, un e-mail et un mot de passe. L'espace s'ouvre ensuite."
+              : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
 
   return (
     <AuthDesktopFrame showLogin={mode === "signup"}>
@@ -137,7 +142,7 @@ export function AuthFlow({
               <RoleChoice selected="vendor" />
               <TradeCombobox tone="stage" value={category ?? ""} onChange={setCategory} />
               <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
-              <p className="text-sm text-muted">14 jours d'essai, sans carte bancaire.</p>
+              <p className="text-sm text-muted">14 jours d&apos;essai, sans carte bancaire.</p>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} error={email.length > 0 && !isValidEmail(email) ? "Indiquez un e-mail valide." : null} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
               {state.error ? <Alert>{state.error}</Alert> : null}
@@ -243,7 +248,14 @@ export function AuthFlow({
             <form action={action} noValidate className="mt-8 grid gap-4">
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected={lockedRole ?? "couple"} locked={Boolean(lockedRole)} />
-              <NameField defaultValue={initialFullName ?? ""} />
+              {coupleInvite ? (
+                <>
+                  <FieldLike label="Prénom 1" name="partner_one" value={partnerOne} onChange={setPartnerOne} autoComplete="given-name" />
+                  <FieldLike label="Prénom 2" name="partner_two" value={partnerTwo} onChange={setPartnerTwo} autoComplete="off" />
+                </>
+              ) : (
+                <NameField defaultValue={initialFullName ?? ""} />
+              )}
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} error={email.length > 0 && !isValidEmail(email) ? "Indiquez un e-mail valide." : null} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
               {state.error ? <Alert>{state.error}</Alert> : null}
@@ -252,11 +264,20 @@ export function AuthFlow({
                   email,
                   password,
                   emailValid: isValidEmail(email),
-                  kind: "account",
-                  intent: blankIntent({ role: lockedRole ?? "couple" }),
+                  kind: coupleInvite ? "couple" : "account",
+                  intent: blankIntent({ role: lockedRole ?? "couple", partnerOne, partnerTwo }),
                 }).filter((item) => item !== "un e-mail valide")}
               />
-              <button type="submit" className="auth-primary" disabled={pending || !isValidEmail(email) || password.length < 8}>
+              <button
+                type="submit"
+                className="auth-primary"
+                disabled={
+                  pending ||
+                  !isValidEmail(email) ||
+                  password.length < 8 ||
+                  (coupleInvite && (partnerOne.trim().length < 2 || partnerTwo.trim().length < 2))
+                }
+              >
                 {pending ? "Création…" : "Continuer"}
               </button>
             </form>

@@ -63,6 +63,23 @@ export function coupleNamesReady(intent: Pick<SignupIntent, "partnerOne" | "part
   return intent.partnerOne.trim().length >= 2 && intent.partnerTwo.trim().length >= 2;
 }
 
+/** Accepts « Zoé & Yann », « Zoé et Yann » or two separate first names. */
+export function splitCoupleFirstNames(value: string): { partnerOne: string; partnerTwo: string } | null {
+  const cleaned = value.replace(/\s+/g, " ").trim();
+  if (!cleaned) return null;
+  const parts = cleaned.split(/\s+(?:&|et)\s+/i).map((part) => part.trim()).filter(Boolean);
+  if (parts.length !== 2) return null;
+  if (parts[0].length < 2 || parts[1].length < 2) return null;
+  return { partnerOne: parts[0].slice(0, 80), partnerTwo: parts[1].slice(0, 80) };
+}
+
+export function fillCoupleNames(intent: SignupIntent): SignupIntent {
+  if (coupleNamesReady(intent)) return intent;
+  const split = splitCoupleFirstNames(intent.fullName) ?? splitCoupleFirstNames(`${intent.partnerOne} ${intent.partnerTwo}`.trim());
+  if (!split) return intent;
+  return { ...intent, partnerOne: intent.partnerOne || split.partnerOne, partnerTwo: intent.partnerTwo || split.partnerTwo };
+}
+
 /** An invited vendor can open the trial without a city. The trade and the business name are enough. */
 export function vendorInviteReady(intent: SignupIntent): boolean {
   return Boolean(intent.category && intent.businessName.length >= 2);
@@ -112,13 +129,13 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
     if (intent.category === "dj" && intent.musicKind) data.music_kind = intent.musicKind;
     if (!data.full_name) data.full_name = intent.businessName;
   }
-  if (coupleIntentReady(intent)) {
+  if (coupleNamesReady(intent)) {
     data.partner_one = intent.partnerOne;
     data.partner_one_last = intent.partnerOneLast;
     data.partner_two = intent.partnerTwo;
     data.partner_two_last = intent.partnerTwoLast;
-    data.wedding_date = intent.weddingDate;
-    data.city = intent.city;
+    if (intent.weddingDate) data.wedding_date = intent.weddingDate;
+    if (intent.city) data.city = intent.city;
     if (!data.full_name) data.full_name = coupleProfileName(intent);
   }
   if (intent.plan) data.plan = intent.plan;

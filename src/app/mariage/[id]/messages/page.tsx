@@ -185,7 +185,7 @@ function RoundAvatar({ name, src, compact = false }: { name: string; src: string
   const size = compact ? "h-9 w-9 text-sm" : "h-14 w-14 text-base";
   if (src) return <img src={src} alt="" className={`${size} shrink-0 rounded-full object-cover`} />;
   return (
-    <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-accent-soft font-medium text-ink`}>
+    <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-[#c6a15b] font-medium text-[#121417]`}>
       {initials(name)}
     </span>
   );
