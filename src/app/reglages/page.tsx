@@ -75,9 +75,7 @@ export default async function SettingsPage() {
     <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
       <HashScroll />
       <PageHeader
-        eyebrow={vendor ? "Espace prestataire" : "Réglages"}
         title="Réglages"
-        description="Le compte, l'activité et la sortie."
       />
       {vendor ? <AccountNav admin={session.isAdmin} /> : null}
       <Card className="space-y-3">

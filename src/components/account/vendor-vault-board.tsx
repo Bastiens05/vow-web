@@ -69,14 +69,12 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
 
   return (
     <div id="coffre-fort" className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">Mon coffre-fort</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Déposez une fois les pièces que vous fournissez souvent. Vous les partagerez ensuite, mariage par mariage.
-          Le partage automatique est éteint, sauf si vous le cochez.
-        </p>
-      </div>
-      {files.length === 0 ? <p className="text-sm text-muted">Le coffre-fort est vide.</p> : null}
+      {files.length === 0 ? (
+        <div className="flex flex-col items-center px-4 py-10 text-center">
+          <p className="text-[17px] font-medium">Coffre vide</p>
+          <p className="mt-2 text-[13px] text-muted">Ajoutez une pièce pour la réutiliser sur vos mariages.</p>
+        </div>
+      ) : null}
       <ul className="divide-y divide-line">
         {files.map((file) => {
           const freshness = vaultFreshness(file.expiresOn, file.alertDays, today);

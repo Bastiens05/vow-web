@@ -31,12 +31,7 @@ export default async function SubscriptionPage({
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
       <AccountNav admin={session.isAdmin} />
-      <p className="text-xs font-medium text-gold-deep">Prestataires</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">Les formules.</h1>
-      <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        Gratuit, puis Pro à 19 €/mois ou 190 €/an, et Équipe à 39 €/mois. Les couples restent gratuits, sans commission.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}
-      </p>
+      <h1 className="text-4xl font-semibold tracking-tight">Abonnement</h1>
       {access.reason === "trial" ? (
         <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
       ) : null}

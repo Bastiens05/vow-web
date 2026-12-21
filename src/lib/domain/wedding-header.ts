@@ -6,6 +6,7 @@ export function weddingHeaderMode(path: string, weddingId: string): WeddingHeade
   if (path === `/mariage/${weddingId}`) return "quiet";
   if (path.startsWith(`/mariage/${weddingId}/messages`)) return "thread";
   const section = path.slice(`/mariage/${weddingId}/`.length).split("/")[0]?.split("?")[0] ?? "";
+  if (section) return "quiet";
   if (OWN_TITLE.has(section)) return "quiet";
   return "title";
 }

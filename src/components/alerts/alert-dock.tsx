@@ -10,6 +10,7 @@ import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { ConnectedHeader, isWeddingHomePath, type HeaderWedding } from "@/components/layout/connected-header";
 import { signOut } from "@/server/actions/auth";
 
 export function AlertDock({
@@ -28,6 +29,9 @@ export function AlertDock({
   menuName = "Compte",
   menuEmail = null,
   weddingHref = "/dashboard?all=1",
+  weddings = [],
+  coupleHomeId = null,
+  fallbackName = "Ringlink",
   children,
 }: {
   initialToast?: string | null;
@@ -45,6 +49,9 @@ export function AlertDock({
   menuName?: string;
   menuEmail?: string | null;
   weddingHref?: string;
+  weddings?: HeaderWedding[];
+  coupleHomeId?: string | null;
+  fallbackName?: string;
   children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
@@ -244,17 +251,24 @@ export function AlertDock({
   const coupleHome = false;
   void coupleMark;
   void viewerRole;
-  void path;
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
     : "vow-hide-on-thread pointer-events-none fixed inset-x-0 top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] md:sticky md:pt-0";
   const dockProps = coupleHome ? {} : { "data-vow-appbar": "" };
+  const homeBar = isWeddingHomePath(path);
+  const header = (
+    <ConnectedHeader
+      role={menuRole}
+      weddings={weddings}
+      coupleHomeId={coupleHomeId}
+      fallbackName={fallbackName}
+    />
+  );
   if (!userId && !toast) {
     return (
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
-          <div className="min-w-0">{leading}</div>
-          <div className="min-w-0 text-center">{center}</div>
+        <div className="pointer-events-auto flex h-14 w-full items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0 flex-1">{header}</div>
           <div className="flex shrink-0 items-center justify-end">
             <ThemeToggle />
             <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
@@ -267,15 +281,16 @@ export function AlertDock({
   return (
     <>
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
-          <div className="min-w-0">{leading}</div>
-          <div className="min-w-0 text-center">{center}</div>
+        <div className="pointer-events-auto flex h-14 w-full items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0 flex-1">{header}</div>
           <div className="flex shrink-0 items-center justify-end">
+            {homeBar ? (
             <Link href="/messages" aria-label="Messages" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M6 17.5 4.5 20V7.5A2.5 2.5 0 0 1 7 5h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 16H8.2L6 17.5Z" />
               </svg>
             </Link>
+            ) : null}
             <ThemeToggle />
             <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
             <form action={signOut} className="hidden md:block">

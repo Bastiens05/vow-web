@@ -49,7 +49,6 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
   const placed = circlePlacement(people, confirmed);
   return (
     <div className="min-h-dvh bg-ivory px-4 py-6 text-ink">
-      <p className="text-sm text-muted">{couple ? "Espace mariés" : "Espace prestataire"}</p>
       <h1 className="mt-1 text-3xl font-medium">Cercle</h1>
       <p className="mt-2 max-w-md text-sm text-muted">
         Le couple est au centre. Chaque prestataire voit ce qui sert son métier. Les devis, contrats et messages privés restent dans sa bulle.

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { appPath } from "@/lib/domain/app-path";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { BackControl } from "@/components/layout/back-control";
 import { appSectionTitle } from "@/lib/domain/home-apps";
@@ -32,7 +33,7 @@ export function WeddingChrome({
   readOnly?: boolean;
   children: ReactNode;
 }) {
-  const path = usePathname() ?? "";
+  const path = appPath(usePathname() ?? "");
   if (path.endsWith("/jour-j") || path.includes("/echange/")) {
     return <div className="min-h-dvh bg-black text-ink">{children}</div>;
   }
@@ -64,24 +65,7 @@ export function WeddingChrome({
           <BackControl href={deskBack.href} label={deskBack.label} />
         </div>
       ) : null}
-      {mode === "thread" || (mode === "quiet" && !showIdentity) ? null : (
-        <header className="mb-8">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-accent">{dateLabel}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{title}</h1>
-          {venue ? <p className="mt-2 text-sm text-muted">{venue}</p> : null}
-          {roleLine ? <p className="mt-3 text-sm font-medium">{roleLine}</p> : null}
-          {!coupleView && !path.endsWith("/messages") ? (
-            <Link href={`/mariage/${id}/messages`} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink px-5 text-base font-medium text-ink sm:mr-2 sm:w-auto">
-              Message au couple
-            </Link>
-          ) : null}
-          {inviteHref && !root && !path.startsWith(inviteHref) ? (
-            <Link href={inviteHref} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-base font-medium text-ivory sm:w-auto">
-              Inviter le couple
-            </Link>
-          ) : null}
-        </header>
-      )}
+      {null}
       {readOnly ? (
         <p className="mb-4 rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-muted">Lecture seule.</p>
       ) : null}

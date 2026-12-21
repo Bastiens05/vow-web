@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { VendorVaultBoard } from "@/components/account/vendor-vault-board";
-import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
 import { isVendorVaultCategory, shareAudience } from "@/lib/domain/vendor-vault";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
@@ -24,12 +22,7 @@ export default async function VendorVaultPage() {
     : { data: [] as { file_id: string; recipient_user_id: string | null }[] };
   return (
     <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
-      <PageHeader
-        eyebrow="Espace prestataire"
-        title="Coffre-fort"
-        description="Les pièces que vous fournissez souvent. Vous les partagez ensuite, mariage par mariage."
-      />
-      <Card className="min-w-0 overflow-hidden">
+      <div className="min-w-0">
         <VendorVaultBoard
           userId={session.userId}
           today={new Date().toISOString().slice(0, 10)}
@@ -50,7 +43,7 @@ export default async function VendorVaultPage() {
               : [],
           )}
         />
-      </Card>
+      </div>
     </div>
   );
 }

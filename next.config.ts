@@ -51,6 +51,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      { source: "/dashboard/vault", destination: "/coffre-fort" },
+      { source: "/dashboard/billing", destination: "/abonnement" },
+      { source: "/dashboard/settings", destination: "/reglages" },
+      { source: "/dashboard/messages", destination: "/messages" },
+      { source: "/dashboard/weddings/:id", destination: "/mariage/:id" },
+      { source: "/dashboard/weddings/:id/:path*", destination: "/mariage/:id/:path*" },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { WeddingChrome } from "@/components/wedding/wedding-chrome";
-import { categoryLabel } from "@/lib/domain/categories";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
@@ -35,11 +34,7 @@ export default async function WeddingLayout({
     ? { data: [] as { place: string }[] }
     : await supabase.from("timeline_slots").select("place").eq("wedding_id", id).order("sort_order");
   const venue = namedVenue || (stepPlaces ?? []).map((slot) => slot.place.trim()).find((place) => place.length > 0) || "";
-  const roleLine = coupleView
-    ? "Espace mariés"
-    : vendor
-      ? `Espace prestataire${space.session.vendor ? ` · ${categoryLabel(space.session.vendor.category)}` : ""}`
-      : "Espace";
+  const roleLine = "";
   return (
     <WeddingChrome
       id={id}

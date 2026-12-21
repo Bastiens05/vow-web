@@ -79,7 +79,7 @@ export default async function JourJPage({ params }: { params: Promise<{ id: stri
   return (
     <JourPanel
       weddingId={id}
-      audience={couple ? "Espace mariés" : "Espace prestataire"}
+      audience={couple ? "Mariés" : "Prestataire"}
       backHref={`/mariage/${id}?prep=1`}
       slots={slots}
       names={names}

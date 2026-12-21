@@ -21,11 +21,7 @@ export default async function InboxPage() {
           { table: "message_reads", event: "INSERT" },
         ]}
       />
-      <PageHeader
-        eyebrow="Tous les mariages"
-        title="Messages"
-        description="Le dernier message de chaque mariage."
-      />
+      <PageHeader title="Messages" />
       {threads.length === 0 ? (
         <EmptyState title="Aucune conversation">
           <ButtonLink href="/mariages">Ouvrir un mariage</ButtonLink>

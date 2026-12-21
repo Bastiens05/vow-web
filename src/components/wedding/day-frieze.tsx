@@ -38,10 +38,11 @@ export function DayFrieze({
   const figure = daysLeft === null ? "Date à confirmer" : daysLeft > 0 ? `J-${daysLeft}` : daysLeft === 0 ? "Aujourd'hui" : "Le jour est passé";
   return (
     <section className="text-ink" aria-label="Déroulé">
-      <header>
-        <p className="text-[2.75rem] font-normal leading-none tracking-normal tabular-nums">{figure}</p>
-        <p className="mt-3 max-w-sm text-base leading-6 text-muted">Le déroulé de la journée, heure par heure.</p>
-      </header>
+      <p className="text-[13px] text-muted">
+        {ordered[0] ? `${formatFrenchClock(ordered[0].startsAt)} – ${formatFrenchClock(ordered[ordered.length - 1]?.startsAt ?? ordered[0].startsAt)} · ` : ""}
+        {ordered.length} étape{ordered.length > 1 ? "s" : ""}
+        {figure ? ` · ${figure}` : ""}
+      </p>
       {ordered.length === 0 ? (
         <Empty canAdd={canAdd} onAdd={onAdd} />
       ) : (

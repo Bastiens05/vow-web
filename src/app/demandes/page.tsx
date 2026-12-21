@@ -37,7 +37,7 @@ export default async function LeadsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-10">
       <PageHeader
-        eyebrow="Espace prestataire"
+        eyebrow=""
         title="Demandes de contact"
         description="Les futurs mariés qui remplissent votre formulaire public arrivent ici. Mettez ce lien dans votre bio Instagram ou sur votre site."
       />

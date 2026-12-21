@@ -83,12 +83,12 @@ export function NavMenu({
         : items.filter((item) => item.label !== "Messages" && item.label !== "Abonnement" && item.label !== "Admin").slice(0, 5);
   const label = inWedding
     ? actingAsCouple || role === "couple"
-      ? "Espace mariés"
-      : "Espace prestataire"
+      ? "Navigation"
+      : "Navigation"
     : role === "vendor"
       ? "Navigation générale"
       : role === "couple"
-        ? "Espace mariés"
+        ? "Navigation"
         : "Navigation";
   return (
     <nav

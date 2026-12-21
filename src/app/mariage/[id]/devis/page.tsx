@@ -63,8 +63,7 @@ export default async function QuotesPage({
         ]}
       />
       <Card>
-        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Devis et factures</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">Les devis, puis les factures légales. Le solde se règle directement auprès du prestataire.</p>
+        <h1>Devis et factures</h1>
         {query.facture === "erreur" ? (
           <div className="mt-4">
             <Alert>La facture n&apos;a pas pu être créée.</Alert>

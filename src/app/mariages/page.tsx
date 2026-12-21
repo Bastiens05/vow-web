@@ -18,9 +18,7 @@ export default async function WeddingsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8">
       <PageHeader
-        eyebrow={vendor ? "Espace prestataire" : "Espace mariés"}
-        title="Mariages"
-        description={vendor ? "Tous vos mariages, les plus proches d'abord. La démo reste à part." : "Votre mariage."}
+        title="Tous les mariages"
         actions={
           vendor && real.length > 0 ? (
             <div className="flex flex-col gap-2 sm:flex-row">

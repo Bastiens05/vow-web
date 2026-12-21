@@ -54,8 +54,7 @@ export default async function DocumentsPage({
         <HashScroll />
         {documentTabs}
         <header className="min-w-0">
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-balance text-ink sm:text-5xl">Documents</h1>
-          <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
+          <h1>Documents</h1>
         </header>
         {vendors.length === 0 ? (
           <Card>
@@ -138,10 +137,7 @@ export default async function DocumentsPage({
     <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4">
       {documentTabs}
       <header className="min-w-0">
-        <h1 className="font-serif text-4xl font-normal tracking-tight text-balance text-ink sm:text-5xl">Documents</h1>
-        <p className="mt-2 max-w-prose break-words text-sm leading-6 text-pretty text-muted">
-          Visibles uniquement par les membres de ce mariage. Une signature demandée ici est une signature électronique simple (eIDAS SES).
-        </p>
+        <h1>Documents</h1>
       </header>
       <ReceivedVault weddingId={id} userId={space.session.userId} today={today} />
       {space.session.vendor && space.session.vendor.user_id === space.session.userId ? (

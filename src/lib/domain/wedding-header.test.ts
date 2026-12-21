@@ -5,7 +5,7 @@ const id = "63f7ccb4-0000-4000-8000-000000000001";
 
 describe("en-tête du mariage", () => {
   it("montre la photo sur l'accueil, même en arrivant depuis les invitations", () => {
-    expect(weddingHeaderMode(`/mariage/${id}/inviter`, id)).toBe("title");
+    expect(weddingHeaderMode(`/mariage/${id}/inviter`, id)).toBe("quiet");
     expect(weddingHeaderMode(`/mariage/${id}`, id)).toBe("quiet");
   });
 

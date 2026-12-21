@@ -43,12 +43,11 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
     return (
       <div>
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-3xl font-semibold tracking-tight">Prestataires</h2>
+          <h2 className="sr-only">Prestataires</h2>
           <Link href={`/mariage/${id}/cercle`} className="inline-flex min-h-11 items-center text-sm underline">
             Cercle
           </Link>
         </div>
-        <p className="mt-1 text-sm text-muted">Appuyez sur un prestataire pour ouvrir son espace privé.</p>
         {bubbles.length === 0 ? <p className="mt-6 text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
         <div className="mt-8">
           <VendorBubbles weddingId={id} people={bubbles} />
@@ -65,10 +64,7 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
   return (
     <div className="grid gap-4">
       <div>
-        <h2 className="text-3xl font-semibold tracking-tight">Équipe</h2>
-        <p className="mt-1 text-sm text-muted">
-          Chacun voit qui travaille sur ce mariage. Le téléphone et l&apos;e-mail n&apos;apparaissent que si le prestataire les a ouverts.
-        </p>
+        <h2 className="sr-only">Équipe prestataires</h2>
       </div>
       {people.length === 0 ? <Card><p className="text-sm text-muted">Personne pour l&apos;instant.</p></Card> : null}
       {people.map((person) => {
