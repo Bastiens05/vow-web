@@ -167,7 +167,7 @@ export function CoupleJour({
         <li><Link href={`/mariage/${weddingId}/documents`}><strong>Documents</strong><small>Partages & fichiers</small></Link></li>
         <li><Link href={`/mariage/${weddingId}/retroplanning`}><strong>Liste des tâches</strong><small>Suivi en temps réel</small></Link></li>
       </ul>
-      <nav className="couple-jour-bar" aria-label="Espace mariés">
+      <nav className="couple-jour-bar" aria-label="Navigation">
         <Link href={`/mariage/${weddingId}`}>Accueil</Link>
         <Link href={`/mariage/${weddingId}/retroplanning`}>Checklist</Link>
         <button type="button" className={`couple-jour-plus${plus ? " is-open" : ""}`} aria-expanded={plus} aria-controls={plusId} aria-haspopup="dialog" aria-label={plus ? "Fermer" : "Ajouter"} onClick={() => setPlus((value) => !value)}>+</button>

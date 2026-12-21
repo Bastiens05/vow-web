@@ -33,7 +33,7 @@ export function CoupleSidebar({
   countdown,
   userName,
   groups = GROUPS,
-  navLabel = "Espace mariés",
+  navLabel = "Navigation",
   extra = null,
   account,
   identityHref,

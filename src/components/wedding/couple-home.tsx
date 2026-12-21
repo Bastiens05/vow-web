@@ -198,7 +198,7 @@ export function CoupleHome({
           {message ? `Dernier message — ${message.author} : ${message.body}` : "Dernier message — aucun message de prestataire pour l'instant."}
         </p>
       </div>
-      <nav className="couple-home-bar" aria-label="Espace mariés">
+      <nav className="couple-home-bar" aria-label="Navigation">
         <Link href={`/mariage/${weddingId}`}><BarIcon kind="home" />Accueil</Link>
         <Link href={`/mariage/${weddingId}/retroplanning`}><BarIcon kind="check" />Checklist</Link>
         <button type="button" className={`couple-home-plus${plus ? " is-open" : ""}`} aria-expanded={plus} aria-controls={plusId} aria-haspopup="dialog" aria-label={plus ? "Fermer" : "Ajouter"} onClick={() => setPlus((value) => !value)}>+</button>
