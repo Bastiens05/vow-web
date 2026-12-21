@@ -307,6 +307,7 @@ export function appSectionTitle(section: string): string | null {
     messages: "Messages",
     equipe: "Prestataires",
     devis: "Devis",
+    deroulement: "Déroulé",
     galerie: "Galerie",
     bulles: "Dossier",
     inviter: "Invitation",

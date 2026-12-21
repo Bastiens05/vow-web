@@ -22,7 +22,12 @@ export function AlertDock({
   calm = false,
   viewerRole = "vendor",
   leading,
+  center,
   vaultHref = "/coffre-fort",
+  menuRole = "vendor",
+  menuName = "Compte",
+  menuEmail = null,
+  weddingHref = "/dashboard?all=1",
   children,
 }: {
   initialToast?: string | null;
@@ -34,7 +39,12 @@ export function AlertDock({
   calm?: boolean;
   viewerRole?: NoticeViewerRole;
   leading?: ReactNode;
+  center?: ReactNode;
   vaultHref?: string;
+  menuRole?: "vendor" | "couple";
+  menuName?: string;
+  menuEmail?: string | null;
+  weddingHref?: string;
   children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
@@ -242,11 +252,12 @@ export function AlertDock({
   if (!userId && !toast) {
     return (
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto flex h-14 w-full items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
-          <div className="min-w-0 flex-1">{leading}</div>
-          <div className="ml-auto flex shrink-0 items-center">
+        <div className="pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0">{leading}</div>
+          <div className="min-w-0 text-center">{center}</div>
+          <div className="flex shrink-0 items-center justify-end">
             <ThemeToggle />
-            <AccountMenu vaultHref={vaultHref} />
+            <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
           </div>
         </div>
       </div>
@@ -256,16 +267,17 @@ export function AlertDock({
   return (
     <>
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto flex h-14 w-full items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
-          <div className="min-w-0 flex-1">{leading}</div>
-          <div className="ml-auto flex shrink-0 items-center">
+        <div className="pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0">{leading}</div>
+          <div className="min-w-0 text-center">{center}</div>
+          <div className="flex shrink-0 items-center justify-end">
             <Link href="/messages" aria-label="Messages" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M6 17.5 4.5 20V7.5A2.5 2.5 0 0 1 7 5h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 16H8.2L6 17.5Z" />
               </svg>
             </Link>
             <ThemeToggle />
-            <AccountMenu vaultHref={vaultHref} />
+            <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
             <form action={signOut} className="hidden md:block">
               <button type="submit" className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-ink">
                 Se déconnecter

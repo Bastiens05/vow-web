@@ -33,16 +33,26 @@ import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Accueil" };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ all?: string }>;
+}) {
   const session = await requireSession();
+  const query = searchParams ? await searchParams : {};
   if (session.profile.role === "vendor") {
     const guideCookie = (await cookies()).get(GUIDE_COOKIE)?.value ?? null;
     const facts = factsFromVendor(session.vendor, 0);
-    if (guideShouldOpen({ cookie: guideCookie, facts, now: Date.now() })) {
+    if (guideShouldOpen({ cookie: guideCookie, facts, now: Date.parse(`${todayIso()}T12:00:00Z`) })) {
       redirect(`/bienvenue?etape=${initialGuideStep(guideCookie, null, facts)}`);
     }
   }
   const weddings = await listMyWeddings(session.userId);
+  if (session.profile.role === "vendor" && query.all !== "1") {
+    const { nextVendorWedding } = await import("@/lib/domain/next-wedding");
+    const next = nextVendorWedding(weddings, todayIso());
+    if (next) redirect(`/mariage/${next.id}`);
+  }
   const { upcoming } = partitionWeddings(
     weddings.map((wedding) => ({ ...wedding, weddingDate: wedding.wedding_date, isDemo: wedding.is_demo })),
     todayIso(),
@@ -135,7 +145,7 @@ export default async function DashboardPage() {
         <div className="mb-6">
           <ButtonLink href="/espace/mariages/nouveau" variant="secondary" className={actionClass}>
             <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Nouveau mariage
+            + Nouveau mariage
           </ButtonLink>
         </div>
       ) : null}

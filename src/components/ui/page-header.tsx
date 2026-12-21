@@ -37,9 +37,9 @@ export function Container({
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-paper px-5 py-10 text-center">
-      <p className="text-lg font-semibold tracking-tight">{title}</p>
-      {children ? <div className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted">{children}</div> : null}
+    <div className="flex flex-col items-center px-6 py-16 text-center">
+      <p className="text-[17px] font-medium tracking-[-0.01em]">{title}</p>
+      {children ? <div className="mx-auto mt-2 max-w-sm text-[13px] leading-5 text-muted">{children}</div> : null}
     </div>
   );
 }

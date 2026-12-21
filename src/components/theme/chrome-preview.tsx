@@ -21,7 +21,7 @@ export function ChromePreview({
           <span className="hidden truncate text-sm font-medium md:inline">{studio}</span>
           <div className="ml-auto flex items-center gap-0.5">
             <ThemeToggle />
-            <AccountMenu vaultHref="/coffre-fort" />
+            <AccountMenu role="vendor" name={studio} />
             <span className="inline-flex h-10 w-10 items-center justify-center" aria-hidden>
               <Lock className="h-5 w-5" strokeWidth={1.75} />
             </span>

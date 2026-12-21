@@ -30,7 +30,7 @@ export default function TeslaCouplePreviewPage() {
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 17.5 4.5 20V7.5A2.5 2.5 0 0 1 7 5h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 16H8.2L6 17.5Z" /></svg>
             </span>
             <ThemeToggle />
-            <AccountMenu vaultHref="/coffre-fort" />
+            <AccountMenu role="couple" name="Léa Martin" email="lea@example.com" weddingHref="/apercu/tesla-couple" />
           </div>
         </div>
       </header>

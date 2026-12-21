@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { partitionWeddings, weddingStatus } from "@/lib/domain/access";
 import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { countdownLabel, daysUntil } from "@/lib/domain/next-actions";
@@ -61,14 +59,15 @@ function WeddingGroup({
     <section>
       <h2 className="mb-3 text-sm font-medium text-muted">{title}</h2>
       {items.length === 0 ? <p className="text-sm text-muted">{empty}</p> : null}
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         {items.map((wedding) => (
-          <Card key={wedding.id} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:px-7 sm:py-6">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-ink/80">
+          <a key={wedding.id} href={`/mariage/${wedding.id}`} className="block overflow-hidden rounded-2xl bg-paper">
+            <img src="/images/fond-chateau-mariage.webp" alt="" className="h-40 w-full object-cover" />
+            <div className="px-4 py-4">
+              <p className="text-[13px] text-muted">
                 {countdownLabel(daysUntil(wedding.wedding_date, today))} · {formatLongDate(wedding.wedding_date)}
               </p>
-              <h3 className="mt-1 truncate text-2xl font-semibold tracking-tight">
+              <h3 className="mt-1 truncate text-[22px] font-medium tracking-[-0.01em]">
                 {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
               </h3>
               {coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ? (
@@ -105,18 +104,11 @@ function WeddingGroup({
                 </div>
               ) : null}
               {steps?.[wedding.id] ? <WeddingSteps steps={steps[wedding.id] ?? []} /> : null}
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:mt-6 sm:w-auto">
               {wedding.memberRole === "vendor" && !wedding.coupleJoined ? (
-                <ButtonLink href={`/mariage/${wedding.id}/inviter`} className="w-full">
-                  Inviter le couple
-                </ButtonLink>
+                <span className="mt-3 inline-block text-[13px] text-muted">Couple à inviter</span>
               ) : null}
-              <ButtonLink href={`/mariage/${wedding.id}`} variant="secondary" className="w-full">
-                Ouvrir l&apos;espace
-              </ButtonLink>
             </div>
-          </Card>
+          </a>
         ))}
       </div>
     </section>

@@ -18,7 +18,7 @@ export function landingFor(input: {
   if (both && input.lastSpace === "couple" && input.weddingId) return `/mariage/${input.weddingId}`;
   if (input.onboard && input.role === "vendor" && !input.hasVendorProfile) return "/bienvenue";
   if (input.role === "couple") return input.weddingId ? `/mariage/${input.weddingId}` : "/espace";
-  return "/espace";
+  return "/dashboard";
 }
 
 export function showSpaceSwitcher(input: { hasVendorSpace: boolean; hasCoupleSpace: boolean }): boolean {

@@ -11,6 +11,7 @@ import { AcceptQuoteForm } from "@/components/wedding/accept-quote-form";
 import { getWeddingSpace } from "@/server/data";
 import { AgreedPriceForm, QuoteForm, DepositForm } from "@/components/wedding/ledger-forms";
 import { BillingDesk } from "@/components/vendor/billing-desk";
+import { TeslaEmpty, TeslaProgress, TeslaTabs } from "@/components/tesla/tesla-ui";
 import { loadBillingDesk, loadWeddingBillingDocuments } from "@/server/billing-documents";
 
 export const metadata: Metadata = { title: "Devis" };
@@ -32,10 +33,11 @@ export default async function QuotesPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ paiement?: string; facture?: string }>;
+  searchParams: Promise<{ paiement?: string; facture?: string; onglet?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
+  const onglet = query.onglet === "factures" || query.onglet === "avoirs" ? query.onglet : "devis";
   const space = await getWeddingSpace(id);
   const supabase = await createClient();
   const vendorId = space.session.vendor?.id;
@@ -52,6 +54,14 @@ export default async function QuotesPage({
   const agreedAmount = agreed ? centsInput(agreed.amount_cents) : "";
   return (
     <div className="grid gap-8 pb-[calc(var(--vow-tab-height,4.75rem)+env(safe-area-inset-bottom,0px)+2.5rem)] md:pb-8">
+      <TeslaTabs
+        active={onglet}
+        tabs={[
+          { id: "devis", label: "Devis", href: `/mariage/${id}/devis` },
+          { id: "factures", label: "Factures", href: `/mariage/${id}/devis?onglet=factures` },
+          { id: "avoirs", label: "Avoirs", href: `/mariage/${id}/devis?onglet=avoirs` },
+        ]}
+      />
       <Card>
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Devis et factures</h1>
         <p className="mt-2 text-sm leading-6 text-muted">Les devis, puis les factures légales. Le solde se règle directement auprès du prestataire.</p>
@@ -67,9 +77,10 @@ export default async function QuotesPage({
         ) : null}
       </Card>
 
+      {onglet === "devis" ? (
       <section className="grid gap-4">
         <h2 className="font-serif text-3xl">Devis</h2>
-        {visibleQuotes.length === 0 ? <p className="text-sm text-muted">Aucun devis pour le moment.</p> : null}
+        {visibleQuotes.length === 0 ? <TeslaEmpty title="Aucun devis">Les devis de ce mariage apparaîtront ici.</TeslaEmpty> : null}
         {visibleQuotes.map((quote) => {
           const year = new Date(quote.created_at).getFullYear();
           return (
@@ -101,8 +112,17 @@ export default async function QuotesPage({
           );
         })}
       </section>
+      ) : null}
 
-      {desk ? (
+      {onglet === "devis" && visibleQuotes[0] ? (
+        <TeslaProgress
+          label="Suivi du devis"
+          detail={QUOTE_LABEL[visibleQuotes[0].status] ?? visibleQuotes[0].status}
+          value={visibleQuotes[0].status === "invoiced" ? 100 : visibleQuotes[0].status === "accepted" ? 70 : visibleQuotes[0].status === "sent" ? 40 : 15}
+        />
+      ) : null}
+
+      {onglet !== "devis" && desk ? (
         <BillingDesk
           weddingId={id}
           quotes={(quotes.data ?? [])
@@ -115,7 +135,7 @@ export default async function QuotesPage({
         />
       ) : null}
 
-      {coupleView && coupleDocuments.length ? (
+      {onglet !== "devis" && coupleView && coupleDocuments.length ? (
         <section className="grid gap-4">
           <h2 className="font-serif text-3xl">Factures</h2>
           {coupleDocuments.map((document) => (
@@ -135,6 +155,7 @@ export default async function QuotesPage({
         </section>
       ) : null}
 
+      {onglet === "devis" ? (
       <section className="grid gap-4">
         <h2 className="font-serif text-3xl">Acomptes</h2>
         {(deposits.data ?? []).length === 0 ? <p className="text-sm text-muted">Aucun acompte noté.</p> : null}
@@ -153,8 +174,9 @@ export default async function QuotesPage({
           </Card>
         ))}
       </section>
+      ) : null}
 
-      {canWrite ? (
+      {onglet === "devis" && canWrite ? (
         <section className="grid gap-4">
           <h2 className="font-serif text-3xl">Préparer un devis</h2>
           <AgreedPriceForm weddingId={id} amount={agreedAmount} />

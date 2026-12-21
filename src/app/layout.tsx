@@ -7,6 +7,7 @@ import { backTarget } from "@/lib/domain/chrome";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
+import { appSectionTitle } from "@/lib/domain/home-apps";
 import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
 import { BillingGate } from "@/components/layout/billing-gate";
@@ -65,8 +66,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const path = (await headers()).get("x-vow-path") ?? "";
   const vendorSpace = ringlinkNightSpace({ signedIn: Boolean(session), path });
   const theme = vendorSpace ? parseRinglinkTheme((await cookies()).get(THEME_COOKIE)?.value) : "light";
+  const teslaSubpage = vendorSpace && Boolean(path) && !/^\/mariage\/[^/]+\/?$/.test(path);
   return (
-    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} data-theme={vendorSpace ? theme : undefined} style={{ colorScheme: vendorSpace ? theme : "light" }}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} data-theme={vendorSpace ? theme : undefined} data-tesla-subpage={teslaSubpage ? "true" : undefined} style={{ colorScheme: vendorSpace ? theme : "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ThemeProvider enabled={vendorSpace} initialTheme={vendorSpace ? theme : "dark"}>
         <ChromeFrame
@@ -120,10 +122,24 @@ async function AlertSlot() {
   const appBack = ["/messages", "/reglages", "/abonnement", "/coffre-fort", "/compte"].includes(path);
   const coupleHome = preferredCoupleWedding(coupleWeddings, session.userId);
   const appBackHref = session.profile.role === "couple" && coupleHome ? `/mariage/${coupleHome.id}` : "/espace";
+  const section = opened ? path.slice(`/mariage/${opened}/`.length).split("/")[0] ?? "" : "";
+  const pageTitle =
+    path === "/dashboard" || path === "/mariages" || path === "/espace"
+      ? "Tous les mariages"
+      : path === "/messages"
+        ? "Messages"
+        : path === "/reglages"
+          ? "Réglages"
+          : path === "/abonnement"
+            ? "Abonnement"
+            : path === "/coffre-fort" || path.endsWith("/coffre")
+              ? "Coffre-fort"
+              : opened && !weddingRoot
+                ? appSectionTitle(section) ?? "Mariage"
+                : null;
   const leading = openedWedding && !weddingRoot ? (
-    <Link href={back?.href ?? `/mariage/${openedWedding.id}`} className="inline-flex min-h-10 max-w-full items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
-      <span aria-hidden>‹</span>
-      <span className="truncate">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</span>
+    <Link href={back?.href ?? `/mariage/${openedWedding.id}`} className="inline-flex min-h-10 items-center text-2xl leading-none text-ink" aria-label="Retour">
+      ‹
     </Link>
   ) : openedWedding ? (
     <div className="min-w-0">
@@ -143,18 +159,28 @@ async function AlertSlot() {
       <p className="truncate text-[12px] font-normal text-muted">{formatLongDate(openedWedding.wedding_date)}</p>
     </div>
   ) : back || appBack ? (
-    <Link href={back?.href ?? appBackHref} className="inline-flex min-h-10 items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
-      <span aria-hidden>‹</span>
-      <span>Retour</span>
+    <Link href={back?.href ?? appBackHref} className="inline-flex min-h-10 items-center text-2xl leading-none text-ink" aria-label="Retour">
+      ‹
     </Link>
   ) : (
     <p className="truncate text-base font-medium tracking-[-0.01em] text-ink">{session.vendor?.business_name || session.profile.full_name || "Ringlink"}</p>
   );
   const vaultHref = session.profile.role === "couple" && opened ? `/mariage/${opened}/coffre` : "/coffre-fort";
+  const center = pageTitle ? (
+    <div className="max-w-[12rem]">
+      <p className="truncate text-[17px] font-medium tracking-[-0.01em] text-ink">{pageTitle === "Devis" ? "Devis & factures" : pageTitle === "Prestataires" ? "Équipe prestataires" : pageTitle === "Pratique" ? "Lieux & accès" : pageTitle}</p>
+      {openedWedding ? <p className="truncate text-[12px] text-muted">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</p> : null}
+    </div>
+  ) : null;
   return (
     <AlertDock
       leading={leading}
+      center={center}
       vaultHref={vaultHref}
+      menuRole={session.profile.role}
+      menuName={session.vendor?.business_name || session.profile.full_name || "Compte"}
+      menuEmail={session.email}
+      weddingHref={coupleHome ? `/mariage/${coupleHome.id}` : "/espace"}
       calm
       inApp={session.profile.notify_in_app}
       initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}

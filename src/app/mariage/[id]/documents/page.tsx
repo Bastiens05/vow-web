@@ -9,14 +9,31 @@ import { VendorDossier } from "@/components/wedding/vendor-dossier";
 import { documentAuthorLabel } from "@/lib/domain/document-author";
 import { isVendorCategory } from "@/lib/domain/categories";
 import { HashScroll } from "@/components/ui/hash-scroll";
+import { TeslaTabs } from "@/components/tesla/tesla-ui";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace, listVisibleDocuments } from "@/server/data";
 
 export const metadata: Metadata = { title: "Documents" };
 
-export default async function DocumentsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DocumentsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ onglet?: string }>;
+}) {
   const { id } = await params;
+  const onglet = (await searchParams).onglet === "coffre" ? "coffre" : "pieces";
+  const documentTabs = (
+    <TeslaTabs
+      active={onglet}
+      tabs={[
+        { id: "pieces", label: "Pièces", href: `/mariage/${id}/documents` },
+        { id: "coffre", label: "Coffre", href: `/mariage/${id}/documents?onglet=coffre` },
+      ]}
+    />
+  );
   const space = await getWeddingSpace(id);
   const couple = space.role === "couple" || space.actingAsCouple;
   const supabase = await createClient();
@@ -35,6 +52,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     return (
       <div className="grid min-w-0 gap-4">
         <HashScroll />
+        {documentTabs}
         <header className="min-w-0">
           <h1 className="font-serif text-4xl font-normal tracking-tight text-balance text-ink sm:text-5xl">Documents</h1>
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
@@ -118,6 +136,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
   const names = authorNames(space.session.userId, directory ?? [], space.members);
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4">
+      {documentTabs}
       <header className="min-w-0">
         <h1 className="font-serif text-4xl font-normal tracking-tight text-balance text-ink sm:text-5xl">Documents</h1>
         <p className="mt-2 max-w-prose break-words text-sm leading-6 text-pretty text-muted">
