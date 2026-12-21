@@ -150,3 +150,61 @@ html[data-vendor-space="true"][data-theme="light"] [data-vow-thread] form button
   background: #121417;
   color: #f6f1e8;
 }
+
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-appbar],
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-appbar],
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-subbar],
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar],
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock],
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] {
+  background: #000000 !important;
+  color: #f6f1e8 !important;
+  border-color: rgba(246, 241, 232, 0.14) !important;
+}
+
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-appbar] a,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-appbar] button,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-appbar] span,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-appbar] p,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-appbar] a,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-appbar] button,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-appbar] span,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-appbar] p,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-subbar],
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-subbar] a,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-subbar] button,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-subbar] h1,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar],
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] a,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] button,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] h1,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] a,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] button,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] span,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] a,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] button,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] span {
+  color: #f6f1e8 !important;
+}
+
+html[data-vendor-space="true"][data-theme="light"] [data-vow-appbar],
+html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar],
+html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] {
+  background: #faf8f4 !important;
+  color: #141414 !important;
+  border-color: rgba(18, 20, 23, 0.12) !important;
+}
+
+html[data-vendor-space="true"][data-theme="light"] [data-vow-appbar] a,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-appbar] button,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-appbar] span,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-appbar] p,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar],
+html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] a,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] button,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] h1,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] a,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] button,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] span {
+  color: #141414 !important;
+}

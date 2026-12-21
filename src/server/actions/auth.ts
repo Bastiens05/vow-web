@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { isAuthCookieName } from "@/lib/domain/auth-cookies";
 import { redirect } from "next/navigation";
 import { tradeCanBeSaved } from "@/lib/domain/categories";
 import { isValidEmail } from "@/lib/domain/auth-routing";
@@ -12,6 +13,7 @@ import { otpCodeEnabled } from "@/lib/auth-providers";
 import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
+import { hasPublicSupabaseEnv } from "@/lib/env";
 import { landingPath } from "@/server/auth-landing";
 import { materializeSignup } from "@/server/signup-materialize";
 import { requireSession } from "@/server/session";
@@ -251,7 +253,17 @@ export async function preparePhoneFactor(_prev: ActionState, formData: FormData)
 }
 
 export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
+  try {
+    if (hasPublicSupabaseEnv()) {
+      const supabase = await createClient();
+      await supabase.auth.signOut();
+    }
+  } finally {
+    const jar = await cookies();
+    for (const cookie of jar.getAll()) {
+      if (!isAuthCookieName(cookie.name)) continue;
+      jar.set(cookie.name, "", { path: "/", maxAge: 0, expires: new Date(0) });
+    }
+  }
+  redirect("/login");
 }

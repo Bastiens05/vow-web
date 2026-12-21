@@ -17,6 +17,8 @@ export function isProtectedPath(pathname: string): boolean {
   return (
     pathname === "/espace" ||
     pathname.startsWith("/espace/") ||
+    pathname === "/dashboard" ||
+    pathname === "/couple" ||
     pathname === "/mariage" ||
     pathname.startsWith("/mariage/") ||
     pathname === "/mariages" ||

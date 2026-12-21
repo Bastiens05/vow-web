@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { assistantFailureMessage } from "@/lib/domain/assistant";
-import { enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
+import { enterSendsMessage } from "@/lib/domain/composer-key";
 import { formatEuros } from "@/lib/domain/money";
 import { applyBudgetSplit, applyProposedProgramme, applySuggestedChecklist } from "@/server/actions/assistant";
 
@@ -124,16 +124,13 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={(event) => {
                 if (
-                  !enterSendsMessage(
-                    {
-                      key: event.key,
-                      shiftKey: event.shiftKey,
-                      isComposing: event.nativeEvent.isComposing,
-                      keyCode: event.nativeEvent.keyCode,
-                      repeat: event.repeat,
-                    },
-                    { touchKeyboard: hasTouchKeyboard() },
-                  )
+                  !enterSendsMessage({
+                    key: event.key,
+                    shiftKey: event.shiftKey,
+                    isComposing: event.nativeEvent.isComposing,
+                    keyCode: event.nativeEvent.keyCode,
+                    repeat: event.repeat,
+                  })
                 ) {
                   return;
                 }

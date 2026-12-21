@@ -181,6 +181,16 @@ export function planLabel(plan: VendorPlan, comped = false): string {
   return comped ? `${label} (offert)` : label;
 }
 
+export function currentFormulaLabel(input: { plan: VendorPlan; trial: boolean; comped?: boolean }) {
+  if (input.trial) return "Essai Pro";
+  return planLabel(input.plan, input.comped);
+}
+
+export function trialFormulaNote(daysLeft: number) {
+  const days = `${daysLeft} jour${daysLeft > 1 ? "s" : ""} restant${daysLeft > 1 ? "s" : ""}`;
+  return `${days}. Elle bascule automatiquement en Gratuit après l'essai, sans carte requise.`;
+}
+
 export function effectiveVendorPlan(plan: string | null | undefined): VendorPlan {
   return plan && isVendorPlan(plan) ? plan : "essentiel";
 }

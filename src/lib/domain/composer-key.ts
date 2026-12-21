@@ -1,6 +1,5 @@
 export function enterSendsMessage(
   event: { key: string; shiftKey: boolean; isComposing: boolean; keyCode?: number; repeat?: boolean },
-  _options?: { touchKeyboard: boolean },
 ): boolean {
   if (event.repeat) return false;
   if (event.isComposing || event.keyCode === 229) return false;

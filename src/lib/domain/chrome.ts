@@ -17,6 +17,7 @@ export function isPublicPath(pathname: string): boolean {
     isImmersivePath(pathname) ||
     pathname === "/" ||
     pathname === "/connexion" ||
+    pathname === "/login" ||
     pathname === "/inscription" ||
     pathname === "/mot-de-passe" ||
     pathname === "/mot-de-passe-oublie" ||

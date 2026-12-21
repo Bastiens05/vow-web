@@ -81,6 +81,11 @@ export default async function SettingsPage() {
       />
       {vendor ? <AccountNav admin={session.isAdmin} /> : null}
       <Card className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight">Session</h2>
+        <p className="text-sm leading-6 text-muted">Quitter cet espace sur cet appareil.</p>
+        <SignOutButton />
+      </Card>
+      <Card className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Apparence</h2>
         <p className="text-sm leading-6 text-muted">Le mode sombre est le rendu Ringlink par défaut. Le mode clair reste ivoire, sans l&apos;ancien bleu.</p>
         <ThemeToggle labeled />

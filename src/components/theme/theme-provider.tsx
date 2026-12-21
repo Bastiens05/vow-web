@@ -34,9 +34,8 @@ export function ThemeProvider({
 
   useEffect(() => {
     if (!enabled) return;
-    window.localStorage.setItem(THEME_COOKIE, initialTheme);
-    setThemeState(initialTheme);
-  }, [enabled, initialTheme]);
+    window.localStorage.setItem(THEME_COOKIE, theme);
+  }, [enabled, theme]);
 
   const value = useMemo(
     () => ({

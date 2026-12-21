@@ -10,6 +10,7 @@ import { presentStoredBrand } from "@/lib/domain/brand";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AccountMenu } from "@/components/layout/account-menu";
 
 export function AlertDock({
   initialToast = null,
@@ -232,16 +233,18 @@ export function AlertDock({
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
     : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-ivory";
+  const dockProps = coupleHome ? {} : { "data-vow-appbar": "" };
   if (!userId && !toast) {
     return (
-      <div data-vow-alert-dock="" className={dockClass}>
+      <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 text-ink md:inline-flex"}>
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
           <div className="ml-auto flex items-center">
             <ThemeToggle />
+            <AccountMenu />
             {children}
           </div>
         </div>
@@ -251,14 +254,15 @@ export function AlertDock({
 
   return (
     <>
-      <div data-vow-alert-dock="" className={dockClass}>
+      <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
         <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 md:inline-flex"}>
+          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 text-ink md:inline-flex"}>
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
           <div className="ml-auto flex items-center">
             <ThemeToggle />
+            <AccountMenu />
             {children}
           </div>
           <div className="relative">

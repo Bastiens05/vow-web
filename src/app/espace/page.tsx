@@ -120,11 +120,11 @@ export default async function DashboardPage() {
       {isVendor ? (
         <header className="mb-7 max-w-2xl">
           <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
-          <p className="mt-3 text-base leading-7 text-[#f6f1e8]">
+          <p className="mt-3 text-base leading-7 text-ink">
             {name || "Votre espace"}
             {session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}
           </p>
-          <p className="mt-2 text-sm text-[#c6a15b]">
+          <p className="mt-2 text-sm text-accent">
             {(() => {
               const plan = effectiveVendorPlan(session.billing?.plan);
               const trial = effectiveTrialEnd(session.billing?.trial_ends_at, session.vendor?.created_at ?? session.profile.created_at);

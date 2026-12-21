@@ -5,6 +5,7 @@ describe("isPublicPath", () => {
   it("keeps marketing, auth, showcase and quote requests public", () => {
     expect(isPublicPath("/")).toBe(true);
     expect(isPublicPath("/connexion")).toBe(true);
+    expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/inscription")).toBe(true);
     expect(isPublicPath("/demande/atelier-lumiere")).toBe(true);
     expect(isPublicPath("/p/atelier-lumiere")).toBe(true);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_OFFERS, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, hasFeature, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
+import { PLAN_OFFERS, coupleIsFree, currentFormulaLabel, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, hasFeature, planIncludes, planLabel, testerInviteHref, testerOfferLabel, trialFormulaNote, vendorSignupHref } from "./plans";
 
 describe("plans", () => {
   it("prices Gratuit, Pro and Équipe and keeps couples free", () => {
@@ -38,6 +38,10 @@ describe("plans", () => {
     expect(planLabel("studio", true)).toBe("Équipe (offert)");
     expect(planLabel("essentiel")).toBe("Gratuit");
     expect(planLabel("pro")).toBe("Pro");
+    expect(currentFormulaLabel({ plan: "essentiel", trial: true })).toBe("Essai Pro");
+    expect(currentFormulaLabel({ plan: "essentiel", trial: false })).toBe("Gratuit");
+    expect(trialFormulaNote(14)).toBe("14 jours restants. Elle bascule automatiquement en Gratuit après l'essai, sans carte requise.");
+    expect(trialFormulaNote(1)).toBe("1 jour restant. Elle bascule automatiquement en Gratuit après l'essai, sans carte requise.");
     expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&plan=studio");
   });
 

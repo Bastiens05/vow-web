@@ -26,7 +26,7 @@ function forward(request: NextRequest, userId: string | null, pending: PendingCo
 
 function redirectToLogin(request: NextRequest, pending: PendingCookie[], headersToSet: Record<string, string>) {
   const url = request.nextUrl.clone();
-  url.pathname = "/connexion";
+  url.pathname = "/login";
   url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const response = NextResponse.redirect(url);
   pending.forEach(({ name, value, options }) => {

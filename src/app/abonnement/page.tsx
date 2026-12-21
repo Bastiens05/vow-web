@@ -3,7 +3,7 @@ import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { BillingControls, PlanPicker } from "@/app/abonnement/offer";
 import { effectiveTrialEnd, trialEndIso } from "@/lib/domain/billing";
-import { effectiveVendorPlan, FOUNDER_OFFER, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { currentFormulaLabel, effectiveVendorPlan, FOUNDER_OFFER, testerOfferLabel, trialFormulaNote } from "@/lib/domain/plans";
 import { formatLongDate } from "@/lib/domain/format";
 import { sessionAccess } from "@/server/access";
 import { categoryLabel } from "@/lib/domain/categories";
@@ -57,7 +57,7 @@ export default async function SubscriptionPage({
           {session.vendor?.business_name ?? "Votre activité"}
           {trade ? ` · ${trade}` : ""}
         </p>
-        <p className="mt-3 text-lg font-semibold">Votre formule : {planLabel(plan, comped && !session.billing?.tester_until)}</p>
+        <p className="mt-3 text-lg font-semibold">Votre formule : {currentFormulaLabel({ plan, trial: access.reason === "trial", comped: comped && !session.billing?.tester_until })}</p>
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>
         ) : session.billing?.free_until && session.billing.discount_percent != null && !comped ? (
@@ -68,7 +68,7 @@ export default async function SubscriptionPage({
             {comped
               ? "Cette formule vous est offerte, sans paiement ni date de fin."
               : access.reason === "trial" && access.daysLeft !== null
-                ? `Essai Pro : ${access.daysLeft} jour${access.daysLeft > 1 ? "s" : ""} restant${access.daysLeft > 1 ? "s" : ""}. Fin le ${formatLongDate(trialEnd)}.`
+                ? trialFormulaNote(access.daysLeft)
                 : access.reason === "gratuit"
                   ? "Offre Gratuite : un seul mariage au total. Un mariage terminé reste en lecture seule."
                 : access.reason === "complimentary"

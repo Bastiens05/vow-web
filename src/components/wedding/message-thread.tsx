@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { acceptMessageSubmit, enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
+import { acceptMessageSubmit, enterSendsMessage } from "@/lib/domain/composer-key";
 import { formatDateTime } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
@@ -164,16 +164,13 @@ export function MessageThread({
           className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-4 py-2 text-base text-ink outline-none placeholder:text-[#c8c2b8] disabled:opacity-60"
           onKeyDown={(event) => {
             if (
-              !enterSendsMessage(
-                {
-                  key: event.key,
-                  shiftKey: event.shiftKey,
-                  isComposing: event.nativeEvent.isComposing,
-                  keyCode: event.nativeEvent.keyCode,
-                  repeat: event.repeat,
-                },
-                { touchKeyboard: hasTouchKeyboard() },
-              )
+              !enterSendsMessage({
+                key: event.key,
+                shiftKey: event.shiftKey,
+                isComposing: event.nativeEvent.isComposing,
+                keyCode: event.nativeEvent.keyCode,
+                repeat: event.repeat,
+              })
             ) {
               return;
             }

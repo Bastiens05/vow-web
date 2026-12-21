@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { signOut } from "@/server/actions/auth";
 import { ButtonLink } from "@/components/ui/button";
+import { SignOutButton } from "@/components/layout/sign-out-button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -22,11 +22,7 @@ export default async function AccountPage() {
             Modifier la vitrine
           </ButtonLink>
         ) : null}
-        <form action={signOut}>
-          <button type="submit" className="min-h-11 text-sm text-muted underline">
-            Se déconnecter
-          </button>
-        </form>
+        <SignOutButton />
       </Card>
     </div>
   );

@@ -39,7 +39,7 @@ export function BackControl({ href, label }: { href: string; label: string }) {
     <button
       type="button"
       data-vow-back=""
-      className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium transition active:scale-[0.98] hover:bg-ink/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium text-ink transition active:scale-[0.98] hover:bg-ink/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       onClick={goBack}
     >
       ‹ {label}

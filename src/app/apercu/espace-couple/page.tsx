@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Field, TextInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ChromePreview } from "@/components/theme/chrome-preview";
 
 export const metadata: Metadata = {
   title: "Aperçu espace couple",
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 
 export default function CoupleNightPreviewPage() {
   return (
+    <>
+    <ChromePreview studio="Léa & Hugo" section="Devis et factures" />
     <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-5 py-8 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))]">
       <header className="flex items-start justify-between gap-3">
         <div>
@@ -65,5 +68,6 @@ export default function CoupleNightPreviewPage() {
         ))}
       </nav>
     </div>
+    </>
   );
 }

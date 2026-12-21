@@ -80,6 +80,6 @@ export const getSession = cache(async (): Promise<SessionProfile | null> => {
 
 export async function requireSession(): Promise<SessionProfile> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/login");
   return session;
 }
