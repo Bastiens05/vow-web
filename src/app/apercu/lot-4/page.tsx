@@ -18,9 +18,11 @@ const WEDDINGS = [
 export default async function Lot4PreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string }>;
+  searchParams: Promise<{ vue?: string; onglet?: string }>;
 }) {
-  const vue = (await searchParams).vue ?? "prestataire";
+  const query = await searchParams;
+  const vue = query.vue ?? "prestataire";
+  const onglet = query.onglet ?? "";
   if (vue === "couple") {
     const model = weddingTeslaModel({
       weddingId: "demo",
@@ -38,35 +40,49 @@ export default async function Lot4PreviewPage({
     );
   }
   if (vue === "devis") {
+    const tab = onglet === "factures" || onglet === "avoirs" ? onglet : "devis";
     return (
       <Subpage title="Devis & factures" subtitle="Léa & Hugo">
         <TeslaTabs
-          active="devis"
+          active={tab}
           tabs={[
             { id: "devis", label: "Devis", href: "/apercu/lot-4?vue=devis" },
-            { id: "factures", label: "Factures", href: "/apercu/lot-4?vue=devis" },
-            { id: "avoirs", label: "Avoirs", href: "/apercu/lot-4?vue=devis" },
+            { id: "factures", label: "Factures", href: "/apercu/lot-4?vue=devis&onglet=factures" },
+            { id: "avoirs", label: "Avoirs", href: "/apercu/lot-4?vue=devis&onglet=avoirs" },
           ]}
         />
-        <TeslaProgress label="Suivi du devis" detail="Envoyé" value={40} />
-        <div className="mt-4 border-b border-line py-4">
-          <p className="text-[17px] font-medium">D-2027-001</p>
-          <p className="mt-1 text-[13px] text-muted">2 400 € · Envoyé</p>
-        </div>
+        {tab === "devis" ? (
+          <>
+            <TeslaProgress label="Suivi du devis" detail="Envoyé" value={40} />
+            <div className="mt-4 border-b border-line py-4">
+              <p className="text-[17px] font-medium">D-2027-001</p>
+              <p className="mt-1 text-[13px] text-muted">2 400 € · Envoyé</p>
+            </div>
+          </>
+        ) : null}
+        {tab === "factures" ? (
+          <div className="mt-4 border-b border-line py-4">
+            <p className="text-[17px] font-medium">FA-2027-001</p>
+            <p className="mt-1 text-[13px] text-muted">2 400 € · Émise</p>
+          </div>
+        ) : null}
+        {tab === "avoirs" ? <TeslaEmpty title="Aucun avoir">Les avoirs de ce mariage apparaîtront ici.</TeslaEmpty> : null}
       </Subpage>
     );
   }
   if (vue === "documents") {
+    const tab = onglet === "coffre" ? "coffre" : "pieces";
     return (
       <Subpage title="Documents" subtitle="Léa & Hugo">
         <TeslaTabs
-          active="pieces"
+          active={tab}
           tabs={[
             { id: "pieces", label: "Pièces", href: "/apercu/lot-4?vue=documents" },
-            { id: "coffre", label: "Coffre", href: "/apercu/lot-4?vue=documents" },
+            { id: "coffre", label: "Coffre", href: "/apercu/lot-4?vue=documents&onglet=coffre" },
           ]}
         />
-        <TeslaEmpty title="Aucune pièce">Les documents du mariage apparaîtront ici.</TeslaEmpty>
+        {tab === "pieces" ? <TeslaEmpty title="Aucune pièce">Les documents du mariage apparaîtront ici.</TeslaEmpty> : null}
+        {tab === "coffre" ? <TeslaEmpty title="Coffre vide">Les pièces du coffre apparaîtront ici.</TeslaEmpty> : null}
       </Subpage>
     );
   }

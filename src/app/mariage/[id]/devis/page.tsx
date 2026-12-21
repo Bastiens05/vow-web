@@ -131,13 +131,18 @@ export default async function QuotesPage({
           reason={desk.ready ? "" : desk.reason}
           documents={desk.ready ? desk.documents : []}
           canWrite={canWrite}
+          kindFilter={onglet === "avoirs" ? "credit_note" : "invoice"}
         />
       ) : null}
 
-      {onglet !== "devis" && coupleView && coupleDocuments.length ? (
+      {onglet === "avoirs" && (!desk || (desk.ready && desk.documents.every((document) => document.kind !== "credit_note"))) ? (
+        <TeslaEmpty title="Aucun avoir">Les avoirs de ce mariage apparaîtront ici.</TeslaEmpty>
+      ) : null}
+
+      {onglet !== "devis" && coupleView ? (
         <section className="grid gap-4">
           <h2 className="font-serif text-3xl">Factures</h2>
-          {coupleDocuments.map((document) => (
+          {coupleDocuments.filter((document) => (onglet === "avoirs" ? document.kind === "credit_note" : document.kind === "invoice")).map((document) => (
             <Card key={document.id} className="space-y-2">
               <p className="text-xs text-muted">{document.number_label}</p>
               <h3 className="text-xl font-semibold">{document.kind === "credit_note" ? "Avoir" : "Facture"}</h3>
@@ -152,6 +157,10 @@ export default async function QuotesPage({
             </Card>
           ))}
         </section>
+      ) : null}
+
+      {onglet === "avoirs" && coupleView && coupleDocuments.every((document) => document.kind !== "credit_note") ? (
+        <TeslaEmpty title="Aucun avoir">Les avoirs de ce mariage apparaîtront ici.</TeslaEmpty>
       ) : null}
 
       {onglet === "devis" ? (

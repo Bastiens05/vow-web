@@ -239,7 +239,14 @@ export function AlertDock({
     };
   }, [inApp, viewerRole]);
 
-  const path = usePathname() ?? "";
+  const routerPath = usePathname() ?? "";
+  const [path, setPath] = useState(routerPath);
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [routerPath]);
   const [coupleMark, setCoupleMark] = useState(false);
   useEffect(() => {
     const sync = () => setCoupleMark(document.documentElement.hasAttribute("data-couple-home"));

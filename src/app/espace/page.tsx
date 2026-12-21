@@ -30,6 +30,7 @@ import { loadCoupleInviteUrls, loadVendorHome } from "@/server/vendor-home";
 import { cookies } from "next/headers";
 import { factsFromVendor, GUIDE_COOKIE, guideShouldOpen, initialGuideStep } from "@/lib/domain/onboarding";
 import { requireSession } from "@/server/session";
+import { weddingListRequested } from "@/lib/domain/wedding-list";
 
 export const metadata: Metadata = { title: "Accueil" };
 
@@ -48,7 +49,7 @@ export default async function DashboardPage({
     }
   }
   const weddings = await listMyWeddings(session.userId);
-  if (session.profile.role === "vendor" && query.all !== "1") {
+  if (session.profile.role === "vendor" && !weddingListRequested(query.all)) {
     const { nextVendorWedding } = await import("@/lib/domain/next-wedding");
     const next = nextVendorWedding(weddings, todayIso());
     if (next) redirect(`/mariage/${next.id}`);

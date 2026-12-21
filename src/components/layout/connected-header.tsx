@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { appPath, weddingIdFromPath } from "@/lib/domain/app-path";
 import { appSectionTitle } from "@/lib/domain/home-apps";
@@ -26,7 +27,18 @@ export function ConnectedHeader({
   coupleHomeId: string | null;
   fallbackName: string;
 }) {
-  const raw = usePathname() ?? "";
+  const routerPath = usePathname() ?? "";
+  const router = useRouter();
+  const [raw, setRaw] = useState(routerPath);
+  useEffect(() => {
+    const sync = () => setRaw(window.location.pathname);
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [routerPath]);
+  useEffect(() => {
+    if (weddingIdFromPath(window.location.pathname) && weddings.length === 0) router.refresh();
+  }, [raw, router, weddings.length]);
   const path = appPath(raw);
   const openedId = weddingIdFromPath(raw);
   const opened = openedId ? weddings.find((wedding) => wedding.id === openedId) ?? null : null;

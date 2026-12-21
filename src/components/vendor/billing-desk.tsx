@@ -36,6 +36,7 @@ export function BillingDesk({
   reason,
   documents,
   canWrite,
+  kindFilter,
 }: {
   weddingId: string;
   quotes: QuoteOption[];
@@ -43,11 +44,13 @@ export function BillingDesk({
   reason: string;
   documents: BillingDocumentRow[];
   canWrite: boolean;
+  kindFilter?: "invoice" | "credit_note";
 }) {
+  const visible = kindFilter ? documents.filter((document) => document.kind === kindFilter) : documents;
   const [message, setMessage] = useState<string | null>(ready ? null : reason);
   const [pending, setPending] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(documents.find((document) => document.status === "draft")?.id ?? documents[0]?.id ?? null);
-  const open = documents.find((document) => document.id === openId) ?? null;
+  const [openId, setOpenId] = useState<string | null>(visible.find((document) => document.status === "draft")?.id ?? visible[0]?.id ?? null);
+  const open = visible.find((document) => document.id === openId) ?? null;
   const invoiceByQuote = useMemo(() => new Set(documents.filter((document) => document.kind === "invoice").map((document) => document.quote_id)), [documents]);
 
   async function create(quoteId: string, form: HTMLFormElement) {
@@ -68,7 +71,7 @@ export function BillingDesk({
         <p className="mt-2 text-sm leading-6 text-muted">Numérotation continue FA- puis AV-. Une pièce émise ne peut plus être modifiée. Aucun encaissement ne passe par Ringlink.</p>
       </div>
 
-      {canWrite
+      {canWrite && kindFilter !== "credit_note"
         ? quotes.filter((quote) => quote.status !== "invoiced" && !invoiceByQuote.has(quote.id)).map((quote) => {
             const accepted = quote.status === "accepted";
             const already = false;
@@ -121,11 +124,10 @@ export function BillingDesk({
           })
         : null}
 
-      {documents.length ? (
+      {visible.length ? (
         <div className="grid gap-3">
-          <h3 className="text-lg font-medium">Pièces</h3>
           <ul className="grid gap-2">
-            {documents.map((document) => (
+            {visible.map((document) => (
               <li key={document.id}>
                 <button
                   type="button"

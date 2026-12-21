@@ -56,12 +56,13 @@ export default async function DocumentsPage({
         <header className="min-w-0">
           <h1>Documents</h1>
         </header>
-        {vendors.length === 0 ? (
+        {onglet === "pieces" && vendors.length === 0 ? (
           <Card>
             <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p>
             <AddVendorInvite weddingId={id} />
           </Card>
         ) : null}
+        {onglet === "pieces" ? (
         <Card className="min-w-0">
           <h3 className="text-lg font-semibold tracking-tight">Documents du mariage</h3>
           <p className="mt-1 text-sm leading-6 text-muted">Les fichiers déposés par le couple et les prestataires.</p>
@@ -80,14 +81,20 @@ export default async function DocumentsPage({
               vendors={vendors.map((vendor) => ({ userId: vendor.user_id, name: vendor.business_name || "Prestataire" }))}
             />
           </div>
-          {(vaultItems ?? []).length > 0 ? (
-            <p className="mt-4 text-sm text-muted">
-              Coffre : {(vaultItems ?? []).map((item) => item.file_name || item.label).join(", ")}.{" "}
-              <a href={`/mariage/${id}/coffre`} className="underline">Ouvrir le coffre</a>
-            </p>
-          ) : null}
         </Card>
-        {(quotes ?? []).length > 0 ? (
+        ) : null}
+        {onglet === "coffre" ? (
+          (vaultItems ?? []).length === 0 ? (
+            <p className="py-10 text-center text-[15px] text-muted">Aucun document dans le coffre.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {(vaultItems ?? []).map((item) => (
+                <li key={item.id} className="py-3 text-[15px]">{item.label || item.file_name}</li>
+              ))}
+            </ul>
+          )
+        ) : null}
+        {onglet === "pieces" && (quotes ?? []).length > 0 ? (
           <Card>
             <h3 className="text-lg font-semibold">Devis déposés</h3>
             <ul className="mt-3 grid gap-2 text-sm">
@@ -97,7 +104,7 @@ export default async function DocumentsPage({
             </ul>
           </Card>
         ) : null}
-        {vendors.map((person) => (
+        {onglet === "pieces" ? vendors.map((person) => (
           <VendorDossier
             key={person.user_id}
             weddingId={id}
@@ -110,9 +117,9 @@ export default async function DocumentsPage({
             email={person.email}
             fallbackCategory={null}
           />
-        ))}
-        {!photo ? <OrphanSheet weddingId={id} kind="photos" /> : null}
-        {!guests ? <OrphanSheet weddingId={id} kind="guests" /> : null}
+        )) : null}
+        {onglet === "pieces" && !photo ? <OrphanSheet weddingId={id} kind="photos" /> : null}
+        {onglet === "pieces" && !guests ? <OrphanSheet weddingId={id} kind="guests" /> : null}
       </div>
     );
   }
@@ -139,8 +146,8 @@ export default async function DocumentsPage({
       <header className="min-w-0">
         <h1>Documents</h1>
       </header>
-      <ReceivedVault weddingId={id} userId={space.session.userId} today={today} />
-      {space.session.vendor && space.session.vendor.user_id === space.session.userId ? (
+      {onglet === "coffre" ? <ReceivedVault weddingId={id} userId={space.session.userId} today={today} /> : null}
+      {onglet === "coffre" && space.session.vendor && space.session.vendor.user_id === space.session.userId ? (
         <Card>
         <VaultPicker
           weddingId={id}
@@ -165,6 +172,7 @@ export default async function DocumentsPage({
         />
         </Card>
       ) : null}
+      {onglet === "pieces" ? (
       <Card>
         <h3 className="text-lg font-semibold tracking-tight">Documents du mariage</h3>
         <div className="mt-4">
@@ -179,6 +187,7 @@ export default async function DocumentsPage({
           />
         </div>
       </Card>
+      ) : null}
     </div>
   );
 }

@@ -40,6 +40,7 @@ export function WeddingSwitcher({
             aria-label="Vos mariages"
             className="absolute inset-x-0 top-0 rounded-b-3xl bg-paper px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink shadow-[var(--vow-shadow)]"
           >
+            <div className="mx-auto w-full max-w-3xl">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[22px] font-medium tracking-[-0.01em]">Vos mariages</p>
               <button type="button" className="text-lg text-muted" aria-label="Fermer" onClick={() => setOpen(false)}>
@@ -73,6 +74,7 @@ export function WeddingSwitcher({
               Tous les mariages
             </Link>
             <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-ink/25" aria-hidden />
+            </div>
           </div>
         </div>
       ) : null}
