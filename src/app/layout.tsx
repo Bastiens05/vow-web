@@ -65,7 +65,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const landingOnly = process.env.LANDING_ONLY === "1";
   const session = landingOnly ? null : await getSession();
-  const vendorSpace = session?.profile.role === "vendor";
+  const path = (await headers()).get("x-vow-path") ?? "";
+  const vendorSpace = session?.profile.role === "vendor" || path.startsWith("/apercu/espace-nuit");
   return (
     <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} style={{ colorScheme: vendorSpace ? "dark" : "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">

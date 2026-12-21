@@ -1,27 +1,53 @@
 html[data-vendor-space="true"] {
   --photo-bar-space: calc(8.75rem + env(safe-area-inset-bottom));
+  --vow-bg: #000000;
+  --vow-paper: #161616;
+  --vow-mist: #1f1f1f;
+  --vow-ink: #f6f1e8;
+  --vow-muted: #b8b0a3;
+  --vow-line: rgba(246, 241, 232, 0.16);
+  --vow-accent: #c6a15b;
+  --vow-accent-soft: rgba(198, 161, 91, 0.16);
+  --vow-ok: #58c28d;
+  --vow-danger: #f08a80;
+  --vow-danger-bg: rgba(142, 47, 42, 0.28);
+  --vow-glass: rgba(14, 14, 14, 0.92);
+  --vow-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --vow-tab-clearance: calc(var(--vow-tab-height, 4.75rem) + env(safe-area-inset-bottom, 0px) + 1.75rem);
   color-scheme: dark;
 }
 
 html[data-vendor-space="true"] body {
-  background: #000;
+  background: var(--vow-bg);
+  color: var(--vow-ink);
+}
+
+html[data-vendor-space="true"] h1,
+html[data-vendor-space="true"] h2,
+html[data-vendor-space="true"] .font-serif {
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+html[data-vendor-space="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html[data-vendor-space="true"] select,
+html[data-vendor-space="true"] textarea {
+  background-color: #1f1f1f;
+  border: 1px solid rgba(246, 241, 232, 0.24);
   color: #f6f1e8;
 }
 
-html[data-vendor-space="true"] .text-ink,
-html[data-vendor-space="true"] .text-muted {
+html[data-vendor-space="true"] select option {
+  background-color: #1f1f1f;
   color: #f6f1e8;
 }
 
-html[data-vendor-space="true"] .bg-ivory,
-html[data-vendor-space="true"] .bg-paper {
-  background-color: #141414;
-  color: #f6f1e8;
-}
-
-html[data-vendor-space="true"] .bg-accent-soft {
-  background-color: #2a2418;
-  color: #f6f1e8;
+html[data-vendor-space="true"] input:not([type="checkbox"]):not([type="radio"]):focus,
+html[data-vendor-space="true"] select:focus,
+html[data-vendor-space="true"] textarea:focus {
+  border-color: #c6a15b;
+  outline: 2px solid rgba(198, 161, 91, 0.35);
+  outline-offset: 1px;
 }
 
 html[data-vendor-space="true"] input::placeholder,
@@ -30,15 +56,21 @@ html[data-vendor-space="true"] textarea::placeholder {
   opacity: 1;
 }
 
+html[data-vendor-space="true"] .vow-tab-clearance {
+  padding-bottom: max(var(--vow-tab-clearance), calc(6.75rem + env(safe-area-inset-bottom, 0px)));
+  scroll-padding-bottom: max(var(--vow-tab-clearance), calc(6.75rem + env(safe-area-inset-bottom, 0px)));
+}
+
 html[data-vendor-space="true"] [data-vow-tabbar] {
   right: 0.65rem;
   bottom: max(0.55rem, env(safe-area-inset-bottom));
   left: 0.65rem;
   width: auto;
-  border: 0;
+  border: 1px solid rgba(246, 241, 232, 0.16);
   border-radius: 28px;
-  background: rgba(12, 12, 12, 0.94);
+  background: rgba(14, 14, 14, 0.96);
   color: #f6f1e8;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
 html[data-vendor-space="true"] [data-vow-tabbar] a,

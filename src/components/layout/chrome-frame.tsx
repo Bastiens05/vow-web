@@ -33,10 +33,11 @@ export function ChromeFrame({
       const hidden = getComputedStyle(nav).display === "none" || nav.getClientRects().length === 0;
       const height = hidden ? 0 : Math.ceil(nav.getBoundingClientRect().height);
       const root = document.documentElement;
+      const gap = root.getAttribute("data-vendor-space") === "true" ? 28 : 12;
       root.style.setProperty("--vow-tab-height", `${height}px`);
       root.style.setProperty(
         "--vow-tab-clearance",
-        height === 0 ? "0px" : `calc(${height}px + env(safe-area-inset-bottom, 0px) + 12px)`,
+        height === 0 ? "0px" : `calc(${height}px + env(safe-area-inset-bottom, 0px) + ${gap}px)`,
       );
     };
     const attach = () => {
@@ -80,8 +81,9 @@ export function ChromeFrame({
       const nav = document.querySelector("[data-vow-tabbar]");
       if (!(nav instanceof HTMLElement) || nav.getClientRects().length === 0) return;
       const height = Math.ceil(nav.getBoundingClientRect().height);
+      const gap = root.getAttribute("data-vendor-space") === "true" ? 28 : 12;
       root.style.setProperty("--vow-tab-height", `${height}px`);
-      root.style.setProperty("--vow-tab-clearance", `calc(${height}px + env(safe-area-inset-bottom, 0px) + 12px)`);
+      root.style.setProperty("--vow-tab-clearance", `calc(${height}px + env(safe-area-inset-bottom, 0px) + ${gap}px)`);
     };
     document.addEventListener("focusin", sync);
     document.addEventListener("focusout", sync);
