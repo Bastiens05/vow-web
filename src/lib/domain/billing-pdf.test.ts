@@ -24,6 +24,7 @@ describe("billing pdf", () => {
         servicePlace: "Château de la Louvière",
         vatRegime: "micro",
         lines: [{ label: "Reportage photo", qty: 1, unit_ht_cents: 300_000 }],
+        depositCents: 75_000,
       }),
     );
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
@@ -33,6 +34,9 @@ describe("billing pdf", () => {
     expect(pdf).toContain("Bon pour accord");
     expect(pdf).toContain("diateur");
     expect(pdf).toContain("1 / 1");
+    expect(pdf).toContain("750,00");
+    expect(pdf).toContain("2 250,00");
+    expect(pdf).not.toContain("900,00");
   });
 
   it("renders an invoice with remaining balance and a credit note that cites the invoice", () => {
@@ -53,6 +57,8 @@ describe("billing pdf", () => {
     expect(invoice).toContain("FA-2026-0001");
     expect(invoice).toContain("Reste");
     expect(invoice).toContain("293 B");
+    expect(invoice).toContain("Nature de l");
+    expect(invoice).toContain("Prestation de services");
     const credit = new TextDecoder().decode(
       renderBillingPdf({
         kind: "credit_note",
@@ -67,5 +73,7 @@ describe("billing pdf", () => {
     );
     expect(credit).toContain("AV-2026-0001");
     expect(credit).toContain("FA-2026-0001");
+    expect(credit).toContain("Nature de l");
+    expect(credit).toContain("Prestation de services");
   });
 });

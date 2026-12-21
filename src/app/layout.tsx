@@ -3,7 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
-import { weddingTitle } from "@/lib/domain/format";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
@@ -126,7 +126,7 @@ async function AlertSlot() {
       ) : (
         <p className="truncate text-base font-semibold text-ink">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</p>
       )}
-      <p className="truncate text-[12px] text-muted">{openedWedding.wedding_date}</p>
+      <p className="truncate text-[12px] text-muted">{formatLongDate(openedWedding.wedding_date)}</p>
     </div>
   ) : (
     <p className="truncate text-base font-semibold text-ink">{session.vendor?.business_name || session.profile.full_name || "Ringlink"}</p>

@@ -117,7 +117,7 @@ export function ChromeFrame({
         <div className="min-w-0 md:flex-1">
           <div id="vow-notice" />
           {alerts}
-          <main className="vow-tab-clearance min-w-0">{children}</main>
+          <main className="vow-tab-clearance min-w-0 pt-[calc(3.5rem+env(safe-area-inset-top,0px))] md:pt-0">{children}</main>
         </div>
       </div>
     </>

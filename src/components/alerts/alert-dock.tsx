@@ -234,7 +234,7 @@ export function AlertDock({
   void path;
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
-    : "vow-hide-on-thread pointer-events-none fixed inset-x-0 top-0 z-[60] border-b border-line bg-ivory md:sticky";
+    : "vow-hide-on-thread pointer-events-none fixed inset-x-0 top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] md:sticky md:pt-0";
   const dockProps = coupleHome ? {} : { "data-vow-appbar": "" };
   if (!userId && !toast) {
     return (

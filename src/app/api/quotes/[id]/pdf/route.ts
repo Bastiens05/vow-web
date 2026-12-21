@@ -11,7 +11,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { data: quote } = await supabase.from("quotes").select("*").eq("id", id).maybeSingle();
   if (!quote) return new NextResponse("Introuvable", { status: 404 });
   const year = new Date(quote.created_at).getFullYear();
-  const [{ data: wedding }, { data: vendor }, identity] = await Promise.all([
+  const [{ data: wedding }, { data: vendor }, identity, { data: deposits }] = await Promise.all([
     supabase
       .from("weddings")
       .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
@@ -19,7 +19,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .maybeSingle(),
     supabase.from("vendor_profiles").select("id, business_name").eq("id", quote.vendor_id).maybeSingle(),
     loadBillingIdentity(quote.vendor_id),
+    supabase.from("deposits").select("amount_cents").eq("wedding_id", quote.wedding_id).eq("vendor_id", quote.vendor_id),
   ]);
+  const depositCents = (deposits ?? []).reduce((sum, row) => sum + Math.max(0, row.amount_cents), 0);
   const names = wedding
     ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name)
     : "";
@@ -38,6 +40,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     servicePlace: [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(" · "),
     vatRegime: identity.vatExempt ? "micro" : "standard",
     lines: [{ label: quote.title, qty: 1, unit_ht_cents: quote.amount_cents }],
+    depositCents,
   });
   return new NextResponse(Buffer.from(pdf), {
     headers: {

@@ -63,9 +63,9 @@ export function BillingDesk({
 
   return (
     <section className="grid gap-6">
-      <div className="rounded-3xl border border-[#c6a15b] bg-[#141414] p-5 text-[#f6f1e8]">
-        <h2 className="font-serif text-3xl">Factures et avoirs</h2>
-        <p className="mt-2 text-sm leading-6 text-[#e7e0d6]">Numérotation continue FA- puis AV-. Une pièce émise ne peut plus être modifiée. Aucun encaissement ne passe par Ringlink.</p>
+      <div className="rounded-3xl border border-line bg-paper p-5 text-ink">
+        <h2 className="text-3xl font-semibold tracking-tight">Factures et avoirs</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Numérotation continue FA- puis AV-. Une pièce émise ne peut plus être modifiée. Aucun encaissement ne passe par Ringlink.</p>
       </div>
 
       {canWrite
@@ -111,7 +111,7 @@ export function BillingDesk({
                 </label>
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#f6f1e8] px-4 text-[#121417] disabled:opacity-40"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-4 text-ivory disabled:opacity-40"
                   disabled={!accepted || already || !ready || pending}
                 >
                   Créer la facture
@@ -312,7 +312,7 @@ function DocumentCard({
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-full bg-[#f6f1e8] px-4 text-sm text-[#121417]"
+              className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm text-ivory"
               disabled={pending || Boolean(sirenProblem)}
               onClick={(event) => {
                 const form = event.currentTarget.form;

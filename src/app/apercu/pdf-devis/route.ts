@@ -22,6 +22,7 @@ export async function GET() {
       { label: "Reportage photo", qty: 1, unit_ht_cents: 240_000 },
       { label: "Album 30x30", qty: 1, unit_ht_cents: 60_000 },
     ],
+    depositCents: 75_000,
   });
   return new Response(Buffer.from(pdf), { headers: { "Content-Type": "application/pdf" } });
 }

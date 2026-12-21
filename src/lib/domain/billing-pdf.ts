@@ -113,6 +113,10 @@ export function renderBillingPdf(input: BillingPdfInput) {
     pdf.text(`Annule la facture ${input.reference}`, 50, 10);
     pdf.gap(14);
   }
+  if (!quote) {
+    pdf.text("Nature de l'opération : Prestation de services", 50, 10);
+    pdf.gap(14);
+  }
 
   pdf.gap(8);
   pdf.line(50, 545);
@@ -151,10 +155,14 @@ export function renderBillingPdf(input: BillingPdfInput) {
     pdf.gap(18);
   }
   if (quote) {
-    const deposit = Math.round(totals.ttc * 0.3);
-    pdf.text(`Échéancier : acompte ${formatEuros(deposit)} à la signature`, 50, 10);
-    pdf.gap(14);
-    pdf.text(`Solde ${formatEuros(Math.max(0, totals.ttc - deposit))} avant la prestation`, 50, 10);
+    const deposit = Math.max(0, input.depositCents ?? 0);
+    if (deposit > 0) {
+      pdf.text(`Échéancier : acompte ${formatEuros(deposit)} à la signature`, 50, 10);
+      pdf.gap(14);
+      pdf.text(`Solde ${formatEuros(Math.max(0, totals.ttc - deposit))} avant la prestation`, 50, 10);
+    } else {
+      pdf.text("Échéancier : acompte à préciser sur le devis", 50, 10);
+    }
     pdf.gap(20);
     pdf.line(50, 545);
     pdf.gap(18);

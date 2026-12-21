@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AppHomeSkeleton } from "@/components/home/app-home";
 import { TeslaWeddingHome, weddingTeslaModel } from "@/components/wedding/tesla-wedding-home";
 import { CoupleFoyer } from "@/components/wedding/couple-foyer";
-import { todayIso } from "@/lib/domain/format";
+import { formatLongDate, todayIso } from "@/lib/domain/format";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -42,7 +42,7 @@ async function WeddingOverviewPage({
   const model = weddingTeslaModel({
     weddingId: id,
     role: "vendor",
-    dateLabel: space.wedding.wedding_date,
+    dateLabel: formatLongDate(space.wedding.wedding_date),
     venue: [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · "),
     quoteDetail: "Devis, factures et avoirs",
     documentDetail: documentsDue > 0 ? `${documentsDue} pièce${documentsDue > 1 ? "s" : ""} à suivre` : "Pièces du mariage",
