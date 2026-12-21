@@ -156,10 +156,11 @@ export default async function MessagesPage({
                 actingAsCouple: space.actingAsCouple,
                 weddingId: id,
               })}
-              className="inline-flex h-11 w-11 items-center justify-center text-ink"
+              className="inline-flex h-11 items-center gap-1 px-2 text-base font-medium text-ink"
               aria-label="Retour aux messages"
             >
               <ChevronLeft className="h-6 w-6" aria-hidden />
+              <span>Retour</span>
             </Link>
             <RoundAvatar name={active.name} src={active.avatar} compact />
             <div className="min-w-0 py-2">

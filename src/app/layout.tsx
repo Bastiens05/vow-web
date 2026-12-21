@@ -13,6 +13,7 @@ import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
+import { preferredCoupleWedding } from "@/lib/domain/access";
 import { getSession } from "@/server/session";
 import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
 import { ringlinkNightSpace } from "@/lib/domain/night-space";
@@ -112,9 +113,13 @@ async function AlertSlot() {
   const path = (await headers()).get("x-vow-path") ?? "";
   const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
   const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
-  const openedWedding = opened ? (session.profile.role === "vendor" ? vendorWeddings : await listMyWeddings(session.userId)).find((wedding) => wedding.id === opened) : null;
+  const coupleWeddings = session.profile.role === "couple" ? await listMyWeddings(session.userId) : [];
+  const openedWedding = opened ? (session.profile.role === "vendor" ? vendorWeddings : coupleWeddings).find((wedding) => wedding.id === opened) : null;
   const weddingRoot = Boolean(opened && (path === `/mariage/${opened}` || path === `/mariage/${opened}/`));
   const back = backTarget(path, session.profile.role, session.profile.role === "couple");
+  const appBack = ["/messages", "/reglages", "/abonnement", "/coffre-fort", "/compte"].includes(path);
+  const coupleHome = preferredCoupleWedding(coupleWeddings, session.userId);
+  const appBackHref = session.profile.role === "couple" && coupleHome ? `/mariage/${coupleHome.id}` : "/espace";
   const leading = openedWedding && !weddingRoot ? (
     <Link href={back?.href ?? `/mariage/${openedWedding.id}`} className="inline-flex min-h-10 max-w-full items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
       <span aria-hidden>‹</span>
@@ -137,8 +142,8 @@ async function AlertSlot() {
       )}
       <p className="truncate text-[12px] font-normal text-muted">{formatLongDate(openedWedding.wedding_date)}</p>
     </div>
-  ) : back ? (
-    <Link href={back.href} className="inline-flex min-h-10 items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
+  ) : back || appBack ? (
+    <Link href={back?.href ?? appBackHref} className="inline-flex min-h-10 items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
       <span aria-hidden>‹</span>
       <span>Retour</span>
     </Link>
