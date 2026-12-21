@@ -6,6 +6,7 @@ import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { ThreadFrame } from "@/components/wedding/thread-frame";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { vendorTradeLabel } from "@/lib/domain/categories";
 import { formatParisClock } from "@/lib/domain/format";
 import { threadHasUnread } from "@/lib/domain/message-reads";
@@ -164,6 +165,9 @@ export default async function MessagesPage({
             <div className="min-w-0 py-2">
               <p className="truncate text-base font-medium text-ink">{active.name}</p>
               <p className="truncate text-sm text-muted">{active.role}</p>
+            </div>
+            <div className="ml-auto pr-2">
+              <ThemeToggle />
             </div>
           </header>
           <MarkThreadRead

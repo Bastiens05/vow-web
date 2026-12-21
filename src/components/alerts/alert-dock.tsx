@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { presentStoredBrand } from "@/lib/domain/brand";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export function AlertDock({
   initialToast = null,
@@ -230,7 +231,7 @@ export function AlertDock({
   const coupleHome = coupleMark || (viewerRole === "couple" && (path === "/espace" || /^\/mariage\/[^/]+\/?$/.test(path)));
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
-    : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-[#f7f3ec]";
+    : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-ivory";
   if (!userId && !toast) {
     return (
       <div data-vow-alert-dock="" className={dockClass}>
@@ -239,7 +240,10 @@ export function AlertDock({
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
-          <div className="ml-auto flex items-center">{children}</div>
+          <div className="ml-auto flex items-center">
+            <ThemeToggle />
+            {children}
+          </div>
         </div>
       </div>
     );
@@ -253,7 +257,10 @@ export function AlertDock({
             <Logo />
           </Link>
           <div className="hidden min-w-0 md:block">{leading}</div>
-          <div className="ml-auto flex items-center">{children}</div>
+          <div className="ml-auto flex items-center">
+            <ThemeToggle />
+            {children}
+          </div>
           <div className="relative">
         <button
           type="button"

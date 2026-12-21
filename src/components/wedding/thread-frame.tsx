@@ -28,7 +28,7 @@ export function ThreadFrame({ children }: { children: ReactNode }) {
       node.style.right = "0px";
       node.style.top = `${view.offsetTop}px`;
       node.style.bottom = "auto";
-      node.style.height = `${Math.max(0, view.height - tabClearance)}px`;
+      node.style.height = `${Math.max(240, view.height - tabClearance)}px`;
       node.dataset.keyboard = keyboard >= 80 ? "open" : "closed";
     };
     apply();
@@ -42,7 +42,7 @@ export function ThreadFrame({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={ref} data-vow-thread className="fixed z-30 flex h-dvh min-h-0 flex-col overflow-hidden bg-ivory md:static md:z-auto md:h-full md:overflow-visible">
+    <div ref={ref} data-vow-thread className="fixed z-30 flex h-dvh min-h-0 flex-col overflow-hidden bg-ivory text-ink md:static md:z-auto md:h-full md:overflow-visible">
       {children}
     </div>
   );

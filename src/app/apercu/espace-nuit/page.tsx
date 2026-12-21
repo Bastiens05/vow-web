@@ -4,6 +4,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Aperçu espace prestataire",
@@ -13,10 +14,13 @@ export const metadata: Metadata = {
 export default function VendorNightPreviewPage() {
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 py-8 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))]">
-      <header className="mb-7 max-w-2xl">
-        <p className="text-sm font-medium text-accent">Espace prestataire</p>
-        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
-        <p className="mt-3 text-base leading-7 text-ink">Studio démo · Photographe</p>
+      <header className="mb-7 flex max-w-2xl items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-accent">Espace prestataire</p>
+          <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
+          <p className="mt-3 text-base leading-7 text-ink">Studio démo · Photographe</p>
+        </div>
+        <ThemeToggle />
       </header>
       <div className="mb-6">
         <ButtonLink href="/apercu/espace-nuit" variant="secondary">

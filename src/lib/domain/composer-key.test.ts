@@ -19,8 +19,8 @@ describe("envoi au clavier", () => {
     expect(enterSendsMessage({ ...enter, keyCode: 229 }, desktop)).toBe(false);
   });
 
-  it("garde Entrée comme saut de ligne sur un clavier tactile", () => {
-    expect(enterSendsMessage(enter, phone)).toBe(false);
+  it("envoie aussi avec Entrée sur un clavier tactile, et garde Maj+Entrée pour une ligne", () => {
+    expect(enterSendsMessage(enter, phone)).toBe(true);
     expect(enterSendsMessage({ ...enter, shiftKey: true }, phone)).toBe(false);
   });
 

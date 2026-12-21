@@ -20,6 +20,7 @@ import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { Card } from "@/components/ui/card";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { PageHeader } from "@/components/ui/page-header";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { shareableUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { rotateCalendar } from "@/server/actions/suite";
@@ -79,6 +80,11 @@ export default async function SettingsPage() {
         description="Le compte, l'activité et la sortie."
       />
       {vendor ? <AccountNav admin={session.isAdmin} /> : null}
+      <Card className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight">Apparence</h2>
+        <p className="text-sm leading-6 text-muted">Le mode sombre est le rendu Ringlink par défaut. Le mode clair reste ivoire, sans l&apos;ancien bleu.</p>
+        <ThemeToggle labeled />
+      </Card>
       <Card className="space-y-4">
         <h2 className="text-lg font-semibold tracking-tight">Compte</h2>
         <p className="text-sm text-muted">E-mail de connexion : {session.email}</p>

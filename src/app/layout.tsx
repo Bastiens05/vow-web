@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { sessionAccess } from "@/server/access";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
@@ -22,6 +22,9 @@ import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
+import { ringlinkNightSpace } from "@/lib/domain/night-space";
+import { THEME_COOKIE, parseRinglinkTheme } from "@/lib/domain/theme";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 import "./vendor-night.css";
 
@@ -66,10 +69,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const landingOnly = process.env.LANDING_ONLY === "1";
   const session = landingOnly ? null : await getSession();
   const path = (await headers()).get("x-vow-path") ?? "";
-  const vendorSpace = session?.profile.role === "vendor" || path.startsWith("/apercu/espace-nuit");
+  const vendorSpace = ringlinkNightSpace({ signedIn: Boolean(session), path });
+  const theme = vendorSpace ? parseRinglinkTheme((await cookies()).get(THEME_COOKIE)?.value) : "light";
   return (
-    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} style={{ colorScheme: vendorSpace ? "dark" : "light" }}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} data-theme={vendorSpace ? theme : undefined} style={{ colorScheme: vendorSpace ? theme : "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
+        <ThemeProvider enabled={vendorSpace} initialTheme={vendorSpace ? theme : "dark"}>
         <ChromeFrame
           landingOnly={landingOnly}
           publicHeader={landingOnly ? null : <PublicHeader />}
@@ -97,6 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {landingOnly ? children : <BillingGate>{children}</BillingGate>}
         </ChromeFrame>
+        </ThemeProvider>
       </body>
     </html>
   );

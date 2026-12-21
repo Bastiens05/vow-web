@@ -159,6 +159,7 @@ export function MessageThread({
           rows={1}
           required
           placeholder="Écrire un message…"
+          enterKeyHint="send"
           disabled={pending}
           className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-4 py-2 text-base text-ink outline-none placeholder:text-[#c8c2b8] disabled:opacity-60"
           onKeyDown={(event) => {
