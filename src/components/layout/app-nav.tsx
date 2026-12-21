@@ -80,15 +80,10 @@ export async function MobileChrome() {
   const session = await getSession();
   const context = await navContext(session);
   const name = session?.vendor?.business_name || session?.profile.full_name || "";
-  const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   const path = (await headers()).get("x-vow-path") ?? "";
   const access = session?.profile.role === "vendor" ? sessionAccess(session) : null;
   const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
   const freePlan = access?.reason === "gratuit";
-  const quickReplies =
-    session?.profile.role === "vendor" && session.vendor
-      ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? session.vendor.category : null)
-      : [];
   return (
     <>
       <header data-vow-appbar="" className={`${session ? "hidden" : ""} sticky top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] px-3 text-ink md:hidden`}>
@@ -103,19 +98,6 @@ export async function MobileChrome() {
         {trialDays !== null ? <TrialBanner days={trialDays} /> : null}
         {freePlan ? <FreePlanBanner /> : null}
       </header>
-      {context.quiet ? null : (
-      <NavMenu
-        role={session?.profile.role ?? null}
-        category={session?.vendor?.category ?? null}
-        signedIn={Boolean(session)}
-        variant="tab"
-        primaryWeddingId={context.primaryWeddingId}
-        actingAsCouple={context.actingAsCouple}
-        isAdmin={Boolean(session?.isAdmin)}
-        messageUnread={unread}
-        quickReplies={quickReplies}
-      />
-      )}
     </>
   );
 }

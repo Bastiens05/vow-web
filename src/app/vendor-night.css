@@ -48,8 +48,8 @@ html[data-vendor-space="true"] h2,
 html[data-vendor-space="true"] h3,
 html[data-vendor-space="true"] .font-serif {
   font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 html[data-vendor-space="true"]:not([data-theme="light"]) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),

@@ -17,14 +17,14 @@ export function WeddingSwitcher({
   const path = usePathname() ?? "";
   const rest = path.startsWith(`/mariage/${currentId}`) ? path.slice(`/mariage/${currentId}`.length) : "";
   const current = weddings.find((wedding) => wedding.id === currentId);
-  const others = weddings.filter((wedding) => wedding.id !== currentId);
+  const others = weddings;
   return (
     <details className="relative">
       <summary
         className={
           embedded
             ? "flex h-8 min-w-0 max-w-[14rem] cursor-pointer list-none items-center gap-1 rounded-full px-1 text-sm font-medium leading-none text-ink"
-            : "flex h-9 max-w-[16rem] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-paper px-3 text-sm font-medium text-ink"
+            : "flex h-9 max-w-[16rem] cursor-pointer list-none items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink"
         }
       >
         <span className="truncate">{current?.title ?? "Mariage"}</span>
@@ -35,7 +35,7 @@ export function WeddingSwitcher({
         <ul>
           {others.map((wedding) => (
             <li key={wedding.id}>
-              <Link href={`/mariage/${wedding.id}${rest}`} className="block rounded-xl px-3 py-3 hover:bg-ink/[0.06]">
+              <Link href={`/mariage/${wedding.id}${rest}`} className={`block rounded-xl px-3 py-3 hover:bg-ink/[0.06] ${wedding.id === currentId ? "bg-ink/[0.04]" : ""}`}>
                 <span className="block font-medium">{wedding.title}</span>
                 <span className="text-xs text-muted">
                   {formatLongDate(wedding.date)}
@@ -45,11 +45,11 @@ export function WeddingSwitcher({
             </li>
           ))}
         </ul>
+        <Link href="/espace/mariages/nouveau" className="block rounded-xl px-3 py-3 text-sm font-medium">
+          + Nouveau mariage
+        </Link>
         <Link href="/mariages" className="block rounded-xl px-3 py-3 text-sm font-medium">
           Tous les mariages
-        </Link>
-        <Link href="/reglages" className="block rounded-xl px-3 py-3 text-sm text-muted">
-          Réglages et déconnexion
         </Link>
       </div>
     </details>

@@ -10,6 +10,7 @@ import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
 import { dismissNotice } from "@/server/actions/day";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { signOut } from "@/server/actions/auth";
 
 export function AlertDock({
   initialToast = null,
@@ -21,6 +22,7 @@ export function AlertDock({
   calm = false,
   viewerRole = "vendor",
   leading,
+  vaultHref = "/coffre-fort",
   children,
 }: {
   initialToast?: string | null;
@@ -32,6 +34,7 @@ export function AlertDock({
   calm?: boolean;
   viewerRole?: NoticeViewerRole;
   leading?: ReactNode;
+  vaultHref?: string;
   children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
@@ -242,8 +245,8 @@ export function AlertDock({
         <div className="pointer-events-auto flex h-14 w-full items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
           <div className="min-w-0 flex-1">{leading}</div>
           <div className="ml-auto flex shrink-0 items-center">
-            <span className="hidden md:inline-flex"><ThemeToggle /></span>
-            <AccountMenu />
+            <ThemeToggle />
+            <AccountMenu vaultHref={vaultHref} />
           </div>
         </div>
       </div>
@@ -258,11 +261,16 @@ export function AlertDock({
           <div className="ml-auto flex shrink-0 items-center">
             <Link href="/messages" aria-label="Messages" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M5 6.5h14v9H8l-3 3v-12Z" />
+                <path d="M6 17.5 4.5 20V7.5A2.5 2.5 0 0 1 7 5h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 16H8.2L6 17.5Z" />
               </svg>
             </Link>
-            <span className="hidden md:inline-flex"><ThemeToggle /></span>
-            <AccountMenu />
+            <ThemeToggle />
+            <AccountMenu vaultHref={vaultHref} />
+            <form action={signOut} className="hidden md:block">
+              <button type="submit" className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-ink">
+                Se déconnecter
+              </button>
+            </form>
           </div>
           <div className="relative hidden">
         <button

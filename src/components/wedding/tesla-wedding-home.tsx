@@ -52,8 +52,8 @@ export function TeslaWeddingHome({
               <Link href={row.href} className="flex min-h-[4.25rem] items-center gap-4 px-3 py-3 text-ink">
                 <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-semibold leading-5">{row.label}</span>
-                  <span className="mt-1 block truncate text-[13px] text-muted">{row.detail}</span>
+                  <span className="block text-[17px] font-medium leading-5 tracking-[-0.01em]">{row.label}</span>
+                  <span className="mt-1 block truncate text-[13px] font-normal text-muted">{row.detail}</span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.6} aria-hidden />
               </Link>

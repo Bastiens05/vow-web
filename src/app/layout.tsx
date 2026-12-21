@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
+import Link from "next/link";
 import { cookies, headers } from "next/headers";
+import { backTarget } from "@/lib/domain/chrome";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
@@ -111,7 +113,14 @@ async function AlertSlot() {
   const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
   const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
   const openedWedding = opened ? (session.profile.role === "vendor" ? vendorWeddings : await listMyWeddings(session.userId)).find((wedding) => wedding.id === opened) : null;
-  const leading = openedWedding ? (
+  const weddingRoot = Boolean(opened && (path === `/mariage/${opened}` || path === `/mariage/${opened}/`));
+  const back = backTarget(path, session.profile.role, session.profile.role === "couple");
+  const leading = openedWedding && !weddingRoot ? (
+    <Link href={back?.href ?? `/mariage/${openedWedding.id}`} className="inline-flex min-h-10 max-w-full items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
+      <span aria-hidden>‹</span>
+      <span className="truncate">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</span>
+    </Link>
+  ) : openedWedding ? (
     <div className="min-w-0">
       {session.profile.role === "vendor" ? (
         <WeddingSwitcher
@@ -124,16 +133,23 @@ async function AlertSlot() {
           }))}
         />
       ) : (
-        <p className="truncate text-base font-semibold text-ink">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</p>
+        <p className="truncate text-base font-medium tracking-[-0.01em] text-ink">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</p>
       )}
-      <p className="truncate text-[12px] text-muted">{formatLongDate(openedWedding.wedding_date)}</p>
+      <p className="truncate text-[12px] font-normal text-muted">{formatLongDate(openedWedding.wedding_date)}</p>
     </div>
+  ) : back ? (
+    <Link href={back.href} className="inline-flex min-h-10 items-center gap-1 text-base font-medium tracking-[-0.01em] text-ink">
+      <span aria-hidden>‹</span>
+      <span>Retour</span>
+    </Link>
   ) : (
-    <p className="truncate text-base font-semibold text-ink">{session.vendor?.business_name || session.profile.full_name || "Ringlink"}</p>
+    <p className="truncate text-base font-medium tracking-[-0.01em] text-ink">{session.vendor?.business_name || session.profile.full_name || "Ringlink"}</p>
   );
+  const vaultHref = session.profile.role === "couple" && opened ? `/mariage/${opened}/coffre` : "/coffre-fort";
   return (
     <AlertDock
       leading={leading}
+      vaultHref={vaultHref}
       calm
       inApp={session.profile.notify_in_app}
       initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}

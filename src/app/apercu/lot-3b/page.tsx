@@ -18,7 +18,7 @@ export default async function Lot3bPreviewPage({
       <header data-vow-appbar="" className="fixed inset-x-0 top-0 z-40 border-b border-line bg-ivory px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center">
           <div>
-            <p className="text-base font-semibold">Studio Lumière</p>
+            <p className="text-base font-medium tracking-[-0.01em]">‹ Léa & Hugo</p>
             <p className="text-[12px] text-muted">19 juin 2027</p>
           </div>
         </div>
