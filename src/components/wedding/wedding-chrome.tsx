@@ -36,8 +36,8 @@ export function WeddingChrome({
   if (path.endsWith("/jour-j") || path.includes("/echange/")) {
     return <div className="min-h-dvh bg-black text-ink">{children}</div>;
   }
-  if (coupleView && (path === `/mariage/${id}` || path === `/mariage/${id}/`)) {
-    return <div className="min-h-dvh bg-black">{children}</div>;
+  if (path === `/mariage/${id}` || path === `/mariage/${id}/`) {
+    return <div className="min-h-dvh bg-[var(--vow-bg)] text-ink">{children}</div>;
   }
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
@@ -46,11 +46,9 @@ export function WeddingChrome({
   const deskBack = showIdentity ? backTarget(path, "vendor", false) : null;
   const section = path.slice(`/mariage/${id}/`.length).split("/")[0]?.split("?")[0] ?? "";
   const sectionTitle = appSectionTitle(section) ?? title;
-  const homeLink = home && mode !== "thread" ? (
-    <header data-vow-subbar="" className="sticky top-10 z-30 -mx-4 mb-6 flex min-h-14 items-center border-b border-line bg-ivory px-2 text-ink sm:-mx-6 md:top-16">
-      <h1 className="min-w-0 flex-1 truncate px-3 text-base font-medium text-ink">{sectionTitle}</h1>
-    </header>
-  ) : null;
+  const homeLink = null;
+  void home;
+  void sectionTitle;
   return (
     <div className={`mx-auto w-full ${mode === "thread" ? "max-w-none px-0 py-0 md:max-w-[1200px] md:px-6 md:py-4" : "max-w-[1200px] px-4 py-4 sm:px-6 sm:py-8 lg:py-10"}`}>
       <RealtimeRefresh

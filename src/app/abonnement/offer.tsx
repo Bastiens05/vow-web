@@ -23,10 +23,12 @@ export function PlanPicker({
   current,
   comped,
   discountPercent = null,
+  trial = false,
 }: {
   current: VendorPlan;
   comped: boolean;
   discountPercent?: number | null;
+  trial?: boolean;
 }) {
   const [state, action, pending] = useActionState(chooseVendorPlan, initial);
   return (
@@ -36,7 +38,7 @@ export function PlanPicker({
           <p className="text-sm text-muted">{FREE_OFFER.label}</p>
           <p className="mt-2 text-2xl font-semibold tracking-tight">{FREE_OFFER.price}</p>
           <p className="mt-3 text-sm leading-6 text-muted">{FREE_OFFER.summary}</p>
-          <p className="mt-4 text-sm font-medium">{current === "essentiel" ? "Formule en cours" : "Après l'essai"}</p>
+          <p className="mt-4 text-sm font-medium">{trial ? "Après l'essai" : current === "essentiel" ? "Formule en cours" : "Après l'essai"}</p>
         </li>
         {PLAN_OFFERS.map((plan) => {
           const selected = current === plan.id;
@@ -71,7 +73,7 @@ export function PlanPicker({
                     ))}
                   </ul>
                   <p className="mt-4 text-sm font-medium">
-                    {selected ? "Sélectionnée" : locked ? "Offerte" : pending ? "Enregistrement…" : "Choisir"}
+                    {trial && plan.id === "pro" ? "Essai Pro en cours" : selected ? "Sélectionnée" : locked ? "Offerte" : pending ? "Enregistrement…" : "Choisir"}
                   </p>
                 </button>
               </form>

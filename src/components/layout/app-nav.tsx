@@ -91,7 +91,7 @@ export async function MobileChrome() {
       : [];
   return (
     <>
-      <header data-vow-appbar="" className="sticky top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] px-3 pr-52 text-ink md:hidden">
+      <header data-vow-appbar="" className={`${session ? "hidden" : ""} sticky top-0 z-[60] border-b border-line bg-ivory pt-[env(safe-area-inset-top)] px-3 text-ink md:hidden`}>
         <div className="flex h-10 items-center gap-2">
           <AppBarLeading
             signedIn={Boolean(session)}

@@ -1,4 +1,4 @@
-import { CoupleHome } from "@/components/wedding/couple-home";
+import { TeslaWeddingHome, weddingTeslaModel } from "@/components/wedding/tesla-wedding-home";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { coupleProgress, coupleVendorNext } from "@/lib/domain/couple-home";
 import { nextPreparation, retroProgress } from "@/lib/domain/retro";
@@ -85,18 +85,20 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
   const one = space.wedding.partner_one_name.trim();
   const two = space.wedding.partner_two_name.trim();
 
-  return (
-    <CoupleHome
-      weddingId={weddingId}
-      names={[one, two].filter(Boolean).join(" & ") || space.title}
-      initials={`${one[0] ?? ""}${two[0] ?? ""}`.toUpperCase() || "·"}
-      dateLabel={formatLongDate(space.wedding.wedding_date)}
-      weddingDate={space.wedding.wedding_date}
-      progress={progress}
-      next={next}
-      message={message}
-      tiles={tiles}
-      more={more}
-    />
-  );
+  void progress;
+  void next;
+  void message;
+  void tiles;
+  void more;
+  void one;
+  void two;
+  const model = weddingTeslaModel({
+    weddingId,
+    role: "couple",
+    dateLabel: formatLongDate(space.wedding.wedding_date),
+    venue: [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · "),
+    quoteDetail: quotesToValidate > 0 ? `${quotesToValidate} devis à valider` : "Devis et factures",
+    documentDetail: "Contrats et pièces partagées",
+  });
+  return <TeslaWeddingHome actions={model.actions} rows={model.rows} />;
 }

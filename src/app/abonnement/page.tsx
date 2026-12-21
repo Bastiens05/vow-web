@@ -50,6 +50,7 @@ export default async function SubscriptionPage({
           current={plan}
           comped={comped}
           discountPercent={session.billing?.free_until && session.billing.discount_percent != null && !comped ? session.billing.discount_percent : null}
+          trial={access.reason === "trial"}
         />
       </div>
       <section className="mt-4 rounded-3xl border border-line bg-paper p-6">

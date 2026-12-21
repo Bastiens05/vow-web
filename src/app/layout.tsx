@@ -1,24 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
-import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
-import { sessionAccess } from "@/server/access";
-import { AssistantDock } from "@/components/assistant/assistant-dock";
-import { preferredCoupleWedding } from "@/lib/domain/access";
 import { weddingTitle } from "@/lib/domain/format";
 import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
-import { assistantEnabled } from "@/lib/domain/assistant";
-import { DesktopNav, FreePlanBanner, MobileChrome } from "@/components/layout/app-nav";
+import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
 import { PublicHeader } from "@/components/layout/public-header";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { VaultButton, VaultLink } from "@/components/layout/vault-button";
-import { VaultBoard } from "@/components/wedding/vault-board";
-import { VAULT_CHECKLIST } from "@/lib/domain/vault";
-import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
@@ -112,37 +103,34 @@ function MobileBarFallback() {
   return <div className="h-14 border-b border-line bg-ivory md:hidden" aria-hidden />;
 }
 
-async function defaultAssistantWedding(userId: string, role: "couple" | "vendor") {
-  const weddings = await listMyWeddings(userId);
-  if (role === "couple") return preferredCoupleWedding(weddings, userId)?.id ?? null;
-  return weddings.find((wedding) => !wedding.is_demo)?.id ?? weddings[0]?.id ?? null;
-}
-
 async function AlertSlot() {
   const session = await getSession();
   if (!session) return null;
   const latest = await latestUnreadAlert(session.userId);
-  const vault = await coupleVault(session.userId);
-  const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
-  const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
   const path = (await headers()).get("x-vow-path") ?? "";
   const opened = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? null;
   const vendorWeddings = session.profile.role === "vendor" ? await listMyWeddings(session.userId) : [];
-  const leading =
-    opened && session.profile.role === "vendor" ? (
-      <WeddingSwitcher
-        currentId={opened}
-        weddings={vendorWeddings.map((wedding) => ({
-          id: wedding.id,
-          title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
-          date: wedding.wedding_date,
-          isDemo: wedding.is_demo,
-        }))}
-      />
-    ) : null;
-  const access = session.profile.role === "vendor" ? sessionAccess(session) : null;
-  const trialDays = access?.reason === "trial" && access.daysLeft !== null && path !== "/abonnement" ? access.daysLeft : null;
-  const freePlan = access?.reason === "gratuit";
+  const openedWedding = opened ? (session.profile.role === "vendor" ? vendorWeddings : await listMyWeddings(session.userId)).find((wedding) => wedding.id === opened) : null;
+  const leading = openedWedding ? (
+    <div className="min-w-0">
+      {session.profile.role === "vendor" ? (
+        <WeddingSwitcher
+          currentId={openedWedding.id}
+          weddings={vendorWeddings.map((wedding) => ({
+            id: wedding.id,
+            title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+            date: wedding.wedding_date,
+            isDemo: wedding.is_demo,
+          }))}
+        />
+      ) : (
+        <p className="truncate text-base font-semibold text-ink">{weddingTitle(openedWedding.partner_one_name, openedWedding.partner_two_name)}</p>
+      )}
+      <p className="truncate text-[12px] text-muted">{openedWedding.wedding_date}</p>
+    </div>
+  ) : (
+    <p className="truncate text-base font-semibold text-ink">{session.vendor?.business_name || session.profile.full_name || "Ringlink"}</p>
+  );
   return (
     <AlertDock
       leading={leading}
@@ -155,30 +143,7 @@ async function AlertSlot() {
       initialUnread={latest ? 1 : 0}
       viewerRole={session.profile.role}
     >
-      {trialDays !== null ? (
-        <div className="mr-1 hidden max-w-xs md:block">
-          <p className="text-[13px] leading-5 text-muted">
-            Essai Pro : {trialDays} jour{trialDays > 1 ? "s" : ""} restant{trialDays > 1 ? "s" : ""}.{" "}
-            <Link href="/tarifs" className="underline">
-              Tarifs
-            </Link>
-          </p>
-        </div>
-      ) : null}
-      {freePlan ? (
-        <div className="mr-1 hidden max-w-xs md:block">
-          <FreePlanBanner />
-        </div>
-      ) : null}
-      {showCoupleVault && vault ? (
-        <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
-          <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />
-        </VaultButton>
-      ) : null}
-      {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-      {assistantEnabled() ? (
-        <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
-      ) : null}
+      {null}
       <RealtimeRefresh
         channel="message-badges"
         subscriptions={[
@@ -191,19 +156,3 @@ async function AlertSlot() {
   );
 }
 
-async function coupleVault(userId: string) {
-  const path = (await headers()).get("x-vow-path") ?? "";
-  const match = /^\/mariage\/([^/]+)/.exec(path);
-  const weddings = await listMyWeddings(userId);
-  const onPath = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
-  const preview = Boolean(onPath && onPath.is_demo && onPath.couple_preview && onPath.created_by === userId);
-  const onCouplePage = Boolean(onPath && (onPath.memberRole === "couple" || preview));
-  const card = onCouplePage ? onPath : preferredCoupleWedding(weddings, userId);
-  if (!card) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("vault_items").select("id, kind, label, file_name, storage_path").eq("wedding_id", card.id);
-  const stored = data ?? [];
-  const present = new Set(stored.map((item) => item.kind));
-  const missing = VAULT_CHECKLIST.filter((item) => !present.has(item.kind)).length;
-  return { weddingId: card.id, missing, stored, onCouplePage };
-}

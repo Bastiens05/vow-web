@@ -2,7 +2,12 @@ import { isPublicPath } from "@/lib/domain/chrome";
 
 /** Night theme for signed-in vendor and couple app screens. Public, auth and aperçu pages keep their own look. */
 export function ringlinkNightSpace(input: { signedIn: boolean; path: string }) {
-  if (input.path.startsWith("/apercu/espace-nuit") || input.path.startsWith("/apercu/espace-couple")) return true;
+  if (
+    input.path.startsWith("/apercu/espace-nuit") ||
+    input.path.startsWith("/apercu/espace-couple") ||
+    input.path.startsWith("/apercu/tesla-") ||
+    input.path.startsWith("/apercu/abonnement-essai")
+  ) return true;
   if (!input.signedIn) return false;
   if (!input.path || isPublicPath(input.path)) return false;
   return true;

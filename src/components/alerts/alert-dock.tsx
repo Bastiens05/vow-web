@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
-import { Logo } from "@/components/brand/logo";
 import { createClient } from "@/lib/supabase/client";
 import { presentStoredBrand } from "@/lib/domain/brand";
 import { joinNoticeVisible, type NoticeViewerRole } from "@/lib/domain/notices";
@@ -229,23 +228,22 @@ export function AlertDock({
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-couple-home"] });
     return () => observer.disconnect();
   }, [path]);
-  const coupleHome = coupleMark || (viewerRole === "couple" && (path === "/espace" || /^\/mariage\/[^/]+\/?$/.test(path)));
+  const coupleHome = false;
+  void coupleMark;
+  void viewerRole;
+  void path;
   const dockClass = coupleHome
     ? "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:static md:bg-transparent"
-    : "vow-hide-on-thread pointer-events-none fixed right-0 top-0 z-[60] md:sticky md:inset-x-0 md:z-[60] md:border-b md:border-line md:bg-ivory";
+    : "vow-hide-on-thread pointer-events-none fixed inset-x-0 top-0 z-[60] border-b border-line bg-ivory md:sticky";
   const dockProps = coupleHome ? {} : { "data-vow-appbar": "" };
   if (!userId && !toast) {
     return (
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 text-ink md:inline-flex"}>
-            <Logo />
-          </Link>
-          <div className="hidden min-w-0 md:block">{leading}</div>
-          <div className="ml-auto flex items-center">
-            <ThemeToggle />
+        <div className="pointer-events-auto flex h-14 w-full items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0 flex-1">{leading}</div>
+          <div className="ml-auto flex shrink-0 items-center">
+            <span className="hidden md:inline-flex"><ThemeToggle /></span>
             <AccountMenu />
-            {children}
           </div>
         </div>
       </div>
@@ -255,17 +253,18 @@ export function AlertDock({
   return (
     <>
       <div data-vow-alert-dock="" {...dockProps} className={dockClass}>
-        <div className="pointer-events-auto ml-auto flex h-14 w-max items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-[1200px] md:px-6">
-          <Link href="/espace" aria-label="Accueil" className={coupleHome ? "hidden" : "hidden shrink-0 text-ink md:inline-flex"}>
-            <Logo />
-          </Link>
-          <div className="hidden min-w-0 md:block">{leading}</div>
-          <div className="ml-auto flex items-center">
-            <ThemeToggle />
+        <div className="pointer-events-auto flex h-14 w-full items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
+          <div className="min-w-0 flex-1">{leading}</div>
+          <div className="ml-auto flex shrink-0 items-center">
+            <Link href="/messages" aria-label="Messages" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 6.5h14v9H8l-3 3v-12Z" />
+              </svg>
+            </Link>
+            <span className="hidden md:inline-flex"><ThemeToggle /></span>
             <AccountMenu />
-            {children}
           </div>
-          <div className="relative">
+          <div className="relative hidden">
         <button
           type="button"
           className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition active:scale-95 hover:bg-ink/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"

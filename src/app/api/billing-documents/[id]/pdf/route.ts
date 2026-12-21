@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { coupleFullNames, formatLongDate } from "@/lib/domain/format";
-import { legalDocumentLines, type SellerSnapshot } from "@/lib/domain/legal-billing";
-import { textPdf } from "@/lib/domain/money";
+import { renderBillingPdf } from "@/lib/domain/billing-pdf";
+import { type SellerSnapshot } from "@/lib/domain/legal-billing";
 import { createClient } from "@/lib/supabase/server";
 import { loadBillingDocument, loadBillingIdentity, sellerSnapshot, snapshotFromUnknown } from "@/server/billing-documents";
 import { getSession } from "@/server/session";
@@ -38,24 +38,25 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     reference = source?.number_label ?? null;
   }
   const issuedOn = document.issued_at ? formatLongDate(document.issued_at.slice(0, 10)) : formatLongDate(document.created_at.slice(0, 10));
-  const pdf = textPdf(
-    legalDocumentLines({
-      kind: document.kind,
-      status: document.status,
-      numberLabel: document.number_label,
-      issuedOn,
-      dueOn: document.kind === "credit_note" ? null : document.due_on,
-      seller,
-      clientName: names,
-      clientSiren: document.client_siren,
-      nature: document.operation_nature,
-      vatRegime: document.vat_regime,
-      vatOnDebit: document.vat_on_debit,
-      lines: document.lines,
-      depositCents: document.deposit_cents,
-      reference,
-    }),
-  );
+  const { data: weddingPlace } = await supabase
+    .from("weddings")
+    .select("wedding_date, venue_name, venue_city")
+    .eq("id", document.wedding_id)
+    .maybeSingle();
+  const pdf = renderBillingPdf({
+    kind: document.kind,
+    numberLabel: document.number_label ?? "Brouillon",
+    issuedOn,
+    serviceOn: weddingPlace?.wedding_date ?? null,
+    dueOn: document.kind === "credit_note" ? null : document.due_on,
+    seller,
+    clientName: names,
+    servicePlace: [weddingPlace?.venue_name, weddingPlace?.venue_city].filter(Boolean).join(" · "),
+    vatRegime: document.vat_regime,
+    lines: document.lines,
+    depositCents: document.deposit_cents,
+    reference,
+  });
   const filename = `${document.number_label ?? "brouillon"}.pdf`;
   return new NextResponse(Buffer.from(pdf), {
     headers: {

@@ -124,14 +124,6 @@ export default async function DashboardPage() {
             {name || "Votre espace"}
             {session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}
           </p>
-          <p className="mt-2 text-sm text-accent">
-            {(() => {
-              const plan = effectiveVendorPlan(session.billing?.plan);
-              const trial = effectiveTrialEnd(session.billing?.trial_ends_at, session.vendor?.created_at ?? session.profile.created_at);
-              if (plan === "essentiel") return trial ? `Essai Pro · jusqu'au ${formatLongDate(trial)}, puis Gratuit` : "Formule Gratuit";
-              return `Formule ${planLabel(plan)}`;
-            })()}
-          </p>
         </header>
       ) : primary ? null : (
         <header className="mb-8">
