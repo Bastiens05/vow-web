@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { TeslaWeddingHome, weddingTeslaModel } from "@/components/wedding/tesla-wedding-home";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 
 export const metadata: Metadata = {
   title: "Aperçu mariage prestataire",
@@ -22,7 +23,13 @@ export default function TeslaVendorPreviewPage() {
       <header data-vow-appbar="" className="sticky top-0 z-40 border-b border-line bg-ivory px-4 py-3 text-ink">
         <div className="mx-auto flex max-w-[720px] items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-medium tracking-[-0.01em]">Léa & Hugo ▾</p>
+            <WeddingSwitcher
+              currentId="demo"
+              weddings={[
+                { id: "demo", title: "Léa & Hugo", date: "2027-04-24", isDemo: true },
+                { id: "demo-2", title: "Inès & Marc", date: "2027-06-19", isDemo: true },
+              ]}
+            />
             <p className="truncate text-[12px] font-normal text-muted">24 avril 2027</p>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
