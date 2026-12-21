@@ -12,8 +12,6 @@ import { sessionAccess } from "@/server/access";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle } from "@/lib/domain/format";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
-import { loadQuickReplies } from "@/server/actions/quick-replies";
-import { isVendorCategory } from "@/lib/domain/categories";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { getSession, type SessionProfile } from "@/server/session";
 export function TrialBanner({ days }: { days: number }) {
