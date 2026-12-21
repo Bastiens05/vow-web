@@ -38,7 +38,7 @@ export function WeddingSwitcher({
           <div
             role="dialog"
             aria-label="Vos mariages"
-            className="absolute inset-x-0 top-0 rounded-b-3xl bg-paper px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink shadow-[var(--vow-shadow)]"
+            className="absolute inset-x-0 top-0 rounded-b-3xl bg-paper px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink shadow-[var(--vow-shadow)] lg:inset-x-auto lg:left-1/2 lg:w-[420px] lg:-translate-x-1/2 lg:rounded-3xl lg:pt-5"
           >
             <div className="mx-auto w-full max-w-3xl">
             <div className="mb-2 flex items-center justify-between">

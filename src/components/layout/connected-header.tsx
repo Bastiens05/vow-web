@@ -103,6 +103,7 @@ function pageTitle(path: string, section: string): string | null {
   if (path === "/reglages" || path === "/compte") return "Réglages";
   if (path === "/abonnement") return "Abonnement";
   if (path === "/coffre-fort" || path.endsWith("/coffre")) return "Coffre-fort";
+  if (section === "jour-j") return "Jour J";
   if (section === "jour" || section === "deroulement") return "Déroulé";
   if (section === "devis") return "Devis & factures";
   if (section === "equipe") return "Équipe prestataires";

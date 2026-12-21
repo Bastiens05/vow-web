@@ -3,6 +3,7 @@ import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { coupleProgress, coupleVendorNext } from "@/lib/domain/couple-home";
 import { nextPreparation, retroProgress } from "@/lib/domain/retro";
 import { formatLongDate } from "@/lib/domain/format";
+import { daysUntil } from "@/lib/domain/next-actions";
 import { homeApps } from "@/lib/domain/home-apps";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -90,8 +91,6 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
   void message;
   void tiles;
   void more;
-  void one;
-  void two;
   const model = weddingTeslaModel({
     weddingId,
     role: "couple",
@@ -100,5 +99,14 @@ export async function CoupleFoyer({ weddingId }: { weddingId: string }) {
     quoteDetail: quotesToValidate > 0 ? `${quotesToValidate} devis à valider` : "Devis et factures",
     documentDetail: "Contrats et pièces partagées",
   });
-  return <TeslaWeddingHome actions={model.actions} rows={model.rows} />;
+  const days = daysUntil(space.wedding.wedding_date, today);
+  return (
+    <TeslaWeddingHome
+      actions={model.actions}
+      rows={model.rows}
+      title={[one, two].filter(Boolean).join(" & ") || space.title}
+      dateLabel={formatLongDate(space.wedding.wedding_date)}
+      countdown={days === null ? undefined : days > 0 ? `J-${days}` : days === 0 ? "Aujourd'hui" : "Mariage passé"}
+    />
+  );
 }

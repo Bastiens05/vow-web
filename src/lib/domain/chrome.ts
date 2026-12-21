@@ -5,7 +5,7 @@ export function isImmersivePath(pathname: string): boolean {
 }
 
 export function isDayModePath(pathname: string): boolean {
-  return /^\/mariage\/[^/]+\/jour-j\/?$/.test(pathname) || /^\/mariage\/[^/]+\/echange\/[^/]+\/?$/.test(pathname);
+  return /^\/mariage\/[^/]+\/echange\/[^/]+\/?$/.test(pathname);
 }
 
 export function isRinglinkQuietPath(pathname: string): boolean {

@@ -89,7 +89,7 @@ export default async function Lot4PreviewPage({
   if (vue === "mariages") {
     return (
       <Subpage title="Tous les mariages">
-        <div className="grid gap-4 px-4 pb-24 pt-4">
+        <div className="grid gap-4 px-4 pb-24 pt-4 lg:grid-cols-2 xl:grid-cols-3">
           {WEDDINGS.map((wedding) => (
             <article key={wedding.id} className="overflow-hidden rounded-2xl bg-paper">
               <img src="/images/fond-chateau-mariage.webp" alt="" className="h-40 w-full object-cover" />
@@ -126,7 +126,7 @@ export default async function Lot4PreviewPage({
           <AccountMenu role="vendor" name="Studio Lumière" email="studio@example.com" />
         </div>
       </header>
-      <TeslaWeddingHome actions={model.actions} rows={model.rows} />
+      <TeslaWeddingHome actions={model.actions} rows={model.rows} title="Léa & Hugo" dateLabel="24 avril 2027" countdown="J-124" />
     </div>
   );
 }
@@ -147,16 +147,17 @@ function Subpage({ title, subtitle, children }: { title: string; subtitle?: stri
   return (
     <div className="min-h-dvh bg-[var(--vow-bg)] text-ink">
       <header className="sticky top-0 z-40 border-b border-line bg-[var(--vow-bg)] px-3 pt-[env(safe-area-inset-top)]">
-        <div className="grid h-14 grid-cols-[2.5rem_1fr_2.5rem] items-center">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2">
           <span className="text-2xl leading-none">‹</span>
-          <div className="text-center">
+          <div className="min-w-0 flex-1 text-center">
             <p className="text-[17px] font-medium tracking-[-0.01em]">{title}</p>
             {subtitle ? <p className="text-[12px] text-muted">{subtitle}</p> : null}
           </div>
-          <span />
+          <ThemeToggle />
+          <AccountMenu role="vendor" name="Studio Lumière" email="studio@example.com" />
         </div>
       </header>
-      <main className="px-4 py-4">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-4 py-4">{children}</main>
     </div>
   );
 }

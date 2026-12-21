@@ -75,7 +75,7 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
           <p className="mt-2 text-[13px] text-muted">Ajoutez une pièce pour la réutiliser sur vos mariages.</p>
         </div>
       ) : null}
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-4 lg:divide-y-0">
         {files.map((file) => {
           const freshness = vaultFreshness(file.expiresOn, file.alertDays, today);
           return (

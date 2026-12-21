@@ -21,19 +21,37 @@ export function TeslaWeddingHome({
   photo = "/images/fond-chateau-mariage.webp",
   actions,
   rows,
+  title,
+  dateLabel,
+  countdown,
+  progress = 62,
 }: {
   photo?: string;
   actions: TeslaAction[];
   rows: TeslaRow[];
+  title?: string;
+  dateLabel?: string;
+  countdown?: string;
+  progress?: number;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[720px] pb-8">
-      <div className="relative h-[42vh] min-h-[240px] overflow-hidden">
+    <div className="mx-auto w-full max-w-[720px] pb-8 lg:grid lg:max-w-[1280px] lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-10 lg:px-8 lg:pb-16 lg:pt-8">
+      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="relative h-[42vh] min-h-[240px] overflow-hidden lg:h-[420px] lg:rounded-3xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--vow-bg)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--vow-bg)] lg:to-black/55" />
+        {title ? (
+          <div className="absolute inset-x-0 bottom-0 hidden px-6 pb-6 text-white lg:block">
+            <p className="text-[28px] font-medium tracking-[-0.01em]">{title}</p>
+            <p className="mt-1 text-[13px] text-white/80">{dateLabel}{countdown ? ` · ${countdown}` : ""}</p>
+            <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-[#3DDC84]" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+            </div>
+          </div>
+        ) : null}
       </div>
-      <div className="grid grid-cols-4 gap-2 px-4 pt-2">
+      <div className="grid grid-cols-4 gap-2 px-4 pt-2 lg:px-0">
         {actions.map((action) => {
           const Icon = action.icon;
           return (
@@ -44,7 +62,8 @@ export function TeslaWeddingHome({
           );
         })}
       </div>
-      <ul className="mt-2 px-2">
+      </div>
+      <ul className="mt-2 px-2 lg:mt-0 lg:px-0">
         {rows.map((row) => {
           const Icon = row.icon;
           return (

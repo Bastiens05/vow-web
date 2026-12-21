@@ -21,7 +21,7 @@ export default async function VendorVaultPage() {
     ? await supabase.from("vendor_vault_shares").select("file_id, recipient_user_id").in("file_id", fileIds)
     : { data: [] as { file_id: string; recipient_user_id: string | null }[] };
   return (
-    <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
+    <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-5xl">
       <div className="min-w-0">
         <VendorVaultBoard
           userId={session.userId}

@@ -34,7 +34,7 @@ export default function TeslaCouplePreviewPage() {
           </div>
         </div>
       </header>
-      <TeslaWeddingHome actions={model.actions} rows={model.rows} />
+      <TeslaWeddingHome actions={model.actions} rows={model.rows} title="Léa & Hugo" dateLabel="24 avril 2027" countdown="J-124" />
     </div>
   );
 }

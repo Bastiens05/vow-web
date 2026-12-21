@@ -59,7 +59,7 @@ function WeddingGroup({
     <section>
       <h2 className="mb-3 text-sm font-medium text-muted">{title}</h2>
       {items.length === 0 ? <p className="text-sm text-muted">{empty}</p> : null}
-      <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {items.map((wedding) => (
           <a key={wedding.id} href={`/mariage/${wedding.id}`} className="block overflow-hidden rounded-2xl bg-paper">
             <img src="/images/fond-chateau-mariage.webp" alt="" className="h-40 w-full object-cover" />

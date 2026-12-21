@@ -53,7 +53,7 @@ export default async function QuotesPage({
   const agreed = [...(quotes.data ?? [])].reverse().find((quote) => quote.vendor_id === vendorId && quote.status !== "invoiced");
   const agreedAmount = agreed ? centsInput(agreed.amount_cents) : "";
   return (
-    <div className="grid gap-8 pb-[calc(var(--vow-tab-height,4.75rem)+env(safe-area-inset-bottom,0px)+2.5rem)] md:pb-8">
+    <div className="mx-auto grid w-full max-w-5xl gap-8 pb-[calc(var(--vow-tab-height,4.75rem)+env(safe-area-inset-bottom,0px)+2.5rem)] md:pb-8">
       <TeslaTabs
         active={onglet}
         tabs={[
@@ -77,8 +77,8 @@ export default async function QuotesPage({
       </Card>
 
       {onglet === "devis" ? (
-      <section className="grid gap-4">
-        <h2 className="font-serif text-3xl">Devis</h2>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <h2 className="sr-only">Devis</h2>
         {visibleQuotes.length === 0 ? <TeslaEmpty title="Aucun devis">Les devis de ce mariage apparaîtront ici.</TeslaEmpty> : null}
         {visibleQuotes.map((quote) => {
           const year = new Date(quote.created_at).getFullYear();

@@ -47,5 +47,13 @@ async function WeddingOverviewPage({
     quoteDetail: "Devis, factures et avoirs",
     documentDetail: documentsDue > 0 ? `${documentsDue} pièce${documentsDue > 1 ? "s" : ""} à suivre` : "Pièces du mariage",
   });
-  return <TeslaWeddingHome actions={model.actions} rows={model.rows} />;
+  return (
+    <TeslaWeddingHome
+      actions={model.actions}
+      rows={model.rows}
+      title={space.title}
+      dateLabel={formatLongDate(space.wedding.wedding_date)}
+      countdown={days === null ? undefined : days > 0 ? `J-${days}` : days === 0 ? "Aujourd'hui" : "Mariage passé"}
+    />
+  );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, CalendarRange, ChevronRight, Clock, FileText, Folder, MessageCircle, Plus, Shield, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, CalendarRange, ChevronRight, Clock, FileText, Folder, MessageCircle, Shield, Wallet, type LucideIcon } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-header";
@@ -71,7 +71,6 @@ export default async function DashboardPage({
         coupleJoined: realWeddings.some((wedding) => wedding.coupleJoined),
       })
     : [];
-  const name = isVendor ? session.vendor?.business_name || session.profile.full_name : session.profile.full_name;
   const ledger = isVendor && session.vendor ? await vendorLedger(session.vendor.id) : null;
   const home = isVendor && session.vendor
     ? await loadVendorHome({
@@ -128,25 +127,16 @@ export default async function DashboardPage({
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 py-8">
-      {isVendor ? (
-        <header className="mb-7 max-w-2xl">
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Vos mariages</h1>
-          <p className="mt-3 text-base leading-7 text-ink">
-            {name || "Votre espace"}
-            {session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}
-          </p>
-        </header>
-      ) : primary ? null : (
+      {!isVendor && !primary ? (
         <header className="mb-8">
           <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Votre mariage</h1>
           <p className="mt-3 max-w-xl text-base text-muted">Créez votre espace, puis invitez vos prestataires.</p>
         </header>
-      )}
+      ) : null}
       {isVendor ? (
         <div className="mb-6">
           <ButtonLink href="/espace/mariages/nouveau" variant="secondary" className={actionClass}>
-            <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            + Nouveau mariage
+            Nouveau mariage
           </ButtonLink>
         </div>
       ) : null}

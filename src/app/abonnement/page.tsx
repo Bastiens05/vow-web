@@ -29,9 +29,8 @@ export default async function SubscriptionPage({
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
+    <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:max-w-4xl lg:py-12">
       <AccountNav admin={session.isAdmin} />
-      <h1 className="text-4xl font-semibold tracking-tight">Abonnement</h1>
       {access.reason === "trial" ? (
         <p className="mt-4 text-sm">Fin de l&apos;essai Pro : {formatLongDate(trialEnd)}. Aucune carte n&apos;est demandée avant.</p>
       ) : null}

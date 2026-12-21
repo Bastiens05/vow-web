@@ -19,7 +19,6 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { Card } from "@/components/ui/card";
 import { HashScroll } from "@/components/ui/hash-scroll";
-import { PageHeader } from "@/components/ui/page-header";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { shareableUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
@@ -72,11 +71,8 @@ export default async function SettingsPage() {
       ? await loadQuickReplies(session.vendor.id, isVendorCategory(session.vendor.category) ? (session.vendor.category as VendorCategory) : null)
       : [];
   return (
-    <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
+    <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-4xl">
       <HashScroll />
-      <PageHeader
-        title="Réglages"
-      />
       {vendor ? <AccountNav admin={session.isAdmin} /> : null}
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Session</h2>
@@ -280,7 +276,7 @@ export default async function SettingsPage() {
       {vendor ? (
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold tracking-tight">Abonnement</h2>
-          <p className="text-sm leading-6 text-muted">La formule de votre espace prestataire.</p>
+          <p className="text-sm leading-6 text-muted">La formule de votre compte.</p>
           <ButtonLink href="/abonnement">Ouvrir l&apos;abonnement</ButtonLink>
         </Card>
       ) : null}

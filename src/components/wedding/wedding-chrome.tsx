@@ -34,7 +34,7 @@ export function WeddingChrome({
   children: ReactNode;
 }) {
   const path = appPath(usePathname() ?? "");
-  if (path.endsWith("/jour-j") || path.includes("/echange/")) {
+  if (path.includes("/echange/")) {
     return <div className="min-h-dvh bg-black text-ink">{children}</div>;
   }
   if (path === `/mariage/${id}` || path === `/mariage/${id}/`) {
@@ -51,7 +51,7 @@ export function WeddingChrome({
   void home;
   void sectionTitle;
   return (
-    <div className={`mx-auto w-full ${mode === "thread" ? "max-w-none px-0 py-0 md:max-w-[1200px] md:px-6 md:py-4" : "max-w-[1200px] px-4 py-4 sm:px-6 sm:py-8 lg:py-10"}`}>
+    <div className={`mx-auto w-full ${mode === "thread" ? "max-w-none px-0 py-0 lg:max-w-5xl lg:px-6 lg:py-4" : "max-w-5xl px-4 py-4 sm:px-6 sm:py-8 lg:py-10"}`}>
       <RealtimeRefresh
         channel={`wedding-link-${id}`}
         subscriptions={[

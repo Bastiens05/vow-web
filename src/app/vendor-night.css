@@ -5,9 +5,9 @@ html[data-vendor-space="true"] {
 
 html[data-vendor-space="true"]:not([data-theme="light"]),
 html[data-vendor-space="true"][data-theme="dark"] {
-  --vow-bg: #111111;
-  --vow-paper: #171717;
-  --vow-mist: #171717;
+  --vow-bg: #0a0a0a;
+  --vow-paper: #141414;
+  --vow-mist: #141414;
   --vow-ink: #f5f5f5;
   --vow-muted: #9a9a9a;
   --vow-line: rgba(245, 245, 245, 0.08);
@@ -23,8 +23,8 @@ html[data-vendor-space="true"][data-theme="dark"] {
 
 html[data-vendor-space="true"][data-theme="light"] {
   --vow-bg: #ffffff;
-  --vow-paper: #f5f5f7;
-  --vow-mist: #f5f5f7;
+  --vow-paper: #f7f7f7;
+  --vow-mist: #f7f7f7;
   --vow-ink: #111111;
   --vow-muted: #666666;
   --vow-line: rgba(17, 17, 17, 0.08);
@@ -55,6 +55,14 @@ html[data-vendor-space="true"] main .rounded-3xl.border {
   background: transparent;
   padding-left: 0;
   padding-right: 0;
+}
+
+html[data-vendor-space="true"] .couple-jour-top {
+  display: none;
+}
+
+html[data-vendor-space="true"] .couple-jour {
+  padding-top: 0.5rem;
 }
 
 html[data-vendor-space="true"] body {

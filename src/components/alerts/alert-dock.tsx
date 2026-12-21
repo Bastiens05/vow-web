@@ -11,8 +11,6 @@ import { dismissNotice } from "@/server/actions/day";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { ConnectedHeader, isWeddingHomePath, type HeaderWedding } from "@/components/layout/connected-header";
-import { signOut } from "@/server/actions/auth";
-
 export function AlertDock({
   initialToast = null,
   initialToastHref = null,
@@ -300,11 +298,6 @@ export function AlertDock({
             ) : null}
             <ThemeToggle />
             <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
-            <form action={signOut} className="hidden md:block">
-              <button type="submit" className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-ink">
-                Se déconnecter
-              </button>
-            </form>
           </div>
           <div className="relative hidden">
         <button

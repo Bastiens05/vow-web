@@ -50,7 +50,8 @@ export function AccountMenu({
         </svg>
       </button>
       {open ? (
-        <div className="fixed inset-0 z-[90] bg-[var(--vow-bg)] text-ink">
+        <div className="fixed inset-0 z-[90] bg-[var(--vow-bg)] text-ink lg:bg-black/40">
+          <div className="h-full bg-[var(--vow-bg)] lg:ml-auto lg:w-[400px] lg:border-l lg:border-line">
           <header className="grid h-14 grid-cols-[2.5rem_1fr_2.5rem] items-center px-3 pt-[env(safe-area-inset-top)]">
             <button type="button" className="text-2xl leading-none" aria-label="Fermer le menu" onClick={() => setOpen(false)}>
               ‹
@@ -79,6 +80,7 @@ export function AccountMenu({
               </button>
             </form>
           </nav>
+          </div>
         </div>
       ) : null}
     </>
