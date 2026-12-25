@@ -35,10 +35,15 @@ test("un devis devient une facture et l'acompte se relance sans Stripe", async (
   await quote.getByRole("button", { name: "Créer le devis" }).click();
   await expect(page.getByText(/D-\d{4}-001/)).toBeVisible();
 
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByText("Envoyé")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer la facture" })).toBeDisabled();
+  await page.getByRole("button", { name: "Marquer accepté" }).click();
+  await expect(page.getByText("Accepté")).toBeVisible();
   await page.getByRole("button", { name: "Créer la facture" }).click();
-  await expect(page.getByText("En attente")).toBeVisible();
-  await page.getByRole("button", { name: "Marquer payée" }).click();
-  await expect(page.getByText("Payée")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Facture" })).toBeVisible();
+  await page.getByRole("button", { name: "Émettre la facture" }).click();
+  await expect(page.getByText(/FA-\d{4}-0001/)).toBeVisible();
 
   const due = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
   const deposit = page.locator("form").filter({ has: page.getByRole("button", { name: "Noter l'acompte" }) });

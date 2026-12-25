@@ -10,12 +10,13 @@ import {
 } from "@/lib/domain/finance";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { eurosToCents, formatEuros } from "@/lib/domain/money";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { createDepositCheckout, stripeEnabled } from "@/server/stripe";
 import type { ActionState } from "@/server/actions/auth";
 import { sendCoupleMail } from "@/server/product-mail";
+import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 async function nextNumber(table: "quotes" | "invoices", vendorId: string) {
@@ -32,6 +33,8 @@ function relationMissing(error: { code?: string; message?: string } | null): boo
 export async function createQuote(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
   if (!session.vendor) return { error: "Complétez d'abord votre vitrine." };
+  const space = await getWeddingSpace(weddingId);
+  if (space.readOnly) return { error: "Ce mariage est en lecture seule." };
   const title = String(formData.get("title") ?? "").trim();
   const cents = eurosToCents(String(formData.get("amount") ?? ""));
   if (title.length < 2) return { error: "Donnez un titre au devis." };
@@ -104,43 +107,8 @@ export async function setAgreedPrice(weddingId: string, _prev: ActionState, form
 }
 
 export async function invoiceQuote(formData: FormData) {
-  const session = await requireSession();
-  if (!session.vendor) return;
-  const quoteId = String(formData.get("id") ?? "");
   const weddingId = String(formData.get("wedding_id") ?? "");
-  const supabase = await createClient();
-  const { data: quote } = await supabase.from("quotes").select("*").eq("id", quoteId).maybeSingle();
-  if (!quote || quote.vendor_id !== session.vendor.id || quote.status === "invoiced") return;
-  const issued = await supabase.rpc("issue_invoice_from_quote", { p_quote: quoteId });
-  if (issued.error && !relationMissing(issued.error)) {
-    redirect(`/mariage/${weddingId}/devis?facture=erreur`);
-  }
-  if (issued.error) {
-    const due = new Date();
-    due.setUTCDate(due.getUTCDate() + 14);
-    const { error } = await supabase.from("invoices").insert({
-      wedding_id: quote.wedding_id,
-      vendor_id: quote.vendor_id,
-      quote_id: quote.id,
-      number: await nextNumber("invoices", session.vendor.id),
-      title: quote.title,
-      amount_cents: quote.amount_cents,
-      due_on: due.toISOString().slice(0, 10),
-    });
-    if (error) redirect(`/mariage/${weddingId}/devis?facture=erreur`);
-    await supabase.from("quotes").update({ status: "invoiced" }).eq("id", quote.id);
-  }
-  const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
-  await sendCoupleMail(supabase, weddingId, {
-    subject: `Facture · ${quote.title}`,
-    heading: "Votre facture",
-    body: `${quote.title}, ${euros} €. L'échéance est dans 14 jours.`,
-    buttonLabel: "Voir la facture",
-    path: `/mariage/${weddingId}/devis`,
-  });
-  revalidatePath(`/mariage/${weddingId}/devis`);
-  revalidatePath("/espace");
-  revalidatePath("/tresorerie");
+  redirect(`/mariage/${weddingId}/devis`);
 }
 
 export async function markInvoicePaid(formData: FormData) {
@@ -224,20 +192,47 @@ export async function saveBillingIdentity(_prev: ActionState, formData: FormData
   const legalAddress = String(formData.get("legal_address") ?? "").trim();
   const paymentTerms = String(formData.get("payment_terms") ?? "").trim();
   const vatExempt = formData.get("vat_exempt") === "on";
+  const vatNumber = String(formData.get("vat_number") ?? "").replace(/\s/g, "").toUpperCase();
+  const legalName = String(formData.get("legal_name") ?? "").trim();
+  const vatOnDebit = formData.get("vat_on_debit") === "on" || formData.get("vat_on_debit") === "1";
   if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET comporte 14 chiffres." };
   if (legalAddress.length > 240) return { error: "L'adresse est trop longue." };
   if (paymentTerms.length < 2 || paymentTerms.length > 240) return { error: "Indiquez les conditions de paiement." };
+  if (vatNumber && !/^FR[0-9A-Z]{2}[0-9]{9}$/.test(vatNumber)) return { error: "Le numéro de TVA intracommunautaire n'est pas au format attendu." };
+  if (!vatExempt && !vatNumber) return { error: "Indiquez le n° TVA intracommunautaire, requis en régime assujetti à la TVA." };
   const supabase = await createClient();
-  const { error } = await supabase.from("vendor_billing_identity").upsert(
+  const extended = await (supabase as unknown as {
+    from: (table: string) => {
+      upsert: (row: Record<string, unknown>, options: { onConflict: string }) => Promise<{ error: { code?: string; message?: string } | null }>;
+    };
+  }).from("vendor_billing_identity").upsert(
     {
       vendor_id: session.vendor.id,
+      legal_name: legalName,
       siret,
       legal_address: legalAddress,
       vat_exempt: vatExempt,
+      vat_number: vatNumber,
+      vat_on_debit: vatExempt ? false : vatOnDebit,
       payment_terms: paymentTerms,
+      updated_at: new Date().toISOString(),
     },
     { onConflict: "vendor_id" },
   );
+  const error = extended.error
+    ? (
+        await supabase.from("vendor_billing_identity").upsert(
+          {
+            vendor_id: session.vendor.id,
+            siret,
+            legal_address: legalAddress,
+            vat_exempt: vatExempt,
+            payment_terms: paymentTerms,
+          },
+          { onConflict: "vendor_id" },
+        )
+      ).error
+    : null;
   if (error) {
     if (relationMissing(error)) return { error: "Les mentions légales ne sont pas encore ouvertes." };
     return { error: messageFromError(error) };
@@ -277,8 +272,8 @@ export async function payDeposit(formData: FormData) {
   const checkout = await createDepositCheckout({
     amountCents: deposit.amount_cents,
     title: "Acompte de mariage",
-    successUrl: `${siteUrl()}/mariage/${weddingId}/devis?paiement=ok`,
-    cancelUrl: `${siteUrl()}/mariage/${weddingId}/devis?paiement=annule`,
+    successUrl: `${await requestSiteUrl()}/mariage/${weddingId}/devis?paiement=ok`,
+    cancelUrl: `${await requestSiteUrl()}/mariage/${weddingId}/devis?paiement=annule`,
     vendorAccount: vendor?.stripe_account_id ?? null,
   });
   if (!checkout.url) redirect(`/mariage/${weddingId}/devis?paiement=ferme`);

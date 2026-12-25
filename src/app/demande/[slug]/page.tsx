@@ -24,7 +24,7 @@ export default async function QuotePage({
       <p className="text-[11px] uppercase tracking-[0.22em] text-gold-deep">{categoryLabel(data.vendor.category)}</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">{data.vendor.business_name}</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Quelques lignes suffisent. La demande arrive directement dans VOW, sans créer de compte.
+        Quelques lignes suffisent. La demande arrive directement dans Ringlink, sans créer de compte.
       </p>
       <Card className="relative mt-6">
         <QuoteForm slug={slug} recommendation={query.reco} />

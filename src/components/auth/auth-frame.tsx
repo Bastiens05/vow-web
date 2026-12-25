@@ -1,30 +1,24 @@
 import type { ReactNode } from "react";
-import { HeroPhoto } from "@/components/brand/hero-photo";
-import { Logo } from "@/components/brand/logo";
+import Link from "next/link";
+import { RingsMark } from "@/components/brand/logo";
 
-export function AuthDesktopFrame({ children }: { children: ReactNode }) {
+export function AuthDesktopFrame({ children, showLogin = false }: { children: ReactNode; showLogin?: boolean }) {
   return (
-    <div className="auth-shell">
-      <aside className="auth-aside">
-        <HeroPhoto
-          src="/hero/venue-golden.jpg"
-          position="center 42%"
-          positionFromLg="80% 40%"
-          sizes="100vw"
-          quality={85}
-          veil="auth"
-          priority
-        />
-        <Logo variant="white" className="relative z-10" />
-        <div className="relative z-10">
-          <p className="max-w-sm font-serif text-4xl font-normal text-[#f7f3ec]">Le mariage, dans un seul espace.</p>
-          <p className="mt-4 max-w-sm text-base leading-7 text-[#f7f3ec]">
-            Prestataires et couples, du premier message jusqu&apos;au jour J.
-          </p>
-        </div>
-        <p className="relative z-10 text-sm text-[#f7f3ec]">Imaginé près de Bordeaux.</p>
-      </aside>
-      {children}
+    <div className="auth-stage">
+      <div className="auth-stage-photo" aria-hidden="true" />
+      <div className="auth-stage-fade" aria-hidden="true" />
+      {showLogin ? (
+        <Link href="/connexion" className="auth-stage-login">
+          Se connecter
+        </Link>
+      ) : null}
+      <div className="auth-stage-inner">
+        <p className="auth-stage-brand">
+          <RingsMark className="auth-stage-rings" />
+          <span>RINGLINK</span>
+        </p>
+        <div className="auth-stage-card">{children}</div>
+      </div>
     </div>
   );
 }

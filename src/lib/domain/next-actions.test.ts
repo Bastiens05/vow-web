@@ -4,6 +4,7 @@ import { countdownLabel, coupleNextActions, daysUntil } from "./next-actions";
 describe("daysUntil", () => {
   it("counts whole days until the wedding", () => {
     expect(daysUntil("2027-06-19", "2026-11-10")).toBe(221);
+    expect(daysUntil("2027-06-19", "2026-12-05")).toBe(196);
     expect(countdownLabel(0)).toBe("C'est aujourd'hui");
     expect(countdownLabel(12)).toBe("J-12");
   });

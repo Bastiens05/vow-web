@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { renderEmail } from "@/lib/domain/email-template";
 import { planLabel, testerInviteHref, testerOfferLabel, type VendorPlan } from "@/lib/domain/plans";
-import { siteUrl } from "@/lib/env";
 import { revokeTesterGrant } from "@/server/actions/tester-grants";
 import { testerGrantEmailContent } from "@/server/product-mail";
 
@@ -35,18 +34,20 @@ function typeLabel(grantType: "tester" | "lifetime") {
 }
 
 export function TesterOfferBoard({
+  origin,
   grants,
   preview,
   showForm = true,
   prefill,
 }: {
+  origin: string;
   grants: TesterGrantRow[];
   preview?: TesterGrantRow | null;
   showForm?: boolean;
   prefill?: { email?: string; trade?: string; plan?: string };
 }) {
   const shown = preview ?? grants.find((grant) => grant.status !== "revoked") ?? grants[0] ?? null;
-  const rows = inviteRows(grants);
+  const rows = inviteRows(grants, origin);
   return (
     <section className="mt-8 space-y-4">
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
@@ -93,7 +94,7 @@ export function TesterOfferBoard({
         <div id="offre-testeur-email" className="rounded-3xl border border-line bg-paper p-5">
           <h2 className="text-lg font-semibold tracking-tight">Aperçu de l&apos;invitation</h2>
           <p className="mt-2 text-sm text-muted">Le message n&apos;est envoyé que si le canal e-mail est ouvert.</p>
-          <TesterEmailPreview grant={shown} />
+          <TesterEmailPreview grant={shown} origin={origin} />
         </div>
       ) : null}
     </section>
@@ -110,7 +111,7 @@ type InviteListRow = {
   revoke: { action: (formData: FormData) => Promise<void>; name: string; id: string } | null;
 };
 
-function inviteRows(grants: TesterGrantRow[]): InviteListRow[] {
+function inviteRows(grants: TesterGrantRow[], origin: string): InviteListRow[] {
   return grants.map((grant) => {
     const status = grant.status === "revoked" ? "revoked" : grant.status === "accepted" ? "active" : "pending";
     const name = [grant.first_name, grant.last_name].filter(Boolean).join(" ");
@@ -127,7 +128,7 @@ function inviteRows(grants: TesterGrantRow[]): InviteListRow[] {
       key: `email-${grant.id}`,
       title: grant.email,
       detail: extra.join(" · "),
-      copy: `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`,
+      copy: `${origin}${testerInviteHref(grant.email, grant.token)}`,
       copyLabel: "Copier le lien",
       createdAt: grant.created_at,
       revoke: status === "revoked" ? null : { action: revokeTesterGrant, name: "grant_id", id: grant.id },
@@ -135,8 +136,8 @@ function inviteRows(grants: TesterGrantRow[]): InviteListRow[] {
   });
 }
 
-export function TesterEmailPreview({ grant }: { grant: TesterGrantRow }) {
-  const url = `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`;
+export function TesterEmailPreview({ grant, origin }: { grant: TesterGrantRow; origin: string }) {
+  const url = `${origin}${testerInviteHref(grant.email, grant.token)}`;
   const content = testerGrantEmailContent({
     firstName: grant.first_name,
     planLabel: planLabel(grant.plan),

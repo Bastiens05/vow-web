@@ -1,42 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  --vow-bg: #f7f3ec;
-  --vow-paper: #fbf8f3;
-  --vow-ink: #1c1b19;
-  --vow-muted: #3e3933;
-  --vow-line: color-mix(in srgb, #8a7350 18%, transparent);
-  --vow-accent: #c8a46a;
-  --vow-accent-soft: #f4ead6;
-  --vow-ok: #1f7a4d;
-  --vow-danger: #9f3a32;
-  --vow-danger-bg: #f8ebe6;
-  --vow-shadow: 0 18px 40px rgba(60, 44, 24, 0.06);
-  --vow-mist: #f1ebe2;
-  --vow-glass: color-mix(in srgb, var(--vow-paper) 90%, transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --vow-bg: #121110;
-    --vow-paper: #1b1a18;
-    --vow-ink: #f7f3ec;
-    --vow-muted: #b7ad9f;
-    --vow-line: color-mix(in srgb, #c8a46a 22%, transparent);
-    --vow-accent: #c8a46a;
-    --vow-accent-soft: #3a3226;
-    --vow-ok: #3dd68c;
-    --vow-danger: #e7a197;
-    --vow-danger-bg: #2c1c18;
-    --vow-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
-    --vow-mist: #242220;
-    --vow-glass: color-mix(in srgb, var(--vow-paper) 88%, transparent);
-  }
+  --ivoire-to-black: linear-gradient(
+    to bottom,
+    rgba(246, 241, 232, 0) 0%,
+    #f6f1e8 6%,
+    #efe6d8 14%,
+    #e3d5c4 22%,
+    #d2c2ae 30%,
+    #bba890 38%,
+    #9d8d78 46%,
+    #7c6f5e 54%,
+    #5c5348 62%,
+    #3e3934 70%,
+    #242220 78%,
+    #100f0e 88%,
+    #000 100%
+  );
+  --vow-bg: #F4F5F7;
+  --vow-paper: #FFFFFF;
+  --vow-ink: #121417;
+  --vow-muted: #3E4651;
+  --vow-line: rgba(18, 20, 23, 0.10);
+  --vow-accent: #1F4E79;
+  --vow-accent-soft: #E6EEF5;
+  --vow-ok: #1F7A4D;
+  --vow-danger: #8E2F2A;
+  --vow-danger-bg: #F8EBE9;
+  --vow-shadow: 0 8px 24px rgba(18, 20, 23, 0.06);
+  --vow-mist: #EEF0F3;
+  --vow-glass: rgba(255, 255, 255, 0.92);
+  --vow-radius: 12px;
+  --vow-space: 8px;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-instrument), "Iowan Old Style", Palatino, serif;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-space), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-space), "Helvetica Neue", Arial, sans-serif;
   --color-ivory: var(--vow-bg);
   --color-accent: var(--vow-accent);
   --color-accent-soft: var(--vow-accent-soft);
@@ -54,12 +55,22 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: light;
+  color-scheme: light only;
+  --vow-tab-height: 4.75rem;
+  --vow-tab-clearance: calc(var(--vow-tab-height) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-reduced-motion: reduce) {
   html {
-    color-scheme: dark;
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -70,12 +81,35 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+.vow-tab-clearance {
+  padding-bottom: var(--vow-tab-clearance);
+  scroll-padding-bottom: var(--vow-tab-clearance);
+}
+
+.vow-tab-clearance input,
+.vow-tab-clearance textarea,
+.vow-tab-clearance select,
+.vow-tab-clearance button {
+  scroll-margin-bottom: var(--vow-tab-clearance);
+}
+
+h2.vow-group-title {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--vow-ink);
+}
+
 h1,
 h2,
 h3,
 h4 {
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-family: var(--font-display), "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.04em;
+  font-weight: 400;
 }
 
 @keyframes vow-now {
@@ -107,15 +141,92 @@ a {
   text-underline-offset: 3px;
 }
 
-@media (max-width: 767px) {
-  .vow-tab-clearance {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+html[data-keyboard] [data-vow-tabbar] {
+  display: none;
+}
+
+html[data-keyboard] {
+  --vow-tab-height: 0px;
+  --vow-tab-clearance: 0px;
+}
+
+@media (min-width: 768px) {
+  html {
+    --vow-tab-clearance: 0px;
   }
+}
+
+/* The lg:grid-cols-6 utility is generated after this breakpoint and would win on its own. */
+@media (min-width: 1440px) {
+  .vow-app-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+
+  body:has([data-vow-thread]) [data-vow-appbar] {
+    display: none;
+  }
+
+  body:has([data-vow-thread]) .vow-hide-on-thread {
+    display: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .vow-keyboard-hint {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .vow-fab {
+    position: fixed;
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 2rem;
+    z-index: 40;
+    height: 3.5rem;
+    width: 3.5rem;
+    background-color: var(--vow-ink);
+    color: var(--vow-bg);
+    box-shadow: 0 16px 40px rgba(18, 17, 16, 0.28);
+  }
+
+  .vow-fab:hover {
+    background-color: var(--vow-ink);
+  }
+
+  .vow-fab-panel {
+    right: max(2rem, calc((100vw - 1200px) / 2 + 1.5rem));
+    bottom: 7rem;
+  }
+}
+
+.maplibregl-canvas-container {
+  width: 100%;
+  height: 100%;
 }
 
 .auth-screen {
   background: var(--vow-bg);
   color: var(--vow-ink);
+}
+
+@media (max-width: 1023px) {
+  .auth-screen {
+    min-height: 100dvh;
+    justify-content: center;
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 2rem;
+  }
+}
+
+/* Auth header is fixed, so the photo must start below it, including the iPhone status inset. */
+.auth-pinned-header {
+  height: calc(4rem + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--vow-paper);
 }
 
 .auth-aside {
@@ -126,9 +237,208 @@ a {
   justify-content: space-between;
   gap: 1.5rem;
   overflow: hidden;
-  background: #121110;
-  color: #f7f3ec;
+  background: var(--vow-paper);
+  color: var(--vow-ink);
   padding: 1.5rem;
+}
+
+@media (max-width: 1023px) {
+  .auth-aside {
+    padding-top: calc(4rem + 1.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+.auth-stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #f6f1e8;
+}
+
+.auth-stage-photo,
+.auth-stage-fade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.auth-stage-photo {
+  height: 42%;
+  background: #f6f1e8 url("/images/fond-ivoire-mariage.webp") 72% 18% / cover no-repeat;
+}
+
+.auth-stage-fade {
+  height: 48%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.18) 34%, rgba(0, 0, 0, 0.72) 68%, #000 88%, #000 100%);
+}
+
+.auth-stage-inner {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+.auth-stage-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: fit-content;
+  margin: 1.1rem auto 0;
+  padding: 0.7rem 1.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(246, 241, 232, 0.94);
+  color: #121417;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+}
+
+.auth-stage-brand span {
+  margin-right: -0.46em;
+}
+
+.auth-stage-rings {
+  width: auto;
+  height: 44px;
+}
+
+.auth-stage a.auth-stage-login {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 999px;
+  border: 1.5px solid #121417;
+  background: #f6f1e8;
+  padding: 0 1rem;
+  color: #121417;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.auth-stage-card {
+  width: min(100%, 28rem);
+  margin: 22vh auto 0;
+  padding: 0 1.15rem 2.75rem;
+}
+
+.auth-stage .auth-screen,
+.auth-stage .auth-screen.auth-screen-center {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f6f1e8;
+  box-shadow: none;
+}
+
+.auth-stage h1 {
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #f6f1e8;
+}
+
+.auth-stage p,
+.auth-stage .text-muted,
+.auth-stage label > span,
+.auth-stage legend {
+  color: #d9d3c8;
+}
+
+.auth-stage [role="alert"] {
+  background: #3d1714;
+  color: #ffd7d1;
+}
+
+.auth-stage .text-danger {
+  color: #ffb4aa;
+}
+
+.auth-stage [role="status"] {
+  background: #143224;
+  color: #d9f6e6;
+}
+
+.auth-stage a,
+.auth-stage .relative > button {
+  color: #f6f1e8;
+}
+
+.auth-stage input,
+.auth-stage select,
+.auth-stage textarea,
+.auth-stage .auth-field {
+  border: 1px solid rgba(247, 243, 236, 0.2);
+  border-radius: 16px;
+  background: #1c1c1c;
+  color: #f6f1e8;
+}
+
+.auth-stage input::placeholder,
+.auth-stage textarea::placeholder {
+  color: rgba(246, 241, 232, 0.45);
+}
+
+.auth-stage .auth-choice,
+.auth-stage .auth-role,
+.auth-stage button[aria-haspopup="listbox"] {
+  border: 1px solid rgba(247, 243, 236, 0.28);
+  background: #1c1c1c;
+  color: #f6f1e8;
+}
+
+.auth-stage .auth-role:has(:checked),
+.auth-stage button[aria-haspopup="listbox"].is-selected {
+  border-color: #c6a15b;
+  box-shadow: inset 0 0 0 1px #c6a15b;
+}
+
+.auth-stage .auth-primary,
+.auth-stage form button[type="submit"] {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: #f6f1e8;
+  color: #121417;
+}
+
+.auth-stage form button[type="submit"]:disabled {
+  opacity: 0.45;
+}
+
+@media (min-width: 900px) {
+  .auth-stage-photo {
+    height: 100%;
+    background-image: url("/images/hero-accueil-ivoire.webp");
+    background-position: center top;
+  }
+
+  .auth-stage-fade {
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 42%, rgba(0, 0, 0, 0.82) 70%, #000 100%);
+  }
+
+  .auth-stage-card {
+    width: 420px;
+    margin-top: 4.5rem;
+    padding: 1.75rem 1.5rem 1.6rem;
+    border: 1px solid rgba(247, 243, 236, 0.16);
+    border-radius: 28px;
+    background: rgba(12, 12, 12, 0.78);
+  }
 }
 
 .auth-step {
@@ -140,7 +450,7 @@ a {
 .auth-quiet,
 .auth-chip {
   min-height: 3.5rem;
-  border-radius: 999px;
+  border-radius: var(--vow-radius);
   font-size: 1.05rem;
   font-weight: 560;
   transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
@@ -233,31 +543,18 @@ a {
     margin: 2.5rem;
     align-self: start;
     justify-self: center;
+  }
+
+  .auth-screen.auth-screen-center {
+    max-width: 28rem;
+    width: 100%;
+    margin: 8vh auto;
+    align-self: center;
     border-radius: 28px;
-    border: 1px solid var(--vow-line);
-    background: var(--vow-paper);
-    color: var(--vow-ink);
-    box-shadow: var(--vow-shadow);
+    border: 1px solid rgba(18, 20, 23, 0.12);
+    background: #f6f1e8;
+    color: #121417;
+    box-shadow: none;
   }
 }
 
-@media (prefers-color-scheme: dark) and (max-width: 1023px) {
-  .auth-screen {
-    background: var(--vow-paper);
-    color: var(--vow-ink);
-  }
-
-  .auth-field,
-  .auth-chip {
-    background: var(--vow-paper);
-    color: var(--vow-ink);
-    border-color: var(--vow-line);
-  }
-
-  .auth-choice,
-  .auth-primary,
-  .auth-chip-on {
-    background: var(--vow-ink);
-    color: var(--vow-bg);
-  }
-}

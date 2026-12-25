@@ -15,7 +15,7 @@ export default async function TechPage({ params }: { params: Promise<{ id: strin
   const space = await getWeddingSpace(id);
   const couple = space.role === "couple" || space.actingAsCouple;
   if (!couple) {
-    const account = { role: "vendor" as const, plan: space.session.billing?.plan ?? "essentiel" };
+    const account = { role: "vendor" as const, plan: space.session.featurePlan };
     if (!hasFeature(account, "tech_sheet")) return <PlanLock feature="tech_sheet" />;
   }
   const supabase = await createClient();

@@ -1,5 +1,5 @@
 import type { VendorCategory } from "@/lib/domain/categories";
-import { pratiqueLabel } from "@/lib/domain/trades";
+import { canSeeBeauty, canSeeDiets, canSeeSeating, canSeeShots, pratiqueLabel } from "@/lib/domain/trades";
 import type { IconName } from "@/components/ui/line-icon";
 
 export type NavItem = { href: string; label: string; icon: IconName };
@@ -16,8 +16,8 @@ export function vendorWeddingSection(path: string, names: Record<string, string>
   if (!id) return null;
   return {
     title: names[id] || "Ce mariage",
-    backHref: "/mariages",
-    backLabel: "Retour à tous les mariages",
+    backHref: "/espace",
+    backLabel: "Accueil",
   };
 }
 
@@ -39,7 +39,13 @@ export function navigationItems(
       { href: base ? `${base}/messages` : "/messages", label: "Messages", icon: "message" },
       { href: base ? `${base}/documents` : "/espace", label: "Documents", icon: "file" },
       { href: base ? `${base}/pratique` : "/espace", label: "Pratique", icon: "spark" },
+      { href: base ? `${base}/tables` : "/espace", label: "Tables", icon: "list" },
       { href: base ? `${base}/equipe` : "/espace", label: "Prestataires", icon: "people" },
+      { href: base ? `${base}/retroplanning` : "/espace", label: "Planning", icon: "list" },
+      { href: base ? `${base}/questions` : "/espace", label: "Questions", icon: "file" },
+      { href: base ? `${base}/prises` : "/espace", label: "Prises", icon: "camera" },
+      { href: base ? `${base}/beaute` : "/espace", label: "Beauté", icon: "spark" },
+      { href: base ? `${base}/regimes` : "/espace", label: "Régimes", icon: "list" },
       { href: base ? `${base}/budget` : "/espace", label: "Budget", icon: "wallet" },
       { href: "/reglages", label: "Réglages", icon: "gear" },
     ];
@@ -52,7 +58,7 @@ export function navigationItems(
     const base = `/mariage/${currentWedding}`;
     const sheet = pratiqueLabel(view, actingAsCouple ? null : category);
     const items: NavItem[] = [
-      { href: `${base}/messages`, label: "Messages", icon: "message" },
+      { href: "/messages", label: "Messages", icon: "message" },
       { href: `${base}/jour`, label: "Jour J", icon: "clock" },
       { href: `${base}/brief`, label: "Brief", icon: "file" },
       { href: `${base}/documents`, label: "Documents", icon: "file" },
@@ -61,6 +67,11 @@ export function navigationItems(
     if (view === "vendor") {
       items.push({ href: `${base}/bulles`, label: "Mon dossier", icon: "spark" });
       items.push({ href: `${base}/inviter`, label: "Invitations", icon: "user" });
+      if (canSeeDiets("vendor", category)) items.push({ href: `${base}/regimes`, label: "Régimes", icon: "list" });
+      if (canSeeSeating("vendor", category)) items.push({ href: `${base}/tables`, label: "Tables", icon: "list" });
+      items.push({ href: `${base}/questions`, label: "Questions", icon: "file" });
+      if (canSeeShots("vendor", category)) items.push({ href: `${base}/prises`, label: "Prises", icon: "camera" });
+      if (canSeeBeauty("vendor", category)) items.push({ href: `${base}/beaute`, label: "Beauté", icon: "spark" });
     }
     if (isAdmin) items.push({ href: "/admin", label: "Admin", icon: "gear" });
     return items;

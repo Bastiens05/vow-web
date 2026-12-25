@@ -20,7 +20,7 @@ describe("landingFor", () => {
         nextPath: "/espace",
         onboard: false,
       }),
-    ).toBe("/espace");
+    ).toBe("/dashboard");
     expect(
       landingFor({
         role: "couple",

@@ -1,5 +1,5 @@
 import { renderEmail, type EmailContent } from "@/lib/domain/email-template";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 
 export type OutboundMail = EmailContent & {
   to: string;
@@ -15,7 +15,7 @@ export async function sendEmail(message: OutboundMail): Promise<boolean> {
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return false;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return false;
-  const buttonUrl = absoluteUrl(message.buttonUrl);
+  const buttonUrl = absoluteUrl(message.buttonUrl, await requestSiteUrl());
   const rendered = renderEmail({ ...message, buttonUrl });
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -41,9 +41,9 @@ export async function sendEmail(message: OutboundMail): Promise<boolean> {
   }
 }
 
-function absoluteUrl(value: string): string {
+function absoluteUrl(value: string, origin: string): string {
   if (value.startsWith("https://") || value.startsWith("http://")) return value;
-  return `${siteUrl()}${value.startsWith("/") ? value : `/${value}`}`;
+  return `${origin}${value.startsWith("/") ? value : `/${value}`}`;
 }
 
 // Product mail for handoff, rain and weather. Silent unless both variables are set.
@@ -63,7 +63,7 @@ export async function sendProductEmail(message: { to: string; subject: string; t
         text: message.text,
         html:
           message.html ??
-          `<div style="font-family:Helvetica,Arial,sans-serif;color:#1c1c1c"><p style="letter-spacing:.28em;font-weight:700">VOW</p><p>${message.text}</p></div>`,
+          `<div style="font-family:Helvetica,Arial,sans-serif;color:#1c1c1c"><p style="letter-spacing:.28em;font-weight:300">RINGLINK</p><p>${message.text}</p></div>`,
       }),
     });
     return response.ok;

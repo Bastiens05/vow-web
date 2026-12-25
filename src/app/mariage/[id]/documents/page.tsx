@@ -1,46 +1,103 @@
 import type { Metadata } from "next";
 import { DocumentManager } from "@/components/wedding/document-manager";
+import { ReceivedVault } from "@/components/wedding/shared-vault";
 import { VaultPicker } from "@/components/wedding/vault-picker";
 import { isVendorVaultCategory } from "@/lib/domain/vendor-vault";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { PracticalBoard } from "@/components/wedding/practical-board";
 import { VendorDossier } from "@/components/wedding/vendor-dossier";
-import { coupleFullNames } from "@/lib/domain/format";
+import { documentAuthorLabel } from "@/lib/domain/document-author";
+import { isVendorCategory } from "@/lib/domain/categories";
 import { HashScroll } from "@/components/ui/hash-scroll";
+import { TeslaTabs } from "@/components/tesla/tesla-ui";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { getPracticalSheet, getWeddingSpace, listDocuments } from "@/server/data";
+import { getPracticalSheet, getWeddingSpace, listVisibleDocuments } from "@/server/data";
 
 export const metadata: Metadata = { title: "Documents" };
 
-export default async function DocumentsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DocumentsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ onglet?: string }>;
+}) {
   const { id } = await params;
+  const onglet = (await searchParams).onglet === "coffre" ? "coffre" : "pieces";
+  const documentTabs = (
+    <TeslaTabs
+      active={onglet}
+      tabs={[
+        { id: "pieces", label: "Pièces", href: `/mariage/${id}/documents` },
+        { id: "coffre", label: "Coffre", href: `/mariage/${id}/documents?onglet=coffre` },
+      ]}
+    />
+  );
   const space = await getWeddingSpace(id);
   const couple = space.role === "couple" || space.actingAsCouple;
   const supabase = await createClient();
   if (couple) {
-    const [{ data }, { data: quotes }] = await Promise.all([
+    const [{ data }, { data: quotes }, documents, { data: requests }, { data: vaultItems }] = await Promise.all([
       supabase.rpc("wedding_directory", { p_wedding_id: id }),
       supabase.from("quote_intakes").select("id, email, business_name, file_name, storage_path, status").eq("wedding_id", id).eq("status", "sent"),
+      listVisibleDocuments(id, space.session.userId, true),
+      supabase.from("signature_requests").select("*").eq("wedding_id", id),
+      supabase.from("vault_items").select("id, label, file_name").eq("wedding_id", id),
     ]);
     const vendors = (data ?? []).filter((person) => person.member_role === "vendor");
     const photo = vendors.some((person) => person.category === "photographer" || person.category === "videographer" || person.category === "planner");
     const guests = vendors.some((person) => person.category === "caterer" || person.category === "venue" || person.category === "planner");
+    const names = authorNames(space.session.userId, data ?? [], space.members);
     return (
       <div className="grid min-w-0 gap-4">
         <HashScroll />
+        {documentTabs}
         <header className="min-w-0">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
-          <FullNames wedding={space.wedding} />
-          <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
+          <h1>Documents</h1>
         </header>
-        {vendors.length === 0 ? (
+        {onglet === "pieces" && vendors.length === 0 ? (
           <Card>
             <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p>
             <AddVendorInvite weddingId={id} />
           </Card>
         ) : null}
-        {(quotes ?? []).length > 0 ? (
+        {onglet === "pieces" ? (
+        <Card className="min-w-0">
+          <h3 className="text-lg font-semibold tracking-tight">Documents du mariage</h3>
+          <p className="mt-1 text-sm leading-6 text-muted">Les fichiers déposés par le couple et les prestataires.</p>
+          <div className="mt-4">
+            <DocumentManager
+              weddingId={id}
+              userId={space.session.userId}
+              documents={documents}
+              names={names}
+              requests={requests ?? []}
+              canRequest={false}
+              canSign
+              manage={false}
+              canUpload
+              canModerate
+              vendors={vendors.map((vendor) => ({ userId: vendor.user_id, name: vendor.business_name || "Prestataire" }))}
+            />
+          </div>
+        </Card>
+        ) : null}
+        {onglet === "coffre" ? (
+          <>
+            {(vaultItems ?? []).length === 0 ? (
+              <p className="py-10 text-center text-[15px] text-muted">Aucun document dans le coffre.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {(vaultItems ?? []).map((item) => (
+                  <li key={item.id} className="py-3 text-[15px]">{item.label || item.file_name}</li>
+                ))}
+              </ul>
+            )}
+            <ReceivedVault weddingId={id} userId={space.session.userId} today={new Date().toISOString().slice(0, 10)} />
+          </>
+        ) : null}
+        {onglet === "pieces" && (quotes ?? []).length > 0 ? (
           <Card>
             <h3 className="text-lg font-semibold">Devis déposés</h3>
             <ul className="mt-3 grid gap-2 text-sm">
@@ -50,7 +107,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
             </ul>
           </Card>
         ) : null}
-        {vendors.map((person) => (
+        {onglet === "pieces" ? vendors.map((person) => (
           <VendorDossier
             key={person.user_id}
             weddingId={id}
@@ -63,13 +120,13 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
             email={person.email}
             fallbackCategory={null}
           />
-        ))}
-        {!photo ? <OrphanSheet weddingId={id} kind="photos" /> : null}
-        {!guests ? <OrphanSheet weddingId={id} kind="guests" /> : null}
+        )) : null}
+        {onglet === "pieces" && !photo ? <OrphanSheet weddingId={id} kind="photos" /> : null}
+        {onglet === "pieces" && !guests ? <OrphanSheet weddingId={id} kind="guests" /> : null}
       </div>
     );
   }
-  const documents = await listDocuments(id);
+  const visibleDocuments = await listVisibleDocuments(id, space.session.userId, false);
   const { data: requests } = await supabase.from("signature_requests").select("*").eq("wedding_id", id);
   const { data: vaultFiles } = space.session.vendor
     ? await supabase
@@ -84,17 +141,16 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     : { data: [] };
   const sharedIds = new Set((vaultShares ?? []).map((row) => row.file_id));
   const today = new Date().toISOString().slice(0, 10);
-  const names = Object.fromEntries(space.members.map((member) => [member.userId, member.fullName]));
+  const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
+  const names = authorNames(space.session.userId, directory ?? [], space.members);
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4">
+      {documentTabs}
       <header className="min-w-0">
-        <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
-        <FullNames wedding={space.wedding} />
-        <p className="mt-2 max-w-prose break-words text-sm leading-6 text-pretty text-muted">
-          Visibles uniquement par les membres de ce mariage. Une signature demandée ici est une signature électronique simple (eIDAS SES).
-        </p>
+        <h1>Documents</h1>
       </header>
-      {space.session.vendor && space.session.vendor.user_id === space.session.userId ? (
+      {onglet === "coffre" ? <ReceivedVault weddingId={id} userId={space.session.userId} today={today} /> : null}
+      {onglet === "coffre" && space.session.vendor && space.session.vendor.user_id === space.session.userId ? (
         <Card>
         <VaultPicker
           weddingId={id}
@@ -119,13 +175,14 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
         />
         </Card>
       ) : null}
+      {onglet === "pieces" ? (
       <Card>
         <h3 className="text-lg font-semibold tracking-tight">Documents du mariage</h3>
         <div className="mt-4">
           <DocumentManager
             weddingId={id}
             userId={space.session.userId}
-            documents={documents}
+            documents={visibleDocuments}
             names={names}
             requests={requests ?? []}
             canRequest={space.host}
@@ -133,14 +190,28 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
           />
         </div>
       </Card>
+      ) : null}
     </div>
   );
 }
 
-function FullNames({ wedding }: { wedding: { partner_one_name: string; partner_one_last_name: string | null; partner_two_name: string; partner_two_last_name: string | null } }) {
-  const full = coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name);
-  if (!full) return null;
-  return <p className="mt-1 break-words text-sm text-muted">{full}</p>;
+function authorNames(
+  viewerId: string,
+  directory: { user_id: string; member_role: string; category: string | null }[],
+  members: { userId: string; role: string }[],
+): Record<string, string> {
+  const byUser = new Map(directory.map((person) => [person.user_id, person]));
+  const names: Record<string, string> = {};
+  for (const member of members) {
+    const person = byUser.get(member.userId);
+    names[member.userId] = documentAuthorLabel({
+      uploadedBy: member.userId,
+      viewerId,
+      role: person?.member_role ?? member.role,
+      category: person?.category && isVendorCategory(person.category) ? person.category : null,
+    });
+  }
+  return names;
 }
 
 async function OrphanSheet({ weddingId, kind }: { weddingId: string; kind: "photos" | "guests" }) {

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   addIsoDays,
   buildVendorTodos,
+  nextStepLabel,
   quoteTarget,
+  unreadLabel,
   weddingReadiness,
 } from "@/lib/domain/vendor-home";
 
@@ -27,6 +29,20 @@ describe("quote shortcut", () => {
         { id: "late", title: "Léa & Hugo", href: "/mariage/late/devis" },
       ],
     });
+  });
+});
+
+describe("liste des mariages", () => {
+  it("nomme la prochaine étape et les messages non lus", () => {
+    const steps = weddingReadiness({
+      signatures: [{ status: "pending" }],
+      depositPaid: false,
+      documentRequests: [],
+    });
+    expect(nextStepLabel(steps)).toBe("Signer le contrat");
+    expect(nextStepLabel(steps.map((step) => ({ ...step, done: true })))).toBe("Le jour J");
+    expect(unreadLabel(0)).toBe("Aucun message non lu");
+    expect(unreadLabel(2)).toBe("2 messages non lus");
   });
 });
 

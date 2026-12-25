@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_OFFERS, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, hasFeature, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
+import { PLAN_OFFERS, coupleIsFree, currentFormulaLabel, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, hasFeature, planIncludes, planLabel, testerInviteHref, testerOfferLabel, trialFormulaNote, vendorSignupHref } from "./plans";
 
 describe("plans", () => {
-  it("prices Essentiel, Pro and Studio and keeps couples free", () => {
+  it("prices Gratuit, Pro and Équipe and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
-    expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 4900, 8900]);
-    expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
+    expect(PLAN_OFFERS.map((plan) => plan.price)).toEqual(["19 €/mois", "39 €/mois"]);
+    expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([1900, 3900]);
+    expect(PLAN_OFFERS[0]?.annualPrice).toBe("190 €/an");
+    expect(PLAN_OFFERS.some((plan) => plan.price.includes("29") || plan.price.includes("49") || plan.price.includes("89"))).toBe(false);
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {
@@ -22,7 +24,7 @@ describe("plans", () => {
     expect(hasFeature({ role: "couple" }, "guest_live")).toBe(true);
     expect(hasFeature({ role: "vendor", plan: "studio" }, "guest_live")).toBe(false);
     expect(featurePlanLabel("cashflow")).toBeNull();
-    expect(featurePlanLabel("crew")).toBe("Studio");
+    expect(featurePlanLabel("crew")).toBe("Équipe");
   });
 
   it("lists inclusions from the shared source of truth", () => {
@@ -33,8 +35,13 @@ describe("plans", () => {
     expect(studio).toContain("tech_sheet");
     expect(studio).toContain("cashflow");
     expect(studio).toContain("crew");
-    expect(planLabel("studio", true)).toBe("Studio (offert)");
+    expect(planLabel("studio", true)).toBe("Équipe (offert)");
+    expect(planLabel("essentiel")).toBe("Gratuit");
     expect(planLabel("pro")).toBe("Pro");
+    expect(currentFormulaLabel({ plan: "essentiel", trial: true })).toBe("Essai Pro");
+    expect(currentFormulaLabel({ plan: "essentiel", trial: false })).toBe("Gratuit");
+    expect(trialFormulaNote(14)).toBe("14 jours restants. Elle bascule automatiquement en Gratuit après l'essai, sans carte requise.");
+    expect(trialFormulaNote(1)).toBe("1 jour restant. Elle bascule automatiquement en Gratuit après l'essai, sans carte requise.");
     expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&plan=studio");
   });
 

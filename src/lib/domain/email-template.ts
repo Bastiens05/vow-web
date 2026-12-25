@@ -4,6 +4,7 @@ export type EmailContent = {
   buttonLabel: string;
   buttonUrl: string;
   unsubscribeUrl?: string;
+  footer?: string;
 };
 
 function escapeHtml(value: string): string {
@@ -19,36 +20,39 @@ export function renderEmail(content: EmailContent): { html: string; text: string
   const body = escapeHtml(content.body);
   const label = escapeHtml(content.buttonLabel);
   const href = escapeHtml(content.buttonUrl);
+  const footer = content.footer
+    ? `<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#3E4651">${escapeHtml(content.footer)}</p>`
+    : "";
   const unsubscribe = content.unsubscribeUrl
-    ? `<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#8a8478">Ces rappels s'arrêtent ici : <a href="${escapeHtml(content.unsubscribeUrl)}" style="color:#8a8478">ne plus recevoir les rappels</a>.</p>`
+    ? `<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#3E4651">Ces rappels s'arrêtent ici : <a href="${escapeHtml(content.unsubscribeUrl)}" style="color:#3E4651">ne plus recevoir les rappels</a>.</p>`
     : "";
   const html = `<!doctype html>
 <html lang="fr">
-<body style="margin:0;background:#f6f4f1;color:#1c1c1c;font-family:Helvetica,Arial,sans-serif">
+<body style="margin:0;background:#F4F5F7;color:#121417;font-family:Helvetica,Arial,sans-serif">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
     <tr><td align="center" style="padding:32px 16px">
       <table role="presentation" width="100%" style="max-width:480px">
-        <tr><td style="color:#c8a46a;font-size:12px;letter-spacing:0.5em;padding-left:1.6em">✦</td></tr>
-        <tr><td style="font-size:18px;font-weight:400;letter-spacing:0.5em;color:#1c1b19">VOW</td></tr>
-        <tr><td style="padding-top:28px;font-size:28px;line-height:1.2;font-weight:650">${heading}</td></tr>
-        <tr><td style="padding-top:12px;font-size:16px;line-height:1.5;color:#5c584f">${body}</td></tr>
+        <tr><td style="font-size:15px;font-weight:400;letter-spacing:0.28em;color:#121417">RINGLINK</td></tr>
+        <tr><td style="padding-top:28px;font-size:28px;line-height:1.2;font-weight:400;letter-spacing:0.04em">${heading}</td></tr>
+        <tr><td style="padding-top:12px;font-size:16px;line-height:1.5;color:#3E4651">${body}</td></tr>
         <tr><td style="padding-top:28px">
-          <a href="${href}" style="display:inline-block;background:#1c1c1c;color:#ffffff;text-decoration:none;border-radius:999px;padding:14px 22px;font-size:15px">${label}</a>
+          <a href="${href}" style="display:inline-block;background:#121417;color:#F4F5F7;text-decoration:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:400">${label}</a>
         </td></tr>
-        <tr><td>${unsubscribe}</td></tr>
+        <tr><td>${footer}${unsubscribe}</td></tr>
       </table>
     </td></tr>
   </table>
 </body>
 </html>`;
   const text = [
-    "VOW",
+    "Ringlink",
     "",
     content.heading,
     "",
     content.body,
     "",
     `${content.buttonLabel} : ${content.buttonUrl}`,
+    content.footer ? `\n${content.footer}` : "",
     content.unsubscribeUrl ? `\nNe plus recevoir les rappels : ${content.unsubscribeUrl}` : "",
   ].join("\n");
   return { html, text };

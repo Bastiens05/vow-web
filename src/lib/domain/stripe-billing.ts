@@ -7,10 +7,13 @@ export const STRIPE_LOOKUP: Record<VendorPlan, string> = {
 };
 
 export const STRIPE_PRICE_CENTS: Record<VendorPlan, number> = {
-  essentiel: 2900,
-  pro: 4900,
-  studio: 8900,
+  essentiel: 0,
+  pro: 1900,
+  studio: 3900,
 };
+
+export const STRIPE_ANNUAL = { lookup: "vow_pro_annual", cents: 19000, plan: "pro" as const };
+export const STRIPE_FOUNDER = { lookup: "vow_fondateur", cents: 900, plan: "pro" as const };
 
 export const TESTER_COUPON_ID = "vow_tester_40";
 
@@ -37,7 +40,7 @@ export function checkoutDecision(input: {
   discountPercent: number | null;
   now: Date;
 }): CheckoutDecision {
-  if (input.comped || input.status === "trialing") {
+  if (input.comped) {
     return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null };
   }
   const now = input.now.getTime();
@@ -55,8 +58,8 @@ export function checkoutDecision(input: {
 
 export function planFromLookup(lookup: string | null | undefined): VendorPlan | null {
   if (lookup === "vow_essentiel") return "essentiel";
-  if (lookup === "vow_pro") return "pro";
-  if (lookup === "vow_studio") return "studio";
+  if (lookup === "vow_pro" || lookup === STRIPE_ANNUAL.lookup || lookup === STRIPE_FOUNDER.lookup) return "pro";
+  if (lookup === "vow_studio" || lookup === "vow_equipe") return "studio";
   return null;
 }
 

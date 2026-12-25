@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PracticalBoard } from "@/components/wedding/practical-board";
 import { SignaturePanel } from "@/components/wedding/signature-panel";
 import { Card } from "@/components/ui/card";
-import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { isVendorCategory, vendorTradeLabel, type VendorCategory } from "@/lib/domain/categories";
 import { canSeeSheet } from "@/lib/domain/trades";
 import { stripeEnabled } from "@/server/stripe";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
@@ -32,7 +32,7 @@ export async function VendorDossier({
   fallbackCategory: VendorCategory | null;
 }) {
   const tradeCategory = category && isVendorCategory(category) ? category : fallbackCategory;
-  const trade = tradeCategory ? categoryLabel(tradeCategory) : "Prestataire";
+  const trade = vendorTradeLabel(tradeCategory);
   const name = businessName || fullName || "Prestataire";
   const showPhotos = tradeCategory !== null && canSeeSheet("vendor", tradeCategory, "photos");
   const showGuests = tradeCategory !== null && canSeeSheet("vendor", tradeCategory, "guests");
@@ -44,7 +44,7 @@ export async function VendorDossier({
     : { data: [] };
   const { data: signatures } = await supabase.from("signature_requests").select("*").eq("wedding_id", weddingId).eq("requested_by", vendorId);
   return (
-    <section id={vendorId} className="grid gap-4">
+    <section id={vendorId} className="grid min-w-0 gap-4">
       <header>
         <p className="text-xs uppercase tracking-[0.16em] text-muted">{trade}</p>
         <h2 className="mt-1 break-words text-3xl font-semibold tracking-tight">
@@ -84,7 +84,6 @@ export async function VendorDossier({
       </Card>
       {showPhotos || showGuests ? (
         <Card>
-          <h3 className="mb-4 text-lg font-semibold tracking-tight">{showPhotos ? "Photos de groupe" : "Invités, tables et régimes"}</h3>
           <PracticalBoard
             weddingId={weddingId}
             practical={null}

@@ -48,6 +48,19 @@ export function quoteTarget(weddings: readonly { id: string; title: string; date
   };
 }
 
+export function nextStepLabel(steps: readonly WeddingStep[] | undefined): string {
+  const open = steps?.find((step) => !step.done);
+  if (!open) return "Le jour J";
+  if (open.id === "contract") return "Signer le contrat";
+  if (open.id === "deposit") return "Recevoir l'acompte";
+  return "Compléter les documents";
+}
+
+export function unreadLabel(count: number): string {
+  if (count < 1) return "Aucun message non lu";
+  return count === 1 ? "1 message non lu" : `${count} messages non lus`;
+}
+
 export function documentRequestOpen(status: string): boolean {
   return status === "needed" || status === "correction";
 }

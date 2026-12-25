@@ -14,11 +14,13 @@ export function ProgrammeStart({
   canApply,
   hasSteps = false,
   suggestion,
+  quiet = false,
 }: {
   weddingId: string;
   canApply: boolean;
   hasSteps?: boolean;
   suggestion: { id: string; label: string; slots: TemplateSlot[] } | null;
+  quiet?: boolean;
 }) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [showSuggestion, setShowSuggestion] = useState(false);
@@ -28,14 +30,16 @@ export function ProgrammeStart({
 
   return (
     <div className="space-y-4">
+      {quiet ? null : (
       <div>
         <h3 className="text-2xl font-semibold tracking-tight">La journée n&apos;est pas encore écrite.</h3>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
           {canApply
             ? "Partez d'un programme type. Vous pourrez changer chaque heure, chaque lieu, chaque prestataire."
-            : "Lecture seule. Proposez un programme, le couple le reprend et l'ajuste."}
+            : "Proposez un modèle au couple, il pourra l'ajuster."}
         </p>
       </div>
+      )}
       {!canApply && suggestion ? <p className="text-sm">Suggestion envoyée : {suggestion.label}</p> : null}
       {canApply && suggestion ? (
         <div className="rounded-3xl border border-line bg-paper px-4 py-4">
@@ -63,7 +67,7 @@ export function ProgrammeStart({
             >
               <span>
                 <span className="block text-sm font-medium">{template.label}</span>
-                <span className="mt-1 block text-xs text-muted">{template.slots.length} étapes</span>
+                <span className="mt-1 block text-xs text-muted">{template.slots.length} {template.slots.length > 1 ? "étapes" : "étape"}</span>
               </span>
               <span className="text-sm text-muted">Voir</span>
             </button>

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { isLandingOnly } from "@/lib/domain/landing-only";
 import { weatherBreach } from "@/lib/domain/weather";
 import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
 import { sendProductEmail } from "@/server/mail";
@@ -9,6 +10,7 @@ import { forecastFor, geocodePlace, weatherAlertsEnabled } from "@/server/weathe
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (isLandingOnly()) return Response.json({ ok: true, skipped: true });
   if (!weatherAlertsEnabled()) return Response.json({ ok: true, skipped: true });
   const url = publicSupabaseUrl();
   const key = publicSupabaseKey();
@@ -47,14 +49,14 @@ export async function GET() {
     const reader = createClient<Database>(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: members } = await reader.from("wedding_members").select("user_id").eq("wedding_id", row.wedding_id);
     const ids = (members ?? []).map((member) => member.user_id);
-    await notifyWedding(ids, { title: "VOW · Météo", body, url: `/mariage/${row.wedding_id}/pluie` });
+    await notifyWedding(ids, { title: "Ringlink · Météo", body, url: `/mariage/${row.wedding_id}/pluie` });
     const { data: profiles } = ids.length
       ? await reader.from("profiles").select("email").in("id", ids)
       : { data: [] };
     await Promise.all(
       (profiles ?? [])
         .filter((profile) => profile.email)
-        .map((profile) => sendProductEmail({ to: profile.email, subject: "Météo · VOW", text: body })),
+        .map((profile) => sendProductEmail({ to: profile.email, subject: "Météo · Ringlink", text: body })),
     );
   }
   return Response.json({ ok: true, sent });

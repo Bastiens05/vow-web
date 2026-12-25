@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isVendorCategory } from "@/lib/domain/categories";
+import { isOfferedCategory } from "@/lib/domain/categories";
 import { isVendorPlan, planLabel, testerInviteHref } from "@/lib/domain/plans";
 import { normalizeEmail } from "@/lib/domain/validation";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { emailChannelEnabled } from "@/server/mail";
@@ -41,7 +41,7 @@ async function createEmailInvite(
   const lastName = String(formData.get("last_name") ?? "").trim();
   const trade = String(formData.get("trade") ?? "photographer");
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Indiquez un e-mail valide." };
-  if (!isVendorCategory(trade)) return { error: "Choisissez un métier." };
+  if (!isOfferedCategory(trade)) return { error: "Choisissez un métier de la liste." };
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc("create_tester_grant", {
     p_email: email,
@@ -64,7 +64,7 @@ async function createEmailInvite(
         firstName: grant.first_name,
         planLabel: planLabel(grant.plan),
         discountPercent: grant.discount_percent ?? 0,
-        url: notice ? `${siteUrl()}/nouveautes` : `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`,
+        url: notice ? `${await requestSiteUrl()}/nouveautes` : `${await requestSiteUrl()}${testerInviteHref(grant.email, grant.token)}`,
         grantType: grant.grant_type === "lifetime" ? "lifetime" : "tester",
         existingAccount: Boolean(notice),
       })
@@ -99,7 +99,7 @@ export async function resendTesterGrant(formData: FormData): Promise<void> {
     firstName: grant.first_name,
     planLabel: planLabel(grant.plan),
     discountPercent: grant.discount_percent ?? 0,
-    url: waiting ? `${siteUrl()}/nouveautes` : `${siteUrl()}${testerInviteHref(grant.email, grant.token)}`,
+    url: waiting ? `${await requestSiteUrl()}/nouveautes` : `${await requestSiteUrl()}${testerInviteHref(grant.email, grant.token)}`,
     grantType: grant.grant_type === "lifetime" ? "lifetime" : "tester",
     existingAccount: waiting,
   });

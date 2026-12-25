@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GuidedSetup } from "@/components/wedding/guided-setup";
+import { MusicList } from "@/components/wedding/music-list";
 import { PracticalBoard } from "@/components/wedding/practical-board";
-import { ProfileForm, ProfileSlice } from "@/components/wedding/profile-form";
-import { HashScroll } from "@/components/ui/hash-scroll";
+import { ProfileSlice } from "@/components/wedding/profile-form";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { factsFromJson, fieldsForTrade, filledRatio, visibleFacts } from "@/lib/domain/profile";
 import { isVendorCategory } from "@/lib/domain/categories";
-import { canSeeSheet } from "@/lib/domain/trades";
+import { canSeeDiets, canSeeMusicPlaylist, canSeeSheet } from "@/lib/domain/trades";
+import { listWeddingSongs } from "@/server/actions/music";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace } from "@/server/data";
 
@@ -22,10 +25,12 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
   const showGuests = canSeeSheet(viewRole, category, "guests");
   const sheet = await getPracticalSheet(id, { photos: showPhotos, guests: showGuests });
   const showMusic = canSeeSheet(viewRole, category, "music");
+  const showPlaylist = canSeeMusicPlaylist(viewRole, category);
   const supabase = await createClient();
   const { data: music } = showMusic
     ? await supabase.from("wedding_music").select("notes").eq("wedding_id", id).maybeSingle()
     : { data: null };
+  const playlist = showPlaylist ? await listWeddingSongs(id) : { songs: [], pending: false };
   const { data: slice } = await supabase.rpc("my_profile_slice", { p_wedding: id });
   const facts = factsFromJson(slice);
   const trade = category && isVendorCategory(category) ? category : null;
@@ -41,36 +46,37 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
     const known = filled || Boolean(space.wedding.venue_name) || space.members.some((member) => member.role === "vendor");
     if (!known) {
       return (
-        <Card>
-          <h2 className="text-3xl font-semibold tracking-tight">Préparer l&apos;espace</h2>
-          <p className="mt-2 mb-6 text-sm leading-6 text-muted">
-            Trois étapes, les infos déjà connues sont reprises. Vous pouvez passer. Les photos de groupe et les invités vivent dans l&apos;espace du métier concerné.
-          </p>
-          <GuidedSetup weddingId={id} practical={sheet.practical} venue={venue} />
-        </Card>
+        <div className="grid min-w-0 gap-8">
+          <Card>
+            <h2 className="text-3xl font-semibold tracking-tight">Préparer l&apos;espace</h2>
+            <p className="mt-2 mb-6 text-sm leading-6 text-muted">
+              Trois étapes, les infos déjà connues sont reprises. Vous pouvez passer. Les photos de groupe et les invités vivent dans l&apos;espace du métier concerné.
+            </p>
+            <GuidedSetup weddingId={id} practical={sheet.practical} venue={venue} />
+          </Card>
+        </div>
       );
     }
     return (
-      <div id="lieu" className="scroll-mt-24">
-        <HashScroll />
-        <h2 className="text-3xl font-semibold tracking-tight">Le mariage, une seule fois</h2>
-        <p className="mt-2 mb-6 text-sm text-muted">Chaque information est saisie ici. Le photographe, le traiteur et les autres n&apos;en reçoivent que la part qui les concerne.</p>
-        <ProfileForm weddingId={id} facts={facts} />
-        <h2 className="mt-10 text-3xl font-semibold tracking-tight">Infos du lieu</h2>
-        <p className="mt-2 mb-6 text-sm text-muted">Les photos de groupe et les invités se remplissent dans Documents, chez le photographe ou le traiteur.</p>
+      <div className="grid min-w-0 gap-6">
+        <p className="text-sm leading-6 text-muted">
+          Les régimes et les allergènes se renseignent à part. Le traiteur et le pâtissier les lisent, les autres métiers non.{" "}
+          <Link href={`/mariage/${id}/regimes`} className="underline">
+            Ouvrir les régimes
+          </Link>
+        </p>
         <PracticalBoard
           weddingId={id}
           practical={sheet.practical}
           groups={sheet.groups}
           guests={sheet.guests}
-          canEditDetails
+          canEditDetails={false}
+          showDetails={false}
           showPhotos
           showGuests
           canEditPhotos
           canEditGuests
-          showMusic
-          musicNotes={music?.notes ?? ""}
-          canEditMusic
+          showMusic={false}
         />
       </div>
     );
@@ -113,6 +119,17 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
           />
         </Card>
       ) : null}
+      {canSeeDiets(viewRole, category) ? (
+        <Card>
+          <h2 className="text-lg font-semibold tracking-tight">Régimes et allergies</h2>
+          <p className="mt-1 mb-6 text-sm leading-6 text-muted">
+            Lecture seule. Le nom, le régime et les allergènes. Les autres métiers ne voient pas cette liste.
+          </p>
+          <ButtonLink href={`/mariage/${id}/regimes`} variant="secondary">
+            Ouvrir la liste
+          </ButtonLink>
+        </Card>
+      ) : null}
       {showGuests ? (
         <Card>
           <h2 className="text-lg font-semibold tracking-tight">Tables et régimes</h2>
@@ -131,7 +148,12 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
           />
         </Card>
       ) : null}
-      {showMusic ? (
+      {showPlaylist ? (
+        <Card>
+          <MusicList weddingId={id} songs={playlist.songs} canEdit={false} canMove pending={playlist.pending} notes={music?.notes ?? ""} />
+        </Card>
+      ) : null}
+      {showMusic && !showPlaylist ? (
         <Card>
           <h2 className="text-lg font-semibold tracking-tight">Musique</h2>
           <p className="mt-1 mb-6 text-sm leading-6 text-muted">Pour le DJ. Les autres métiers ne voient pas cette note.</p>

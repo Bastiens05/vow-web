@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { notFound } from "next/navigation";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export default async function CoupleSitePage({ params }: { params: Promise<{ slu
   if (!site.one || !site.two || !site.date) notFound();
   return (
     <div className="mx-auto w-full max-w-lg px-5 py-16">
-      <p className="text-sm font-semibold tracking-[0.28em]">VOW</p>
+      <Logo />
       <p className="mt-8 text-sm text-gold-deep">{formatLongDate(site.date)}</p>
       <h1 className="mt-2 text-5xl font-semibold tracking-tight">{weddingTitle(site.one, site.two)}</h1>
       <p className="mt-3 text-base text-muted">{site.place || site.venue || "Le lieu sera précisé."}</p>

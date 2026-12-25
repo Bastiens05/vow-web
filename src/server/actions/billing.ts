@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/server/site-url";
 import { effectiveVendorPlan, isVendorPlan, planLabel } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -22,7 +22,7 @@ export async function chooseVendorPlan(_prev: ActionState, formData: FormData): 
   revalidatePath("/abonnement");
   revalidatePath("/espace");
   if (plan !== requested || (session.billing?.comped && plan === "studio")) {
-    return { success: "Formule Studio offerte, sans paiement." };
+    return { success: "Formule Équipe offerte, sans paiement." };
   }
   return { success: `Formule ${planLabel(plan)} enregistrée. Le paiement en ligne reste fermé.` };
 }
@@ -31,10 +31,11 @@ export async function startPaymentSetup(): Promise<void> {
   const session = await requireSession();
   if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
   const email = session.email ?? session.profile.email;
-  const origin = siteUrl();
+  const origin = await requestSiteUrl();
   const billing = session.billing;
+  const stored = effectiveVendorPlan(billing?.plan);
   const decision = checkoutDecision({
-    plan: effectiveVendorPlan(billing?.plan),
+    plan: stored === "essentiel" ? "pro" : stored,
     comped: Boolean(billing?.comped),
     status: billing?.status ?? null,
     freeUntil: billing?.free_until ?? null,
@@ -61,7 +62,7 @@ export async function openBillingPortal(): Promise<void> {
   if (!customerId) redirect("/abonnement?paiement=client");
   const portal = await createBillingPortal({
     customerId,
-    returnUrl: `${siteUrl()}/abonnement`,
+    returnUrl: `${await requestSiteUrl()}/abonnement`,
   });
   if (!portal.url) redirect("/abonnement?paiement=indisponible");
   redirect(portal.url);

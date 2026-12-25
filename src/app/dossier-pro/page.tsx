@@ -20,7 +20,7 @@ export default async function AdminDocsPage() {
   if (!featureEnabled("admin_docs")) notFound();
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "admin_docs")) return <PlanLock feature="admin_docs" />;
+  if (!hasFeature({ role: "vendor", plan: session.featurePlan }, "admin_docs")) return <PlanLock feature="admin_docs" />;
   const supabase = await createClient();
   const { data } = await supabase.from("vendor_credentials").select("id, kind, file_name, expires_on").eq("vendor_id", session.vendor.id);
   const today = todayIso();

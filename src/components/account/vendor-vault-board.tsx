@@ -8,12 +8,13 @@ import { FrenchDateInput } from "@/components/ui/french-date";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import {
   VENDOR_VAULT_CATEGORIES,
+  removalWarning,
   vaultFreshness,
   vendorVaultCategoryLabel,
   type VendorVaultCategory,
 } from "@/lib/domain/vendor-vault";
 import { createClient } from "@/lib/supabase/client";
-import { replaceVaultFile, saveVaultFile, updateVaultFile } from "@/server/actions/vendor-vault";
+import { deleteVaultFile, replaceVaultFile, saveVaultFile, updateVaultFile } from "@/server/actions/vendor-vault";
 
 export type VaultFileRow = {
   id: string;
@@ -23,6 +24,7 @@ export type VaultFileRow = {
   expiresOn: string | null;
   alertDays: number;
   autoShare: boolean;
+  sharedWith?: "couple" | "vendor" | "both" | null;
 };
 
 export function VendorVaultBoard({ userId, files, today }: { userId: string; files: VaultFileRow[]; today: string }) {
@@ -67,15 +69,13 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
 
   return (
     <div id="coffre-fort" className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">Mon coffre-fort</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Déposez une fois les pièces que vous fournissez souvent. Vous les partagerez ensuite, mariage par mariage.
-          Le partage automatique est éteint, sauf si vous le cochez.
-        </p>
-      </div>
-      {files.length === 0 ? <p className="text-sm text-muted">Le coffre-fort est vide.</p> : null}
-      <ul className="divide-y divide-line">
+      {files.length === 0 ? (
+        <div className="flex flex-col items-center px-4 py-10 text-center">
+          <p className="text-[17px] font-medium">Coffre vide</p>
+          <p className="mt-2 text-[13px] text-muted">Ajoutez une pièce pour la réutiliser sur vos mariages.</p>
+        </div>
+      ) : null}
+      <ul className="divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-4 lg:divide-y-0">
         {files.map((file) => {
           const freshness = vaultFreshness(file.expiresOn, file.alertDays, today);
           return (
@@ -92,7 +92,25 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
                 <p className="mt-2 text-sm">Ce document a expiré. Remplacez-le par une nouvelle version.</p>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
+                <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm" href={`/api/vault/${file.id}`}>
+                  Ouvrir
+                </a>
+                <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm" href={`/api/vault/${file.id}?download=1`}>
+                  Télécharger
+                </a>
                 <ReplaceFile userId={userId} fileId={file.id} />
+                <form
+                  action={deleteVaultFile}
+                  onSubmit={(event) => {
+                    if (!file.sharedWith) return;
+                    if (!window.confirm(removalWarning(file.sharedWith))) event.preventDefault();
+                  }}
+                >
+                  <input type="hidden" name="id" value={file.id} />
+                  <Button type="submit" variant="ghost">
+                    Supprimer
+                  </Button>
+                </form>
               </div>
               <details className="mt-3">
                 <summary className="cursor-pointer text-sm underline">Modifier</summary>
@@ -129,7 +147,7 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
           );
         })}
       </ul>
-      <form onSubmit={(event) => void uploadNew(event)} className="grid gap-3 border-t border-line pt-4">
+      <form onSubmit={(event) => void uploadNew(event)} className="grid min-w-0 max-w-full gap-3 overflow-hidden border-t border-line pt-4">
         <h3 className="text-sm font-medium">Ajouter un document</h3>
         <Field label="Intitulé">
           <TextInput name="title" required />
@@ -154,7 +172,7 @@ export function VendorVaultBoard({ userId, files, today }: { userId: string; fil
           Partager automatiquement avec chaque nouveau mariage
         </label>
         <Field label="Fichier">
-          <input name="file" type="file" required className="text-sm" />
+          <input name="file" type="file" required className="block w-full min-w-0 max-w-full text-sm" />
         </Field>
         {error ? <Alert>{error}</Alert> : null}
         <Button type="submit" disabled={uploading}>

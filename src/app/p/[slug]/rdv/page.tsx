@@ -1,3 +1,4 @@
+import { Logo } from "@/components/brand/logo";
 import { FrenchDateInput } from "@/components/ui/french-date";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { Card } from "@/components/ui/card";
@@ -21,7 +22,7 @@ export default async function PublicBookingPage({
   const { data: slots } = await supabase.rpc("open_slots", { p_slug: slug, p_day: day });
   return (
     <div className="mx-auto w-full max-w-md px-5 py-12">
-      <p className="text-sm font-semibold tracking-[0.28em]">VOW</p>
+      <Logo />
       <h1 className="mt-6 text-4xl font-semibold tracking-tight">{vendor.business_name}</h1>
       <p className="mt-2 text-base text-muted">Choisissez un créneau. La confirmation arrive dans l&apos;application et par e-mail.</p>
       <form className="mt-6" method="get">

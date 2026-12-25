@@ -28,7 +28,7 @@ export default async function WeddingBookingPage({
     <div className="grid gap-4">
       <Card>
         <h2 className="text-3xl font-semibold tracking-tight">Rendez-vous</h2>
-        <p className="mt-1 text-sm text-muted">Les créneaux ouverts par le prestataire. La confirmation part par e-mail si l&apos;envoi est actif.</p>
+        <p className="mt-1 text-sm text-muted">Les créneaux ouverts par le prestataire. La confirmation part par e-mail.</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {published.map((vendor) => (
             <li key={vendor.slug}>

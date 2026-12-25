@@ -12,7 +12,7 @@ export default async function RelancesPage() {
   if (!featureEnabled("anniversary")) notFound();
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "anniversary")) return <PlanLock feature="anniversary" />;
+  if (!hasFeature({ role: "vendor", plan: session.featurePlan }, "anniversary")) return <PlanLock feature="anniversary" />;
   const supabase = await createClient();
   const { data } = await supabase.from("anniversary_templates").select("id, title, enabled, require_review").eq("vendor_id", session.vendor.id);
   return (

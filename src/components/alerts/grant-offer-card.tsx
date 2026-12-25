@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { presentStoredBrand } from "@/lib/domain/brand";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/server/actions/auth";
@@ -20,7 +21,7 @@ export function GrantOfferCard({
   const [state, action, pending] = useActionState(activateTesterGrant, initial);
   return (
     <li className="rounded-2xl border border-line bg-paper px-4 py-4">
-      <p className="text-sm leading-6">{body}</p>
+      <p className="text-sm leading-6">{presentStoredBrand(body)}</p>
       {activated || state.success ? (
         <p className="mt-3 text-sm text-muted">Activée</p>
       ) : (

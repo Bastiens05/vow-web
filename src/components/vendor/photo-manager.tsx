@@ -78,7 +78,7 @@ export function PhotoManager({
               <form action={deletePhoto} className="p-2">
                 <input type="hidden" name="id" value={photo.id} />
                 <Button type="submit" variant="ghost" className="px-2 py-1 text-xs">
-                  Retirer
+                  Supprimer
                 </Button>
               </form>
             </figure>

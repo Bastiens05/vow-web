@@ -16,7 +16,7 @@ export default async function BriefingPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const space = await getWeddingSpace(id);
   const vendor = space.session.vendor;
-  if (space.role === "vendor" && !hasFeature({ role: "vendor", plan: space.session.billing?.plan ?? "essentiel" }, "vocal_briefing")) {
+  if (space.role === "vendor" && !hasFeature({ role: "vendor", plan: space.session.featurePlan }, "vocal_briefing")) {
     return <PlanLock feature="vocal_briefing" />;
   }
   const supabase = await createClient();

@@ -1,62 +1,99 @@
-import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
-import { AssistantDock } from "@/components/assistant/assistant-dock";
-import { preferredCoupleWedding } from "@/lib/domain/access";
-import { assistantEnabled } from "@/lib/domain/assistant";
-import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
+import { DesktopNav, MobileChrome } from "@/components/layout/app-nav";
+import { PublicHeader } from "@/components/layout/public-header";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { VaultButton, VaultLink } from "@/components/layout/vault-button";
-import { VaultBoard } from "@/components/wedding/vault-board";
-import { VAULT_CHECKLIST } from "@/lib/domain/vault";
-import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
+import { preferredCoupleWedding } from "@/lib/domain/access";
 import { getSession } from "@/server/session";
+import { publicMetadataBase } from "@/lib/domain/ringlink-origin";
+import { ringlinkNightSpace } from "@/lib/domain/night-space";
+import { THEME_COOKIE, parseRinglinkTheme } from "@/lib/domain/theme";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
+import "./vendor-night.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
+const metadataBase = publicMetadataBase();
+
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter" });
+const display = Space_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "--font-space" });
+
+export const viewport: Viewport = {
+  themeColor: "#F4F5F7",
+  colorScheme: "light",
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
-  description: "L'espace partagé entre les prestataires de mariage et les couples.",
+  metadataBase: metadataBase ? new URL(metadataBase) : undefined,
+  title: { default: "Ringlink", template: "%s · Ringlink" },
+  description: "Messages, devis, documents et planning du Jour J, au même endroit.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Ringlink", statusBarStyle: "default" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192" }],
+  },
   openGraph: {
-    title: "VOW",
-    description: "L'espace commun des prestataires et des mariés.",
+    title: "Les mariés et leurs prestataires, enfin connectés.",
+    description: "Messages, devis, documents et planning du Jour J, au même endroit.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    title: "Les mariés et leurs prestataires, enfin connectés.",
+    description: "Messages, devis, documents et planning du Jour J, au même endroit.",
+    images: ["/og.png"],
   },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const landingOnly = process.env.LANDING_ONLY === "1";
+  const session = landingOnly ? null : await getSession();
   const path = (await headers()).get("x-vow-path") ?? "";
+  const vendorSpace = ringlinkNightSpace({ signedIn: Boolean(session), path });
+  const theme = vendorSpace ? parseRinglinkTheme((await cookies()).get(THEME_COOKIE)?.value) : "light";
+  const teslaSubpage = vendorSpace && Boolean(path) && !/^\/(?:mariage|dashboard\/weddings)\/[^/]+\/?$/.test(path);
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${display.variable} h-full antialiased`} data-vendor-space={vendorSpace ? "true" : undefined} data-theme={vendorSpace ? theme : undefined} data-tesla-subpage={teslaSubpage ? "true" : undefined} style={{ colorScheme: vendorSpace ? theme : "light" }}>
       <body className="min-h-dvh bg-ivory text-ink">
+        <ThemeProvider enabled={vendorSpace} initialTheme={vendorSpace ? theme : "dark"}>
         <ChromeFrame
-          publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+          landingOnly={landingOnly}
+          publicHeader={landingOnly ? null : <PublicHeader />}
           mobile={
-            <Suspense fallback={<MobileBarFallback />}>
-              <MobileChrome />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<MobileBarFallback />}>
+                <MobileChrome />
+              </Suspense>
+            )
           }
           desktop={
-            <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-              <DesktopNav />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                <DesktopNav />
+              </Suspense>
+            )
           }
           alerts={
-            <Suspense fallback={null}>
-              <AlertSlot />
-            </Suspense>
+            landingOnly ? null : (
+              <Suspense fallback={null}>
+                <AlertSlot />
+              </Suspense>
+            )
           }
         >
-          <BillingGate>{children}</BillingGate>
+          {landingOnly ? children : <BillingGate>{children}</BillingGate>}
         </ChromeFrame>
+        </ThemeProvider>
       </body>
     </html>
   );
@@ -66,64 +103,60 @@ function MobileBarFallback() {
   return <div className="h-14 border-b border-line bg-ivory md:hidden" aria-hidden />;
 }
 
-async function defaultAssistantWedding(userId: string, role: "couple" | "vendor") {
-  const weddings = await listMyWeddings(userId);
-  if (role === "couple") return preferredCoupleWedding(weddings, userId)?.id ?? null;
-  return weddings.find((wedding) => !wedding.is_demo)?.id ?? weddings[0]?.id ?? null;
-}
-
 async function AlertSlot() {
   const session = await getSession();
   if (!session) return null;
   const latest = await latestUnreadAlert(session.userId);
-  const vault = await coupleVault(session.userId);
-  const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
-  const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
+  const path = (await headers()).get("x-vow-path") ?? "";
+  const weddings = await listMyWeddings(session.userId);
+  const coupleHome = session.profile.role === "couple" ? preferredCoupleWedding(weddings, session.userId) : null;
+  const opened = /^\/(?:mariage|dashboard\/weddings)\/([^/]+)/.exec(path)?.[1] ?? null;
+  const vaultHref =
+    session.profile.role === "couple"
+      ? opened
+        ? `/mariage/${opened}/coffre`
+        : coupleHome
+          ? `/mariage/${coupleHome.id}/coffre`
+          : "/reglages"
+      : "/coffre-fort";
+  const copilotAllowed = session.profile.role === "vendor" && (session.featurePlan !== "essentiel" || session.isAdmin);
   return (
-    <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-      <div className="pointer-events-auto flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-9">
-        {showCoupleVault && vault ? (
-          <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
-            <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />
-          </VaultButton>
-        ) : null}
-        {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-        {assistantEnabled() ? (
-          <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
-        ) : null}
-        <RealtimeRefresh
-          channel="message-badges"
-          subscriptions={[
-            { table: "messages", event: "INSERT" },
-            { table: "message_reads", event: "INSERT" },
-            { table: "notification_reads", event: "INSERT" },
-          ]}
-        />
-        <AlertDock
-          calm
-          inApp={session.profile.notify_in_app}
-          initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
-          initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
-          initialUnread={latest ? 1 : 0}
-        />
-      </div>
-    </div>
+    <AlertDock
+      vaultHref={vaultHref}
+      copilotAllowed={copilotAllowed}
+      vendorUserId={session.profile.role === "vendor" ? session.userId : null}
+      menuRole={session.profile.role}
+      menuName={session.vendor?.business_name || session.profile.full_name || "Compte"}
+      menuEmail={session.email}
+      weddingHref={coupleHome ? `/mariage/${coupleHome.id}` : "/dashboard?all=1"}
+      weddings={weddings.map((wedding) => ({
+        id: wedding.id,
+        partnerOne: wedding.partner_one_name,
+        partnerTwo: wedding.partner_two_name,
+        date: wedding.wedding_date,
+        isDemo: wedding.is_demo,
+      }))}
+      coupleHomeId={coupleHome?.id ?? null}
+      fallbackName={session.vendor?.business_name || session.profile.full_name || "Ringlink"}
+      calm
+      inApp={session.profile.notify_in_app}
+      initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
+      initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
+      initialToastId={session.profile.notify_in_app ? (latest?.id ?? null) : null}
+      initialToastSource={session.profile.notify_in_app ? (latest?.source ?? null) : null}
+      initialUnread={latest ? 1 : 0}
+      viewerRole={session.profile.role}
+    >
+      {null}
+      <RealtimeRefresh
+        channel="message-badges"
+        subscriptions={[
+          { table: "messages", event: "INSERT" },
+          { table: "message_reads", event: "INSERT" },
+          { table: "notification_reads", event: "INSERT" },
+        ]}
+      />
+    </AlertDock>
   );
 }
 
-async function coupleVault(userId: string) {
-  const path = (await headers()).get("x-vow-path") ?? "";
-  const match = /^\/mariage\/([^/]+)/.exec(path);
-  const weddings = await listMyWeddings(userId);
-  const onPath = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
-  const preview = Boolean(onPath && onPath.is_demo && onPath.couple_preview && onPath.created_by === userId);
-  const onCouplePage = Boolean(onPath && (onPath.memberRole === "couple" || preview));
-  const card = onCouplePage ? onPath : preferredCoupleWedding(weddings, userId);
-  if (!card) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("vault_items").select("id, kind, label, file_name, storage_path").eq("wedding_id", card.id);
-  const stored = data ?? [];
-  const present = new Set(stored.map((item) => item.kind));
-  const missing = VAULT_CHECKLIST.filter((item) => !present.has(item.kind)).length;
-  return { weddingId: card.id, missing, stored, onCouplePage };
-}

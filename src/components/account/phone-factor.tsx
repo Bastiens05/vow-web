@@ -11,7 +11,7 @@ export function PhoneFactorForm() {
   return (
     <form action={action} className="space-y-3">
       <p className="text-sm leading-6 text-muted">
-        Un code par SMS, en plus du mot de passe. L&apos;envoi attend un fournisseur SMS dans Supabase. Rien n&apos;est activé pour le moment.
+        Un code par SMS, en plus du mot de passe. L&apos;envoi par SMS n&apos;est pas encore ouvert.
       </p>
       <Field label="Téléphone" hint="Format international.">
         <TextInput name="phone" type="tel" autoComplete="tel" placeholder="+33600000000" required />

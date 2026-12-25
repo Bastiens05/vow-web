@@ -34,7 +34,7 @@ describe("tester grant mail", () => {
       grantType: "tester",
       existingAccount: true,
     });
-    expect(content.body).toContain("VOW vous offre Pro");
+    expect(content.body).toContain("Ringlink vous offre Pro");
     expect(content.buttonLabel).toBe("Activer l'offre");
     expect(content.buttonUrl).toContain("/nouveautes");
   });

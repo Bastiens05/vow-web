@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import {
+  FOUNDER_OFFER,
+  FREE_OFFER,
   PLAN_OFFERS,
   PLAN_SUMMARIES,
   featuresIntroducedIn,
@@ -18,11 +20,11 @@ export function Pricing() {
       <div className="relative mx-auto max-w-6xl px-5 py-20 lg:py-28">
         <p className="text-xs font-semibold tracking-[0.28em] text-muted">FORMULES</p>
         <h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">
-          Trois formules pour les prestataires.
+          Gratuit, Pro, Équipe.
         </h2>
         <p className="mt-4 max-w-xl text-base leading-7 text-muted">
-          Studio comprend Pro, qui comprend Essentiel. Les mariés ne paient jamais. Aucune commission.
-          Le paiement en ligne n&apos;est pas encore ouvert.
+          Pro à 19 €/mois ou 190 €/an. Équipe à 39 €/mois. {FREE_OFFER.summary} Les mariés ne paient jamais. Aucune commission.
+          Tarif fondateur : {FOUNDER_OFFER.text}
         </p>
         <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-stretch">
           {PLAN_OFFERS.map((plan) => (

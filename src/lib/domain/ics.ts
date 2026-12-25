@@ -1,3 +1,5 @@
+import { presentStoredBrand } from "@/lib/domain/brand";
+
 export type CalEvent = {
   uid: string;
   title: string;
@@ -16,9 +18,9 @@ function stamp(value: string, allDay: boolean): string {
 }
 
 export function renderIcs(events: CalEvent[]): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VOW//Calendrier//FR", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ringlink//Calendrier//FR", "CALSCALE:GREGORIAN"];
   for (const event of events) {
-    lines.push("BEGIN:VEVENT", `UID:${fold(event.uid)}`, `SUMMARY:${fold(event.title)}`);
+    lines.push("BEGIN:VEVENT", `UID:${fold(event.uid)}`, `SUMMARY:${fold(presentStoredBrand(event.title))}`);
     if (event.allDay) {
       lines.push(`DTSTART;VALUE=DATE:${stamp(event.start, true)}`);
     } else {

@@ -15,7 +15,7 @@ export default async function DeliveriesPage() {
   if (!featureEnabled("delivery")) notFound();
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "delivery")) return <PlanLock feature="delivery" />;
+  if (!hasFeature({ role: "vendor", plan: session.featurePlan }, "delivery")) return <PlanLock feature="delivery" />;
   const category = isVendorCategory(session.vendor.category) ? session.vendor.category : null;
   const steps = deliverySteps(category);
   const supabase = await createClient();

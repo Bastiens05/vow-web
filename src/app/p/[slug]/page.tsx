@@ -101,7 +101,7 @@ export default async function PublicVendorPage({ params }: PageProps) {
                 <p className="text-sm text-muted">{item.month} · {item.venue_name}{item.town ? `, ${item.town}` : ""}</p>
                 <p className="mt-1 font-semibold">{publicCoupleName(item.couple_public_name)}</p>
                 {item.review ? <p className="mt-2 text-sm leading-6">{item.review}</p> : null}
-                <p className="mt-2 text-xs text-muted">Vérifié par VOW</p>
+                <p className="mt-2 text-xs text-muted">Vérifié par Ringlink</p>
               </Card>
             ))}
           </div>

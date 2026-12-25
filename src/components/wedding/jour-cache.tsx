@@ -3,45 +3,52 @@
 import { useEffect, useState } from "react";
 
 type CachedSlot = { startsAt: string; title: string; place: string };
+type CachedPlace = { label: string; address: string };
+type CachedContact = { name: string; trade: string; phone: string };
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-export function JourCache({ weddingId, slots }: { weddingId: string; slots: CachedSlot[] }) {
+export function JourCache({
+  weddingId,
+  slots,
+  places = [],
+  contacts = [],
+}: {
+  weddingId: string;
+  slots: CachedSlot[];
+  places?: CachedPlace[];
+  contacts?: CachedContact[];
+}) {
   const [offline, setOffline] = useState(false);
+  const [savedAt, setSavedAt] = useState("");
 
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    const items = slots
-      .map((slot) => `<li><strong>${escapeHtml(slot.startsAt.slice(0, 5))}</strong> ${escapeHtml(slot.title)} — ${escapeHtml(slot.place)}</li>`)
-      .join("");
-    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jour J</title></head><body style="font-family:system-ui;margin:0;padding:24px;background:#f5f5f7;color:#111"><p>Hors ligne. Le déroulé enregistré reste lisible.</p><ul>${items}</ul></body></html>`;
-    localStorage.setItem(`vow-jour-${weddingId}`, JSON.stringify(slots));
-    const write = async () => {
-      if ("caches" in window) {
-        const cache = await caches.open("vow-jour-v1");
-        await cache.put(
-          `/mariage/${weddingId}/jour`,
-          new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
-        );
+    const key = `vow-jour-${weddingId}`;
+    const stamp = new Date().toISOString();
+    if (navigator.onLine) {
+      localStorage.setItem(key, JSON.stringify({ savedAt: stamp, slots, places, contacts }));
+      setSavedAt(stamp);
+    } else {
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored) as { savedAt?: string };
+          if (parsed.savedAt) setSavedAt(parsed.savedAt);
+        } catch {
+          setSavedAt("");
+        }
       }
-      if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
-    };
-    void write();
+    }
+    if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
-  }, [weddingId, slots]);
+  }, [weddingId, slots, places, contacts]);
 
   if (!offline) return null;
-  return <p className="mb-4 text-sm">Hors ligne. Le déroulé enregistré reste lisible.</p>;
+  const when = savedAt ? new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(savedAt)) : "";
+  return <p className="mb-4 text-sm text-muted">hors ligne — dernière mise à jour {when || "inconnue"}</p>;
 }

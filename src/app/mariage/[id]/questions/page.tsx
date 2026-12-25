@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AnswerForm } from "@/components/wedding/answer-form";
+import { AnswerForm, type AnswerItem } from "@/components/wedding/answer-form";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { isQuestionField } from "@/lib/domain/questions";
 import { createClient } from "@/lib/supabase/server";
 import { applyQuestionTemplate, sendQuestionnaire } from "@/server/actions/daypack";
 import { getWeddingSpace } from "@/server/data";
@@ -19,64 +20,94 @@ const STATUS: Record<string, string> = {
 export default async function QuestionsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
+  const couple = space.role === "couple" || space.actingAsCouple;
   const supabase = await createClient();
-  const { data: forms } = await supabase.from("questionnaires").select("*").eq("wedding_id", id).order("created_at");
+  const { data: forms } = await supabase.from("questionnaires").select("id, vendor_id, title, status").eq("wedding_id", id).order("created_at");
   const ids = (forms ?? []).map((form) => form.id);
-  const { data: items } = ids.length
-    ? await supabase.from("questionnaire_items").select("*").in("questionnaire_id", ids).order("sort_order")
-    : { data: [] };
-  const vendorId = space.session.vendor?.id;
-  const mine = (forms ?? []).find((form) => form.vendor_id === vendorId);
+  const itemsResult = ids.length
+    ? await supabase.from("questionnaire_items").select("id, questionnaire_id, prompt, answer, sort_order, field_type, choices").in("questionnaire_id", ids).order("sort_order")
+    : { data: [], error: null };
+  let itemRows = itemsResult.data ?? [];
+  if (itemsResult.error && /field_type|choices/i.test(itemsResult.error.message ?? "")) {
+    const again = await supabase.from("questionnaire_items").select("id, questionnaire_id, prompt, answer, sort_order").in("questionnaire_id", ids).order("sort_order");
+    itemRows = (again.data ?? []).map((item) => ({ ...item, field_type: "text", choices: "" }));
+  }
+  const draftsResult = couple && ids.length
+    ? await supabase.from("questionnaire_drafts").select("item_id, body").eq("wedding_id", id)
+    : { data: [] as { item_id: string; body: string }[], error: null };
+  const drafts = new Map((draftsResult.data ?? []).map((row) => [row.item_id, row.body]));
+  const vendorId = space.session.vendor?.id ?? null;
+  const visible = (forms ?? []).filter((form) => couple || form.vendor_id === vendorId);
+  const mine = visible.find((form) => form.vendor_id === vendorId);
   const canPrepare = space.host && Boolean(vendorId);
   const category = space.session.vendor?.category;
   return (
-    <div className="grid gap-4">
-      <Card>
-        <h2 className="text-3xl font-semibold tracking-tight">Questions</h2>
-        <p className="mt-1 text-sm text-muted">
+    <div className="grid min-w-0 max-w-full gap-4">
+      <header>
+        <h1 className="font-serif text-4xl font-normal tracking-tight text-ink sm:text-5xl">Questions</h1>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
           {canPrepare
-            ? `Un modèle pour ${category && isVendorCategory(category) ? categoryLabel(category).toLowerCase() : "votre métier"}. Le couple répond, les autres métiers ne voient rien.`
-            : "Répondez quand le prestataire vous envoie ses questions."}
+            ? `Un modèle pour ${category && isVendorCategory(category) ? categoryLabel(category) : "votre métier"}. Vous ne voyez que vos questions. Le couple répond en brouillon, puis envoie.`
+            : "Répondez quand le prestataire vous envoie ses questions. Le brouillon reste chez vous jusqu'à l'envoi."}
         </p>
-      </Card>
+      </header>
       {canPrepare && !mine ? (
         <Card>
-          <h3 className="text-lg font-semibold">Aucune question</h3>
-          <p className="mt-1 text-sm text-muted">Un modèle pour votre métier, à envoyer au couple.</p>
+          <h2 className="text-lg font-semibold tracking-tight">Aucune question</h2>
+          <p className="mt-1 text-sm text-muted">Texte, choix, date ou oui / non, selon le modèle du métier.</p>
           <form action={applyQuestionTemplate.bind(null, id)} className="mt-4">
             <input type="hidden" name="wedding_id" value={id} />
             <Button type="submit">Utiliser le modèle</Button>
           </form>
         </Card>
       ) : null}
-      {(forms ?? []).map((form) => {
-        const rows = (items ?? []).filter((item) => item.questionnaire_id === form.id);
+      {visible.map((form) => {
+        const rows = itemRows.filter((item) => item.questionnaire_id === form.id);
+        const answerItems: AnswerItem[] = rows.map((item) => ({
+          id: item.id,
+          prompt: item.prompt,
+          answer: item.answer,
+          draft: drafts.get(item.id) ?? "",
+          field: isQuestionField(item.field_type) ? item.field_type : "text",
+          choices: item.choices,
+        }));
+        const own = form.vendor_id === vendorId;
         return (
           <Card key={form.id}>
             <p className="text-xs text-muted">{STATUS[form.status] ?? form.status}</p>
-            <h3 className="mt-1 text-xl font-semibold">{form.title}</h3>
-            {canPrepare && form.vendor_id === vendorId ? (
-              <ul className="mt-4 space-y-3">
-                {rows.map((item) => (
-                  <li key={item.id}>
-                    <p className="text-sm font-medium">{item.prompt}</p>
-                    <p className="mt-1 text-sm text-muted">{item.answer || "En attente de réponse"}</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight">{form.title}</h2>
+            {canPrepare && own ? (
+              <ul className="mt-4 grid gap-3">
+                {answerItems.map((item) => (
+                  <li key={item.id} className="min-w-0">
+                    <p className="break-words text-sm font-medium">{item.prompt}</p>
+                    <p className="text-xs text-muted">{fieldLabel(item.field)}</p>
+                    <p className="mt-1 break-words text-sm text-muted">{item.answer || "En attente de réponse"}</p>
                   </li>
                 ))}
               </ul>
             ) : null}
-            {canPrepare && form.vendor_id === vendorId && form.status === "draft" ? (
+            {canPrepare && own && form.status === "draft" ? (
               <form action={sendQuestionnaire} className="mt-4">
                 <input type="hidden" name="id" value={form.id} />
                 <input type="hidden" name="wedding_id" value={id} />
                 <Button type="submit" variant="secondary">Envoyer au couple</Button>
               </form>
             ) : null}
-            {space.actingAsCouple ? <AnswerForm weddingId={id} questionnaireId={form.id} items={rows} /> : null}
+            {couple && form.status !== "draft" ? (
+              <AnswerForm weddingId={id} questionnaireId={form.id} items={answerItems} />
+            ) : null}
           </Card>
         );
       })}
-      {(forms ?? []).length === 0 && space.actingAsCouple ? <Alert>Aucune question pour le moment.</Alert> : null}
+      {visible.length === 0 && couple ? <Alert tone="info">Aucune question pour le moment.</Alert> : null}
     </div>
   );
+}
+
+function fieldLabel(field: AnswerItem["field"]) {
+  if (field === "choice") return "Choix";
+  if (field === "date") return "Date";
+  if (field === "yesno") return "Oui / non";
+  return "Texte";
 }
