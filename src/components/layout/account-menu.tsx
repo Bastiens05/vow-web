@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { signOut } from "@/server/actions/auth";
 
 export function AccountMenu({
+  vaultHref = "/coffre-fort",
   role = "vendor",
   name = "Compte",
   email = null,
@@ -28,6 +29,7 @@ export function AccountMenu({
     role === "couple"
       ? [
           { href: weddingHref, label: "Mon mariage" },
+          { href: vaultHref, label: "Coffre-fort" },
           { href: "/reglages", label: "Réglages" },
         ]
       : [

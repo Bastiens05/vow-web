@@ -34,12 +34,13 @@ export async function ReceivedVault({
   today: string;
 }) {
   const supabase = await createClient();
-  const { data: shares } = await supabase
-    .from("vendor_vault_shares")
-    .select("file_id")
-    .eq("wedding_id", weddingId)
-    .eq("recipient_user_id", userId);
-  const ids = [...new Set((shares ?? []).map((row) => row.file_id))];
+  const [{ data: shares }, { data: membership }] = await Promise.all([
+    supabase.from("vendor_vault_shares").select("file_id, recipient_user_id").eq("wedding_id", weddingId),
+    supabase.from("wedding_members").select("member_role").eq("wedding_id", weddingId).eq("user_id", userId).maybeSingle(),
+  ]);
+  const couple = membership?.member_role === "couple";
+  const visible = (shares ?? []).filter((row) => row.recipient_user_id === userId || (couple && row.recipient_user_id === null));
+  const ids = [...new Set(visible.map((row) => row.file_id))];
   if (ids.length === 0) return null;
   const { data } = await supabase
     .from("vendor_vault_files")
@@ -100,13 +101,13 @@ async function sharedFromProfile(
 ): Promise<SharedFile[]> {
   const { data: profile } = await supabase.from("vendor_profiles").select("id").eq("user_id", vendorUserId).maybeSingle();
   if (!profile) return [];
+  const { data: shares } = await supabase.from("vendor_vault_shares").select("file_id").eq("wedding_id", weddingId);
+  const ids = [...new Set((shares ?? []).map((row) => row.file_id))];
+  if (ids.length === 0) return [];
   const { data: files } = await supabase
     .from("vendor_vault_files")
     .select("id, title, category, file_name, expires_on, alert_days")
-    .eq("vendor_id", profile.id);
-  const ids = (files ?? []).map((file) => file.id);
-  if (ids.length === 0) return [];
-  const { data: shares } = await supabase.from("vendor_vault_shares").select("file_id").eq("wedding_id", weddingId).in("file_id", ids);
-  const shared = new Set((shares ?? []).map((row) => row.file_id));
-  return (files ?? []).filter((file) => shared.has(file.id));
+    .eq("vendor_id", profile.id)
+    .in("id", ids);
+  return files ?? [];
 }

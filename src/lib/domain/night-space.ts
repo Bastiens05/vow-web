@@ -8,7 +8,8 @@ export function ringlinkNightSpace(input: { signedIn: boolean; path: string }) {
     input.path.startsWith("/apercu/tesla-") ||
     input.path.startsWith("/apercu/abonnement-essai") ||
     input.path.startsWith("/apercu/lot-3b") ||
-    input.path.startsWith("/apercu/lot-4")
+    input.path.startsWith("/apercu/lot-4") ||
+    input.path.startsWith("/apercu/lot-2512a")
   ) return true;
   if (!input.signedIn) return false;
   if (!input.path || isPublicPath(input.path)) return false;

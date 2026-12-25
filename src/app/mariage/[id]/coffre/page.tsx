@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VaultBoard } from "@/components/wedding/vault-board";
+import { ReceivedVault } from "@/components/wedding/shared-vault";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { Alert } from "@/components/ui/alert";
 import { VAULT_CHECKLIST } from "@/lib/domain/vault";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { notFound } from "next/navigation";
 
-export const metadata: Metadata = { title: "Coffre" };
+export const metadata: Metadata = { title: "Coffre-fort" };
 export const dynamic = "force-dynamic";
 
 export default async function VaultPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +18,7 @@ export default async function VaultPage({ params }: { params: Promise<{ id: stri
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("vault_items")
-    .select("id, kind, label, file_name, storage_path")
+    .select("id, kind, label, file_name, storage_path, owner_id")
     .eq("wedding_id", id)
     .order("created_at", { ascending: false });
   const stored = await Promise.all(
@@ -29,16 +30,14 @@ export default async function VaultPage({ params }: { params: Promise<{ id: stri
     }),
   );
   return (
-    <div id="pieces" className="grid scroll-mt-24 gap-4">
+    <div id="pieces" className="mx-auto grid w-full max-w-3xl scroll-mt-24 gap-4">
       <HashScroll />
-      <header>
-        <h2 className="text-3xl font-semibold tracking-tight">Coffre</h2>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-          Déposez une fois les pièces que les prestataires demandent. Vous les partagez ensuite, d&apos;un geste, dans leur espace.
-        </p>
-      </header>
+      <p className="max-w-xl text-sm leading-6 text-muted">
+        Vos pièces, et uniquement les fichiers qu&apos;un prestataire vous a partagés.
+      </p>
       {error ? <Alert>{error.message}</Alert> : null}
       <VaultBoard weddingId={id} userId={space.session.userId} checklist={VAULT_CHECKLIST} stored={stored} />
+      <ReceivedVault weddingId={id} userId={space.session.userId} today={new Date().toISOString().slice(0, 10)} />
     </div>
   );
 }

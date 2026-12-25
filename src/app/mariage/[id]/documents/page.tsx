@@ -84,15 +84,18 @@ export default async function DocumentsPage({
         </Card>
         ) : null}
         {onglet === "coffre" ? (
-          (vaultItems ?? []).length === 0 ? (
-            <p className="py-10 text-center text-[15px] text-muted">Aucun document dans le coffre.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {(vaultItems ?? []).map((item) => (
-                <li key={item.id} className="py-3 text-[15px]">{item.label || item.file_name}</li>
-              ))}
-            </ul>
-          )
+          <>
+            {(vaultItems ?? []).length === 0 ? (
+              <p className="py-10 text-center text-[15px] text-muted">Aucun document dans le coffre.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {(vaultItems ?? []).map((item) => (
+                  <li key={item.id} className="py-3 text-[15px]">{item.label || item.file_name}</li>
+                ))}
+              </ul>
+            )}
+            <ReceivedVault weddingId={id} userId={space.session.userId} today={new Date().toISOString().slice(0, 10)} />
+          </>
         ) : null}
         {onglet === "pieces" && (quotes ?? []).length > 0 ? (
           <Card>

@@ -111,10 +111,19 @@ async function AlertSlot() {
   const weddings = await listMyWeddings(session.userId);
   const coupleHome = session.profile.role === "couple" ? preferredCoupleWedding(weddings, session.userId) : null;
   const opened = /^\/(?:mariage|dashboard\/weddings)\/([^/]+)/.exec(path)?.[1] ?? null;
-  const vaultHref = session.profile.role === "couple" && opened ? `/mariage/${opened}/coffre` : "/coffre-fort";
+  const vaultHref =
+    session.profile.role === "couple"
+      ? opened
+        ? `/mariage/${opened}/coffre`
+        : coupleHome
+          ? `/mariage/${coupleHome.id}/coffre`
+          : "/reglages"
+      : "/coffre-fort";
+  const copilotAllowed = session.profile.role === "vendor" && (session.featurePlan !== "essentiel" || session.isAdmin);
   return (
     <AlertDock
       vaultHref={vaultHref}
+      copilotAllowed={copilotAllowed}
       menuRole={session.profile.role}
       menuName={session.vendor?.business_name || session.profile.full_name || "Compte"}
       menuEmail={session.email}
