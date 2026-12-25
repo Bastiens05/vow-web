@@ -16,6 +16,23 @@ export function isCopilotAction(value: string): value is CopilotActionId {
   return COPILOT_ACTIONS.some((action) => action.id === value);
 }
 
+export function copilotDraftKey(weddingId: string, vendorUserId: string): string {
+  return `vow-draft:${weddingId}:${vendorUserId}`;
+}
+
+/** Lit le brouillon puis l'efface, pour qu'un rechargement ne le replace pas. */
+export function consumeCopilotDraft(
+  storage: { getItem(key: string): string | null; removeItem(key: string): void },
+  weddingId: string,
+  vendorUserId: string,
+): string | null {
+  const key = copilotDraftKey(weddingId, vendorUserId);
+  const stored = storage.getItem(key)?.trim() ?? "";
+  if (!stored) return null;
+  storage.removeItem(key);
+  return stored;
+}
+
 export function copilotAiKey(): string | null {
   const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "";
   return key.trim() ? key : null;

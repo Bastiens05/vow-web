@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { acceptMessageSubmit, enterSendsMessage } from "@/lib/domain/composer-key";
+import { consumeCopilotDraft } from "@/lib/domain/copilot";
 import { formatDateTime } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
@@ -44,12 +45,19 @@ export function MessageThread({
   }, [state.error]);
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(draftKey);
-    if (stored && bodyRef.current && bodyRef.current.value.trim().length === 0) {
-      bodyRef.current.value = stored;
-      sessionStorage.removeItem(draftKey);
+    function placeDraft() {
+      const stored = consumeCopilotDraft(sessionStorage, weddingId, vendorUserId);
+      if (stored && bodyRef.current) bodyRef.current.value = stored;
     }
-  }, [draftKey]);
+    placeDraft();
+    function onDraft(event: Event) {
+      const detail = (event as CustomEvent<{ weddingId?: string; vendorUserId?: string }>).detail;
+      if (detail?.weddingId !== weddingId || detail.vendorUserId !== vendorUserId) return;
+      placeDraft();
+    }
+    window.addEventListener("vow-copilot-draft", onDraft);
+    return () => window.removeEventListener("vow-copilot-draft", onDraft);
+  }, [draftKey, weddingId, vendorUserId]);
 
   function sendNow(text: string) {
     const body = text.trim();

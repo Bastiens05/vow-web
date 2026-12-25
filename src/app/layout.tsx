@@ -124,6 +124,7 @@ async function AlertSlot() {
     <AlertDock
       vaultHref={vaultHref}
       copilotAllowed={copilotAllowed}
+      vendorUserId={session.profile.role === "vendor" ? session.userId : null}
       menuRole={session.profile.role}
       menuName={session.vendor?.business_name || session.profile.full_name || "Compte"}
       menuEmail={session.email}

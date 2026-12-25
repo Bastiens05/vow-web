@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import { vaultFreshness, vendorVaultCategoryLabel } from "@/lib/domain/vendor-vault";
 import { createClient } from "@/lib/supabase/server";
 
@@ -49,10 +48,10 @@ export async function ReceivedVault({
   const files = data ?? [];
   if (files.length === 0) return null;
   return (
-    <Card>
-      <h3 className="text-lg font-semibold tracking-tight">Partagé depuis le coffre-fort</h3>
+    <section className="min-w-0">
+      <h2 className="text-[13px] font-medium text-muted">Partagé par un prestataire</h2>
       <VaultFileList files={files} today={today} />
-    </Card>
+    </section>
   );
 }
 

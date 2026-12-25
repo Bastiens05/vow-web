@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { VaultBoard } from "@/components/wedding/vault-board";
+import { CoupleVaultBoard } from "@/components/wedding/couple-vault-board";
 import { ReceivedVault } from "@/components/wedding/shared-vault";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { Alert } from "@/components/ui/alert";
-import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { notFound } from "next/navigation";
@@ -36,7 +35,7 @@ export default async function VaultPage({ params }: { params: Promise<{ id: stri
         Vos pièces, et uniquement les fichiers qu&apos;un prestataire vous a partagés.
       </p>
       {error ? <Alert>{error.message}</Alert> : null}
-      <VaultBoard weddingId={id} userId={space.session.userId} checklist={VAULT_CHECKLIST} stored={stored} />
+      <CoupleVaultBoard weddingId={id} userId={space.session.userId} stored={stored} />
       <ReceivedVault weddingId={id} userId={space.session.userId} today={new Date().toISOString().slice(0, 10)} />
     </div>
   );

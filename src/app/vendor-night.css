@@ -208,10 +208,10 @@ html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] a,
 html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] button,
 html[data-vendor-space="true"][data-theme="dark"] [data-vow-subbar] h1,
 html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] a,
-html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] button,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] button:not([data-copilot-confirm]),
 html[data-vendor-space="true"]:not([data-theme="light"]) [data-vow-alert-dock] span,
 html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] a,
-html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] button,
+html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] button:not([data-copilot-confirm]),
 html[data-vendor-space="true"][data-theme="dark"] [data-vow-alert-dock] span {
   color: #f5f5f5 !important;
 }
@@ -233,7 +233,24 @@ html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] a,
 html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] button,
 html[data-vendor-space="true"][data-theme="light"] [data-vow-subbar] h1,
 html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] a,
-html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] button,
+html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] button:not([data-copilot-confirm]),
 html[data-vendor-space="true"][data-theme="light"] [data-vow-alert-dock] span {
   color: #111111 !important;
+}
+
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-copilot-confirm],
+html[data-vendor-space="true"][data-theme="dark"] [data-copilot-confirm],
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-copilot-confirm]:hover,
+html[data-vendor-space="true"][data-theme="dark"] [data-copilot-confirm]:hover,
+html[data-vendor-space="true"]:not([data-theme="light"]) [data-copilot-confirm]:focus-visible,
+html[data-vendor-space="true"][data-theme="dark"] [data-copilot-confirm]:focus-visible {
+  background: #ffffff !important;
+  color: #0a0a0a !important;
+}
+
+html[data-vendor-space="true"][data-theme="light"] [data-copilot-confirm],
+html[data-vendor-space="true"][data-theme="light"] [data-copilot-confirm]:hover,
+html[data-vendor-space="true"][data-theme="light"] [data-copilot-confirm]:focus-visible {
+  background: #0a0a0a !important;
+  color: #ffffff !important;
 }

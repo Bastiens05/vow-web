@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { COPILOT_ACTIONS, COPILOT_PRO_NOTE, demoCopilotPreview, type CopilotActionId } from "@/lib/domain/copilot";
+import { COPILOT_ACTIONS, COPILOT_PRO_NOTE, copilotDraftKey, demoCopilotPreview, type CopilotActionId } from "@/lib/domain/copilot";
 import { saveCopilotQuoteDraft } from "@/server/actions/copilot";
 
 type Preview = {
@@ -20,10 +20,12 @@ type Preview = {
 export function CopilotPanel({
   allowed,
   weddingId,
+  vendorUserId = null,
   preview = false,
 }: {
   allowed: boolean;
   weddingId: string | null;
+  vendorUserId?: string | null;
   preview?: boolean;
 }) {
   const path = usePathname() ?? "";
@@ -124,9 +126,14 @@ export function CopilotPanel({
                       {result.action === "reply" && result.draft ? (
                         <button
                           type="button"
-                          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm text-ivory"
+                          data-copilot-confirm=""
+                          className="mt-4 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium"
                           onClick={() => {
-                            sessionStorage.setItem(`vow-draft:${result.weddingId}:${result.weddingId}`, result.draft ?? "");
+                            const vendorId = vendorUserId || result.weddingId;
+                            const draft = result.draft ?? "";
+                            sessionStorage.setItem(copilotDraftKey(result.weddingId, vendorId), draft);
+                            window.dispatchEvent(new CustomEvent("vow-copilot-draft", { detail: { weddingId: result.weddingId, vendorUserId: vendorId, body: draft } }));
+                            setOpen(false);
                             router.push(`/mariage/${result.weddingId}/messages`);
                           }}
                         >
@@ -135,14 +142,16 @@ export function CopilotPanel({
                       ) : null}
                       {result.action === "quote" ? (
                         preview ? (
-                          <p className="mt-4 text-sm text-muted">La validation enregistrera un brouillon, sans l&apos;envoyer.</p>
+                          <button type="button" data-copilot-confirm="" className="mt-4 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium">
+                            Valider et enregistrer le brouillon
+                          </button>
                         ) : (
                           <form action={saveCopilotQuoteDraft} className="mt-4">
                             <input type="hidden" name="confirm" value="yes" />
                             <input type="hidden" name="wedding_id" value={result.weddingId} />
                             <input type="hidden" name="title" value={result.draft ?? result.title} />
                             <input type="hidden" name="amount" value={result.amount || "0"} />
-                            <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm text-ivory">
+                            <button type="submit" data-copilot-confirm="" className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium">
                               Valider et enregistrer le brouillon
                             </button>
                           </form>

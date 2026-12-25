@@ -32,6 +32,7 @@ export function AlertDock({
   coupleHomeId = null,
   fallbackName = "Ringlink",
   copilotAllowed = false,
+  vendorUserId = null,
   children,
 }: {
   initialToast?: string | null;
@@ -53,6 +54,7 @@ export function AlertDock({
   coupleHomeId?: string | null;
   fallbackName?: string;
   copilotAllowed?: boolean;
+  vendorUserId?: string | null;
   children?: ReactNode;
 }) {
   const me = useRef<string | null>(null);
@@ -278,7 +280,7 @@ export function AlertDock({
         <div className="pointer-events-auto flex h-14 w-full items-center gap-2 px-3 md:mx-auto md:h-16 md:max-w-[1200px] md:px-6">
           <div className="min-w-0 flex-1">{header}</div>
           <div className="flex shrink-0 items-center justify-end">
-            {menuRole === "vendor" ? <CopilotPanel allowed={copilotAllowed} weddingId={null} /> : null}
+            {menuRole === "vendor" ? <CopilotPanel allowed={copilotAllowed} weddingId={null} vendorUserId={vendorUserId} /> : null}
             <ThemeToggle />
             <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
           </div>
@@ -300,7 +302,7 @@ export function AlertDock({
               </svg>
             </Link>
             ) : null}
-            {menuRole === "vendor" ? <CopilotPanel allowed={copilotAllowed} weddingId={null} /> : null}
+            {menuRole === "vendor" ? <CopilotPanel allowed={copilotAllowed} weddingId={null} vendorUserId={vendorUserId} /> : null}
             <ThemeToggle />
             <AccountMenu vaultHref={vaultHref} role={menuRole} name={menuName} email={menuEmail} weddingHref={weddingHref} />
           </div>
