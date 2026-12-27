@@ -9,6 +9,8 @@ import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
+import { DesktopSignOut } from "@/components/layout/desktop-sign-out";
+import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -35,11 +37,14 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
+  const session = await getSession();
   const coupleHome =
-    ((path === "/espace" || /^\/mariage\/[^/]+$/.test(path)) && (await getSession())?.profile.role === "couple");
+    (path === "/espace" || /^\/mariage\/[^/]+$/.test(path)) && session?.profile.role === "couple";
+  const showDesktopSignOut = Boolean(session) && !isPublicPath(path);
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-ivory text-ink">
+        {showDesktopSignOut ? <DesktopSignOut tone={coupleHome ? "dark" : "light"} /> : null}
         <ChromeFrame
           coupleHome={coupleHome}
           publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
