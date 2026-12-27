@@ -19,6 +19,7 @@ import { siteUrl } from "@/lib/env";
 import { recommendVendor } from "@/server/actions/relay";
 import { getWeddingSpace } from "@/server/data";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
+import { VendorWeddingHomeScreen } from "@/components/wedding/vendor-wedding-home-screen";
 
 export const metadata: Metadata = { title: "Mariage" };
 
@@ -103,8 +104,18 @@ export default async function WeddingOverviewPage({
     },
   });
   return (
+    <>
+    <VendorWeddingHomeScreen
+      weddingId={id}
+      partnerOne={space.wedding.partner_one_name}
+      partnerTwo={space.wedding.partner_two_name}
+      weddingDate={space.wedding.wedding_date}
+      venueName={space.wedding.venue_name}
+      showGallery={showGallery}
+    />
+    <div className="rl-couple-extra rl-vendor-extra">
     <div className="grid gap-6">
-      <div className="relative z-10 -mt-20 grid grid-cols-2 gap-3 max-[430px]:-mt-6 sm:gap-4 lg:grid-cols-4">
+      <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <SummaryCard href={`/mariage/${id}/equipe`} icon={Users} title="Prestataires" {...vendorStat} />
         <SummaryCard href={`/mariage/${id}/documents`} icon={FolderOpen} title="Documents" {...documentStat} />
         <SummaryCard
@@ -254,6 +265,8 @@ export default async function WeddingOverviewPage({
         </Card>
       ) : null}
     </div>
+    </div>
+    </>
   );
 }
 

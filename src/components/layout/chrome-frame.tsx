@@ -10,6 +10,7 @@ export function ChromeFrame({
   desktop,
   alerts,
   coupleHome = false,
+  role = null,
   children,
 }: {
   publicHeader: ReactNode;
@@ -17,13 +18,28 @@ export function ChromeFrame({
   desktop: ReactNode;
   alerts: ReactNode;
   coupleHome?: boolean;
+  role?: "couple" | "vendor" | null;
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
+  const weddingHome = /^\/mariage\/[^/]+$/.test(path);
+  const bareHome =
+    coupleHome ||
+    (role === "couple" && (path === "/espace" || weddingHome)) ||
+    (role === "vendor" && (path === "/espace" || weddingHome));
   const pub = isPublicPath(path);
-  const publicDesign = path === "/" || path === "/connexion";
+  const publicDesign =
+    path === "/" ||
+    path === "/connexion" ||
+    path === "/inscription" ||
+    path === "/bienvenue" ||
+    path === "/mot-de-passe" ||
+    path === "/mot-de-passe-oublie" ||
+    path === "/cgu" ||
+    path === "/confidentialite" ||
+    path === "/mentions-legales";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
-  if (coupleHome) {
+  if (bareHome) {
     return <main className="min-w-0">{children}</main>;
   }
   if (pub) {

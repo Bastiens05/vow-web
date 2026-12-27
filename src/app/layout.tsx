@@ -40,13 +40,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await getSession();
   const coupleHome =
     (path === "/espace" || /^\/mariage\/[^/]+$/.test(path)) && session?.profile.role === "couple";
+  const vendorHome = path === "/espace" && session?.profile.role === "vendor";
+  const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
+  const bareHome = coupleHome || vendorHome || vendorWeddingHome;
   const showDesktopSignOut = Boolean(session) && !isPublicPath(path);
+  const ringlinkApp = Boolean(session) && !isPublicPath(path);
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased`}>
-      <body className="min-h-dvh bg-ivory text-ink">
-        {showDesktopSignOut ? <DesktopSignOut tone={coupleHome ? "dark" : "light"} /> : null}
+    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
+      <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        {showDesktopSignOut ? <DesktopSignOut tone="dark" /> : null}
         <ChromeFrame
-          coupleHome={coupleHome}
+          coupleHome={bareHome}
+          role={session?.profile.role ?? null}
           publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
           mobile={
             <Suspense fallback={<MobileBarFallback />}>

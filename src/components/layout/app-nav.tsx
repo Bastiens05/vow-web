@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
 import { CoupleSidebar } from "@/components/layout/couple-sidebar";
@@ -86,8 +86,8 @@ export async function DesktopNav() {
   }
   return (
     <aside className="sticky top-0 hidden h-dvh w-[232px] flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
-      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="VOW">
-        <Logo />
+      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="RINGLINK">
+        <RinglinkWordmark />
       </Link>
       <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
       {context.back ? (
@@ -121,8 +121,8 @@ export async function MobileChrome() {
         {context.back ? (
           <BackControl fallback={context.back.href} label={context.back.label} />
         ) : (
-          <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
-            <Logo className="h-[38px] w-auto" />
+          <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="RINGLINK">
+            <RinglinkWordmark />
           </Link>
         )}
         <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
@@ -152,8 +152,8 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
           : "sticky top-0 border-b border-line bg-[var(--vow-glass)] backdrop-blur-md"
       }`}
     >
-      <Link href="/" aria-label="VOW">
-        <Logo variant={overlay ? "white" : "ink"} className="h-[38px] w-auto" />
+      <Link href="/" aria-label="RINGLINK">
+        <RinglinkWordmark />
       </Link>
       <nav className="flex items-center gap-1 text-base sm:gap-3">
         <Link href="/#ce-qui-compte" className="hidden min-h-12 items-center px-3 sm:inline-flex">

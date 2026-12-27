@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
+import { VendorHomeScreen } from "@/components/wedding/vendor-home-screen";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { coupleNextActions, daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
@@ -119,17 +120,40 @@ export default async function DashboardPage() {
     );
   }
 
+  if (isVendor) {
+    const pendingVendorQuotes = home.todos.filter((item) => item.id.startsWith("quotes")).length;
+    return (
+      <>
+        <VendorHomeScreen
+          name={session.profile.full_name?.split(" ")[0] || name || "vous"}
+          upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
+          quoteDetail={pendingVendorQuotes <= 0 ? "Aucun devis en attente" : pendingVendorQuotes === 1 ? "1 devis à valider" : `${pendingVendorQuotes} devis à valider`}
+        />
+        <div className="rl-couple-extra rl-vendor-extra">
+          <VendorDashboard
+            session={session}
+            name={name}
+            upcoming={upcoming}
+            firstRun={firstRun}
+            realWeddingsEmpty={realWeddings.length === 0}
+            ledger={ledger}
+            home={home}
+            devisTarget={devisTarget}
+            actionClass={actionClass}
+            weddings={weddings}
+            newLeads={newLeads ?? 0}
+            recoIds={recoIds}
+            recoClicks={recoClicks}
+            recoLeads={recoLeads}
+          />
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8">
-      {isVendor ? (
-        <header className="mb-7 max-w-2xl">
-          <p className="text-sm font-medium text-accent">
-            {`Espace prestataire${session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}`}
-          </p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{name || "Votre espace"}</h1>
-          <p className="mt-3 text-base leading-7 text-ink">Vos mariages et votre vitrine. Le jour J, le couple tient les horaires.</p>
-        </header>
-      ) : primary ? (
+      {primary ? (
         <CoupleHero
           days={countdown}
           title={coupleHeroTitle(primary.partner_one_name, primary.partner_two_name)}
@@ -142,34 +166,74 @@ export default async function DashboardPage() {
           <p className="mt-3 max-w-xl text-base text-muted">Créez votre espace, puis invitez vos prestataires.</p>
         </header>
       )}
-      {isVendor ? (
-        <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <ButtonLink href="/espace/mariages/nouveau" className={actionClass}>
-            <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Nouveau mariage
-          </ButtonLink>
-          <QuoteShortcut target={devisTarget} />
-          <ButtonLink href="/messages" variant="secondary" className={actionClass}>
-            <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Envoyer un message
-          </ButtonLink>
-          <ButtonLink href="/coffre-fort" variant="secondary" className={actionClass}>
-            <Lock className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Partager un document du coffre
-          </ButtonLink>
-        </div>
-      ) : null}
-      {isVendor ? (
-        <section className="mb-8 grid grid-cols-2 gap-3 sm:gap-4">
-          <Link href="/tresorerie" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
-            <SignalCard icon={Wallet} label="Encaissé cette année" value={formatEuros(ledger?.finance.collectedThisYearCents ?? 0)} detail="Paiements enregistrés" balanced />
-          </Link>
-          <SignalCard icon={CalendarRange} label="Mariages à venir" value={String(upcoming.filter((wedding) => !wedding.isDemo).length)} detail="Hors mariages de démonstration" balanced />
-        </section>
-      ) : null}
-      {isVendor ? <VendorTodoList items={home.todos} /> : null}
-      {!isVendor && !primary ? <CoupleCreateForm /> : null}
-      {isVendor && realWeddings.length === 0 ? (
+      {!primary ? <CoupleCreateForm /> : null}
+    </div>
+  );
+}
+
+function VendorDashboard({
+  session,
+  name,
+  upcoming,
+  firstRun,
+  realWeddingsEmpty,
+  ledger,
+  home,
+  devisTarget,
+  actionClass,
+  weddings,
+  newLeads,
+  recoIds,
+  recoClicks,
+  recoLeads,
+}: {
+  session: Awaited<ReturnType<typeof requireSession>>;
+  name: string;
+  upcoming: { isDemo: boolean }[];
+  firstRun: { id: string; href: string; done: boolean; label: string }[];
+  realWeddingsEmpty: boolean;
+  ledger: Awaited<ReturnType<typeof vendorLedger>> | null;
+  home: { todos: VendorTodo[]; steps: Record<string, import("@/lib/domain/vendor-home").WeddingStep[]> };
+  devisTarget: ReturnType<typeof quoteTarget>;
+  actionClass: string;
+  weddings: Awaited<ReturnType<typeof listMyWeddings>>;
+  newLeads: number;
+  recoIds: string[];
+  recoClicks: number;
+  recoLeads: number;
+}) {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-5 py-8">
+      <header className="mb-7 max-w-2xl">
+        <p className="text-sm font-medium text-accent">
+          {`Espace prestataire${session.vendor ? ` · ${categoryLabel(session.vendor.category)}` : ""}`}
+        </p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{name || "Votre espace"}</h1>
+        <p className="mt-3 text-base leading-7 text-ink">Vos mariages et votre vitrine. Le jour J, le couple tient les horaires.</p>
+      </header>
+      <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <ButtonLink href="/espace/mariages/nouveau" className={actionClass}>
+          <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          Nouveau mariage
+        </ButtonLink>
+        <QuoteShortcut target={devisTarget} />
+        <ButtonLink href="/messages" variant="secondary" className={actionClass}>
+          <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          Envoyer un message
+        </ButtonLink>
+        <ButtonLink href="/coffre-fort" variant="secondary" className={actionClass}>
+          <Lock className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          Partager un document du coffre
+        </ButtonLink>
+      </div>
+      <section className="mb-8 grid grid-cols-2 gap-3 sm:gap-4">
+        <Link href="/tresorerie" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          <SignalCard icon={Wallet} label="Encaissé cette année" value={formatEuros(ledger?.finance.collectedThisYearCents ?? 0)} detail="Paiements enregistrés" balanced />
+        </Link>
+        <SignalCard icon={CalendarRange} label="Mariages à venir" value={String(upcoming.filter((wedding) => !wedding.isDemo).length)} detail="Hors mariages de démonstration" balanced />
+      </section>
+      <VendorTodoList items={home.todos} />
+      {realWeddingsEmpty ? (
         <section className="mb-8">
           <h2 className="mb-3 text-sm font-medium text-muted">Pour commencer</h2>
           <ol className="grid gap-2">
@@ -186,20 +250,20 @@ export default async function DashboardPage() {
           </ol>
         </section>
       ) : null}
-      {isVendor && !session.vendor ? (
+      {!session.vendor ? (
         <div className="mb-8">
           <EmptyState title="La vitrine n'est pas encore créée">
             <ButtonLink href="/espace/profil">Compléter le profil</ButtonLink>
           </EmptyState>
         </div>
       ) : null}
-      {isVendor ? <WeddingDirectory weddings={weddings} upcomingTitle="Prochains mariages" steps={home.steps} /> : null}
-      {isVendor && (newLeads ?? 0) > 0 ? (
+      <WeddingDirectory weddings={weddings} upcomingTitle="Prochains mariages" steps={home.steps} />
+      {newLeads > 0 ? (
         <Link href="/demandes" className="mt-8 block">
           <SignalCard icon={Bell} label="Nouvelles demandes de contact" value={String(newLeads)} detail={newLeads === 1 ? "1 demande à lire" : `${newLeads} demandes à lire`} />
         </Link>
       ) : null}
-      {isVendor && recoIds.length > 0 ? (
+      {recoIds.length > 0 ? (
         <p className="mt-8 text-sm text-muted">
           Recommandations · {recoClicks} clics · {recoLeads} demandes
         </p>

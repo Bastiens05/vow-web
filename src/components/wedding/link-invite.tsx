@@ -124,7 +124,7 @@ function PendingInvite({ weddingId, invitation }: { weddingId: string; invitatio
         </button>
         <a
           className="rounded-full border border-line bg-paper px-3 py-2 text-sm"
-          href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace VOW")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
+          href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace RINGLINK")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
         >
           Écrire
         </a>
