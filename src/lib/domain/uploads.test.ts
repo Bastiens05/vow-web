@@ -15,6 +15,11 @@ describe("validateUpload", () => {
       validateUpload({ name: "a.pdf", type: "application/pdf", size: 11 * 1024 * 1024 }, "document").ok,
     ).toBe(false);
   });
+
+  it("accepte une livraison photo en haute définition jusqu'à 50 Mo", () => {
+    expect(validateUpload({ name: "finale.jpg", type: "image/jpeg", size: 12 * 1024 * 1024 }, "delivery").ok).toBe(true);
+    expect(validateUpload({ name: "finale.jpg", type: "image/jpeg", size: 51 * 1024 * 1024 }, "delivery").ok).toBe(false);
+  });
 });
 
 describe("fittedSize", () => {

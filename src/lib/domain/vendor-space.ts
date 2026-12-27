@@ -53,7 +53,7 @@ export function vendorHomeModel(input: {
       ? [
           { href: "/agent", label: "Agent", icon: "agent" },
           { href: "/messages", label: "Messages", icon: "messages" },
-          { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
+          { href: "/galerie", label: "Galerie", icon: "gallery" },
           { href: "/mariages", label: "Devis", icon: "quotes" },
         ]
       : [
@@ -100,7 +100,7 @@ export function vendorWeddingTradeRow(
 ): VendorHomeLink | null {
   const base = `/mariage/${weddingId}`;
   if (canDeliver("vendor", category)) {
-    return { href: `${base}/galerie`, label: "Galerie", detail: "Photos et films à livrer", icon: "gallery" };
+    return { href: `${base}/galerie`, label: "Galerie", detail: "Publier le travail terminé aux mariés", icon: "gallery" };
   }
   if (category === "dj") {
     return { href: `${base}/pratique`, label: "Musique", detail: "Première danse et playlist", icon: "music" };
@@ -122,10 +122,9 @@ function tradeHome(category: VendorCategory | null, weddingId: string | null): {
 } {
   const pratique = weddingId ? `/mariage/${weddingId}/pratique` : "/mariages";
   if (canDeliver("vendor", category)) {
-    const gallery = weddingId ? `/mariage/${weddingId}/galerie` : "/mariages";
     return {
-      shortcut: { href: gallery, label: "Galerie", icon: "gallery" },
-      row: { href: gallery, label: "Galerie", detail: "Photos et films à livrer", icon: "gallery" },
+      shortcut: { href: "/galerie", label: "Galerie", icon: "gallery" },
+      row: { href: "/galerie", label: "Galerie", detail: "Publier le travail terminé aux mariés", icon: "gallery" },
     };
   }
   if (category === "dj") {

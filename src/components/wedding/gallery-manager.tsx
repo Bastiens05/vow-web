@@ -24,7 +24,7 @@ export function GalleryManager({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -42,30 +42,22 @@ export function GalleryManager({
       setError("Donnez un titre à la livraison.");
       return;
     }
-    if (!file || file.size === 0) {
-      setError("Choisissez un fichier.");
+    if (files.length === 0) {
+      setError("Choisissez au moins un fichier.");
       return;
     }
-    const prepared = file;
-    const check = validateUpload(prepared, "delivery");
-    if (!check.ok) {
-      setError(check.error);
-      return;
+    for (const file of files) {
+      const check = validateUpload(file, "delivery");
+      if (!check.ok) {
+        setError(check.error);
+        return;
+      }
     }
     setPending(true);
-    setProgress(30);
+    setProgress(8);
     setError(null);
     const supabase = createClient();
-    const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(prepared.name)}`;
-    const uploaded = await supabase.storage.from("wedding-gallery").upload(path, prepared, {
-      contentType: prepared.type,
-      upsert: false,
-    });
-    if (uploaded.error) {
-      setPending(false);
-      setError(uploaded.error.message);
-      return;
-    }
+    const uploadedPaths: string[] = [];
     const delivery = await supabase
       .from("deliveries")
       .insert({
@@ -77,27 +69,44 @@ export function GalleryManager({
       .select("id")
       .single();
     if (delivery.error || !delivery.data) {
-      await supabase.storage.from("wedding-gallery").remove([path]);
       setPending(false);
       setError(delivery.error ? delivery.error.message : "La livraison n'a pas pu être créée.");
       return;
     }
-    const inserted = await supabase.from("delivery_files").insert({
-      delivery_id: delivery.data.id,
-      storage_path: path,
-      file_name: prepared.name.slice(0, 180),
-      mime_type: prepared.type || "application/octet-stream",
-      size_bytes: prepared.size,
-    });
-    if (inserted.error) {
-      await supabase.from("deliveries").delete().eq("id", delivery.data.id);
-      await supabase.storage.from("wedding-gallery").remove([path]);
-      setPending(false);
-      setError(inserted.error.message);
-      return;
+
+    for (const [index, file] of files.entries()) {
+      const path = `${weddingId}/${userId}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+      const uploaded = await supabase.storage.from("wedding-gallery").upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (uploaded.error) {
+        await supabase.from("deliveries").delete().eq("id", delivery.data.id);
+        if (uploadedPaths.length > 0) await supabase.storage.from("wedding-gallery").remove(uploadedPaths);
+        setPending(false);
+        setError(uploaded.error.message);
+        return;
+      }
+      uploadedPaths.push(path);
+      const inserted = await supabase.from("delivery_files").insert({
+        delivery_id: delivery.data.id,
+        storage_path: path,
+        file_name: file.name.slice(0, 180),
+        mime_type: file.type || "application/octet-stream",
+        size_bytes: file.size,
+      });
+      if (inserted.error) {
+        await supabase.from("deliveries").delete().eq("id", delivery.data.id);
+        await supabase.storage.from("wedding-gallery").remove(uploadedPaths);
+        setPending(false);
+        setError(inserted.error.message);
+        return;
+      }
+      setProgress(Math.round(((index + 1) / files.length) * 100));
     }
+
     form.reset();
-    setFile(null);
+    setFiles([]);
     setProgress(100);
     setPending(false);
     router.refresh();
@@ -107,7 +116,7 @@ export function GalleryManager({
     <Card>
       <h2 className="text-lg font-semibold">Publier le travail terminé</h2>
       <p className="mt-1 text-sm leading-6 text-muted">
-        Les fichiers restent en haute définition, dans la limite de 50 Mo. Les mariés les téléchargent ensuite en un clic depuis leur espace. La galerie privée livrée aux mariés est distincte d&apos;une publication publique.
+        Les originaux sont publiés tels quels, en haute définition, dans la limite de 50 Mo par fichier. Les mariés les retrouvent dans leur espace et les téléchargent en un clic.
       </p>
       <form onSubmit={onSubmit} className="mt-3 grid gap-3">
         <Field label="Titre">
@@ -118,16 +127,16 @@ export function GalleryManager({
         </Field>
         <FileDrop
           accept="image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/quicktime,video/webm"
+          multiple
           disabled={pending}
-          hint="Photo, vidéo ou PDF · 50 Mo maximum. Les originaux sont conservés."
-          names={file ? [file.name] : []}
+          hint="Photos, films ou PDF · 50 Mo maximum par fichier. Les originaux sont conservés."
+          names={files.map((file) => file.name)}
           progress={progress}
-          onFiles={(files) => setFile(files[0] ?? null)}
+          onFiles={(next) => setFiles(next)}
         />
         {error ? <Alert>{error}</Alert> : null}
-        <Button type="submit" disabled={pending}>{pending ? "Dépôt…" : "Déposer"}</Button>
+        <Button type="submit" disabled={pending}>{pending ? "Publication…" : "Publier aux mariés"}</Button>
       </form>
     </Card>
   );
 }
-

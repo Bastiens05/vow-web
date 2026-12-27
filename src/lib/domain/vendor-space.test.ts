@@ -15,7 +15,8 @@ describe("espaces prestataires", () => {
     });
     expect(photo.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Galerie", "Devis"]);
     expect(photo.rows.some((item) => item.label === "Galerie")).toBe(true);
-    expect(photo.rows.find((item) => item.label === "Galerie")?.href).toBe(`/mariage/${weddingId}/galerie`);
+    expect(photo.rows.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
+    expect(photo.shortcuts.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
     expect(photo.rows.find((item) => item.label === "Agent")?.detail).toContain("même chez vous");
     expect(photo.rows.map((item) => item.label)).toEqual(
       expect.arrayContaining(["Agent", "Dossiers", "URSSAF", "Comptabilité", "Marketing"]),

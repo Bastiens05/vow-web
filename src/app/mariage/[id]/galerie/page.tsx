@@ -3,14 +3,20 @@ import { Card } from "@/components/ui/card";
 import { DownloadAll } from "@/components/wedding/download-all";
 import { GalleryManager } from "@/components/wedding/gallery-manager";
 import { formatFileSize, formatLongDate } from "@/lib/domain/format";
+import { isVendorCategory } from "@/lib/domain/categories";
+import { canDeliver } from "@/lib/domain/trades";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 
 export const metadata: Metadata = { title: "Galerie" };
 
+function tradeCategory(category: string | null | undefined) {
+  return category && isVendorCategory(category) ? category : null;
+}
+
 function canOpenGallery(actingAsCouple: boolean, category: string | null | undefined): boolean {
   if (actingAsCouple) return true;
-  return category === "photographer" || category === "videographer";
+  return canDeliver("vendor", tradeCategory(category));
 }
 
 function linkClosed(expiresAt: string | null): boolean {
@@ -21,7 +27,8 @@ function linkClosed(expiresAt: string | null): boolean {
 export default async function GalleryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
-  const allowed = canOpenGallery(space.actingAsCouple, space.session.vendor?.category);
+  const category = space.session.vendor?.category;
+  const allowed = canOpenGallery(space.actingAsCouple, category);
   if (!allowed) {
     return (
       <Card>
@@ -36,18 +43,32 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   const { data: files } = deliveryIds.length
     ? await supabase.from("delivery_files").select("*").in("delivery_id", deliveryIds)
     : { data: [] };
-  const canUpload = !space.actingAsCouple && (space.session.vendor?.category === "photographer" || space.session.vendor?.category === "videographer");
+  const openFiles = (files ?? []).filter((file) => {
+    const delivery = (deliveries ?? []).find((item) => item.id === file.delivery_id);
+    return delivery ? !linkClosed(delivery.expires_at) : false;
+  });
+  const canUpload = !space.actingAsCouple && canDeliver("vendor", tradeCategory(category));
+  const coupleView = space.actingAsCouple;
   return (
-    <div className="grid gap-4">
+    <div className="mx-auto grid w-full max-w-3xl gap-4 px-5 py-8">
       <Card>
         <h2 className="text-3xl font-semibold tracking-tight">Galerie</h2>
-        <p className="mt-1 text-sm text-muted">
-          Livraison privée aux mariés, en haute définition. Les autres métiers ne la voient pas. Une publication publique est un autre geste, avec le droit à l&apos;image.
+        <p className="mt-1 text-sm leading-6 text-muted">
+          {coupleView
+            ? "Le travail terminé publié par le photographe ou le vidéaste. Les fichiers restent en haute définition, avec un téléchargement en un clic."
+            : "Publiez le travail terminé directement aux mariés. Les originaux restent en haute définition. Une publication publique est un autre geste, avec le droit à l'image."}
         </p>
         <div className="mt-4">
-          <DownloadAll files={(files ?? []).map((file) => ({ id: file.id, name: file.file_name }))} />
+          <DownloadAll href={`/api/mariage/${id}/galerie`} count={openFiles.length} />
         </div>
       </Card>
+      {(deliveries ?? []).length === 0 ? (
+        <Card>
+          <p className="text-sm text-muted">
+            {coupleView ? "Aucun travail n'a encore été publié." : "Aucun fichier publié pour l'instant."}
+          </p>
+        </Card>
+      ) : null}
       {(deliveries ?? []).map((delivery) => {
         const expired = linkClosed(delivery.expires_at);
         const rows = (files ?? []).filter((file) => file.delivery_id === delivery.id);
@@ -56,7 +77,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
             <h3 className="text-xl font-semibold">{delivery.title}</h3>
             <p className="text-sm text-muted">
               {delivery.expires_at ? `Jusqu'au ${formatLongDate(delivery.expires_at)}` : "Sans date de fin"}
-              {expired ? " · Lien expiré" : ""}
+              {expired ? " · Lien expiré" : " · Publié aux mariés"}
             </p>
             <ul className="space-y-2">
               {rows.map((file) => (
