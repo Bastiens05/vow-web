@@ -5,21 +5,35 @@ import {
   ChevronRight,
   Clock,
   FileText,
+  Flower2,
   Folder,
   Image as ImageIcon,
   MapPin,
   MessageCircle,
+  Music,
   Settings,
   Shield,
   Users,
+  Utensils,
   type LucideIcon,
 } from "lucide-react";
 import { VendorAssistantEntry } from "@/components/assistant/vendor-assistant-entry";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import type { VendorCategory } from "@/lib/domain/categories";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { vendorSpaceTitle, vendorWeddingTradeRow, type VendorHomeIcon } from "@/lib/domain/vendor-space";
 
 type Shortcut = { href: string; label: string; icon: LucideIcon };
 type Row = { href: string; label: string; detail: string; icon: LucideIcon };
+
+const TRADE_ICONS: Partial<Record<VendorHomeIcon, LucideIcon>> = {
+  gallery: ImageIcon,
+  music: Music,
+  guests: Utensils,
+  flowers: Flower2,
+  info: FileText,
+  groups: Users,
+};
 
 export function VendorWeddingHomeScreen({
   weddingId,
@@ -27,18 +41,19 @@ export function VendorWeddingHomeScreen({
   partnerTwo,
   weddingDate,
   venueName,
-  showGallery,
+  category,
 }: {
   weddingId: string;
   partnerOne: string;
   partnerTwo: string;
   weddingDate: string;
   venueName: string;
-  showGallery: boolean;
+  category: VendorCategory | null;
 }) {
   const names = weddingTitle(partnerOne, partnerTwo);
   const dateLabel = formatLongDate(weddingDate);
   const base = `/mariage/${weddingId}`;
+  const trade = vendorWeddingTradeRow(category, weddingId);
   const shortcuts: Shortcut[] = [
     { href: `${base}/messages`, label: "Messages", icon: MessageCircle },
     { href: `${base}/devis`, label: "Devis", icon: FileText },
@@ -52,7 +67,9 @@ export function VendorWeddingHomeScreen({
     { href: `${base}/equipe`, label: "Équipe prestataires", detail: "Contacts du mariage", icon: Users },
     { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
     { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
-    ...(showGallery ? [{ href: `${base}/galerie`, label: "Galerie", detail: "Photos du mariage", icon: ImageIcon }] : []),
+    ...(trade
+      ? [{ href: trade.href, label: trade.label, detail: trade.detail ?? "Fiche métier", icon: TRADE_ICONS[trade.icon] ?? FileText }]
+      : []),
     { href: `${base}/questions`, label: "Questions", detail: "Fiche métier", icon: FileText },
     { href: "/reglages", label: "Administratif", detail: "Compte et préférences", icon: Settings },
   ];
@@ -64,6 +81,7 @@ export function VendorWeddingHomeScreen({
           <RinglinkWordmark />
         </Link>
       </header>
+      <p className="rl-vendor-space">{vendorSpaceTitle(category)}</p>
       <p className="rl-vendor-back">
         <Link href="/mariages">Mariages</Link>
       </p>

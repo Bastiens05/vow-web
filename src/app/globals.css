@@ -1143,6 +1143,15 @@ body.rl-app h4 {
   display: grid;
 }
 
+.rl-vendor-space {
+  margin: 0.85rem 0 0;
+  text-align: center;
+  color: rgba(244, 239, 232, 0.62);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .rl-vendor-back {
   margin: 0.7rem 0 0;
   text-align: center;

@@ -113,7 +113,7 @@ export default async function WeddingOverviewPage({
       partnerTwo={space.wedding.partner_two_name}
       weddingDate={space.wedding.wedding_date}
       venueName={space.wedding.venue_name}
-      showGallery={showGallery}
+      category={space.session.vendor?.category && isVendorCategory(space.session.vendor.category) ? space.session.vendor.category : null}
     />
     <div className="rl-couple-extra rl-vendor-extra">
     <div className="mb-5">
