@@ -22,7 +22,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
-import { PhotographerAgentEntry } from "@/components/wedding/photographer-agent-entry";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorHomeModel, type VendorHomeIcon } from "@/lib/domain/vendor-space";
 
@@ -50,17 +49,15 @@ const ICONS: Record<VendorHomeIcon, LucideIcon> = {
 export function VendorHomeScreen({
   name,
   upcomingCount,
-  quoteDetail,
   weddingId,
   category,
 }: {
   name: string;
   upcomingCount: number;
-  quoteDetail: string;
   weddingId: string | null;
   category: VendorCategory | null;
 }) {
-  const model = vendorHomeModel({ category, weddingId, upcomingCount, quoteDetail });
+  const model = vendorHomeModel({ category, weddingId, upcomingCount });
 
   return (
     <div className="rl-couple rl-vendor-home">
@@ -99,22 +96,19 @@ export function VendorHomeScreen({
           </nav>
         </section>
         <nav className="rl-couple-list" aria-label={model.spaceTitle}>
-          <PhotographerAgentEntry />
-          {model.rows
-            .filter((item) => item.label !== "Agent")
-            .map((item) => {
-              const Icon = ICONS[item.icon];
-              return (
-                <Link key={item.label} href={item.href} className="rl-couple-row">
-                  <Icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />
-                  <span className="rl-couple-row-copy">
-                    <span className="rl-couple-row-title">{item.label}</span>
-                    <span className="rl-couple-row-detail">{item.detail}</span>
-                  </span>
-                  <ChevronRight className="rl-couple-row-chevron" strokeWidth={1.5} aria-hidden />
-                </Link>
-              );
-            })}
+          {model.rows.map((item) => {
+            const Icon = ICONS[item.icon];
+            return (
+              <Link key={item.label} href={item.href} className="rl-couple-row">
+                <Icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />
+                <span className="rl-couple-row-copy">
+                  <span className="rl-couple-row-title">{item.label}</span>
+                  <span className="rl-couple-row-detail">{item.detail}</span>
+                </span>
+                <ChevronRight className="rl-couple-row-chevron" strokeWidth={1.5} aria-hidden />
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </div>

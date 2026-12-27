@@ -43,7 +43,6 @@ export function vendorHomeModel(input: {
   category: VendorCategory | null;
   weddingId: string | null;
   upcomingCount: number;
-  quoteDetail: string;
 }): { spaceTitle: string; shortcuts: VendorHomeLink[]; rows: VendorHomeLink[] } {
   const wedding = input.weddingId;
   const trade = tradeHome(input.category, wedding);
@@ -60,18 +59,10 @@ export function vendorHomeModel(input: {
       : [
           { href: "/agent", label: "Agent", icon: "agent" },
           { href: "/messages", label: "Messages", icon: "messages" },
-          { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
+          { href: trade.href, label: trade.label, icon: trade.icon },
           { href: "/mariages", label: "Devis", icon: "quotes" },
         ],
     rows: [
-      {
-        href: "/agent",
-        label: "Agent",
-        detail: photo
-          ? "Agit en arrière-plan, même chez vous. Vous validez avant tout envoi"
-          : "Prépare l'activité. Vous validez avant tout envoi",
-        icon: "agent",
-      },
       {
         href: "/agent/comptes",
         label: "Comptes confiés",
@@ -89,9 +80,7 @@ export function vendorHomeModel(input: {
               : `${input.upcomingCount} mariages à venir`,
         icon: "weddings",
       },
-      { href: trade.row.href, label: trade.row.label, detail: trade.row.detail, icon: trade.row.icon },
       { href: "/dossiers", label: "Dossiers", detail: "Mails, contrats, devis et factures", icon: "documents" },
-      { href: "/mariages", label: "Devis & factures", detail: input.quoteDetail, icon: "quotes" },
       { href: "/urssaf", label: "URSSAF", detail: "Cotisations et déclaration à préparer", icon: "urssaf" },
       { href: "/comptabilite", label: "Comptabilité", detail: "Pièces prêtes et pièces manquantes", icon: "compta" },
       { href: "/marketing", label: "Marketing", detail: "Contenus réseaux à valider", icon: "marketing" },
@@ -123,37 +112,19 @@ export function vendorWeddingTradeRow(
   return { href: `${base}/pratique`, label: sheet, detail: "Fiche métier", icon: "info" };
 }
 
-function tradeHome(category: VendorCategory | null, weddingId: string | null): {
-  shortcut: VendorHomeLink;
-  row: VendorHomeLink;
-} {
+function tradeHome(category: VendorCategory | null, weddingId: string | null): VendorHomeLink {
   const pratique = weddingId ? `/mariage/${weddingId}/pratique` : "/mariages";
   if (canDeliver("vendor", category)) {
-    return {
-      shortcut: { href: "/galerie", label: "Galerie", icon: "gallery" },
-      row: { href: "/galerie", label: "Galerie", detail: "Publier le travail terminé aux mariés", icon: "gallery" },
-    };
+    return { href: "/galerie", label: "Galerie", icon: "gallery" };
   }
   if (category === "dj") {
-    return {
-      shortcut: { href: pratique, label: "Musique", icon: "music" },
-      row: { href: pratique, label: "Musique", detail: "Première danse et playlist", icon: "music" },
-    };
+    return { href: pratique, label: "Musique", icon: "music" };
   }
   if (category === "caterer") {
-    return {
-      shortcut: { href: pratique, label: "Invités", icon: "guests" },
-      row: { href: pratique, label: "Invités", detail: "Tables, régimes et allergies", icon: "guests" },
-    };
+    return { href: pratique, label: "Invités", icon: "guests" };
   }
   if (category === "florist") {
-    return {
-      shortcut: { href: pratique, label: "Fleurs", icon: "flowers" },
-      row: { href: pratique, label: "Compositions", detail: "Bouquet et fleurs du lieu", icon: "flowers" },
-    };
+    return { href: pratique, label: "Fleurs", icon: "flowers" };
   }
-  return {
-    shortcut: { href: "/coffre-fort", label: "Documents", icon: "documents" },
-    row: { href: "/coffre-fort", label: "Documents", detail: "Contrats et pièces", icon: "documents" },
-  };
+  return { href: "/coffre-fort", label: "Documents", icon: "documents" };
 }

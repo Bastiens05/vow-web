@@ -12,10 +12,8 @@ import { compareWeddingTimes, parisClockMinutes, selectLiveStep } from "@/lib/do
 import { coupleHeroTitle, formatLongDate, formatSlotTime, todayIso } from "@/lib/domain/format";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { threadHasUnread } from "@/lib/domain/message-reads";
-import { type VendorTodo } from "@/lib/domain/vendor-home";
 import { createClient } from "@/lib/supabase/server";
 import { getCoupleFocus, listMyWeddings, messageReadIds } from "@/server/data";
-import { loadVendorHome } from "@/server/vendor-home";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Accueil" };
@@ -36,14 +34,6 @@ export default async function DashboardPage() {
   const countdown = primary ? daysUntil(primary.wedding_date, todayIso()) : null;
   const actions = focus && primary ? coupleNextActions({ weddingId: primary.id, ...focus }) : [];
   const name = isVendor ? session.vendor?.business_name || session.profile.full_name : session.profile.full_name;
-  const home = isVendor && session.vendor
-    ? await loadVendorHome({
-        userId: session.userId,
-        vendorId: session.vendor.id,
-        weddings,
-        today: todayIso(),
-      })
-    : { todos: [] as VendorTodo[], steps: {} };
   const supabase = await createClient();
 
   const pendingQuotes =
@@ -76,12 +66,10 @@ export default async function DashboardPage() {
   }
 
   if (isVendor) {
-    const pendingVendorQuotes = home.todos.filter((item) => item.id.startsWith("quotes")).length;
     return (
       <VendorHomeScreen
         name={session.profile.full_name?.split(" ")[0] || name || "vous"}
         upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
-        quoteDetail={pendingVendorQuotes <= 0 ? "Aucun devis en attente" : pendingVendorQuotes === 1 ? "1 devis à valider" : `${pendingVendorQuotes} devis à valider`}
         weddingId={primary?.id ?? null}
         category={session.vendor?.category ?? null}
       />
