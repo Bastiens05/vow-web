@@ -1,5 +1,6 @@
 import type { VendorCategory } from "./categories";
 import { categoryLabel } from "./categories";
+import { isPhotoTrade } from "./agent-preview";
 import { canDeliver, pratiqueLabel } from "./trades";
 
 export type VendorHomeIcon =
@@ -45,16 +46,31 @@ export function vendorHomeModel(input: {
 }): { spaceTitle: string; shortcuts: VendorHomeLink[]; rows: VendorHomeLink[] } {
   const wedding = input.weddingId;
   const trade = tradeHome(input.category, wedding);
+  const photo = isPhotoTrade(input.category);
   return {
     spaceTitle: vendorSpaceTitle(input.category),
-    shortcuts: [
-      { href: "/messages", label: "Messages", icon: "messages" },
-      { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
-      { href: "/mariages", label: "Devis", icon: "quotes" },
-      { href: wedding ? `/mariage/${wedding}/jour` : "/mariages", label: "Jour J", icon: "day" },
-    ],
+    shortcuts: photo
+      ? [
+          { href: "/agent", label: "Agent", icon: "agent" },
+          { href: "/messages", label: "Messages", icon: "messages" },
+          { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
+          { href: "/mariages", label: "Devis", icon: "quotes" },
+        ]
+      : [
+          { href: "/messages", label: "Messages", icon: "messages" },
+          { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
+          { href: "/mariages", label: "Devis", icon: "quotes" },
+          { href: wedding ? `/mariage/${wedding}/jour` : "/mariages", label: "Jour J", icon: "day" },
+        ],
     rows: [
-      { href: "/agent", label: "Agent", detail: "Suit l'activité et attend votre validation", icon: "agent" },
+      {
+        href: "/agent",
+        label: "Agent",
+        detail: photo
+          ? "Suit toute l'activité, même chez vous, et attend votre validation"
+          : "Suit l'activité et attend votre validation",
+        icon: "agent",
+      },
       {
         href: "/mariages",
         label: "Prochains mariages",

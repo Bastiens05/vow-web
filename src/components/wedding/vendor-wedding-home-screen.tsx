@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { VendorAssistantEntry } from "@/components/assistant/vendor-assistant-entry";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { PhotographerAgentEntry } from "@/components/wedding/photographer-agent-entry";
+import { isPhotoTrade } from "@/lib/domain/agent-preview";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { vendorSpaceTitle, vendorWeddingTradeRow, type VendorHomeIcon } from "@/lib/domain/vendor-space";
@@ -115,7 +117,7 @@ export function VendorWeddingHomeScreen({
           </nav>
         </section>
         <nav className="rl-couple-list" aria-label="Mariage">
-          <VendorAssistantEntry weddingId={weddingId} />
+          {isPhotoTrade(category) ? <PhotographerAgentEntry /> : <VendorAssistantEntry weddingId={weddingId} />}
           {rows.map((item) => (
             <Link key={item.label} href={item.href} className="rl-couple-row">
               <item.icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />

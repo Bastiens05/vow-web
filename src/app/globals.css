@@ -1168,6 +1168,10 @@ body.rl-app h4 {
   display: none;
 }
 
+.rl-vendor-agent-card {
+  text-decoration: none;
+}
+
 .rl-vendor-home .rl-vendor-assistant-row,
 .rl-vendor-wedding .rl-vendor-assistant-row {
   display: grid;
