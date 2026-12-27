@@ -95,7 +95,7 @@ export const AGENT_ACTIONS: AgentAction[] = [
     title: "Échéance URSSAF",
     did: "L'agent a préparé la déclaration de la période, même si le chiffre encaissé est nul.",
     waiting: "Rien n'est déclaré ni payé sans votre validation.",
-    href: "/urssaf",
+    href: "/comptabilite#urssaf",
   },
 ];
 

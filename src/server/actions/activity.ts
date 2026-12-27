@@ -16,7 +16,7 @@ export async function saveVendorActivity(formData: FormData): Promise<void> {
   });
   if (!profile) return;
   await saveActivityProfile(session.vendor.id, profile);
-  revalidatePath("/urssaf");
   revalidatePath("/comptabilite");
+  revalidatePath("/urssaf");
   revalidatePath("/reglages");
 }

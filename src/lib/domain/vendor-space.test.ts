@@ -18,7 +18,6 @@ describe("espaces prestataires", () => {
       "Comptes confiés",
       "Prochains mariages",
       "Dossiers",
-      "URSSAF",
       "Comptabilité",
       "Marketing",
       "Paiements",
@@ -27,18 +26,22 @@ describe("espaces prestataires", () => {
     expect(photo.rows.map((item) => item.label)).not.toContain("Agent");
     expect(photo.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(photo.rows.map((item) => item.label)).not.toContain("Devis & factures");
+    expect(photo.rows.map((item) => item.label)).not.toContain("URSSAF");
+    expect(photo.rows.find((item) => item.label === "Comptabilité")?.href).toBe("/comptabilite");
+    expect(photo.rows.find((item) => item.label === "Comptabilité")?.detail).toContain("URSSAF");
   });
 
   it("adapte l'accueil DJ, traiteur et fleuriste sans galerie de livraison", () => {
     const dj = vendorHomeModel({ category: "dj", weddingId, upcomingCount: 1 });
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0 });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3 });
-    const kept = ["Comptes confiés", "Prochains mariages", "Dossiers", "URSSAF", "Comptabilité", "Marketing", "Paiements", "Administratif"];
+    const kept = ["Comptes confiés", "Prochains mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
     expect(dj.spaceTitle).toBe("Espace DJ");
     expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
     expect(dj.rows.map((item) => item.label)).toEqual(kept);
     expect(dj.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(dj.rows.map((item) => item.label)).not.toContain("Musique");
+    expect(dj.rows.map((item) => item.label)).not.toContain("URSSAF");
     expect(caterer.spaceTitle).toBe("Espace traiteur");
     expect(caterer.shortcuts.map((item) => item.label)).toContain("Invités");
     expect(caterer.rows.map((item) => item.label)).toEqual(kept);
