@@ -37,6 +37,9 @@ export function WeddingChrome({
   const path = usePathname() ?? "";
   const mode = weddingHeaderMode(path, id);
   const home = weddingHomeLink(path, id);
+  if (coupleView && mode === "hero") {
+    return <>{children}</>;
+  }
   const homeLink = home ? (
     <Link
       href={home}

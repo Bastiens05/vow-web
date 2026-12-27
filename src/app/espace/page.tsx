@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
+import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { coupleNextActions, daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { categoryLabel } from "@/lib/domain/categories";
@@ -89,6 +90,35 @@ export default async function DashboardPage() {
         .eq("status", "nouvelle")
     : { count: 0 };
 
+  const pendingQuotes =
+    !isVendor && primary
+      ? ((await supabase.from("quotes").select("id").eq("wedding_id", primary.id).eq("status", "sent")).data ?? []).length
+      : 0;
+
+  if (!isVendor && primary) {
+    return (
+      <>
+        <CoupleHomeScreen
+          weddingId={primary.id}
+          partnerOne={primary.partner_one_name}
+          partnerTwo={primary.partner_two_name}
+          weddingDate={primary.wedding_date}
+          venueName={primary.venue_name}
+          pendingQuotes={pendingQuotes}
+        />
+        <div className="rl-couple-extra">
+          <CoupleHome
+            weddingId={primary.id}
+            userId={session.userId}
+            days={countdown}
+            focus={focus}
+            extra={actions.filter((action) => !["practical", "photos", "groups", "guests"].includes(action.id))}
+          />
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8">
       {isVendor ? (
@@ -139,15 +169,6 @@ export default async function DashboardPage() {
       ) : null}
       {isVendor ? <VendorTodoList items={home.todos} /> : null}
       {!isVendor && !primary ? <CoupleCreateForm /> : null}
-      {!isVendor && primary ? (
-        <CoupleHome
-          weddingId={primary.id}
-          userId={session.userId}
-          days={countdown}
-          focus={focus}
-          extra={actions.filter((action) => !["practical", "photos", "groups", "guests"].includes(action.id))}
-        />
-      ) : null}
       {isVendor && realWeddings.length === 0 ? (
         <section className="mb-8">
           <h2 className="mb-3 text-sm font-medium text-muted">Pour commencer</h2>

@@ -9,18 +9,23 @@ export function ChromeFrame({
   mobile,
   desktop,
   alerts,
+  coupleHome = false,
   children,
 }: {
   publicHeader: ReactNode;
   mobile: ReactNode;
   desktop: ReactNode;
   alerts: ReactNode;
+  coupleHome?: boolean;
   children: ReactNode;
 }) {
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
   const publicDesign = path === "/" || path === "/connexion";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
+  if (coupleHome) {
+    return <main className="min-w-0">{children}</main>;
+  }
   if (pub) {
     return (
       <>

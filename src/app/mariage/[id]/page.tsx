@@ -18,6 +18,7 @@ import { countdownLabel, daysUntil } from "@/lib/domain/next-actions";
 import { siteUrl } from "@/lib/env";
 import { recommendVendor } from "@/server/actions/relay";
 import { getWeddingSpace } from "@/server/data";
+import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 
 export const metadata: Metadata = { title: "Mariage" };
 
@@ -32,8 +33,21 @@ export default async function WeddingOverviewPage({
   const query = await searchParams;
   const space = await getWeddingSpace(id);
   const supabase = await createClient();
+  if (space.role === "couple" || space.actingAsCouple) {
+    const pendingQuotes = ((await supabase.from("quotes").select("id").eq("wedding_id", id).eq("status", "sent")).data ?? []).length;
+    return (
+      <CoupleHomeScreen
+        weddingId={id}
+        partnerOne={space.wedding.partner_one_name}
+        partnerTwo={space.wedding.partner_two_name}
+        weddingDate={space.wedding.wedding_date}
+        venueName={space.wedding.venue_name}
+        pendingQuotes={pendingQuotes}
+      />
+    );
+  }
   const vendorIds = space.members.filter((member) => member.role === "vendor").map((member) => member.userId);
-  const showGallery = canDeliver(space.actingAsCouple ? "couple" : space.role, space.session.vendor?.category ?? null);
+  const showGallery = canDeliver(space.role, space.session.vendor?.category ?? null);
   const showInvite = space.host;
   const [vendors, reminders, questions, items, practical, stops, quotes, invoices, documents, deliveries, invites, vendorInvites, budgetLines, weddingBudget, requests, slots, vaultItems, appointments] = await Promise.all([
     vendorIds.length
@@ -70,13 +84,10 @@ export default async function WeddingOverviewPage({
     ? await supabase.from("delivery_files").select("id").in("delivery_id", deliveryIds)
     : { data: [] as { id: string }[] };
   const galleryCount = files.data?.length ?? 0;
-  const fiche = space.actingAsCouple ? "Infos pratiques" : "Ma fiche";
+  const fiche = "Ma fiche";
   const vendorCount = space.members.filter((member) => member.role === "vendor").length;
   const documentCount = (documents.data?.length ?? 0) + (vaultItems.data?.length ?? 0);
-  const budgetText =
-    space.role === "couple" || space.actingAsCouple
-      ? "Privé"
-      : moneyStatus((invoices.data ?? []).map((row) => row.status), quotes.data?.length ?? 0);
+  const budgetText = moneyStatus((invoices.data ?? []).map((row) => row.status), quotes.data?.length ?? 0);
   const vendorStat = vendorStatCard(vendorCount, vendorInvites.data?.length ?? 0);
   const documentStat = documentStatCard(requests.data ?? [], documentCount);
   const budgetStat = budgetStatCard(budgetLines.data ?? [], weddingBudget.data?.total_cents ?? null, invoices.data ?? [], budgetText);
@@ -86,7 +97,7 @@ export default async function WeddingOverviewPage({
     slot: nextSlot(slots.data ?? []),
     weddingDate: space.wedding.wedding_date,
     hrefs: {
-      rdv: space.role === "couple" || space.actingAsCouple ? `/mariage/${id}/rdv` : "/espace/rendez-vous",
+      rdv: "/espace/rendez-vous",
       documents: `/mariage/${id}/documents`,
       jour: `/mariage/${id}/jour`,
     },
@@ -97,7 +108,7 @@ export default async function WeddingOverviewPage({
         <SummaryCard href={`/mariage/${id}/equipe`} icon={Users} title="Prestataires" {...vendorStat} />
         <SummaryCard href={`/mariage/${id}/documents`} icon={FolderOpen} title="Documents" {...documentStat} />
         <SummaryCard
-          href={space.role === "couple" || space.actingAsCouple ? `/mariage/${id}/budget` : `/mariage/${id}/devis`}
+          href={`/mariage/${id}/devis`}
           icon={Wallet}
           title="Budget"
           {...budgetStat}
@@ -105,12 +116,12 @@ export default async function WeddingOverviewPage({
         <SummaryCard href={stepStat.href} icon={Clock} title="Prochaine étape" value={stepStat.value} detail={stepStat.detail} progress={stepStat.progress} />
       </div>
       <Card>
-        <h2 className="text-lg font-semibold tracking-tight">{space.role === "couple" || space.actingAsCouple ? "Prestataires" : "Membres"}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Membres</h2>
         <ul className="mt-4 space-y-2">
-          {(space.role === "couple" || space.actingAsCouple ? space.members.filter((member) => member.role === "vendor") : space.members).map((member) => {
+          {space.members.map((member) => {
             const profile = (vendors.data ?? []).find((vendor) => vendor.user_id === member.userId);
             const trade = profile?.category && isVendorCategory(profile.category) ? categoryLabel(profile.category) : null;
-            const coupleRow = (space.role === "couple" || space.actingAsCouple) && member.role === "vendor";
+            const coupleRow = false;
             const body = (
               <>
                 <div>
@@ -141,24 +152,15 @@ export default async function WeddingOverviewPage({
             );
           })}
         </ul>
-        {space.role === "couple" || space.actingAsCouple ? (
-          space.members.some((member) => member.role === "vendor") ? null : (
-            <p className="mt-3 text-sm text-muted">Aucun prestataire pour l&apos;instant.</p>
-          )
-        ) : null}
       </Card>
       <section className="grid gap-5">
-        {space.actingAsCouple || space.role === "couple" ? null : (
         <div>
           <h2 className="text-lg font-semibold tracking-tight">Votre métier</h2>
           <p className="mt-1 text-3xl font-semibold tracking-tight">{countdownLabel(daysUntil(space.wedding.wedding_date, todayIso()))}</p>
           <p className="mt-1 text-sm text-muted">Le jour J, les mariés tiennent les horaires. Vous suivez la version active.</p>
         </div>
-        )}
         <SettingsGroup title="Préparer">
-          {(questions.data ?? []).length === 0 && (space.role === "couple" || space.actingAsCouple) ? null : (
           <SettingsLink href={`/mariage/${id}/questions`} label="Questions" status={questionStatus(answers)} icon={<QuestionIcon />} />
-          )}
           <SettingsLink href={`/mariage/${id}/pratique`} label={fiche} status={sheetStatus(filled)} icon={<SheetIcon />} />
           <SettingsLink
             href={`/mariage/${id}/carte`}
@@ -184,15 +186,6 @@ export default async function WeddingOverviewPage({
             <SettingsLink href={`/mariage/${id}/galerie`} label="Galerie" status={countLabel(galleryCount, "fichier", "fichiers")} icon={<CameraIcon />} />
           ) : null}
         </SettingsGroup>
-        {space.actingAsCouple || space.role === "couple" ? (
-          <SettingsGroup title="Mariage">
-            <SettingsLink href={`/mariage/${id}/rsvp`} label="Réponses des invités" status="RSVP" icon={<PeopleIcon />} />
-            <SettingsLink href={`/mariage/${id}/tables`} label="Plan de table" status="Tables" icon={<PeopleIcon />} />
-            <SettingsLink href={`/mariage/${id}/budget`} label="Budget" status="Privé" icon={<InvoiceIcon />} />
-            <SettingsLink href={`/mariage/${id}/site`} label="Page des mariés" status="Site" icon={<InviteIcon />} />
-            <SettingsLink href={`/mariage/${id}/rdv`} label="Rendez-vous" status="Créneaux" icon={<MapIcon />} />
-          </SettingsGroup>
-        ) : null}
         <SettingsGroup title="Équipe">
           <SettingsLink
             href={`/mariage/${id}/equipe`}

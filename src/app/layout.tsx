@@ -35,10 +35,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
+  const coupleHome =
+    ((path === "/espace" || /^\/mariage\/[^/]+$/.test(path)) && (await getSession())?.profile.role === "couple");
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
+          coupleHome={coupleHome}
           publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
           mobile={
             <Suspense fallback={<MobileBarFallback />}>
@@ -89,7 +92,7 @@ async function AlertSlot() {
           </VaultButton>
         ) : null}
         {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-        {assistantEnabled() ? (
+        {assistantEnabled() && session.profile.role !== "couple" ? (
           <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
         ) : null}
         <RealtimeRefresh
