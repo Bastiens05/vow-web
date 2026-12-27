@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+import { DownloadAll } from "@/components/wedding/download-all";
 import { GalleryManager } from "@/components/wedding/gallery-manager";
 import { formatFileSize, formatLongDate } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,12 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
     <div className="grid gap-4">
       <Card>
         <h2 className="text-3xl font-semibold tracking-tight">Galerie</h2>
-        <p className="mt-1 text-sm text-muted">Les fichiers finaux du photographe et du vidéaste. Les autres métiers ne les voient pas.</p>
+        <p className="mt-1 text-sm text-muted">
+          Livraison privée aux mariés, en haute définition. Les autres métiers ne la voient pas. Une publication publique est un autre geste, avec le droit à l&apos;image.
+        </p>
+        <div className="mt-4">
+          <DownloadAll files={(files ?? []).map((file) => ({ id: file.id, name: file.file_name }))} />
+        </div>
       </Card>
       {(deliveries ?? []).map((delivery) => {
         const expired = linkClosed(delivery.expires_at);

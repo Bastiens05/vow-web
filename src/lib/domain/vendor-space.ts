@@ -15,7 +15,11 @@ export type VendorHomeIcon =
   | "payments"
   | "settings"
   | "groups"
-  | "info";
+  | "info"
+  | "agent"
+  | "urssaf"
+  | "compta"
+  | "marketing";
 
 export type VendorHomeLink = {
   href: string;
@@ -50,6 +54,7 @@ export function vendorHomeModel(input: {
       { href: wedding ? `/mariage/${wedding}/jour` : "/mariages", label: "Jour J", icon: "day" },
     ],
     rows: [
+      { href: "/agent", label: "Agent", detail: "Suit l'activité et attend votre validation", icon: "agent" },
       {
         href: "/mariages",
         label: "Prochains mariages",
@@ -62,7 +67,11 @@ export function vendorHomeModel(input: {
         icon: "weddings",
       },
       { href: trade.row.href, label: trade.row.label, detail: trade.row.detail, icon: trade.row.icon },
+      { href: "/dossiers", label: "Dossiers", detail: "Mails, contrats, devis et factures", icon: "documents" },
       { href: "/mariages", label: "Devis & factures", detail: input.quoteDetail, icon: "quotes" },
+      { href: "/urssaf", label: "URSSAF", detail: "Cotisations et déclaration à préparer", icon: "urssaf" },
+      { href: "/comptabilite", label: "Comptabilité", detail: "Pièces prêtes et pièces manquantes", icon: "compta" },
+      { href: "/marketing", label: "Marketing", detail: "Contenus réseaux à valider", icon: "marketing" },
       { href: "/tresorerie", label: "Paiements", detail: "Encaissements et factures", icon: "payments" },
       { href: "/reglages", label: "Administratif", detail: "Compte et préférences", icon: "settings" },
     ],

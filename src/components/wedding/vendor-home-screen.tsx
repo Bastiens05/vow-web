@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Calculator,
   CalendarDays,
   ChevronRight,
   Clock,
@@ -8,9 +9,12 @@ import {
   Flower2,
   Folder,
   Image as ImageIcon,
+  Landmark,
+  Megaphone,
   MessageCircle,
   Music,
   Settings,
+  Sparkles,
   Users,
   Utensils,
   Wallet,
@@ -35,6 +39,10 @@ const ICONS: Record<VendorHomeIcon, LucideIcon> = {
   settings: Settings,
   groups: Users,
   info: FileText,
+  agent: Sparkles,
+  urssaf: Landmark,
+  compta: Calculator,
+  marketing: Megaphone,
 };
 
 export function VendorHomeScreen({
