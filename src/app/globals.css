@@ -1172,6 +1172,15 @@ body.rl-app h4 {
   text-decoration: none;
 }
 
+.rl-vendor-agent-card .rl-vendor-assistant-copy {
+  min-width: 0;
+}
+
+.rl-vendor-agent-card .rl-bubble {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .rl-vendor-home .rl-vendor-assistant-row,
 .rl-vendor-wedding .rl-vendor-assistant-row {
   display: grid;

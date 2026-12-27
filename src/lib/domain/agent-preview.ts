@@ -84,6 +84,6 @@ export function photographerAgentHomeCopy() {
   return {
     title: "Agent",
     detail: "Suit toute l'activité, même chez vous. Il prévient comme un message.",
-    action: "Voir les messages",
+    action: "Ouvrir",
   };
 }

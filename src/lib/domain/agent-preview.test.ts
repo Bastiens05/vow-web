@@ -23,5 +23,6 @@ describe("agent preview", () => {
     expect(isPhotoTrade("videographer")).toBe(true);
     expect(isPhotoTrade("dj")).toBe(false);
     expect(photographerAgentHomeCopy().detail).toContain("même chez vous");
+    expect(photographerAgentHomeCopy().action).toBe("Ouvrir");
   });
 });
