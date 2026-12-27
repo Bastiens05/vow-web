@@ -10,6 +10,7 @@ import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { DesktopSignOut } from "@/components/layout/desktop-sign-out";
+import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        <RinglinkAppClass />
         {showDesktopSignOut ? <DesktopSignOut tone="dark" /> : null}
         <ChromeFrame
           coupleHome={bareHome}
