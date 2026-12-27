@@ -9,7 +9,7 @@ describe("renderEmail", () => {
       buttonLabel: "Ouvrir le mariage",
       buttonUrl: "https://vow.test/mariage/1",
     });
-    expect(html).toContain("VOW");
+    expect(html).toContain("RINGLINK");
     expect(html).toContain("Bonjour &lt;Léa&gt;");
     expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).not.toContain("ne plus recevoir");

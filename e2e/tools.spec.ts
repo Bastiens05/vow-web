@@ -137,7 +137,7 @@ test("le couple signe un contrat déposé par le prestataire", async ({ page, br
   await couplePage.waitForURL("**/inscription**");
   await signUp(couplePage, { name: "Léa Martin", email: coupleEmail, role: "Couple", emailLocked: true });
   await couplePage.getByRole("button", { name: "Rejoindre le mariage" }).click();
-  await couplePage.getByRole("navigation", { name: "Espace mariés" }).getByRole("link", { name: "Documents", exact: true }).click();
+  await couplePage.getByRole("link", { name: "Documents" }).first().click();
   await couplePage.getByLabel("Nom du signataire").fill("Léa Martin");
   const canvas = couplePage.getByLabel("Zone de signature");
   const box = await canvas.boundingBox();

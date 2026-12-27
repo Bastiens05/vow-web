@@ -13,13 +13,14 @@ import { reminderKindLabel } from "@/lib/domain/reminders";
 import { createClient } from "@/lib/supabase/server";
 import { setReminders } from "@/server/actions/signatures";
 import { compareWeddingTimes } from "@/lib/domain/day";
-import { formatLongDate, formatSlotTime, todayIso } from "@/lib/domain/format";
+import { formatLongDate, formatSlotTime, todayIso, weddingTitle } from "@/lib/domain/format";
 import { countdownLabel, daysUntil } from "@/lib/domain/next-actions";
 import { siteUrl } from "@/lib/env";
 import { recommendVendor } from "@/server/actions/relay";
-import { getWeddingSpace } from "@/server/data";
+import { getWeddingSpace, listMyWeddings } from "@/server/data";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 import { VendorWeddingHomeScreen } from "@/components/wedding/vendor-wedding-home-screen";
+import { WeddingSwitcher } from "@/components/wedding/wedding-switcher";
 
 export const metadata: Metadata = { title: "Mariage" };
 
@@ -49,6 +50,7 @@ export default async function WeddingOverviewPage({
   }
   const vendorIds = space.members.filter((member) => member.role === "vendor").map((member) => member.userId);
   const showGallery = canDeliver(space.role, space.session.vendor?.category ?? null);
+  const weddings = await listMyWeddings(space.session.userId);
   const showInvite = space.host;
   const [vendors, reminders, questions, items, practical, stops, quotes, invoices, documents, deliveries, invites, vendorInvites, budgetLines, weddingBudget, requests, slots, vaultItems, appointments] = await Promise.all([
     vendorIds.length
@@ -114,6 +116,17 @@ export default async function WeddingOverviewPage({
       showGallery={showGallery}
     />
     <div className="rl-couple-extra rl-vendor-extra">
+    <div className="mb-5">
+      <WeddingSwitcher
+        currentId={id}
+        weddings={weddings.map((wedding) => ({
+          id: wedding.id,
+          title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+          date: wedding.wedding_date,
+          isDemo: wedding.is_demo,
+        }))}
+      />
+    </div>
     <div className="grid gap-6">
       <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <SummaryCard href={`/mariage/${id}/equipe`} icon={Users} title="Prestataires" {...vendorStat} />

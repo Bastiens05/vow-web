@@ -57,9 +57,9 @@ test("le jour J et les fiches restent séparés par rôle et par métier", async
   await couplePage.waitForURL("**/invitation/**");
   await couplePage.getByRole("button", { name: "Rejoindre le mariage" }).click();
   await expect(couplePage.getByRole("heading", { name: "Marie & Marc" })).toBeVisible();
-  await expect(couplePage.getByText("Espace mariés")).toBeVisible();
+  await expect(couplePage.getByRole("link", { name: "RINGLINK" })).toBeVisible();
 
-  await couplePage.getByRole("link", { name: "Pratique", exact: true }).click();
+  await couplePage.getByRole("link", { name: "Lieux & accès" }).click();
   await couplePage.getByLabel("Groupe").fill(groupTitle);
   await couplePage.getByRole("button", { name: "Ajouter le groupe" }).click();
   await expect(couplePage.getByText(groupTitle)).toBeVisible();

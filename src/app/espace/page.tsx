@@ -128,6 +128,7 @@ export default async function DashboardPage() {
           name={session.profile.full_name?.split(" ")[0] || name || "vous"}
           upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
           quoteDetail={pendingVendorQuotes <= 0 ? "Aucun devis en attente" : pendingVendorQuotes === 1 ? "1 devis à valider" : `${pendingVendorQuotes} devis à valider`}
+          weddingId={primary?.id ?? null}
         />
         <div className="rl-couple-extra rl-vendor-extra">
           <VendorDashboard

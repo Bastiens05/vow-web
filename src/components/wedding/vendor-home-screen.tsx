@@ -12,6 +12,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { VendorAssistantEntry } from "@/components/assistant/vendor-assistant-entry";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 
 type Shortcut = { href: string; label: string; icon: LucideIcon };
@@ -21,16 +22,18 @@ export function VendorHomeScreen({
   name,
   upcomingCount,
   quoteDetail,
+  weddingId,
 }: {
   name: string;
   upcomingCount: number;
   quoteDetail: string;
+  weddingId: string | null;
 }) {
   const shortcuts: Shortcut[] = [
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/mariages", label: "Devis", icon: FileText },
     { href: "/coffre-fort", label: "Documents", icon: Folder },
-    { href: "/mariages", label: "Jour J", icon: Clock },
+    { href: weddingId ? `/mariage/${weddingId}/jour` : "/mariages", label: "Jour J", icon: Clock },
   ];
   const rows: Row[] = [
     {
@@ -57,7 +60,7 @@ export function VendorHomeScreen({
         <section className="rl-couple-hero">
           <div className="rl-couple-photo">
             <Image
-              src="/hero/photographe-action.jpg"
+              src="/hero/couple-card.jpg"
               alt=""
               fill
               preload
@@ -78,6 +81,7 @@ export function VendorHomeScreen({
           </nav>
         </section>
         <nav className="rl-couple-list" aria-label="Espace prestataire">
+          <VendorAssistantEntry weddingId={weddingId} />
           {rows.map((item) => (
             <Link key={item.label} href={item.href} className="rl-couple-row">
               <item.icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />

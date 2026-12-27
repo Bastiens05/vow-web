@@ -17,7 +17,8 @@ test("la page publique n'affiche pas le compte, et un compte ouvert quitte l'acc
   await page.goto("/");
   await page.waitForURL("**/espace**");
   await expect(page.getByRole("heading", { name: "Je suis prestataire" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Nouveautés/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "RINGLINK" })).toBeVisible();
+  await expect(page.getByText(/^Bonjour /)).toBeVisible();
 
   await page.goto("/p/atelier-lumiere");
   await expect(page.getByRole("heading", { name: "Atelier Lumière" })).toBeVisible();
@@ -38,7 +39,7 @@ test("les onglets n'ont pas de retour vers eux-mêmes, le mariage si", async ({ 
   await expect(page.getByRole("heading", { name: "Préparer" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Questions/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Voir le jour J" })).toHaveCount(0);
-  await page.getByRole("button", { name: "‹ Mariages" }).click();
+  await page.getByRole("link", { name: "Mariages" }).click();
   await expect(page.getByRole("heading", { name: "Mariages" })).toBeVisible();
 });
 

@@ -40,7 +40,7 @@ export type CertificateInput = {
 
 export function certificatePdf(input: CertificateInput): Uint8Array {
   const lines = [
-    "VOW — certificat de signature",
+    "RINGLINK — certificat de signature",
     "Signature électronique simple (eIDAS SES).",
     "Ce document n'est pas une signature avancée ni qualifiée.",
     "",

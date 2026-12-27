@@ -3,7 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { assistantFailureMessage } from "@/lib/domain/assistant";
 import { enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
@@ -19,10 +19,31 @@ const COUPLE_PROMPTS = [
 
 const VENDOR_PROMPTS = ["Résume ce mariage", "Propose un questionnaire pour mon métier", "Aide-moi à répondre au couple"];
 
-export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "vendor"; defaultWeddingId: string | null }) {
+export function AssistantDock({
+  role,
+  defaultWeddingId,
+  trigger = "icon",
+  open: openProp,
+  onOpenChange,
+}: {
+  role: "couple" | "vendor";
+  defaultWeddingId: string | null;
+  trigger?: "icon" | "none";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const path = usePathname() ?? "";
   const weddingId = /^\/mariage\/([^/]+)/.exec(path)?.[1] ?? defaultWeddingId;
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = useCallback(
+    (next: boolean | ((value: boolean) => boolean)) => {
+      const value = typeof next === "function" ? next(open) : next;
+      if (openProp === undefined) setUncontrolledOpen(value);
+      onOpenChange?.(value);
+    },
+    [onOpenChange, open, openProp],
+  );
   const prompts = role === "couple" ? COUPLE_PROMPTS : VENDOR_PROMPTS;
   const transport = useMemo(
     () => new DefaultChatTransport({ api: "/api/assistant", body: { weddingId } }),
@@ -39,7 +60,7 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, setOpen]);
 
   function ask(text: string) {
     const next = text.trim();
@@ -50,15 +71,17 @@ export function AssistantDock({ role, defaultWeddingId }: { role: "couple" | "ve
 
   return (
     <>
-      <button
-        type="button"
-        aria-label="Assistant RINGLINK"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg transition hover:bg-ink/[0.05] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      >
-        <span aria-hidden>✨</span>
-      </button>
+      {trigger === "icon" ? (
+        <button
+          type="button"
+          aria-label="Assistant RINGLINK"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg transition hover:bg-ink/[0.05] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <span aria-hidden>✨</span>
+        </button>
+      ) : null}
       {open ? (
         <div
           role="dialog"

@@ -14,6 +14,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { VendorAssistantEntry } from "@/components/assistant/vendor-assistant-entry";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 
@@ -63,6 +64,9 @@ export function VendorWeddingHomeScreen({
           <RinglinkWordmark />
         </Link>
       </header>
+      <p className="rl-vendor-back">
+        <Link href="/mariages">Mariages</Link>
+      </p>
       <div className="rl-couple-main">
         <section className="rl-couple-hero">
           <div className="rl-couple-photo">
@@ -93,6 +97,7 @@ export function VendorWeddingHomeScreen({
           </nav>
         </section>
         <nav className="rl-couple-list" aria-label="Mariage">
+          <VendorAssistantEntry weddingId={weddingId} />
           {rows.map((item) => (
             <Link key={item.label} href={item.href} className="rl-couple-row">
               <item.icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />

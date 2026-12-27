@@ -13,9 +13,9 @@ if (!key.startsWith("sk_test_")) {
 }
 
 const PLANS: { plan: VendorPlan; name: string }[] = [
-  { plan: "essentiel", name: "VOW Essentiel" },
-  { plan: "pro", name: "VOW Pro" },
-  { plan: "studio", name: "VOW Studio" },
+  { plan: "essentiel", name: "RINGLINK Essentiel" },
+  { plan: "pro", name: "RINGLINK Pro" },
+  { plan: "studio", name: "RINGLINK Studio" },
 ];
 
 async function stripe(path: string, method: "GET" | "POST", body?: URLSearchParams): Promise<{ status: number; json: Record<string, unknown> }> {
@@ -85,7 +85,7 @@ async function ensureCoupon() {
       id: TESTER_COUPON_ID,
       percent_off: "40",
       duration: "forever",
-      name: "Testeur VOW −40 %",
+      name: "Testeur RINGLINK −40 %",
     }),
   );
   if (created.status >= 400) {

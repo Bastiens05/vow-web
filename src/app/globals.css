@@ -1132,8 +1132,115 @@ body.rl-app h4 {
   display: grid;
 }
 
+.rl-vendor-back {
+  margin: 0.7rem 0 0;
+  text-align: center;
+}
+
+.rl-vendor-back a {
+  color: rgba(244, 239, 232, 0.72);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.rl-vendor-home .rl-vendor-assistant-card,
+.rl-vendor-wedding .rl-vendor-assistant-card {
+  display: none;
+}
+
+.rl-vendor-home .rl-vendor-assistant-row,
+.rl-vendor-wedding .rl-vendor-assistant-row {
+  display: grid;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rl-vendor-assistant-copy {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.rl-vendor-assistant-title,
+.rl-vendor-assistant-detail {
+  display: block;
+}
+
+.rl-vendor-assistant-title {
+  font-size: 1.02rem;
+  font-weight: 500;
+}
+
+.rl-vendor-assistant-detail {
+  color: rgba(244, 239, 232, 0.62);
+  font-size: 0.86rem;
+}
+
 @media (min-width: 900px) {
   .rl-vendor-home .rl-couple-hello {
     display: block;
   }
+
+  .rl-vendor-home .rl-vendor-assistant-card,
+  .rl-vendor-wedding .rl-vendor-assistant-card {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+    border: 1px solid rgba(244, 239, 232, 0.16);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.95rem 1rem;
+    color: #f4efe8;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .rl-vendor-home .rl-vendor-assistant-row,
+  .rl-vendor-wedding .rl-vendor-assistant-row {
+    display: none;
+  }
+}
+
+body.rl-app input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([type="file"]),
+body.rl-app select,
+body.rl-app textarea {
+  border-color: rgba(244, 239, 232, 0.28);
+  background: rgba(10, 8, 6, 0.45);
+  color: #f4efe8;
+}
+
+body.rl-app input::placeholder,
+body.rl-app textarea::placeholder {
+  color: rgba(244, 239, 232, 0.48);
+}
+
+body.rl-app input[type="radio"],
+body.rl-app input[type="checkbox"] {
+  accent-color: #f4efe8;
+}
+
+body.rl-app button.bg-ink,
+body.rl-app a.bg-ink {
+  border: 1px solid rgba(244, 239, 232, 0.42);
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f4efe8 !important;
+}
+
+body.rl-app .bg-white\/75,
+body.rl-app .bg-white\/70,
+body.rl-app .bg-white\/65,
+body.rl-app .bg-white\/40 {
+  border-color: rgba(244, 239, 232, 0.18) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f4efe8 !important;
+}
+
+body.rl-app .bg-white {
+  background: #f4efe8 !important;
 }

@@ -156,12 +156,6 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
         <RinglinkWordmark />
       </Link>
       <nav className="flex items-center gap-1 text-base sm:gap-3">
-        <Link href="/#ce-qui-compte" className="hidden min-h-12 items-center px-3 sm:inline-flex">
-          Fonctionnalités
-        </Link>
-        <Link href="/#tarifs" className="hidden min-h-12 items-center px-3 sm:inline-flex">
-          Tarifs
-        </Link>
         {accounts ? (
           <>
             <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
@@ -169,7 +163,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
             </Link>
             <Link
               href="/inscription"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "bg-ink text-ivory"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "border border-[rgba(244,239,232,0.42)] bg-white/5 text-[#f4efe8]"}`}
             >
               <span className="sm:hidden">Compte</span>
               <span className="hidden sm:inline">Créer un compte</span>

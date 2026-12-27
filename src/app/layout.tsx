@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
   const bareHome = coupleHome || vendorHome || vendorWeddingHome;
   const showDesktopSignOut = Boolean(session) && !isPublicPath(path);
-  const ringlinkApp = Boolean(session) && !isPublicPath(path);
+  const ringlinkApp = path !== "/";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
