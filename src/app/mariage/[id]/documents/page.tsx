@@ -27,7 +27,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     const photo = vendors.some((person) => person.category === "photographer" || person.category === "videographer" || person.category === "planner");
     const guests = vendors.some((person) => person.category === "caterer" || person.category === "venue" || person.category === "planner");
     return (
-      <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 overflow-x-hidden">
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-4 overflow-x-hidden">
         <HashScroll />
         <header className="min-w-0">
           <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
