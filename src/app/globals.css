@@ -37,6 +37,7 @@
 @theme inline {
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-instrument), "Iowan Old Style", Palatino, serif;
+  --font-display: var(--font-jost), "Avenir Next", "Century Gothic", sans-serif;
   --color-ivory: var(--vow-bg);
   --color-accent: var(--vow-accent);
   --color-accent-soft: var(--vow-accent-soft);
@@ -259,5 +260,438 @@ a {
   .auth-chip-on {
     background: var(--vow-ink);
     color: var(--vow-bg);
+  }
+}
+
+.rl-wordmark {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.38em;
+  line-height: 1;
+  color: #f4efe8;
+}
+
+.rl-bubble {
+  display: inline-flex;
+  min-height: 2.35rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(244, 239, 232, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.4rem 0.95rem;
+  color: #f4efe8;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.rl-bubble:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(244, 239, 232, 0.62);
+}
+
+.rl-bubble:active {
+  transform: scale(0.98);
+}
+
+.rl-bubble:focus-visible {
+  outline: 2px solid #f4efe8;
+  outline-offset: 3px;
+}
+
+.rl-bubble:disabled {
+  opacity: 0.5;
+}
+
+.rl-landing,
+.rl-login {
+  min-height: 100dvh;
+  color: #f4efe8;
+  background:
+    radial-gradient(ellipse at 18% 42%, rgba(92, 58, 32, 0.38), transparent 46%),
+    radial-gradient(ellipse at 82% 18%, rgba(48, 30, 18, 0.55), transparent 42%),
+    linear-gradient(180deg, #1a120d 0%, #140e0a 100%);
+  font-family: var(--font-display);
+}
+
+.rl-landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.2rem 0.4rem;
+}
+
+.rl-landing-logo {
+  text-decoration: none;
+}
+
+.rl-landing-main {
+  display: grid;
+  gap: 1.35rem;
+  padding: 0.7rem 1.15rem 1.6rem;
+}
+
+.rl-landing-title {
+  margin: 0;
+  max-width: none;
+  color: #f4efe8;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 7.6vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.rl-landing-cards {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.rl-card {
+  overflow: hidden;
+  border: 1px solid rgba(244, 239, 232, 0.22);
+  border-radius: 1.35rem;
+  background: #120d0a;
+}
+
+.rl-card-visual {
+  position: relative;
+  min-height: 17.6rem;
+}
+
+.rl-card-photo {
+  object-fit: cover;
+}
+
+.rl-card-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(12, 8, 6, 0.08) 28%, rgba(12, 8, 6, 0.78) 100%),
+    linear-gradient(90deg, rgba(12, 8, 6, 0.42), transparent 58%);
+}
+
+.rl-card-copy {
+  position: absolute;
+  right: 1.05rem;
+  bottom: 1.05rem;
+  left: 1.05rem;
+  z-index: 1;
+}
+
+.rl-card-copy h2 {
+  margin: 0;
+  color: #f7f3ec;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.rl-card-copy p {
+  margin: 0.28rem 0 0;
+  max-width: 22rem;
+  color: rgba(244, 239, 232, 0.86);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.rl-card-select-mobile {
+  margin-top: 0.85rem;
+}
+
+.rl-card-select-desktop {
+  display: none;
+}
+
+.rl-card-selected {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 1;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.rl-card-form {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 1.05rem 1.15rem;
+  background: rgba(16, 11, 8, 0.92);
+}
+
+.rl-card-form > p {
+  margin: 0;
+  color: rgba(244, 239, 232, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.rl-card-form-row {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.rl-card-form input,
+.rl-login-form input {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid rgba(244, 239, 232, 0.28);
+  border-radius: 0.7rem;
+  background: rgba(10, 8, 6, 0.45);
+  padding: 0.7rem 0.95rem;
+  color: #f4efe8;
+  outline: none;
+}
+
+.rl-card-form input::placeholder,
+.rl-login-form input::placeholder {
+  color: rgba(244, 239, 232, 0.48);
+}
+
+.rl-card-form input:focus,
+.rl-login-form input:focus {
+  border-color: rgba(244, 239, 232, 0.62);
+}
+
+.rl-card-form .rl-bubble,
+.rl-login-submit {
+  width: 100%;
+  min-height: 3rem;
+}
+
+.rl-card-error,
+.rl-login-error {
+  margin: 0;
+  color: #f0c2b8;
+  font-size: 0.88rem;
+}
+
+.rl-login {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 2.4rem 1.35rem 1.8rem;
+}
+
+.rl-login-card {
+  display: flex;
+  width: min(100%, 26.5rem);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rl-login-logo {
+  font-size: 1.05rem;
+  letter-spacing: 0.46em;
+}
+
+.rl-login h1 {
+  margin: 3.1rem 0 0;
+  color: #f4efe8;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 11vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.rl-login-intro {
+  margin: 0.7rem 0 0;
+  max-width: 18rem;
+  color: rgba(244, 239, 232, 0.82);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.rl-login-notice {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+
+.rl-login-form {
+  display: grid;
+  width: 100%;
+  gap: 0.85rem;
+  margin-top: 2.1rem;
+}
+
+.rl-login-password {
+  position: relative;
+}
+
+.rl-login-toggle {
+  display: block;
+  margin: 0.45rem 0.15rem 0 auto;
+  color: rgba(244, 239, 232, 0.82);
+  font-size: 0.92rem;
+}
+
+.rl-login-submit {
+  margin-top: 0.35rem;
+}
+
+.rl-login-forgot,
+.rl-login-signup,
+.rl-login-legal {
+  margin: 1.35rem 0 0;
+  color: rgba(244, 239, 232, 0.86);
+}
+
+.rl-login-signup {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rl-login-legal {
+  margin-top: auto;
+  padding-top: 2.4rem;
+  font-size: 0.86rem;
+}
+
+.rl-login a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (min-width: 900px) {
+  .rl-landing-header {
+    padding: 1.7rem 2.6rem 0;
+  }
+
+  .rl-wordmark {
+    font-size: 1.02rem;
+  }
+
+  .rl-landing-main {
+    grid-template-columns: minmax(16rem, 0.86fr) minmax(28rem, 1.14fr);
+    align-items: center;
+    gap: 2.4rem;
+    min-height: calc(100dvh - 5.2rem);
+    padding: 1.4rem 2.6rem 2.2rem;
+  }
+
+  .rl-landing-title {
+    max-width: none;
+    font-size: clamp(3.15rem, 4.4vw, 3.85rem);
+    line-height: 1.08;
+  }
+
+  .rl-landing-cards {
+    gap: 0.95rem;
+  }
+
+  .rl-card {
+    border-radius: 1.15rem;
+  }
+
+  .rl-card-visual {
+    min-height: 15.4rem;
+  }
+
+  .rl-card-veil {
+    background:
+      linear-gradient(90deg, rgba(10, 7, 5, 0.88) 0%, rgba(10, 7, 5, 0.55) 38%, rgba(10, 7, 5, 0.12) 68%, rgba(10, 7, 5, 0.18) 100%);
+  }
+
+  .rl-card-copy {
+    top: 1.25rem;
+    right: auto;
+    bottom: auto;
+    left: 1.35rem;
+    max-width: 20.5rem;
+  }
+
+  .rl-card-copy h2 {
+    font-size: 1.85rem;
+  }
+
+  .rl-card-select-mobile {
+    display: none;
+  }
+
+  .rl-card-select-desktop,
+  .rl-card-selected {
+    position: absolute;
+    top: 1.15rem;
+    right: 1.15rem;
+    z-index: 1;
+    display: inline-flex;
+  }
+
+  .rl-card-selected {
+    pointer-events: none;
+  }
+
+  .rl-card-form {
+    padding: 1.05rem 1.25rem 1.2rem;
+  }
+
+  .rl-card-form-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .rl-card-form .rl-bubble {
+    width: auto;
+    min-width: 8.4rem;
+    padding-inline: 1.35rem;
+  }
+
+  .rl-login {
+    align-items: center;
+    padding: 2.5rem;
+  }
+
+  .rl-login-card {
+    width: min(100%, 30rem);
+    border: 1px solid rgba(244, 239, 232, 0.16);
+    border-radius: 1.5rem;
+    background: rgba(42, 30, 22, 0.42);
+    padding: 2.6rem 2.5rem 1.85rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(18px);
+  }
+
+  .rl-login h1 {
+    margin-top: 1.15rem;
+    font-size: 2.85rem;
+  }
+
+  .rl-login-intro {
+    max-width: none;
+  }
+
+  .rl-login-form {
+    margin-top: 1.6rem;
+  }
+
+  .rl-login-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.9rem;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+
+  .rl-login-form input[name="password"] {
+    padding-right: 5.4rem;
+  }
+
+  .rl-login-signup {
+    display: block;
+  }
+
+  .rl-login-legal {
+    margin-top: 1.5rem;
+    padding-top: 0;
   }
 }

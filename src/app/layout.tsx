@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
@@ -20,14 +20,15 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
+const jost = Jost({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jost" });
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
-  description: "L'espace partagé entre les prestataires de mariage et les couples.",
+  title: { default: "RINGLINK", template: "%s · RINGLINK" },
+  description: "L'application du mariage de demain.",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "VOW",
-    description: "L'espace commun des prestataires et des mariés.",
+    title: "RINGLINK",
+    description: "L'application du mariage de demain.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 };
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-ivory text-ink">
         <ChromeFrame
           publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}

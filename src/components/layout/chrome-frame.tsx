@@ -19,11 +19,12 @@ export function ChromeFrame({
 }) {
   const path = usePathname() ?? "";
   const pub = isPublicPath(path);
+  const publicDesign = path === "/" || path === "/connexion";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (pub) {
     return (
       <>
-        <div className={authDesk ? "lg:hidden" : undefined}>{publicHeader}</div>
+        {publicDesign ? null : <div className={authDesk ? "lg:hidden" : undefined}>{publicHeader}</div>}
         <main className={authDesk ? "min-w-0 lg:min-h-dvh" : "min-w-0"}>{children}</main>
       </>
     );
