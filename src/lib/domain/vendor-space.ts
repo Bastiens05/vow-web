@@ -64,12 +64,6 @@ export function vendorHomeModel(input: {
         ],
     rows: [
       {
-        href: "/agent/comptes",
-        label: "Comptes confiés",
-        detail: "Mail, banque, tickets et URSSAF, sans mot de passe stocké",
-        icon: "accounts",
-      },
-      {
         href: "/mariages",
         label: "Prochains mariages",
         detail:

@@ -15,7 +15,6 @@ describe("espaces prestataires", () => {
     expect(photo.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Galerie", "Devis"]);
     expect(photo.shortcuts.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
     expect(photo.rows.map((item) => item.label)).toEqual([
-      "Comptes confiés",
       "Prochains mariages",
       "Dossiers",
       "Comptabilité",
@@ -23,6 +22,7 @@ describe("espaces prestataires", () => {
       "Paiements",
       "Administratif",
     ]);
+    expect(photo.rows.map((item) => item.label)).not.toContain("Comptes confiés");
     expect(photo.rows.map((item) => item.label)).not.toContain("Agent");
     expect(photo.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(photo.rows.map((item) => item.label)).not.toContain("Devis & factures");
@@ -35,13 +35,14 @@ describe("espaces prestataires", () => {
     const dj = vendorHomeModel({ category: "dj", weddingId, upcomingCount: 1 });
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0 });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3 });
-    const kept = ["Comptes confiés", "Prochains mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
+    const kept = ["Prochains mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
     expect(dj.spaceTitle).toBe("Espace DJ");
     expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
     expect(dj.rows.map((item) => item.label)).toEqual(kept);
     expect(dj.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(dj.rows.map((item) => item.label)).not.toContain("Musique");
     expect(dj.rows.map((item) => item.label)).not.toContain("URSSAF");
+    expect(dj.rows.map((item) => item.label)).not.toContain("Comptes confiés");
     expect(caterer.spaceTitle).toBe("Espace traiteur");
     expect(caterer.shortcuts.map((item) => item.label)).toContain("Invités");
     expect(caterer.rows.map((item) => item.label)).toEqual(kept);

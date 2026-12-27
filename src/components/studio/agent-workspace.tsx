@@ -46,9 +46,17 @@ export function AgentWorkspace({ photo }: { photo: boolean }) {
             <dd className="mt-1 text-3xl">{work.preparedConnections.length}</dd>
           </div>
         </dl>
+      </Card>
+
+      <Card>
+        <p className="text-sm text-muted">Réglages de l&apos;agent</p>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">Comptes confiés</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Mail, banque professionnelle, tickets et portail URSSAF. Connexion autorisée, sans mot de passe stocké.
+        </p>
         <div className="mt-5">
           <ButtonLink href="/agent/comptes" variant="secondary">
-            Comptes confiés
+            Ouvrir les comptes confiés
           </ButtonLink>
         </div>
       </Card>
