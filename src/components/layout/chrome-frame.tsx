@@ -42,11 +42,11 @@ export function ChromeFrame({
   if (bareHome) {
     return <main className="min-w-0">{children}</main>;
   }
-  if (pub) {
+  if (pub || !role) {
     return (
       <>
-        {publicDesign ? null : <div className={authDesk ? "lg:hidden" : undefined}>{publicHeader}</div>}
-        <main className={authDesk ? "min-w-0 lg:min-h-dvh" : "min-w-0"}>{children}</main>
+        {publicDesign || (!role && !pub) ? null : <div className={authDesk ? "lg:hidden" : undefined}>{publicHeader}</div>}
+        <main className={authDesk || !role ? "min-w-0 lg:min-h-dvh" : "min-w-0"}>{children}</main>
       </>
     );
   }

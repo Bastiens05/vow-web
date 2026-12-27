@@ -994,6 +994,12 @@ body.rl-app h4 {
   border-color: rgba(244, 239, 232, 0.12) !important;
 }
 
+@media (min-width: 768px) {
+  .rl-trial {
+    padding-right: 11.5rem !important;
+  }
+}
+
 .rl-trial a {
   color: #f4efe8 !important;
 }
@@ -1121,6 +1127,11 @@ body.rl-app h4 {
   margin-top: 1.2rem;
   color: rgba(244, 239, 232, 0.82);
   line-height: 1.55;
+}
+
+.rl-legal .rl-login-submit {
+  margin-top: 1.6rem;
+  text-decoration: none;
 }
 
 .rl-vendor-extra {
