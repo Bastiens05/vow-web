@@ -221,7 +221,7 @@ function Guests({
           <p className="mt-1 mb-4 text-sm text-muted">Table et régime, pour le traiteur et le plan de salle.</p>
         </>
       ) : null}
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <div className="max-w-full min-w-0 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[32rem] text-left text-sm">
           <thead className="text-xs text-muted">
             <tr>

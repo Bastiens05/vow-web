@@ -8,7 +8,7 @@ import { isPublicPath, needsSpaceBack } from "@/lib/domain/chrome";
 export function ChromeFrame({
   publicHeader,
   mobile,
-  desktop,
+  desktop: _desktop,
   alerts,
   coupleHome = false,
   role = null,

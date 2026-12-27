@@ -45,7 +45,7 @@ export function WeddingChrome({
     </Link>
   ) : null;
   return (
-    <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${mode === "thread" ? "py-3 sm:py-4" : "py-8 sm:py-12"}`}>
+    <div className={`mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-4 sm:px-6 ${mode === "thread" ? "py-3 sm:py-4" : "py-8 sm:py-12"}`}>
       <RealtimeRefresh
         channel={`wedding-link-${id}`}
         subscriptions={[
