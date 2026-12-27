@@ -21,7 +21,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     .eq("wedding_id", id)
     .eq("user_id", session.userId)
     .maybeSingle();
-  const couple = membership?.member_role === "couple" || session.profile.role === "couple";
+  const couple = membership?.member_role === "couple";
   const photoVendor =
     session.profile.role === "vendor" && canDeliver("vendor", session.vendor?.category ?? null) && Boolean(membership);
   if (!couple && !photoVendor) return new NextResponse("Galerie indisponible", { status: 403 });
