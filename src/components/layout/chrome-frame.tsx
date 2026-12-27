@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { isPublicPath } from "@/lib/domain/chrome";
+import { SpaceBackButton } from "@/components/layout/space-back-button";
+import { isPublicPath, needsSpaceBack } from "@/lib/domain/chrome";
 
 export function ChromeFrame({
   publicHeader,
@@ -40,7 +41,16 @@ export function ChromeFrame({
     path === "/mentions-legales";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (bareHome) {
-    return <main className="min-w-0">{children}</main>;
+    return (
+      <main className="min-w-0">
+        {needsSpaceBack(path) ? (
+          <div className="rl-space-back-slot">
+            <SpaceBackButton />
+          </div>
+        ) : null}
+        {children}
+      </main>
+    );
   }
   if (pub || !role) {
     return (
@@ -57,7 +67,14 @@ export function ChromeFrame({
         {desktop}
         <div className="min-w-0">
           {alerts}
-          <main className="vow-tab-clearance min-w-0 md:pb-10">{children}</main>
+          <main className="vow-tab-clearance min-w-0 md:pb-10">
+            {needsSpaceBack(path) ? (
+              <div className="rl-space-back-slot rl-space-back-desktop">
+                <SpaceBackButton />
+              </div>
+            ) : null}
+            {children}
+          </main>
         </div>
       </div>
     </>

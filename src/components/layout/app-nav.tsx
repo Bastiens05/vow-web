@@ -2,13 +2,14 @@ import Link from "next/link";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
+import { SpaceBackButton } from "@/components/layout/space-back-button";
 import { CoupleSidebar } from "@/components/layout/couple-sidebar";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
-import { backTarget, isPublicPath } from "@/lib/domain/chrome";
+import { backTarget, isPublicPath, needsSpaceBack } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
@@ -118,7 +119,9 @@ export async function MobileChrome() {
   return (
     <>
       <header className="sticky top-0 z-30 grid h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-[var(--vow-glass)] px-4 pr-36 backdrop-blur-md md:hidden">
-        {context.back ? (
+        {session && needsSpaceBack(context.path) ? (
+          <SpaceBackButton />
+        ) : context.back ? (
           <BackControl fallback={context.back.href} label={context.back.label} />
         ) : (
           <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="RINGLINK">
@@ -180,6 +183,7 @@ async function navContext(session: SessionProfile | null) {
   const quiet = isPublicPath(path);
   if (!session) {
     return {
+      path,
       primaryWeddingId: null,
       actingAsCouple: false,
       quiet,
@@ -217,6 +221,7 @@ async function navContext(session: SessionProfile | null) {
     const focus = session.profile.role === "vendor" ? (primary ?? named) : named;
   const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : (primary?.id ?? null);
   return {
+    path,
     primaryWeddingId,
     actingAsCouple,
     quiet,

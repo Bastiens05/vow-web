@@ -44,6 +44,10 @@ export function isTopLevelPath(pathname: string): boolean {
   return TOP_LEVEL.has(pathname);
 }
 
+export function needsSpaceBack(pathname: string): boolean {
+  return Boolean(pathname) && !isPublicPath(pathname) && pathname !== "/espace";
+}
+
 export function backTarget(
   pathname: string,
   role: "vendor" | "couple" | null,
