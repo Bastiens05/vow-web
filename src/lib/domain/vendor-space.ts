@@ -65,7 +65,7 @@ export function vendorHomeModel(input: {
     rows: [
       {
         href: "/mariages",
-        label: "Prochains mariages",
+        label: "Mes mariages",
         detail:
           input.upcomingCount <= 0
             ? "Aucun mariage à venir"

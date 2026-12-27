@@ -15,7 +15,7 @@ describe("espaces prestataires", () => {
     expect(photo.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Galerie", "Devis"]);
     expect(photo.shortcuts.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
     expect(photo.rows.map((item) => item.label)).toEqual([
-      "Prochains mariages",
+      "Mes mariages",
       "Dossiers",
       "Comptabilité",
       "Marketing",
@@ -29,13 +29,16 @@ describe("espaces prestataires", () => {
     expect(photo.rows.map((item) => item.label)).not.toContain("URSSAF");
     expect(photo.rows.find((item) => item.label === "Comptabilité")?.href).toBe("/comptabilite");
     expect(photo.rows.find((item) => item.label === "Comptabilité")?.detail).toContain("URSSAF");
+    expect(photo.rows[0]?.href).toBe("/mariages");
+    expect(photo.rows[0]?.detail).toBe("2 mariages à venir");
+    expect(photo.rows.map((item) => item.label)).not.toContain("Prochains mariages");
   });
 
   it("adapte l'accueil DJ, traiteur et fleuriste sans galerie de livraison", () => {
     const dj = vendorHomeModel({ category: "dj", weddingId, upcomingCount: 1 });
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0 });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3 });
-    const kept = ["Prochains mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
+    const kept = ["Mes mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
     expect(dj.spaceTitle).toBe("Espace DJ");
     expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
     expect(dj.rows.map((item) => item.label)).toEqual(kept);
