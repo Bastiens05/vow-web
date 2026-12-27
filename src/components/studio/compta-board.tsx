@@ -3,20 +3,45 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { ActivityProfile } from "@/lib/domain/activity-profile";
+import { legalStatusLabel } from "@/lib/domain/activity-profile";
 
 const READY = ["Facture Léa & Hugo", "Relevé du compte professionnel", "Ticket de péage rapproché"];
 const MISSING = ["Facture d'achat du disque", "Justificatif du virement d'acompte"];
+const USUAL = [
+  "Relevés de tous les comptes professionnels, et la caisse s'il y a des espèces",
+  "Factures de vente et avoirs",
+  "Factures d'achat, frais et notes de frais avec justificatifs",
+  "Justificatifs de paiement",
+  "Paie s'il y a des salariés",
+  "Nouveaux contrats, emprunts, crédits-bails et achats de matériel",
+  "Explication des opérations inhabituelles",
+];
 
-export function ComptaBoard() {
+export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
   const [prepared, setPrepared] = useState(false);
+  const societe = profile?.legalStatus === "societe";
+  const accountant = Boolean(profile?.hasAccountant);
+
   return (
     <div className="grid gap-4">
       <Card>
         <p className="text-sm text-muted">Dossier du mois</p>
         <h2 className="mt-1 text-3xl font-semibold tracking-tight">Décembre 2026</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Pour une société, ce dossier prépare le travail de l&apos;expert-comptable. Un auto-entrepreneur n&apos;en a en général pas besoin.
+          {profile
+            ? `${legalStatusLabel(profile.legalStatus)}. ${
+                societe || accountant
+                  ? "Ce dossier prépare le travail de l'expert-comptable, sans le remplacer. La liste exacte dépend de la lettre de mission."
+                  : "Un auto-entrepreneur n'a en général pas d'expert-comptable. Les pièces restent utiles pour le suivi."
+              }`
+            : "Le statut et l'expert-comptable changent ce dossier. Indiquez-les avant de préparer l'envoi."}
         </p>
+        {profile ? (
+          <p className="mt-2 text-sm text-muted">
+            Franchise de TVA : {profile.vatFranchise ? "oui" : "non"}. Expert-comptable : {profile.hasAccountant ? "oui" : "non"}.
+          </p>
+        ) : null}
       </Card>
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
@@ -36,6 +61,17 @@ export function ComptaBoard() {
           </ul>
         </Card>
       </div>
+      <Card>
+        <h2 className="text-xl font-semibold tracking-tight">Pièces souvent attendues</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Il n&apos;existe pas de liste légale unique. Ces pièces sont habituelles, à confirmer selon votre situation.
+        </p>
+        <ul className="mt-3 grid gap-2 text-sm">
+          {USUAL.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </Card>
       <Card>
         <h2 className="text-xl font-semibold tracking-tight">Rapprochement</h2>
         <p className="mt-2 text-sm leading-6 text-muted">

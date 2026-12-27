@@ -3,10 +3,12 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { ActivityProfile } from "@/lib/domain/activity-profile";
+import { legalStatusLabel } from "@/lib/domain/activity-profile";
 import { URSSAF_RATES_2026, urssafContribution, type UrssafNature, type UrssafPeriod } from "@/lib/domain/urssaf";
 
-export function UrssafBoard() {
-  const [nature, setNature] = useState<UrssafNature | "">("");
+export function UrssafBoard({ profile }: { profile: ActivityProfile | null }) {
+  const [nature, setNature] = useState<UrssafNature | "">(profile?.urssafNature ?? "");
   const [period, setPeriod] = useState<UrssafPeriod>("trimestriel");
   const [collected, setCollected] = useState("0");
   const [prepared, setPrepared] = useState(false);
@@ -15,6 +17,7 @@ export function UrssafBoard() {
     if (!nature || !Number.isFinite(amount)) return null;
     return urssafContribution(amount, nature);
   }, [amount, nature]);
+  const micro = profile?.legalStatus === "auto_entreprise";
 
   return (
     <div className="grid gap-4">
@@ -22,7 +25,13 @@ export function UrssafBoard() {
         <h2 className="text-xl font-semibold tracking-tight">Nature de l&apos;activité</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
           Le taux dépend de la nature de l&apos;activité, pas seulement du métier. Le photographe de mariage est souvent en profession libérale, pas toujours.
+          {profile ? ` Statut indiqué : ${legalStatusLabel(profile.legalStatus)}.` : ""}
         </p>
+        {!micro && profile ? (
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Les taux 2026 ci-dessous concernent le micro-entrepreneur. Pour une société, ils restent une préparation à vérifier, pas un calcul définitif.
+          </p>
+        ) : null}
         <div className="mt-4 grid gap-2">
           {(Object.keys(URSSAF_RATES_2026) as UrssafNature[]).map((key) => (
             <button

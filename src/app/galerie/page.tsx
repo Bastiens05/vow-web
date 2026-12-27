@@ -33,6 +33,12 @@ export default async function VendorGalleryHubPage() {
           Cette galerie remplace les outils de livraison utilisés pour envoyer les photos et les films. La galerie privée des mariés reste distincte d&apos;une publication publique.
         </p>
       </Card>
+      <Card className="mb-4">
+        <h2 className="text-xl font-semibold tracking-tight">Publication publique</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Une publication publique est un autre geste. L&apos;accord des mariés ne couvre pas les invités reconnaissables. Un enfant demande l&apos;accord écrit de ses parents. Rien n&apos;est publié ici sans votre validation.
+        </p>
+      </Card>
       {weddings.length === 0 ? (
         <EmptyState title="Aucun mariage pour publier">
           <p>Créez un mariage, puis publiez le travail terminé dans l&apos;espace des mariés.</p>

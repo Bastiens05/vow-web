@@ -58,7 +58,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (!role) return { error: "Choisissez un type de compte : prestataire ou couple." };
   if (role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le nom de l'activité et la ville." };
+    return { error: "Indiquez le métier, le statut, la catégorie de cotisations, la TVA, l'expert-comptable, le nom de l'activité et la ville." };
   }
   if (role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
     return { error: "Indiquez le prénom, le nom et la date du mariage." };
@@ -115,7 +115,7 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
   const create = formData.get("create") === "1";
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   if (create && role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le nom de l'activité et la ville." };
+    return { error: "Indiquez le métier, le statut, la catégorie de cotisations, la TVA, l'expert-comptable, le nom de l'activité et la ville." };
   }
   if (create && role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
     return { error: "Indiquez le prénom, le nom et la date du mariage." };

@@ -13,6 +13,13 @@ export async function revealPasswordSignup(page: Page, role?: "Prestataire" | "C
     if (await tradeButton.isVisible().catch(() => false)) {
       await tradeButton.click();
     }
+    const status = page.getByRole("button", { name: "Auto-entreprise", exact: true });
+    if (await status.isVisible().catch(() => false)) {
+      await status.click();
+      await page.getByRole("button", { name: "Professions libérales non réglementées", exact: true }).click();
+      await page.getByRole("button", { name: "Oui", exact: true }).nth(0).click();
+      await page.getByRole("button", { name: "Non", exact: true }).nth(1).click();
+    }
     const business = page.getByLabel("Nom de l'activité");
     if (await business.isVisible().catch(() => false) && (await business.inputValue()) === "") {
       await business.fill("Atelier");

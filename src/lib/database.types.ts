@@ -729,6 +729,31 @@ export type Database = {
         },
         Record<string, never>
       >;
+      vendor_activity: Table<
+        {
+          vendor_id: string;
+          legal_status: string;
+          urssaf_nature: string;
+          vat_franchise: boolean;
+          has_accountant: boolean;
+          updated_at: string;
+        },
+        {
+          vendor_id: string;
+          legal_status: string;
+          urssaf_nature: string;
+          vat_franchise: boolean;
+          has_accountant: boolean;
+          updated_at?: string;
+        },
+        {
+          legal_status?: string;
+          urssaf_nature?: string;
+          vat_franchise?: boolean;
+          has_accountant?: boolean;
+          updated_at?: string;
+        }
+      >;
       deposits: Table<
         {
           id: string;

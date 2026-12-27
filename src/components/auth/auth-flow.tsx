@@ -4,9 +4,12 @@ import { useActionState, useState, type ChangeEvent, type ReactNode } from "reac
 import Link from "next/link";
 import { RinglinkAuthShell } from "@/components/auth/ringlink-auth-shell";
 import { LoginForm } from "@/components/auth/auth-forms";
+import { ActivityFields } from "@/components/studio/activity-fields";
 import { AddressInput } from "@/components/ui/address-input";
 import { Alert } from "@/components/ui/alert";
+import type { LegalStatus } from "@/lib/domain/activity-profile";
 import { isValidEmail } from "@/lib/domain/auth-routing";
+import type { UrssafNature } from "@/lib/domain/urssaf";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
 import { VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
@@ -60,6 +63,10 @@ export function AuthFlow({
   const [partnerTwoLast, setPartnerTwoLast] = useState("");
   const [weddingDate, setWeddingDate] = useState("");
   const [weddingsPerYear, setWeddingsPerYear] = useState<WeddingVolume | "">("");
+  const [legalStatus, setLegalStatus] = useState<LegalStatus | "">("");
+  const [urssafNature, setUrssafNature] = useState<UrssafNature | "">("");
+  const [vatFranchise, setVatFranchise] = useState<"oui" | "non" | "">("");
+  const [hasAccountant, setHasAccountant] = useState<"oui" | "non" | "">("");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
@@ -81,7 +88,7 @@ export function AuthFlow({
       : step === "choose"
         ? "Dites-nous qui vous êtes. Les mariés arrivent en général par l'invitation."
         : step === "vendor"
-          ? "Le métier, le nom et la ville. Le mot de passe ouvre l'espace tout de suite."
+          ? "Le métier, le statut et la ville. Le mot de passe ouvre l'espace tout de suite."
           : step === "couple"
             ? "Les prénoms, les noms et la date. Le mot de passe ouvre l'espace tout de suite."
             : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
@@ -140,6 +147,16 @@ export function AuthFlow({
                   </button>
                 ))}
               </div>
+              <ActivityFields
+                legalStatus={legalStatus}
+                urssafNature={urssafNature}
+                vatFranchise={vatFranchise}
+                hasAccountant={hasAccountant}
+                onLegalStatus={setLegalStatus}
+                onUrssafNature={setUrssafNature}
+                onVatFranchise={setVatFranchise}
+                onHasAccountant={setHasAccountant}
+              />
               <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
               <label className="grid gap-2 text-sm">
                 Ville
@@ -179,7 +196,18 @@ export function AuthFlow({
               <button
                 type="submit"
                 className="auth-primary"
-                disabled={pending || !isValidEmail(email) || password.length < 8 || !category || businessName.trim().length < 2 || city.trim().length < 2}
+                disabled={
+                  pending ||
+                  !isValidEmail(email) ||
+                  password.length < 8 ||
+                  !category ||
+                  !legalStatus ||
+                  !urssafNature ||
+                  !vatFranchise ||
+                  !hasAccountant ||
+                  businessName.trim().length < 2 ||
+                  city.trim().length < 2
+                }
               >
                 {pending ? "Création…" : "Créer mon compte"}
               </button>
