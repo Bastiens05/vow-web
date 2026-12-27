@@ -27,19 +27,17 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     const photo = vendors.some((person) => person.category === "photographer" || person.category === "videographer" || person.category === "planner");
     const guests = vendors.some((person) => person.category === "caterer" || person.category === "venue" || person.category === "planner");
     return (
-      <div className="grid min-w-0 gap-4">
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4">
         <HashScroll />
         <header className="min-w-0">
           <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
           <FullNames wedding={space.wedding} />
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
         </header>
-        {vendors.length === 0 ? (
-          <Card>
-            <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p>
-            <AddVendorInvite weddingId={id} />
-          </Card>
-        ) : null}
+        <Card>
+          {vendors.length === 0 ? <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
+          <AddVendorInvite weddingId={id} />
+        </Card>
         {(quotes ?? []).length > 0 ? (
           <Card>
             <h3 className="text-lg font-semibold">Devis déposés</h3>

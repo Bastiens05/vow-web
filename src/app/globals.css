@@ -110,8 +110,12 @@ a {
 
 @media (max-width: 767px) {
   .vow-tab-clearance {
-    padding-bottom: calc(11.5rem + env(safe-area-inset-bottom, 0px));
-    scroll-padding-bottom: calc(11.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(12.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(12.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .vow-tab-clearance :is(h1, h2, h3, label, input, select, button, a) {
+    scroll-margin-bottom: calc(12.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
