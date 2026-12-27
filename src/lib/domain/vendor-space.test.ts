@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { vendorHomeModel, vendorSpaceTitle, vendorWeddingTradeRow } from "./vendor-space";
+import { vendorGreetingName, vendorHomeModel, vendorSpaceTitle, vendorWeddingTradeRow } from "./vendor-space";
 
 const weddingId = "ac7f5c8d-4d7a-42ff-ae97-66f51f135cba";
 
 describe("espaces prestataires", () => {
+  it("salue par le prénom, sinon par le studio, jamais par le seul nom de famille", () => {
+    expect(vendorGreetingName("Camille Moreau", "Atelier Lumière")).toBe("Camille");
+    expect(vendorGreetingName("Sellier", "Sellier Bastien")).toBe("Bastien");
+    expect(vendorGreetingName("Sellier", "Bastien.S photo")).toBe("Bastien");
+    expect(vendorGreetingName("Sellier Bastien", "Sellier Bastien")).toBe("Bastien");
+    expect(vendorGreetingName("Sellier", "Studio Lumière")).toBe("Studio Lumière");
+    expect(vendorGreetingName("Sellier", "Sellier")).toBe("Sellier");
+  });
+
   it("réutilise l'espace photographe pour le photographe et le vidéaste", () => {
     expect(vendorSpaceTitle("photographer")).toBe("Espace photographe et vidéaste");
     expect(vendorSpaceTitle("videographer")).toBe("Espace photographe et vidéaste");

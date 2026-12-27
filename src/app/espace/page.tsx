@@ -10,6 +10,7 @@ import { publicObjectUrl } from "@/lib/storage";
 import { coupleChecklist, dedupeTasks } from "@/lib/domain/checklist";
 import { compareWeddingTimes, parisClockMinutes, selectLiveStep } from "@/lib/domain/day";
 import { coupleHeroTitle, formatLongDate, formatSlotTime, todayIso } from "@/lib/domain/format";
+import { vendorGreetingName } from "@/lib/domain/vendor-space";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { threadHasUnread } from "@/lib/domain/message-reads";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +34,6 @@ export default async function DashboardPage() {
   const focus = !isVendor && primary ? await getCoupleFocus(primary.id) : null;
   const countdown = primary ? daysUntil(primary.wedding_date, todayIso()) : null;
   const actions = focus && primary ? coupleNextActions({ weddingId: primary.id, ...focus }) : [];
-  const name = isVendor ? session.vendor?.business_name || session.profile.full_name : session.profile.full_name;
   const supabase = await createClient();
 
   const pendingQuotes =
@@ -68,7 +68,7 @@ export default async function DashboardPage() {
   if (isVendor) {
     return (
       <VendorHomeScreen
-        name={session.profile.full_name?.split(" ")[0] || name || "vous"}
+        name={vendorGreetingName(session.profile.full_name, session.vendor?.business_name)}
         upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
         weddingId={primary?.id ?? null}
         category={session.vendor?.category ?? null}

@@ -1198,6 +1198,22 @@ body.rl-app h4 {
   text-transform: none;
 }
 
+.rl-vendor-home .rl-couple-hello {
+  margin-top: 0.35rem;
+  color: #c8a46a;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 899px) {
+  .rl-vendor-home .rl-couple-hello {
+    color: #c8a46a;
+    font-size: 1.05rem;
+  }
+}
+
 .rl-vendor-back {
   margin: 0.7rem 0 0;
   text-align: center;
@@ -1280,8 +1296,9 @@ body.rl-app h4 {
 
   .rl-vendor-home .rl-couple-hello {
     display: block;
-    margin-top: 0.35rem;
-    font-size: 1.4rem;
+    margin-top: 0.2rem;
+    color: #c8a46a;
+    font-size: 1.02rem;
   }
 
   .rl-vendor-home .rl-couple-main {
