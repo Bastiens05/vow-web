@@ -20,7 +20,8 @@ export type VendorHomeIcon =
   | "agent"
   | "urssaf"
   | "compta"
-  | "marketing";
+  | "marketing"
+  | "accounts";
 
 export type VendorHomeLink = {
   href: string;
@@ -57,19 +58,25 @@ export function vendorHomeModel(input: {
           { href: "/mariages", label: "Devis", icon: "quotes" },
         ]
       : [
+          { href: "/agent", label: "Agent", icon: "agent" },
           { href: "/messages", label: "Messages", icon: "messages" },
           { href: trade.shortcut.href, label: trade.shortcut.label, icon: trade.shortcut.icon },
           { href: "/mariages", label: "Devis", icon: "quotes" },
-          { href: wedding ? `/mariage/${wedding}/jour` : "/mariages", label: "Jour J", icon: "day" },
         ],
     rows: [
       {
         href: "/agent",
         label: "Agent",
         detail: photo
-          ? "Suit toute l'activité, même chez vous, et attend votre validation"
-          : "Suit l'activité et attend votre validation",
+          ? "Agit en arrière-plan, même chez vous. Vous validez avant tout envoi"
+          : "Prépare l'activité. Vous validez avant tout envoi",
         icon: "agent",
+      },
+      {
+        href: "/agent/comptes",
+        label: "Comptes confiés",
+        detail: "Mail, banque, tickets et URSSAF, sans mot de passe stocké",
+        icon: "accounts",
       },
       {
         href: "/mariages",

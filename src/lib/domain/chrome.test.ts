@@ -27,4 +27,8 @@ describe("backTarget", () => {
     expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariage/abc/devis");
   });
+
+  it("renvoie les comptes confiés vers l'agent", () => {
+    expect(backTarget("/agent/comptes", "vendor", false)).toEqual({ label: "Agent", href: "/agent" });
+  });
 });

@@ -21,7 +21,7 @@ export default async function DossiersPage() {
     <StudioShell
       eyebrow="Espace prestataire"
       title="Dossiers"
-      description="Mails, contrats, devis et factures au même endroit. Les fonctions déjà en place restent ouvertes."
+      description="Mails, contrats, devis et factures au même endroit. L'agent prépare, vous validez avant tout envoi."
     >
       <div className="grid gap-3">
         {LINKS.map((item) => (

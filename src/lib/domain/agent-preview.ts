@@ -13,7 +13,7 @@ export const AGENT_SCOPE = [
 ] as const;
 
 export const AGENT_ROLE =
-  "L'agent gère toute votre activité professionnelle, en permanence. Il prépare, suit et propose. Il vous prévient comme un message. Rien n'est envoyé à un tiers sans votre validation.";
+  "L'agent gère toute votre activité professionnelle, en permanence. Il agit en arrière-plan, prépare et enregistre. Vous validez avant tout envoi, toute déclaration ou tout paiement.";
 
 export const AGENT_ALWAYS =
   "Le suivi continue même quand vous êtes chez vous et que vous faites autre chose. Un mariage en cours ne l'arrête pas.";
@@ -83,7 +83,7 @@ export function isPhotoTrade(category: VendorCategory | null): boolean {
 export function photographerAgentHomeCopy() {
   return {
     title: "Agent",
-    detail: "Suit toute l'activité, même chez vous. Il prévient comme un message.",
+    detail: "Agit en arrière-plan, même chez vous. Vous validez avant tout envoi.",
     action: "Ouvrir",
   };
 }

@@ -10,6 +10,7 @@ import {
   Folder,
   Image as ImageIcon,
   Landmark,
+  Lock,
   Megaphone,
   MessageCircle,
   Music,
@@ -20,10 +21,8 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { VendorAssistantEntry } from "@/components/assistant/vendor-assistant-entry";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { PhotographerAgentEntry } from "@/components/wedding/photographer-agent-entry";
-import { isPhotoTrade } from "@/lib/domain/agent-preview";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorHomeModel, type VendorHomeIcon } from "@/lib/domain/vendor-space";
 
@@ -45,6 +44,7 @@ const ICONS: Record<VendorHomeIcon, LucideIcon> = {
   urssaf: Landmark,
   compta: Calculator,
   marketing: Megaphone,
+  accounts: Lock,
 };
 
 export function VendorHomeScreen({
@@ -99,9 +99,9 @@ export function VendorHomeScreen({
           </nav>
         </section>
         <nav className="rl-couple-list" aria-label={model.spaceTitle}>
-          {isPhotoTrade(category) ? <PhotographerAgentEntry /> : <VendorAssistantEntry weddingId={weddingId} />}
+          <PhotographerAgentEntry />
           {model.rows
-            .filter((item) => !(isPhotoTrade(category) && item.label === "Agent"))
+            .filter((item) => item.label !== "Agent")
             .map((item) => {
               const Icon = ICONS[item.icon];
               return (

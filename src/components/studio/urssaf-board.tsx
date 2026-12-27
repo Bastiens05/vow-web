@@ -49,6 +49,12 @@ export function UrssafBoard({ profile }: { profile: ActivityProfile | null }) {
         </div>
       </Card>
       <Card>
+        <h2 className="text-xl font-semibold tracking-tight">Préparation par l&apos;agent</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          L&apos;agent prépare le calcul et la déclaration. Vous vérifiez le montant, puis vous validez. Rien n&apos;est déclaré ni payé.
+        </p>
+      </Card>
+      <Card>
         <h2 className="text-xl font-semibold tracking-tight">Chiffre d&apos;affaires encaissé</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
           Le micro-entrepreneur déclare le chiffre encaissé, chaque mois ou chaque trimestre, même s&apos;il est nul.

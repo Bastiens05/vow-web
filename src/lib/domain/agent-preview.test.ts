@@ -15,7 +15,7 @@ describe("agent preview", () => {
       "echeance",
     ]);
     expect(AGENT_ROLE).toContain("en permanence");
-    expect(AGENT_ROLE).toContain("Rien n'est envoyé à un tiers sans votre validation");
+    expect(AGENT_ROLE).toContain("Vous validez avant tout envoi");
   });
 
   it("réserve l'accueil agent photo au photographe et au vidéaste", () => {
@@ -23,6 +23,7 @@ describe("agent preview", () => {
     expect(isPhotoTrade("videographer")).toBe(true);
     expect(isPhotoTrade("dj")).toBe(false);
     expect(photographerAgentHomeCopy().detail).toContain("même chez vous");
+    expect(photographerAgentHomeCopy().detail).toContain("Vous validez");
     expect(photographerAgentHomeCopy().action).toBe("Ouvrir");
   });
 });

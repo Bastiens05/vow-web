@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { ActivityProfile } from "@/lib/domain/activity-profile";
 import { legalStatusLabel } from "@/lib/domain/activity-profile";
+import {
+  missingPieces,
+  prepareAccountantSend,
+  readyPieces,
+  scenarioReached,
+  ticketSourceLabel,
+} from "@/lib/domain/agent-work";
+import { usePreviewWork } from "@/components/studio/preview-work";
 
-const READY = ["Facture Léa & Hugo", "Relevé du compte professionnel", "Ticket de péage rapproché"];
-const MISSING = ["Facture d'achat du disque", "Justificatif du virement d'acompte"];
 const USUAL = [
   "Relevés de tous les comptes professionnels, et la caisse s'il y a des espèces",
   "Factures de vente et avoirs",
@@ -19,15 +24,18 @@ const USUAL = [
 ];
 
 export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
-  const [prepared, setPrepared] = useState(false);
+  const [work, update] = usePreviewWork();
   const societe = profile?.legalStatus === "societe";
   const accountant = Boolean(profile?.hasAccountant);
+  const ready = readyPieces(work);
+  const missing = missingPieces(work);
+  const canPrepare = work.scenario === "validated" || work.scenario === "prepared";
 
   return (
     <div className="grid gap-4">
       <Card>
         <p className="text-sm text-muted">Dossier du mois</p>
-        <h2 className="mt-1 text-3xl font-semibold tracking-tight">Décembre 2026</h2>
+        <h2 className="mt-1 text-4xl font-semibold tracking-tight">Décembre 2026</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
           {profile
             ? `${legalStatusLabel(profile.legalStatus)}. ${
@@ -45,22 +53,57 @@ export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
       </Card>
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
-          <h2 className="text-xl font-semibold tracking-tight">Pièces prêtes</h2>
-          <ul className="mt-3 grid gap-2 text-sm">
-            {READY.map((item) => (
+          <p className="text-sm text-muted">Prêt</p>
+          <h2 className="mt-1 text-3xl font-semibold tracking-tight">{ready.length}</h2>
+          <ul className="mt-4 grid gap-2 text-sm">
+            {ready.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </Card>
         <Card>
-          <h2 className="text-xl font-semibold tracking-tight">Pièces manquantes</h2>
-          <ul className="mt-3 grid gap-2 text-sm">
-            {MISSING.map((item) => (
+          <p className="text-sm text-muted">Manquant</p>
+          <h2 className="mt-1 text-3xl font-semibold tracking-tight">{missing.length}</h2>
+          <ul className="mt-4 grid gap-2 text-sm">
+            {missing.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </Card>
       </div>
+      <Card>
+        <h2 className="text-xl font-semibold tracking-tight">Rapprochement</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Chaque mouvement bancaire doit retrouver un justificatif. L&apos;agent saisit, vous validez.
+        </p>
+        {!scenarioReached(work.scenario, "consulted") ? (
+          <div className="mt-4 grid gap-3">
+            <p className="text-sm leading-6 text-muted">Le compte n&apos;a pas encore été consulté dans cette preview.</p>
+            <ButtonLink href="/agent">Ouvrir le suivi de l&apos;agent</ButtonLink>
+          </div>
+        ) : (
+          <dl className="mt-4 grid gap-2 text-sm">
+            <div className="flex justify-between gap-3 border-b border-line py-2">
+              <dt>Péage A10</dt>
+              <dd>12,40 €</dd>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-line py-2">
+              <dt>Ticket</dt>
+              <dd>
+                {scenarioReached(work.scenario, "ticket")
+                  ? work.ticketSource
+                    ? ticketSourceLabel(work.ticketSource)
+                    : "Reçu"
+                  : "Absent du relevé"}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt>État</dt>
+              <dd>{scenarioReached(work.scenario, "validated") ? "Rapproché et validé" : "À terminer avec l'agent"}</dd>
+            </div>
+          </dl>
+        )}
+      </Card>
       <Card>
         <h2 className="text-xl font-semibold tracking-tight">Pièces souvent attendues</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
@@ -73,28 +116,19 @@ export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
         </ul>
       </Card>
       <Card>
-        <h2 className="text-xl font-semibold tracking-tight">Rapprochement</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          L&apos;agent a repéré un péage sur le relevé. Le ticket n&apos;était pas dans le relevé : il est arrivé en photo, puis a été rapproché. Le mouvement et le justificatif sont prêts à vérifier.
-        </p>
-        <dl className="mt-4 grid gap-2 text-sm">
-          <div className="flex justify-between gap-3 border-b border-line py-2">
-            <dt>Péage A10</dt>
-            <dd>12,40 €</dd>
-          </div>
-          <div className="flex justify-between gap-3 py-2">
-            <dt>Ticket photo</dt>
-            <dd>Rapproché</dd>
-          </div>
-        </dl>
-      </Card>
-      <Card>
-        {prepared ? (
+        {work.scenario === "prepared" ? (
           <p className="text-sm">Envoi préparé. Rien n&apos;a été transmis au comptable.</p>
         ) : (
-          <Button type="button" onClick={() => setPrepared(true)}>
-            Préparer l&apos;envoi au comptable
-          </Button>
+          <div className="grid gap-3">
+            {!canPrepare ? (
+              <p className="text-sm leading-6 text-muted">
+                Terminez le rapprochement du péage, puis préparez l&apos;envoi. Rien ne part sans votre validation.
+              </p>
+            ) : null}
+            <Button type="button" disabled={!canPrepare} onClick={() => update(prepareAccountantSend(work))}>
+              Préparer l&apos;envoi au comptable
+            </Button>
+          </div>
         )}
       </Card>
     </div>

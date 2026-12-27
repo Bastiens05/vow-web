@@ -65,6 +65,7 @@ export function backTarget(
   }
   if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };
+  if (pathname.startsWith("/agent/")) return { label: "Agent", href: "/agent" };
   if (pathname === "/compte") return { label: "Réglages", href: "/reglages" };
   return { label: "Accueil", href: "/espace" };
 }

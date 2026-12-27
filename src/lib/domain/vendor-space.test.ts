@@ -19,7 +19,7 @@ describe("espaces prestataires", () => {
     expect(photo.shortcuts.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
     expect(photo.rows.find((item) => item.label === "Agent")?.detail).toContain("même chez vous");
     expect(photo.rows.map((item) => item.label)).toEqual(
-      expect.arrayContaining(["Agent", "Dossiers", "URSSAF", "Comptabilité", "Marketing"]),
+      expect.arrayContaining(["Agent", "Comptes confiés", "Dossiers", "URSSAF", "Comptabilité", "Marketing"]),
     );
   });
 
@@ -28,7 +28,9 @@ describe("espaces prestataires", () => {
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0, quoteDetail: "Aucun devis en attente" });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3, quoteDetail: "Aucun devis en attente" });
     expect(dj.spaceTitle).toBe("Espace DJ");
+    expect(dj.shortcuts.map((item) => item.label)).toContain("Agent");
     expect(dj.shortcuts.map((item) => item.label)).toContain("Musique");
+    expect(dj.rows.map((item) => item.label)).toContain("Comptes confiés");
     expect(dj.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(caterer.spaceTitle).toBe("Espace traiteur");
     expect(caterer.shortcuts.map((item) => item.label)).toContain("Invités");
