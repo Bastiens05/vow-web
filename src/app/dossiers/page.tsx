@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { Card } from "@/components/ui/card";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Dossiers" };
@@ -19,7 +20,7 @@ export default async function DossiersPage() {
   if (session.profile.role !== "vendor") redirect("/espace");
   return (
     <StudioShell
-      eyebrow="Espace prestataire"
+      eyebrow={vendorSpaceTitle(session.vendor?.category ?? null)}
       title="Dossiers"
       description="Mails, contrats, devis et factures au même endroit. L'agent prépare, vous validez avant tout envoi."
     >

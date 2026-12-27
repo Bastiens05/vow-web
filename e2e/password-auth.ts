@@ -12,21 +12,32 @@ export async function revealPasswordSignup(page: Page, role?: "Prestataire" | "C
     const tradeButton = page.getByRole("button", { name: trade, exact: true });
     if (await tradeButton.isVisible().catch(() => false)) {
       await tradeButton.click();
+      await page.getByRole("button", { name: "Continuer" }).click();
     }
     const status = page.getByRole("button", { name: "Auto-entreprise", exact: true });
     if (await status.isVisible().catch(() => false)) {
       await status.click();
+      await page.getByRole("button", { name: "Continuer" }).click();
       await page.getByRole("button", { name: "Professions libérales non réglementées", exact: true }).click();
-      await page.getByRole("button", { name: "Oui", exact: true }).nth(0).click();
-      await page.getByRole("button", { name: "Non", exact: true }).nth(1).click();
+      await page.getByRole("button", { name: "Continuer" }).click();
+      await page.getByRole("button", { name: "Oui", exact: true }).click();
+      await page.getByRole("button", { name: "Continuer" }).click();
+      await page.getByRole("button", { name: "Non", exact: true }).click();
+      await page.getByRole("button", { name: "Continuer" }).click();
     }
     const business = page.getByLabel("Nom de l'activité");
-    if (await business.isVisible().catch(() => false) && (await business.inputValue()) === "") {
-      await business.fill("Atelier");
+    if (await business.isVisible().catch(() => false)) {
+      if ((await business.inputValue()) === "") await business.fill("Atelier");
+      await page.getByRole("button", { name: "Continuer" }).click();
     }
     const city = page.getByLabel("Ville").first();
-    if (await city.isVisible().catch(() => false) && (await city.inputValue()) === "") {
-      await city.fill("Bordeaux");
+    if (await city.isVisible().catch(() => false)) {
+      if ((await city.inputValue()) === "") await city.fill("Bordeaux");
+      await page.getByRole("button", { name: "Continuer" }).click();
+    }
+    for (let index = 0; index < 4; index += 1) {
+      const next = page.getByRole("button", { name: "Continuer" });
+      if (await next.isVisible().catch(() => false)) await next.click();
     }
   }
   if (role === "Couple" && (await page.getByLabel("Prénom", { exact: true }).first().isVisible().catch(() => false))) {

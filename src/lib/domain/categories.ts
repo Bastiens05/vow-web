@@ -13,6 +13,8 @@ export const VENDOR_CATEGORIES = [
 
 export type VendorCategory = (typeof VENDOR_CATEGORIES)[number];
 
+export const SIGNUP_VENDOR_CATEGORIES = ["photographer", "videographer", "dj", "caterer", "florist"] as const;
+
 const LABELS: Record<VendorCategory, string> = {
   photographer: "Photographe",
   videographer: "Vidéaste",

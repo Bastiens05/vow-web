@@ -41,6 +41,8 @@ describe("espaces prestataires", () => {
     const kept = ["Mes mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
     expect(dj.spaceTitle).toBe("Espace DJ");
     expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
+    expect(dj.shortcuts.find((item) => item.label === "Musique")?.href).toBe("/musique");
+    expect(dj.shortcuts.find((item) => item.label === "Devis")?.href).toBe("/mariages");
     expect(dj.rows.map((item) => item.label)).toEqual(kept);
     expect(dj.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(dj.rows.map((item) => item.label)).not.toContain("Musique");

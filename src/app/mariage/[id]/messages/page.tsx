@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { HeroPhoto } from "@/components/brand/hero-photo";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
@@ -102,7 +101,7 @@ export default async function MessagesPage({
   for (const [userId, url] of avatarOf) avatars[userId] = url;
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="overflow-hidden rounded-[28px] border border-line bg-[rgba(255,255,255,0.04)] md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
       <RealtimeRefresh
         channel={`messages-picker-${id}`}
         subscriptions={[
@@ -149,11 +148,10 @@ export default async function MessagesPage({
         )}
       </aside>
       <section className={`${mobileOpen ? "flex" : "hidden md:flex"} relative min-h-[70dvh] flex-col overflow-hidden md:min-h-0`}>
-        <HeroPhoto src="/hero/venue-golden.jpg" position="center 72%" sizes="70vw" veil="chat" soft />
         {active ? (
           <>
-            <div className="relative z-10 flex items-center gap-3 border-b border-white/50 bg-white/40 px-4 py-3 backdrop-blur-md">
-              <Link href={`/mariage/${id}/messages`} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-ink md:hidden" aria-label="Retour">
+            <div className="relative z-10 flex items-center gap-3 border-b border-line bg-[rgba(255,255,255,0.04)] px-4 py-3">
+              <Link href={`/mariage/${id}/messages`} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden" aria-label="Retour">
                 <ChevronLeft className="h-5 w-5" aria-hidden />
               </Link>
               <RoundAvatar name={active.name} src={active.avatar} />
@@ -161,7 +159,7 @@ export default async function MessagesPage({
                 <p className="truncate text-lg font-medium text-ink">{active.name}</p>
                 <p className="text-sm text-ink">{active.role}</p>
               </div>
-              <span className="rounded-full border border-accent bg-white/75 px-3 py-1 font-serif text-lg text-ink">{figure}</span>
+              <span className="rounded-full border border-line px-3 py-1 font-serif text-lg text-ink">{figure}</span>
             </div>
             <MarkThreadRead
               weddingId={id}

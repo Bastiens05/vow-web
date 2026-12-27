@@ -23,6 +23,8 @@ describe("travail de l'agent", () => {
     expect(recordToll(work).scenario).toBe("idle");
     work = consultAccount(work);
     expect(work.scenario).toBe("consulted");
+    expect(readyPieces(emptyPreviewWork())).toEqual([]);
+    expect(missingPieces(emptyPreviewWork())).toEqual([]);
     expect(missingPieces(work)).toContain("Ticket du péage A10");
     work = recordToll(work);
     work = receiveTicket(work, "photo");

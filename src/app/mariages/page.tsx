@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { WeddingDirectory } from "@/components/wedding/wedding-directory";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
@@ -15,7 +16,7 @@ export default async function WeddingsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8">
       <PageHeader
-        eyebrow={vendor ? "Espace prestataire" : "Espace mariés"}
+        eyebrow={vendor ? vendorSpaceTitle(session.vendor?.category ?? null) : "Mariage"}
         title="Mariages"
         description={vendor ? "Tous vos mariages, les plus proches d'abord. La démo reste à part." : "Votre mariage."}
         actions={

@@ -111,7 +111,7 @@ function tradeHome(category: VendorCategory | null, weddingId: string | null): V
     return { href: "/galerie", label: "Galerie", icon: "gallery" };
   }
   if (category === "dj") {
-    return { href: pratique, label: "Musique", icon: "music" };
+    return { href: "/musique", label: "Musique", icon: "music" };
   }
   if (category === "caterer") {
     return { href: pratique, label: "Invités", icon: "guests" };

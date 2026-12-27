@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { VendorVaultBoard } from "@/components/account/vendor-vault-board";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { isVendorVaultCategory } from "@/lib/domain/vendor-vault";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
@@ -22,7 +23,7 @@ export default async function VendorVaultPage() {
   return (
     <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
       <PageHeader
-        eyebrow="Espace prestataire"
+        eyebrow={vendorSpaceTitle(session.vendor.category)}
         title="Coffre-fort"
         description="Les pièces que vous fournissez souvent. Vous les partagez ensuite, mariage par mariage."
       />

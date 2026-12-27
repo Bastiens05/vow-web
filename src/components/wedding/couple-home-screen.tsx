@@ -48,8 +48,8 @@ export function CoupleHomeScreen({
   const rows: Row[] = [
     { href: `${base}/deroulement`, label: "Déroulé", detail: dateLabel, icon: CalendarDays },
     { href: `${base}/devis`, label: "Devis", detail: quoteDetail, icon: FileText },
-    { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin, desktopOnly: true },
-    { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield, desktopOnly: true },
+    { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
+    { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
     { href: `${base}/galerie`, label: "Galerie", detail: "Travail publié, haute définition", icon: ImageIcon },
     { href: "/reglages", label: "Notre compte", detail: "Préférences", icon: UserRound },
   ];

@@ -38,6 +38,7 @@ const TOP_LEVEL = new Set([
   "/marketing",
   "/tresorerie",
   "/galerie",
+  "/musique",
 ]);
 
 export function isTopLevelPath(pathname: string): boolean {

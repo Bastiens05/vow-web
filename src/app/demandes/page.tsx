@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { SelectInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { leadStatusLabel } from "@/lib/domain/leads";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { formatLongDate } from "@/lib/domain/format";
 import { siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export default async function LeadsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-10">
       <PageHeader
-        eyebrow="Espace prestataire"
+        eyebrow={vendorSpaceTitle(session.vendor.category)}
         title="Demandes de contact"
         description="Les futurs mariés qui remplissent votre formulaire public arrivent ici. Mettez ce lien dans votre bio Instagram ou sur votre site."
       />

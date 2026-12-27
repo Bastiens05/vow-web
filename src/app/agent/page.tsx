@@ -16,7 +16,7 @@ export default async function AgentPage() {
   const photo = isPhotoTrade(category);
   return (
     <StudioShell
-      eyebrow={photo ? vendorSpaceTitle(category) : "Espace prestataire"}
+      eyebrow={vendorSpaceTitle(category)}
       title="Agent"
       description={AGENT_ROLE}
     >

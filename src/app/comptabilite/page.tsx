@@ -4,6 +4,7 @@ import { ActivityComplete } from "@/components/studio/activity-complete";
 import { ComptaBoard } from "@/components/studio/compta-board";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { UrssafBoard } from "@/components/studio/urssaf-board";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { loadActivityProfile } from "@/server/activity-profile";
 import { requireSession } from "@/server/session";
 
@@ -15,7 +16,7 @@ export default async function ComptabilitePage() {
   const profile = session.vendor ? await loadActivityProfile(session.vendor.id) : null;
   return (
     <StudioShell
-      eyebrow="Espace prestataire"
+      eyebrow={vendorSpaceTitle(session.vendor?.category ?? null)}
       title="Comptabilité"
       description="Pièces, rapprochement, cotisations URSSAF et préparation de la déclaration. Rien n'est transmis."
     >

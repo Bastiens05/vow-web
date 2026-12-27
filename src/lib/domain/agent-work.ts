@@ -224,16 +224,15 @@ export function scenarioReached(step: ScenarioStep, target: ScenarioStep): boole
 }
 
 export function readyPieces(work: PreviewWork): string[] {
-  const pieces = ["Facture Léa & Hugo"];
+  const pieces: string[] = [];
   if (scenarioReached(work.scenario, "consulted")) pieces.push("Relevé du compte professionnel");
   if (scenarioReached(work.scenario, "validated")) pieces.push("Ticket de péage rapproché");
   return pieces;
 }
 
 export function missingPieces(work: PreviewWork): string[] {
-  const missing = ["Facture d'achat du disque", "Justificatif du virement d'acompte"];
-  if (!scenarioReached(work.scenario, "ticket")) missing.unshift("Ticket du péage A10");
-  return missing;
+  if (work.scenario === "idle" || scenarioReached(work.scenario, "ticket")) return [];
+  return ["Ticket du péage A10"];
 }
 
 export function agentActionsFor(photo: boolean): AgentAction[] {

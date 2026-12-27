@@ -55,20 +55,28 @@ export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
         <Card>
           <p className="text-sm text-muted">Prêt</p>
           <h2 className="mt-1 text-3xl font-semibold tracking-tight">{ready.length}</h2>
-          <ul className="mt-4 grid gap-2 text-sm">
-            {ready.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {ready.length === 0 ? (
+            <p className="mt-4 text-sm leading-6 text-muted">Aucune pièce prête pour ce compte.</p>
+          ) : (
+            <ul className="mt-4 grid gap-2 text-sm">
+              {ready.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
         </Card>
         <Card>
           <p className="text-sm text-muted">Manquant</p>
           <h2 className="mt-1 text-3xl font-semibold tracking-tight">{missing.length}</h2>
-          <ul className="mt-4 grid gap-2 text-sm">
-            {missing.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {missing.length === 0 ? (
+            <p className="mt-4 text-sm leading-6 text-muted">Aucune pièce manquante pour ce compte.</p>
+          ) : (
+            <ul className="mt-4 grid gap-2 text-sm">
+              {missing.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
         </Card>
       </div>
       <Card>

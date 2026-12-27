@@ -63,19 +63,16 @@ export function ChromeFrame({
   return (
     <>
       {mobile}
-      <div className="md:grid md:min-h-dvh md:grid-cols-[auto_minmax(0,1fr)]">
-        {desktop}
-        <div className="min-w-0">
-          {alerts}
-          <main className="vow-tab-clearance min-w-0 md:pb-10">
-            {needsSpaceBack(path) ? (
-              <div className="rl-space-back-slot rl-space-back-desktop">
-                <SpaceBackButton />
-              </div>
-            ) : null}
-            {children}
-          </main>
-        </div>
+      <div className="min-w-0 md:min-h-dvh">
+        {alerts}
+        <main className="vow-tab-clearance min-w-0 md:pb-10">
+          {needsSpaceBack(path) ? (
+            <div className="rl-space-back-slot rl-space-back-desktop">
+              <SpaceBackButton />
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </>
   );

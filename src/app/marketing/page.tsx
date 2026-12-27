@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { ValidationList } from "@/components/studio/validation-list";
 import { Card } from "@/components/ui/card";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Marketing" };
@@ -25,7 +26,7 @@ export default async function MarketingPage() {
   if (session.profile.role !== "vendor") redirect("/espace");
   return (
     <StudioShell
-      eyebrow="Espace prestataire"
+      eyebrow={vendorSpaceTitle(session.vendor?.category ?? null)}
       title="Marketing"
       description="Contenus pour les réseaux, préparés par l'agent puis validés par vous."
     >
