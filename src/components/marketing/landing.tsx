@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { Camera, Flower2, Headphones, Users, Utensils } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { isValidEmail } from "@/lib/domain/auth-routing";
+import "./landing-immersive.css";
 
 type Role = "vendor" | "couple";
 
@@ -38,11 +40,269 @@ const CARDS: Record<
   },
 };
 
+const OBJECTS = [
+  {
+    id: "maries",
+    label: "Mariés",
+    name: "Les alliances",
+    benefit: "Messages, documents et déroulé du jour J, au même endroit.",
+    icon: Users,
+    src: "/landing/objets/maries-880.webp",
+    srcSet: "/landing/objets/maries-605.webp 605w, /landing/objets/maries-880.webp 880w, /landing/objets/maries-1100.webp 1100w",
+  },
+  {
+    id: "photo",
+    label: "Photo & vidéo",
+    name: "L'appareil",
+    benefit: "La galerie arrive chez les mariés, en un clic.",
+    icon: Camera,
+    src: "/landing/objets/photographe-880.webp",
+    srcSet: "/landing/objets/photographe-605.webp 605w, /landing/objets/photographe-880.webp 880w, /landing/objets/photographe-1100.webp 1100w",
+  },
+  {
+    id: "dj",
+    label: "DJ",
+    name: "Le casque",
+    benefit: "Le déroulé du jour J reste accessible pendant tout le mariage.",
+    icon: Headphones,
+    src: "/landing/objets/dj-716.webp",
+    srcSet: "/landing/objets/dj-492.webp 492w, /landing/objets/dj-716.webp 716w, /landing/objets/dj-895.webp 895w",
+  },
+  {
+    id: "traiteur",
+    label: "Traiteur",
+    name: "Le service",
+    benefit: "Devis, messages et documents restent partagés avec les mariés.",
+    icon: Utensils,
+    src: "/landing/objets/traiteur-589.webp",
+    srcSet: "/landing/objets/traiteur-324.webp 324w, /landing/objets/traiteur-471.webp 471w, /landing/objets/traiteur-589.webp 589w",
+  },
+  {
+    id: "fleurs",
+    label: "Fleurs",
+    name: "Le bouquet",
+    benefit: "Le déroulé du jour J et les documents restent au même endroit.",
+    icon: Flower2,
+    src: "/landing/objets/fleuriste-895.webp",
+    srcSet: "/landing/objets/fleuriste-615.webp 615w, /landing/objets/fleuriste-895.webp 895w, /landing/objets/fleuriste-1119.webp 1119w",
+  },
+] as const;
+
+const SCREENS = [
+  {
+    id: "accueil",
+    kicker: "Tableau de bord",
+    title: "Tout le mariage, au même endroit",
+    text: "Mariages, dossiers, comptabilité et paiements restent lisibles dès l'ouverture.",
+    src: "/landing/ecrans/accueil-1440.webp",
+    srcSet: "/landing/ecrans/accueil-1440-sm.webp 780w, /landing/ecrans/accueil-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/accueil-390.webp",
+    mobileSrcSet: "/landing/ecrans/accueil-390-sm.webp 390w, /landing/ecrans/accueil-390.webp 780w",
+    alt: "Accueil de l'espace photographe Ringlink",
+  },
+  {
+    id: "agent",
+    kicker: "Agent",
+    title: "L'agent prépare. Vous validez.",
+    text: "Devis, factures, contrats et déclaration URSSAF restent en préparation. Rien ne part sans votre accord.",
+    src: "/landing/ecrans/agent-1440.webp",
+    srcSet: "/landing/ecrans/agent-1440-sm.webp 780w, /landing/ecrans/agent-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/agent-390.webp",
+    mobileSrcSet: "/landing/ecrans/agent-390-sm.webp 390w, /landing/ecrans/agent-390.webp 780w",
+    alt: "Écran Agent de l'espace prestataire",
+  },
+  {
+    id: "dossiers",
+    kicker: "Dossiers",
+    title: "Devis, factures et documents",
+    text: "Mails, contrats, devis et factures restent dans le dossier du mariage.",
+    src: "/landing/ecrans/dossiers-1440.webp",
+    srcSet: "/landing/ecrans/dossiers-1440-sm.webp 780w, /landing/ecrans/dossiers-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/dossiers-390.webp",
+    mobileSrcSet: "/landing/ecrans/dossiers-390-sm.webp 390w, /landing/ecrans/dossiers-390.webp 780w",
+    alt: "Écran Dossiers Ringlink",
+  },
+  {
+    id: "compta",
+    kicker: "Comptabilité",
+    title: "Pièces, rapprochement et URSSAF",
+    text: "Le dossier du mois se prépare ici. La déclaration reste une préparation, sans transmission.",
+    src: "/landing/ecrans/compta-1440.webp",
+    srcSet: "/landing/ecrans/compta-1440-sm.webp 780w, /landing/ecrans/compta-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/compta-390.webp",
+    mobileSrcSet: "/landing/ecrans/compta-390-sm.webp 390w, /landing/ecrans/compta-390.webp 780w",
+    alt: "Écran Comptabilité Ringlink",
+  },
+  {
+    id: "galerie",
+    kicker: "Galerie",
+    title: "La livraison se fait en un clic",
+    text: "Le travail terminé arrive dans l'espace des mariés. Les fichiers restent en haute définition.",
+    src: "/landing/ecrans/galerie-1440.webp",
+    srcSet: "/landing/ecrans/galerie-1440-sm.webp 780w, /landing/ecrans/galerie-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/galerie-390.webp",
+    mobileSrcSet: "/landing/ecrans/galerie-390-sm.webp 390w, /landing/ecrans/galerie-390.webp 780w",
+    alt: "Écran Galerie Ringlink",
+  },
+  {
+    id: "marketing",
+    kicker: "Marketing",
+    title: "Les contenus restent en brouillon",
+    text: "L'agent prépare les publications. Rien n'est publié avant votre validation.",
+    src: "/landing/ecrans/marketing-1440.webp",
+    srcSet: "/landing/ecrans/marketing-1440-sm.webp 780w, /landing/ecrans/marketing-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/marketing-390.webp",
+    mobileSrcSet: "/landing/ecrans/marketing-390-sm.webp 390w, /landing/ecrans/marketing-390.webp 780w",
+    alt: "Écran Marketing de l'espace prestataire",
+  },
+  {
+    id: "messages",
+    kicker: "Messages",
+    title: "Les échanges restent avec le mariage",
+    text: "Mariés et prestataires se répondent dans le même espace, avec les documents utiles.",
+    src: "/landing/ecrans/messages-1440.webp",
+    srcSet: "/landing/ecrans/messages-1440-sm.webp 780w, /landing/ecrans/messages-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/messages-390.webp",
+    mobileSrcSet: "/landing/ecrans/messages-390-sm.webp 390w, /landing/ecrans/messages-390.webp 780w",
+    alt: "Conversation Messages entre les mariés et le photographe",
+  },
+  {
+    id: "couple",
+    kicker: "Espace couple",
+    title: "Le jour J et les prestataires",
+    text: "Déroulé, devis, lieux, coffre et galerie restent accessibles aux mariés.",
+    src: "/landing/ecrans/couple-1440.webp",
+    srcSet: "/landing/ecrans/couple-1440-sm.webp 780w, /landing/ecrans/couple-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/couple-390.webp",
+    mobileSrcSet: "/landing/ecrans/couple-390-sm.webp 390w, /landing/ecrans/couple-390.webp 780w",
+    alt: "Accueil de l'espace couple Ringlink",
+  },
+] as const;
+
 export function Landing() {
   const router = useRouter();
   const [selected, setSelected] = useState<Role | null>(null);
   const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
   const [error, setError] = useState<string | null>(null);
+  const [objectIndex, setObjectIndex] = useState(0);
+  const [swap, setSwap] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [activeScreen, setActiveScreen] = useState(0);
+  const openRef = useRef<HTMLElement>(null);
+  const journeyRef = useRef<HTMLElement>(null);
+  const screenRefs = useRef<Array<HTMLElement | null>>([]);
+  const activeScreenRef = useRef(0);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (held || reduced) return;
+    const timer = window.setInterval(() => {
+      setSwap(true);
+      window.setTimeout(() => {
+        setObjectIndex((current) => (current + 1) % OBJECTS.length);
+        setSwap(false);
+      }, 280);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [held, reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const fine = window.matchMedia("(pointer: fine)");
+    if (!fine.matches) return;
+    const node = openRef.current;
+    if (!node) return;
+    let frame = 0;
+    const onMove = (event: PointerEvent) => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const rect = node.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+        const y = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+        node.style.setProperty("--px", `${x.toFixed(2)}px`);
+        node.style.setProperty("--py", `${y.toFixed(2)}px`);
+      });
+    };
+    node.addEventListener("pointermove", onMove);
+    return () => {
+      node.removeEventListener("pointermove", onMove);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const journey = journeyRef.current;
+    if (!journey) return;
+    let frame = 0;
+    const paint = () => {
+      const rect = journey.getBoundingClientRect();
+      const total = Math.max(1, journey.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / total));
+      const local = progress * (SCREENS.length - 1);
+      const mobile = window.innerWidth < 900;
+      screenRefs.current.forEach((screen, index) => {
+        if (!screen) return;
+        const delta = index - local;
+        const distance = Math.abs(delta);
+        const focus = Math.max(0, 1 - distance / 0.85);
+        const enter = Math.min(1, Math.max(0, -delta) / 0.5);
+        const x = delta * (mobile ? 68 : 50);
+        const y = delta * (mobile ? 2.6 : 5.2);
+        const z =
+          -distance * (mobile ? 360 : 820) +
+          focus * (mobile ? 40 : 90) +
+          enter * (mobile ? 180 : 340);
+        const rotate = delta * (mobile ? -16 : -28);
+        const zoom =
+          (mobile ? 0.92 : 0.84) +
+          focus * (mobile ? 0.08 : 0.16) +
+          enter * (mobile ? 0.14 : 0.28);
+        const opacity =
+          distance > 1.4 ? 0 : Math.max(0.04, 1 - distance * (mobile ? 0.72 : 0.5) - enter * 0.35);
+        screen.style.transform = `translate3d(calc(-50% + ${x}vw), calc(-50% + ${y}vh), ${z}px) rotateY(${rotate}deg) scale(${zoom})`;
+        screen.style.opacity = opacity.toFixed(3);
+        screen.style.zIndex = String(30 - Math.round(distance * 8) + (delta < 0 ? 0 : 2));
+      });
+      const next = Math.min(SCREENS.length - 1, Math.max(0, Math.floor(local + 0.52)));
+      if (next !== activeScreenRef.current) {
+        activeScreenRef.current = next;
+        setActiveScreen(next);
+      }
+    };
+    const onScroll = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(paint);
+    };
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
+  function chooseObject(index: number) {
+    setHeld(true);
+    if (index === objectIndex) return;
+    setSwap(true);
+    window.setTimeout(() => {
+      setObjectIndex(index);
+      setSwap(false);
+    }, reduced ? 0 : 280);
+  }
 
   function choose(role: Role) {
     setSelected(role);
@@ -59,8 +319,11 @@ export function Landing() {
     router.push(`/inscription?role=${role}&email=${encodeURIComponent(email)}`);
   }
 
+  const object = OBJECTS[objectIndex];
+  const screen = SCREENS[Math.min(activeScreen, SCREENS.length - 1)];
+
   return (
-    <div className="rl-landing">
+    <div className="rl-landing rl-landing-immersive">
       <header className="rl-landing-header">
         <Link href="/" className="rl-landing-logo" aria-label="RINGLINK">
           <RinglinkWordmark />
@@ -70,86 +333,171 @@ export function Landing() {
         </Link>
       </header>
 
-      <div className="rl-landing-main">
-        <h1 className="rl-landing-title">
-          L&apos;application du
-          <br />
-          mariage de demain
-        </h1>
+      <section ref={openRef} className="rl-open" aria-label="Ouverture">
+        <h1 className="rl-open-word">RINGLINK</h1>
+        <div className="rl-open-stage">
+          <div className="rl-open-halo" />
+          <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
+            <img src={object.src} srcSet={object.srcSet} sizes="(max-width: 899px) 62vw, 42vw" alt="" />
+          </div>
+        </div>
+        <div className="rl-open-foot">
+          <div className="rl-open-caption">
+            <p className="rl-open-name">{object.name}</p>
+            <span className="rl-open-rule" />
+            <p className="rl-open-benefit">{object.benefit}</p>
+          </div>
+          <div className="rl-open-pills" role="tablist" aria-label="Objets du mariage">
+            {OBJECTS.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === objectIndex}
+                  className="rl-open-pill"
+                  onClick={() => chooseObject(index)}
+                >
+                  <span className="rl-open-pill-icon">
+                    <Icon size={18} strokeWidth={1.5} aria-hidden />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <a className="rl-open-scroll" href="#fonctions">
+            Défiler pour entrer ↓
+          </a>
+        </div>
+      </section>
 
-        <div className="rl-landing-cards">
-          {(Object.keys(CARDS) as Role[]).map((role) => {
-            const card = CARDS[role];
-            const open = selected === role;
-            return (
-              <article key={role} className={open ? "rl-card rl-card-open" : "rl-card"}>
-                <div className="rl-card-visual">
-                  <Image
-                    src={card.photo}
-                    alt={card.photoAlt}
-                    fill
-                    preload
-                    quality={85}
-                    sizes="(max-width: 899px) 100vw, 52vw"
-                    className="rl-card-photo"
-                    style={{ objectPosition: card.position }}
+      <section ref={journeyRef} id="fonctions" className="rl-journey" aria-label="Fonctions de Ringlink">
+        <div className="rl-journey-stage">
+          <div className="rl-journey-world">
+            {SCREENS.map((item, index) => (
+              <figure
+                key={item.id}
+                className={"mobileSrcSet" in item ? "rl-journey-screen is-phone" : "rl-journey-screen"}
+                ref={(node) => {
+                  screenRefs.current[index] = node;
+                }}
+              >
+                <picture>
+                  {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
+                  <img
+                    src={item.src}
+                    srcSet={item.srcSet}
+                    sizes="(max-width: 899px) 58vw, 62vw"
+                    alt={item.alt}
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
-                  <div className="rl-card-veil" />
-                  <div className="rl-card-copy">
-                    <h2>{card.title}</h2>
-                    <p>{card.text}</p>
-                    {open ? null : (
-                      <button type="button" className="rl-bubble rl-card-select-mobile" onClick={() => choose(role)}>
-                        Sélectionner
+                </picture>
+              </figure>
+            ))}
+          </div>
+          <div className="rl-journey-copy">
+            <p className="rl-journey-kicker">{screen.kicker}</p>
+            <h2>{screen.title}</h2>
+            <p>{screen.text}</p>
+          </div>
+        </div>
+        <div className="rl-journey-static">
+          {SCREENS.map((item) => (
+            <article key={item.id}>
+              <p className="rl-journey-kicker">{item.kicker}</p>
+              <h2>{item.title}</h2>
+              <p>{item.text}</p>
+              <picture>
+                {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
+                <img src={item.src} srcSet={item.srcSet} sizes="100vw" alt={item.alt} loading="lazy" />
+              </picture>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rl-landing-enter" id="entrer">
+        <div className="rl-landing-main">
+          <h2 className="rl-landing-title">
+            L&apos;application du
+            <br />
+            mariage de demain
+          </h2>
+          <div className="rl-landing-cards">
+            {(Object.keys(CARDS) as Role[]).map((role) => {
+              const card = CARDS[role];
+              const open = selected === role;
+              return (
+                <article key={role} className={open ? "rl-card rl-card-open" : "rl-card"}>
+                  <div className="rl-card-visual">
+                    <Image
+                      src={card.photo}
+                      alt={card.photoAlt}
+                      fill
+                      quality={85}
+                      sizes="(max-width: 899px) 100vw, 52vw"
+                      className="rl-card-photo"
+                      style={{ objectPosition: card.position }}
+                    />
+                    <div className="rl-card-veil" />
+                    <div className="rl-card-copy">
+                      <h2>{card.title}</h2>
+                      <p>{card.text}</p>
+                      {open ? null : (
+                        <button type="button" className="rl-bubble rl-card-select-mobile" onClick={() => choose(role)}>
+                          Sélectionner
+                        </button>
+                      )}
+                    </div>
+                    {open ? (
+                      <p className="rl-bubble rl-card-selected">✓ Sélectionné</p>
+                    ) : (
+                      <button type="button" className="rl-bubble rl-card-select-desktop" onClick={() => choose(role)}>
+                        Sélectionner →
                       </button>
                     )}
                   </div>
-                  {open ? (
-                    <p className="rl-bubble rl-card-selected">✓ Sélectionné</p>
-                  ) : (
-                    <button type="button" className="rl-bubble rl-card-select-desktop" onClick={() => choose(role)}>
-                      Sélectionner →
-                    </button>
-                  )}
-                </div>
 
-                {open ? (
-                  <form className="rl-card-form" onSubmit={(event) => continueSignup(role, event)}>
-                    <p>{card.prompt}</p>
-                    <div className="rl-card-form-row">
-                      <label className="sr-only" htmlFor={`email-${role}`}>
-                        Votre e-mail
-                      </label>
-                      <input
-                        id={`email-${role}`}
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        inputMode="email"
-                        placeholder="Votre e-mail"
-                        value={emails[role]}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setEmails((current) => ({ ...current, [role]: value }));
-                          setError(null);
-                        }}
-                      />
-                      <button type="submit" className="rl-bubble">
-                        Continuer
-                      </button>
-                    </div>
-                    {error ? (
-                      <p className="rl-card-error" role="alert">
-                        {error}
-                      </p>
-                    ) : null}
-                  </form>
-                ) : null}
-              </article>
-            );
-          })}
+                  {open ? (
+                    <form className="rl-card-form" onSubmit={(event) => continueSignup(role, event)}>
+                      <p>{card.prompt}</p>
+                      <div className="rl-card-form-row">
+                        <label className="sr-only" htmlFor={`email-${role}`}>
+                          Votre e-mail
+                        </label>
+                        <input
+                          id={`email-${role}`}
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          placeholder="Votre e-mail"
+                          value={emails[role]}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setEmails((current) => ({ ...current, [role]: value }));
+                            setError(null);
+                          }}
+                        />
+                        <button type="submit" className="rl-bubble">
+                          Continuer
+                        </button>
+                      </div>
+                      {error ? (
+                        <p className="rl-card-error" role="alert">
+                          {error}
+                        </p>
+                      ) : null}
+                    </form>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
