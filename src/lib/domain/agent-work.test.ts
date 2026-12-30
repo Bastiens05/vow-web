@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENT_ACTIONS,
+  AGENT_AI_NOTICE,
   ENTRUSTED_ACCOUNTS,
   agentActionsFor,
+  comptaSendHint,
   consultAccount,
   emptyPreviewWork,
   matchTicket,
@@ -52,5 +54,14 @@ describe("travail de l'agent", () => {
     expect(AGENT_ACTIONS).toHaveLength(8);
     expect(validateAction(emptyPreviewWork(), "mail").validatedActions).toEqual(["mail"]);
     expect(readPreviewWork("{").scenario).toBe("idle");
+  });
+
+  it("garde un texte neutre pour un dossier comptable vide ou incomplet", () => {
+    expect(comptaSendHint([], [])).toBe("Ajoutez vos premières pièces.");
+    expect(comptaSendHint(["Relevé du compte professionnel"], ["Ticket du péage A10"])).toBe(
+      "Pièce manquante : Ticket du péage A10.",
+    );
+    expect(AGENT_AI_NOTICE).toContain("L'agent sera bientôt activé");
+    expect(AGENT_AI_NOTICE).not.toMatch(/Aucun modèle|service externe/i);
   });
 });

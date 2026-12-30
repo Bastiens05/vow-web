@@ -38,7 +38,14 @@ export type EntrustedAccount = {
 };
 
 export const AGENT_AI_NOTICE =
-  "Aucun modèle d'IA n'est choisi. L'agent de preview agit dans Ringlink. Aucun service externe n'est connecté.";
+  "L'agent sera bientôt activé. Il préparera les devis, les factures, les contrats et la déclaration URSSAF. Rien ne part sans votre validation.";
+
+export function comptaSendHint(ready: string[], missing: string[]): string {
+  if (missing.length === 1) return `Pièce manquante : ${missing[0]}.`;
+  if (missing.length > 1) return `Pièces manquantes : ${missing.join(", ")}.`;
+  if (ready.length === 0) return "Ajoutez vos premières pièces.";
+  return "Les pièces du mois sont prêtes. Rien ne part sans votre validation.";
+}
 
 export const AGENT_ACTIONS: AgentAction[] = [
   {

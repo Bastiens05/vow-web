@@ -1208,9 +1208,93 @@ body.rl-app h4 {
 }
 
 @media (max-width: 899px) {
+  .rl-vendor-home {
+    min-height: 0;
+    padding: 0.7rem 1.05rem 0.55rem;
+  }
+
+  body:has(.rl-trial) .rl-vendor-home {
+    min-height: calc(100dvh - 2.35rem);
+  }
+
+  .rl-couple:not(.rl-vendor-home) {
+    padding: 0.75rem 1.05rem 0.7rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-hello {
+    margin-top: 0.35rem;
+    font-size: 1.35rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-main {
+    gap: 0.6rem;
+    margin-top: 0.55rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-photo {
+    min-height: 12.2rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-shortcuts {
+    margin-top: 0.55rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-shortcut-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .rl-couple:not(.rl-vendor-home) .rl-couple-row {
+    min-height: 2.75rem;
+    padding-block: 0.28rem;
+  }
+
+  .rl-vendor-home .rl-vendor-space {
+    margin-top: 0.15rem;
+  }
+
   .rl-vendor-home .rl-couple-hello {
+    margin-top: 0.15rem;
     color: #c8a46a;
     font-size: 1.05rem;
+  }
+
+  .rl-vendor-home .rl-couple-main {
+    gap: 0.55rem;
+    margin-top: 0.45rem;
+  }
+
+  .rl-vendor-home .rl-couple-photo {
+    min-height: 11.4rem;
+  }
+
+  .rl-vendor-home .rl-couple-shortcuts {
+    gap: 0.28rem;
+    margin-top: 0.5rem;
+  }
+
+  .rl-vendor-home .rl-couple-shortcut {
+    gap: 0.22rem;
+    font-size: 0.74rem;
+  }
+
+  .rl-vendor-home .rl-couple-shortcut-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .rl-vendor-home .rl-couple-row {
+    min-height: 2.75rem;
+    gap: 0.65rem;
+    padding-block: 0.28rem;
+  }
+
+  .rl-vendor-home .rl-couple-row-title {
+    font-size: 0.96rem;
+  }
+
+  .rl-vendor-home .rl-couple-row-detail {
+    font-size: 0.78rem;
   }
 }
 

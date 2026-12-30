@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import type { ActivityProfile } from "@/lib/domain/activity-profile";
 import { legalStatusLabel } from "@/lib/domain/activity-profile";
 import {
+  comptaSendHint,
   missingPieces,
   prepareAccountantSend,
   readyPieces,
@@ -129,9 +130,7 @@ export function ComptaBoard({ profile }: { profile: ActivityProfile | null }) {
         ) : (
           <div className="grid gap-3">
             {!canPrepare ? (
-              <p className="text-sm leading-6 text-muted">
-                Terminez le rapprochement du péage, puis préparez l&apos;envoi. Rien ne part sans votre validation.
-              </p>
+              <p className="text-sm leading-6 text-muted">{comptaSendHint(ready, missing)}</p>
             ) : null}
             <Button type="button" disabled={!canPrepare} onClick={() => update(prepareAccountantSend(work))}>
               Préparer l&apos;envoi au comptable
