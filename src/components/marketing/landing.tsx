@@ -45,7 +45,7 @@ const OBJECTS = [
     id: "maries",
     label: "Mariés",
     name: "Les alliances",
-    benefit: "Messages, documents et déroulé du jour J, au même endroit.",
+    benefit: "Tout le mariage au même endroit.",
     icon: Users,
     src: "/landing/objets/maries-880.webp",
     srcSet: "/landing/objets/maries-605.webp 605w, /landing/objets/maries-880.webp 880w, /landing/objets/maries-1100.webp 1100w",
@@ -54,7 +54,7 @@ const OBJECTS = [
     id: "photo",
     label: "Photo & vidéo",
     name: "L'appareil",
-    benefit: "La galerie arrive chez les mariés, en un clic.",
+    benefit: "Les galeries sont livrées en un clic.",
     icon: Camera,
     src: "/landing/objets/photographe-880.webp",
     srcSet: "/landing/objets/photographe-605.webp 605w, /landing/objets/photographe-880.webp 880w, /landing/objets/photographe-1100.webp 1100w",
@@ -63,7 +63,7 @@ const OBJECTS = [
     id: "dj",
     label: "DJ",
     name: "Le casque",
-    benefit: "Le déroulé du jour J reste accessible pendant tout le mariage.",
+    benefit: "Musique, première danse et playlist partagées avec les mariés.",
     icon: Headphones,
     src: "/landing/objets/dj-716.webp",
     srcSet: "/landing/objets/dj-492.webp 492w, /landing/objets/dj-716.webp 716w, /landing/objets/dj-895.webp 895w",
@@ -72,16 +72,16 @@ const OBJECTS = [
     id: "traiteur",
     label: "Traiteur",
     name: "Le service",
-    benefit: "Devis, messages et documents restent partagés avec les mariés.",
+    benefit: "Menu, nombre d'invités et régimes.",
     icon: Utensils,
-    src: "/landing/objets/traiteur-589.webp",
-    srcSet: "/landing/objets/traiteur-324.webp 324w, /landing/objets/traiteur-471.webp 471w, /landing/objets/traiteur-589.webp 589w",
+    src: "/landing/objets/traiteur-720.webp",
+    srcSet: "/landing/objets/traiteur-480.webp 480w, /landing/objets/traiteur-720.webp 720w, /landing/objets/traiteur-960.webp 960w",
   },
   {
     id: "fleurs",
     label: "Fleurs",
     name: "Le bouquet",
-    benefit: "Le déroulé du jour J et les documents restent au même endroit.",
+    benefit: "Choix floraux, devis et livraison le jour J.",
     icon: Flower2,
     src: "/landing/objets/fleuriste-895.webp",
     srcSet: "/landing/objets/fleuriste-615.webp 615w, /landing/objets/fleuriste-895.webp 895w, /landing/objets/fleuriste-1119.webp 1119w",
@@ -98,7 +98,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/accueil-1440-sm.webp 780w, /landing/ecrans/accueil-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/accueil-390.webp",
     mobileSrcSet: "/landing/ecrans/accueil-390-sm.webp 390w, /landing/ecrans/accueil-390.webp 780w",
-    alt: "Accueil de l'espace photographe Ringlink",
+    alt: "Exemple d'accueil de l'espace photographe Ringlink",
   },
   {
     id: "agent",
@@ -109,7 +109,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/agent-1440-sm.webp 780w, /landing/ecrans/agent-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/agent-390.webp",
     mobileSrcSet: "/landing/ecrans/agent-390-sm.webp 390w, /landing/ecrans/agent-390.webp 780w",
-    alt: "Écran Agent de l'espace prestataire",
+    alt: "Exemple d'écran Agent de l'espace prestataire",
   },
   {
     id: "dossiers",
@@ -120,7 +120,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/dossiers-1440-sm.webp 780w, /landing/ecrans/dossiers-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/dossiers-390.webp",
     mobileSrcSet: "/landing/ecrans/dossiers-390-sm.webp 390w, /landing/ecrans/dossiers-390.webp 780w",
-    alt: "Écran Dossiers Ringlink",
+    alt: "Exemple de devis signé et de factures Ringlink",
   },
   {
     id: "compta",
@@ -131,7 +131,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/compta-1440-sm.webp 780w, /landing/ecrans/compta-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/compta-390.webp",
     mobileSrcSet: "/landing/ecrans/compta-390-sm.webp 390w, /landing/ecrans/compta-390.webp 780w",
-    alt: "Écran Comptabilité Ringlink",
+    alt: "Exemple d'écran Comptabilité Ringlink",
   },
   {
     id: "galerie",
@@ -142,7 +142,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/galerie-1440-sm.webp 780w, /landing/ecrans/galerie-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/galerie-390.webp",
     mobileSrcSet: "/landing/ecrans/galerie-390-sm.webp 390w, /landing/ecrans/galerie-390.webp 780w",
-    alt: "Écran Galerie Ringlink",
+    alt: "Exemple de galerie Ringlink avec photos",
   },
   {
     id: "marketing",
@@ -153,7 +153,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/marketing-1440-sm.webp 780w, /landing/ecrans/marketing-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/marketing-390.webp",
     mobileSrcSet: "/landing/ecrans/marketing-390-sm.webp 390w, /landing/ecrans/marketing-390.webp 780w",
-    alt: "Écran Marketing de l'espace prestataire",
+    alt: "Exemple d'écran Marketing de l'espace prestataire",
   },
   {
     id: "messages",
@@ -164,7 +164,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/messages-1440-sm.webp 780w, /landing/ecrans/messages-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/messages-390.webp",
     mobileSrcSet: "/landing/ecrans/messages-390-sm.webp 390w, /landing/ecrans/messages-390.webp 780w",
-    alt: "Conversation Messages entre les mariés et le photographe",
+    alt: "Exemple de conversation Messages entre Camille, Hugo et Atelier Lumière",
   },
   {
     id: "couple",
@@ -175,7 +175,7 @@ const SCREENS = [
     srcSet: "/landing/ecrans/couple-1440-sm.webp 780w, /landing/ecrans/couple-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/couple-390.webp",
     mobileSrcSet: "/landing/ecrans/couple-390-sm.webp 390w, /landing/ecrans/couple-390.webp 780w",
-    alt: "Accueil de l'espace couple Ringlink",
+    alt: "Exemple de déroulé du jour J dans l'espace couple",
   },
 ] as const;
 
@@ -389,7 +389,7 @@ export function Landing() {
                   <img
                     src={item.src}
                     srcSet={item.srcSet}
-                    sizes="(max-width: 899px) 58vw, 62vw"
+                    sizes="(max-width: 899px) 58vw, 70vw"
                     alt={item.alt}
                     loading={index === 0 ? "eager" : "lazy"}
                   />

@@ -2,6 +2,22 @@
   overflow: visible;
 }
 
+.rl-example-badge {
+  position: fixed;
+  top: 2.7rem;
+  right: 0.85rem;
+  z-index: 40;
+  margin: 0;
+  border: 1px solid rgba(200, 164, 106, 0.45);
+  border-radius: 999px;
+  background: rgba(18, 12, 9, 0.55);
+  padding: 0.2rem 0.55rem;
+  color: #f3e6d4;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .rl-landing-immersive .rl-landing-header {
   position: fixed;
   top: 0;
@@ -23,7 +39,7 @@
 
 .rl-open-word {
   position: absolute;
-  top: 46%;
+  top: 32%;
   left: 50%;
   z-index: 0;
   margin: 0;
@@ -42,8 +58,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  place-items: center;
+  place-items: end center;
   min-height: 0;
+  padding-bottom: 0.4rem;
 }
 
 .rl-open-halo {
@@ -58,8 +75,8 @@
 
 .rl-open-object {
   position: relative;
-  width: min(78vw, 28rem);
-  height: min(46vh, 26rem);
+  width: min(58vw, 20rem);
+  height: min(32vh, 18rem);
   opacity: 1;
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1);
   animation: rl-open-in 700ms ease backwards;
@@ -198,9 +215,9 @@
 
 .rl-journey-screen {
   position: absolute;
-  top: 42%;
+  top: 40%;
   left: 50%;
-  width: min(62vw, 46rem);
+  width: min(70vw, 62rem);
   margin: 0;
   overflow: hidden;
   border: 1px solid rgba(244, 239, 232, 0.16);
@@ -278,8 +295,8 @@
   }
 
   .rl-open-object {
-    width: min(42vw, 32rem);
-    height: min(52vh, 30rem);
+    width: min(28vw, 22rem);
+    height: min(36vh, 20rem);
   }
 
   .rl-open-foot {
@@ -308,13 +325,13 @@
 
 @media (max-width: 899px) {
   .rl-open-word {
-    top: 40%;
-    font-size: clamp(4.5rem, 22.5vw, 6.4rem);
+    top: 27%;
+    font-size: clamp(3.6rem, 18.5vw, 5.2rem);
   }
 
   .rl-open-object {
-    width: min(62vw, 15.5rem);
-    height: min(30vh, 15.5rem);
+    width: min(52vw, 12.5rem);
+    height: min(24vh, 12.5rem);
   }
 
   .rl-open-pill {
