@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { TesterOfferBoard, type TesterGrantRow } from "@/components/admin/tester-offer-board";
+import { DecideReviewForm } from "@/components/reviews/decide-review-form";
 import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { formatLongDate } from "@/lib/domain/format";
+import { reviewFlagLabel } from "@/lib/domain/reviews";
 import { categoryLabel } from "@/lib/domain/categories";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorAccess } from "@/lib/domain/billing";
@@ -21,13 +25,19 @@ export default async function AdminPage({
   const session = await requireSession();
   if (!session.isAdmin) redirect("/espace");
   const supabase = await createClient();
-  const [{ data: vendors }, { data: bills }, { data: profiles }, { data: grants }, { data: notices }] = await Promise.all([
+  const [{ data: vendors }, { data: bills }, { data: profiles }, { data: grants }, { data: notices }, flaggedResult] = await Promise.all([
     supabase.from("vendor_profiles").select("id, business_name, category, city, user_id, weddings_per_year").order("business_name"),
     supabase.from("vendor_billing").select("vendor_id, status, trial_ends_at, tester_until, plan, comped"),
     supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: false }),
     supabase.from("tester_grants").select("id, email, first_name, last_name, trade, plan, free_until, discount_percent, grant_type, status, token, created_at").order("created_at", { ascending: false }),
     supabase.from("grant_notices").select("grant_id, activated_at"),
+    supabase
+      .from("reviews")
+      .select("id, rating, body, status, created_at, flag_reason, flag_comment, vendor_id")
+      .eq("status", "flagged")
+      .order("flagged_at", { ascending: false }),
   ]);
+  const flaggedReviews = flaggedResult.error ? [] : (flaggedResult.data ?? []);
   const pendingGrants = new Set((notices ?? []).filter((notice) => !notice.activated_at).map((notice) => notice.grant_id));
   const billByVendor = new Map((bills ?? []).map((bill) => [bill.vendor_id, bill]));
   const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
@@ -40,6 +50,22 @@ export default async function AdminPage({
       <p className="text-xs font-medium text-gold-deep">Administration</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Prestataires</h1>
       <p className="mt-2 text-sm text-muted">Essais, abonnements et invitations.</p>
+      <section className="mt-8 grid gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Avis signalés</h2>
+        <p className="text-sm leading-6 text-muted">
+          Un avis signalé reste visible tant qu&apos;un administrateur ne le retire pas. Le prestataire ne peut plus le masquer.
+        </p>
+        {flaggedReviews.length === 0 ? <p className="text-sm text-muted">Aucun avis en attente de décision.</p> : null}
+        {flaggedReviews.map((review) => (
+          <Card key={review.id}>
+            <p className="text-sm text-gold-deep">{review.rating}/5 · {formatLongDate(review.created_at)}</p>
+            {review.body ? <p className="mt-2 text-sm leading-6">{review.body}</p> : null}
+            <p className="mt-2 text-sm text-muted">Motif : {reviewFlagLabel(review.flag_reason)}</p>
+            {review.flag_comment ? <p className="mt-1 text-sm leading-6">{review.flag_comment}</p> : null}
+            <DecideReviewForm reviewId={review.id} />
+          </Card>
+        ))}
+      </section>
       <div className="mt-8 overflow-x-auto rounded-3xl border border-line bg-paper">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="text-muted">

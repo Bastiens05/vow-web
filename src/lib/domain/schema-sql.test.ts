@@ -167,6 +167,26 @@ describe("migration", () => {
     expect(sql).toContain("security definer");
   });
 
+  it("restreint marketing_optouts et empêche le prestataire de rejeter un avis", () => {
+    expect(sql).toContain("drop policy if exists marketing_optouts_owner");
+    expect(sql).toContain("policy marketing_optouts_select_own");
+    expect(sql).toContain("policy marketing_optouts_delete_own");
+    expect(sql).toContain("function public.record_marketing_optout(p_vendor_id uuid default null)");
+    expect(sql).toContain("function public.unsubscribe_marketing(p_token text, p_vendor_id uuid default null)");
+    expect(sql).toContain("function public.marketing_is_opted_out(p_email text, p_vendor_id uuid default null)");
+    expect(sql).toContain("grant execute on function public.marketing_is_opted_out(text, uuid) to service_role");
+    expect(sql).toContain("drop policy if exists reviews_vendor_update");
+    expect(sql).toContain("function public.flag_review(p_id uuid, p_reason text, p_comment text)");
+    expect(sql).toContain("function public.decide_review(p_id uuid, p_decision text, p_note text default '')");
+    expect(sql).toContain("status in ('published', 'flagged')");
+    expect(sql).toContain("revoke all on public.reviews from public, anon, authenticated");
+    const latest = readFileSync("supabase/migrations/20261231220000_optouts_reviews_moderation.sql", "utf8");
+    expect(latest).toContain("drop policy if exists reviews_vendor_update");
+    expect(latest).not.toContain("create policy reviews_vendor_update");
+    expect(latest).toContain("set search_path = public");
+    expect(latest).toContain("security definer");
+  });
+
   it("does not embed a shared access code", () => {
     expect(sql.toLowerCase()).not.toContain("access_code");
     expect(sql).not.toMatch(/password\s+text/i);

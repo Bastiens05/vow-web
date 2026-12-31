@@ -18,7 +18,7 @@ export default async function RelancesPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-8">
       <h1 className="text-4xl font-semibold tracking-tight">Relances</h1>
-      <p className="mt-2 text-sm text-muted">Chaque modèle est éteint. Un envoi attend votre relecture, et chacun peut se désinscrire en un geste.</p>
+      <p className="mt-2 text-sm text-muted">Chaque modèle est éteint. Un envoi attend votre relecture, et chacun peut se désinscrire en un geste. Les désinscriptions ne sont lisibles que par la personne concernée.</p>
       <div className="mt-6 grid gap-3">
         {(data ?? []).map((row) => (
           <article key={row.id} className="rounded-2xl border border-line p-4 text-sm">

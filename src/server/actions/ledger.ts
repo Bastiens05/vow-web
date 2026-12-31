@@ -11,6 +11,7 @@ import {
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { eurosToCents, formatEuros } from "@/lib/domain/money";
 import { siteUrl } from "@/lib/env";
+import { isReviewFlagReason } from "@/lib/domain/reviews";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { createDepositCheckout, stripeEnabled } from "@/server/stripe";
@@ -317,15 +318,47 @@ export async function submitReview(weddingId: string, _prev: ActionState, formDa
   });
   if (error) return { error: messageFromError(error) };
   revalidatePath(`/mariage/${weddingId}`);
-  return { success: "Avis envoyé. Le prestataire le publie s'il le souhaite." };
+  revalidatePath(`/mariage/${weddingId}/avis`);
+  return { success: "Avis envoyé. Il est publié sur la vitrine du prestataire." };
 }
 
-export async function moderateReview(formData: FormData) {
-  await requireSession();
+export async function flagReview(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  if (!session.vendor) return { error: "Réservé au prestataire." };
   const id = String(formData.get("id") ?? "");
-  const status = String(formData.get("status") ?? "");
-  if (status !== "published" && status !== "rejected") return;
+  const reason = String(formData.get("reason") ?? "");
+  const comment = String(formData.get("comment") ?? "").trim();
+  if (!id) return { error: "Avis introuvable." };
+  if (!isReviewFlagReason(reason)) return { error: "Choisissez un motif de signalement." };
+  if (comment.length < 2) return { error: "Ajoutez un commentaire de signalement." };
   const supabase = await createClient();
-  await supabase.from("reviews").update({ status }).eq("id", id);
-  revalidatePath("/espace");
+  const flagged = await supabase.rpc("flag_review", { p_id: id, p_reason: reason, p_comment: comment });
+  if (flagged.error) {
+    if (relationMissing(flagged.error)) return { error: "Le signalement des avis n'est pas encore ouvert." };
+    return { error: messageFromError(flagged.error) };
+  }
+  if (!flagged.data) return { error: "Cet avis ne peut pas être signalé." };
+  revalidatePath("/avis");
+  revalidatePath("/admin");
+  return { success: "Avis signalé. Il reste visible jusqu'à la décision d'un administrateur Ringlink." };
+}
+
+export async function decideReview(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  if (!session.isAdmin) return { error: "Réservé aux administrateurs." };
+  const id = String(formData.get("id") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  if (!id) return { error: "Avis introuvable." };
+  if (decision !== "published" && decision !== "rejected") return { error: "Choisissez de maintenir ou de retirer l'avis." };
+  const supabase = await createClient();
+  const decided = await supabase.rpc("decide_review", { p_id: id, p_decision: decision, p_note: note });
+  if (decided.error) {
+    if (relationMissing(decided.error)) return { error: "La décision d'avis n'est pas encore ouverte." };
+    return { error: messageFromError(decided.error) };
+  }
+  if (!decided.data) return { error: "Cet avis n'a pas pu être traité." };
+  revalidatePath("/admin");
+  revalidatePath("/avis");
+  return { success: decision === "published" ? "Avis maintenu." : "Avis retiré de la vitrine." };
 }

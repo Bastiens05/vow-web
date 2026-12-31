@@ -23,6 +23,7 @@ import { requestSiteUrl } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { rotateCalendar } from "@/server/actions/suite";
 import { requireSession } from "@/server/session";
+import { MarketingOptoutForm } from "@/components/account/marketing-optout-form";
 import { ClientDocumentSettings } from "@/components/account/client-document-settings";
 import { VendorVaultBoard } from "@/components/account/vendor-vault-board";
 import { isVendorVaultCategory } from "@/lib/domain/vendor-vault";
@@ -60,6 +61,13 @@ export default async function SettingsPage() {
         .maybeSingle()
     : { data: null };
   const { data: feedToken } = await supabase.rpc("ensure_calendar_feed");
+  const optoutEmail = (session.email ?? session.profile.email).toLowerCase();
+  const { data: marketingOptout } = await supabase
+    .from("marketing_optouts")
+    .select("id")
+    .eq("email", optoutEmail)
+    .is("vendor_id", null)
+    .maybeSingle();
   const origin = await requestSiteUrl();
   const feed = feedToken ? `${origin}/api/calendar/${feedToken}` : "";
   const webcal = feed.replace(/^https?:/, "webcal:");
@@ -177,6 +185,10 @@ export default async function SettingsPage() {
           email={session.profile.notify_email}
           reminders={session.profile.notify_reminders}
         />
+      </Card>
+      <Card className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">E-mails marketing</h2>
+        <MarketingOptoutForm optedOut={Boolean(marketingOptout)} />
       </Card>
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Calendrier</h2>
