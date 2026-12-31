@@ -43,6 +43,8 @@ const pairs = [
   ["erreur sur blanc", "--vow-danger", "--vow-paper", 4.5],
   ["erreur sur fond d'erreur", "--vow-danger", "--vow-danger-bg", 4.5],
   ["texte accueil sur fond sombre", "--land-ink", "--land-bg", 4.5],
+  ["texte accueil sur centre forêt", "--land-ink", "--land-center", 4.5],
+  ["sous-titre accueil sur centre forêt", "--land-muted", "--land-center", 4.5],
   ["texte accueil sur carte", "--land-ink", "--land-card", 4.5],
   ["sous-titre accueil sur fond sombre", "--land-muted", "--land-bg", 4.5],
   ["sous-titre accueil sur carte", "--land-muted", "--land-card", 4.5],

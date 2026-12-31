@@ -68,8 +68,8 @@
   width: min(78vw, 38rem);
   height: min(78vw, 38rem);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--land-halo), transparent 58%, transparent 72%);
-  filter: blur(8px);
+  background: radial-gradient(circle, var(--land-halo) 0%, rgba(138, 124, 87, 0.28) 42%, transparent 70%);
+  filter: blur(10px);
   pointer-events: none;
 }
 
@@ -171,14 +171,15 @@
   width: 2.85rem;
   height: 2.85rem;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--land-line) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--land-accent) 72%, transparent);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: transparent;
+  color: var(--land-ink);
 }
 
 .rl-open-pill[aria-selected="true"] .rl-open-pill-icon {
   border-color: var(--land-accent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--land-accent) 45%, transparent), 0 0 18px color-mix(in srgb, var(--land-accent) 28%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--land-accent) 55%, transparent), 0 0 16px color-mix(in srgb, #c4a46a 55%, transparent);
   color: var(--land-ink);
 }
 
@@ -202,9 +203,7 @@
   overflow: hidden;
   perspective: 1400px;
   perspective-origin: 50% 42%;
-  background:
-    radial-gradient(ellipse at 50% 42%, var(--land-halo), transparent 52%),
-    var(--land-bg);
+  background: radial-gradient(ellipse at 50% 42%, var(--land-center) 0%, var(--land-bg) 74%);
 }
 
 .rl-journey-world {

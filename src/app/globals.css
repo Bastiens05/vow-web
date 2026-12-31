@@ -1,32 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Palette unique. App = sauge clair. Accueil public = sauge sombre. */
-  --vow-bg: #f6f3ec;
+  /* Palette unique. App = ivoire chaud. Accueil public = vert forêt. */
+  --vow-bg: #f5f1e8;
   --vow-paper: #ffffff;
-  --vow-ink: #1e2b24;
-  --vow-muted: #5f6e65;
-  --vow-line: color-mix(in srgb, #6f8c79 34%, transparent);
+  --vow-ink: #1c2420;
+  --vow-muted: #5b6059;
+  --vow-line: color-mix(in srgb, #6b7f62 28%, transparent);
   --vow-accent: #3f5c4c;
-  --vow-accent-soft: #e4ece6;
-  --vow-sage: #6f8c79;
+  --vow-accent-soft: #e7efe4;
+  --vow-sage: #6b7f62;
   --vow-sage-icon: #ffffff;
   --vow-ok: #1f6b45;
   --vow-ok-bg: #e5f2ea;
   --vow-danger: #9f3a32;
   --vow-danger-bg: #f8ebe6;
   --vow-shadow: 0 18px 40px rgba(30, 43, 36, 0.08);
-  --vow-mist: #eef1ec;
+  --vow-mist: #efeae0;
   --vow-glass: color-mix(in srgb, #ffffff 92%, transparent);
 
-  --land-bg: #0b0f0d;
-  --land-ink: #f4f1ea;
-  --land-card: #1c2621;
-  --land-line: #8fa898;
-  --land-accent: #9db5a5;
-  --land-muted: #c5d0c8;
+  --land-bg: #1f2a22;
+  --land-center: #2e3a2f;
+  --land-ink: #f1ebdd;
+  --land-card: #2a362c;
+  --land-line: #c5d0c0;
+  --land-accent: #c6be96;
+  --land-muted: #d5d0c4;
   --land-danger: #f3c7be;
-  --land-halo: rgba(196, 184, 150, 0.34);
+  --land-halo: rgba(168, 146, 96, 0.58);
 }
 
 @theme inline {
@@ -312,9 +313,7 @@ a {
 
 .rl-landing {
   color: var(--land-ink);
-  background:
-    radial-gradient(ellipse at 50% 38%, var(--land-halo), transparent 52%),
-    var(--land-bg);
+  background: radial-gradient(ellipse at 50% 42%, var(--land-center) 0%, var(--land-bg) 74%);
   color-scheme: dark;
 }
 
@@ -325,8 +324,8 @@ a {
 
 .rl-landing .rl-bubble,
 .rl-landing-immersive .rl-bubble {
-  border-color: color-mix(in srgb, var(--land-line) 70%, transparent);
-  background: color-mix(in srgb, var(--land-card) 72%, transparent);
+  border-color: var(--land-line);
+  background: transparent;
   color: var(--land-ink);
 }
 
@@ -1090,7 +1089,7 @@ body.rl-app h4 {
 }
 
 .rl-trial {
-  background: var(--vow-paper) !important;
+  background: var(--vow-bg) !important;
   color: var(--vow-muted) !important;
   border-color: var(--vow-line) !important;
 }
@@ -1473,11 +1472,20 @@ body.rl-app h4 {
   .rl-vendor-home .rl-couple-list {
     min-height: 0;
     align-content: start;
+    align-self: start;
+    border-radius: 1.35rem;
+    background: var(--vow-paper);
+    box-shadow: var(--vow-shadow);
+    padding: 0.35rem 1.15rem 0.2rem;
   }
 
   .rl-vendor-home .rl-couple-row {
     min-height: 3.2rem;
     gap: 0.7rem;
+  }
+
+  .rl-vendor-home .rl-couple-row:last-child {
+    border-bottom: 0;
   }
 
   .rl-vendor-home .rl-couple-row-title {
