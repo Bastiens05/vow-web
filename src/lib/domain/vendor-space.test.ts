@@ -21,16 +21,15 @@ describe("espaces prestataires", () => {
       weddingId,
       upcomingCount: 2,
     });
-    expect(photo.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Galerie", "Devis"]);
+    expect(photo.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Galerie", "Dossiers"]);
     expect(photo.shortcuts.find((item) => item.label === "Galerie")?.href).toBe("/galerie");
     expect(photo.rows.map((item) => item.label)).toEqual([
-      "Mes mariages",
+      "Ma saison",
       "Dossiers",
+      "Livraisons",
       "Comptabilité",
       "Marketing",
-      "Avis",
-      "Paiements",
-      "Administratif",
+      "Réglages",
     ]);
     expect(photo.rows.map((item) => item.label)).not.toContain("Comptes confiés");
     expect(photo.rows.map((item) => item.label)).not.toContain("Agent");
@@ -48,11 +47,11 @@ describe("espaces prestataires", () => {
     const dj = vendorHomeModel({ category: "dj", weddingId, upcomingCount: 1 });
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0 });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3 });
-    const kept = ["Mes mariages", "Dossiers", "Comptabilité", "Marketing", "Avis", "Paiements", "Administratif"];
+    const kept = ["Ma saison", "Dossiers", "Livraisons", "Comptabilité", "Marketing", "Réglages"];
     expect(dj.spaceTitle).toBe("Espace DJ");
-    expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
+    expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Dossiers"]);
     expect(dj.shortcuts.find((item) => item.label === "Musique")?.href).toBe("/musique");
-    expect(dj.shortcuts.find((item) => item.label === "Devis")?.href).toBe("/mariages");
+    expect(dj.shortcuts.find((item) => item.label === "Dossiers")?.href).toBe("/dossiers");
     expect(dj.rows.map((item) => item.label)).toEqual(kept);
     expect(dj.rows.map((item) => item.label)).not.toContain("Galerie");
     expect(dj.rows.map((item) => item.label)).not.toContain("Musique");

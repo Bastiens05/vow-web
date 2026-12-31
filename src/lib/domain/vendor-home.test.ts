@@ -13,7 +13,7 @@ describe("quote shortcut", () => {
     expect(quoteTarget([])).toEqual({ kind: "empty" });
     expect(quoteTarget([{ id: "a", title: "Léa & Hugo", date: "2027-04-24" }])).toEqual({
       kind: "link",
-      href: "/mariage/a/devis",
+      href: "/dossiers?mariage=a",
     });
     expect(
       quoteTarget([
@@ -23,8 +23,8 @@ describe("quote shortcut", () => {
     ).toEqual({
       kind: "pick",
       options: [
-        { id: "soon", title: "Bastien & Lorène", href: "/mariage/soon/devis" },
-        { id: "late", title: "Léa & Hugo", href: "/mariage/late/devis" },
+        { id: "soon", title: "Bastien & Lorène", href: "/dossiers?mariage=soon" },
+        { id: "late", title: "Léa & Hugo", href: "/dossiers?mariage=late" },
       ],
     });
   });

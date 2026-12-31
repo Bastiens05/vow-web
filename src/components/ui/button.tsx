@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-ivory hover:opacity-90",
-  secondary: "border border-[var(--vow-sage)] bg-paper text-ink hover:bg-accent-soft",
+  primary: "bg-[#627556] text-white hover:opacity-90",
+  secondary: "border border-[rgba(31,42,34,0.38)] bg-paper text-ink hover:bg-accent-soft",
   ghost: "text-muted hover:text-ink",
   danger: "border border-danger/30 bg-paper text-danger hover:bg-danger-bg",
 };

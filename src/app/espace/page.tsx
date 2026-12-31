@@ -52,6 +52,7 @@ export default async function DashboardPage() {
         upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
         weddingId={primary?.id ?? null}
         category={session.vendor?.category ?? null}
+        nextLabel={primary ? `${primary.partner_one_name} & ${primary.partner_two_name}` : undefined}
       />
     );
   }

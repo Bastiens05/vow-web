@@ -47,10 +47,10 @@ export function CoupleHomeScreen({
     pendingQuotes <= 0 ? "Aucun devis en attente" : pendingQuotes === 1 ? "1 devis à valider" : `${pendingQuotes} devis à valider`;
   const rows: Row[] = [
     { href: `${base}/deroulement`, label: "Déroulé", detail: dateLabel, icon: CalendarDays },
-    { href: `${base}/devis`, label: "Devis", detail: quoteDetail, icon: FileText },
+    { href: `${base}/documents`, label: "Devis et documents", detail: quoteDetail, icon: FileText },
     { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
     { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
-    { href: `${base}/galerie`, label: "Galerie", detail: "Travail publié, haute définition", icon: ImageIcon },
+    { href: `${base}/livraison`, label: "Galerie", detail: "Photos livrées, sélection et album", icon: ImageIcon },
     { href: `${base}/avis`, label: "Avis", detail: "Publier un avis sur un prestataire", icon: MessageSquare },
     { href: "/reglages", label: "Notre compte", detail: "Préférences", icon: UserRound },
   ];

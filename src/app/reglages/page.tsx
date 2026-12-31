@@ -23,6 +23,7 @@ import { requestSiteUrl } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { rotateCalendar } from "@/server/actions/suite";
 import { requireSession } from "@/server/session";
+import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { MarketingOptoutForm } from "@/components/account/marketing-optout-form";
 import { ClientDocumentSettings } from "@/components/account/client-document-settings";
 import { VendorVaultBoard } from "@/components/account/vendor-vault-board";
@@ -275,6 +276,27 @@ export default async function SettingsPage() {
           <ButtonLink href="/abonnement">Ouvrir l&apos;abonnement</ButtonLink>
         </Card>
       ) : null}
+      <div id="donnees">
+      <Card className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight">Données et RGPD</h2>
+        <p className="text-sm leading-6 text-muted">
+          Export et suppression de vos données. Les factures restent conservées 10 ans lorsqu&apos;une obligation légale
+          l&apos;impose.
+        </p>
+        <a className="inline-flex min-h-11 items-center rounded-full border border-[rgba(31,42,34,0.38)] px-4 text-sm" href="/api/compte/export">
+          Exporter mes données
+        </a>
+        <form action="/api/compte/suppression" method="post">
+          <button className="inline-flex min-h-11 items-center rounded-full border border-[rgba(31,42,34,0.38)] px-4 text-sm" type="submit">
+            Demander la suppression
+          </button>
+        </form>
+        <p className="text-sm">
+          <a href="/cgu">CGU</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/mentions-legales">Mentions légales</a>
+        </p>
+      </Card>
+      </div>
+      {!vendor ? <CoupleShareSettings /> : null}
       <Card>
         <h2 className="mb-3 text-lg font-semibold tracking-tight">Sortie</h2>
         <SignOutButton />

@@ -403,6 +403,7 @@ export type Database = {
           body: string;
           created_at: string;
           message_id: string | null;
+          recipient_user_id: string | null;
         },
         {
           id?: string;

@@ -36,14 +36,14 @@ export function quoteTarget(weddings: readonly { id: string; title: string; date
   if (sorted.length === 1) {
     const only = sorted[0];
     if (!only) return { kind: "empty" };
-    return { kind: "link", href: `/mariage/${only.id}/devis` };
+    return { kind: "link", href: `/dossiers?mariage=${only.id}` };
   }
   return {
     kind: "pick",
     options: sorted.map((wedding) => ({
       id: wedding.id,
       title: wedding.title,
-      href: `/mariage/${wedding.id}/devis`,
+      href: `/dossiers?mariage=${wedding.id}`,
     })),
   };
 }
@@ -110,7 +110,7 @@ export function buildVendorTodos(input: {
       id: `quotes-${row.weddingId}`,
       title: countTitle(row.count, "Devis en attente de réponse", "devis en attente de réponse"),
       subtitle: row.names,
-      href: `/mariage/${row.weddingId}/devis`,
+      href: `/dossiers?mariage=${row.weddingId}`,
       warn: false,
     });
   }
@@ -129,7 +129,7 @@ export function buildVendorTodos(input: {
       id: `deposit-${row.weddingId}`,
       title: "Acompte en retard",
       subtitle: row.names,
-      href: `/mariage/${row.weddingId}/devis`,
+      href: `/dossiers?mariage=${row.weddingId}`,
       warn: true,
     });
   }
@@ -138,7 +138,7 @@ export function buildVendorTodos(input: {
       id: `payment-${row.weddingId}`,
       title: "Paiement en retard",
       subtitle: row.names,
-      href: `/mariage/${row.weddingId}/devis`,
+      href: `/dossiers?mariage=${row.weddingId}`,
       warn: true,
     });
   }

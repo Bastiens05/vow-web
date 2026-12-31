@@ -1,116 +1,98 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Calculator,
-  CalendarDays,
-  ChevronRight,
-  Clock,
-  FileText,
-  Flower2,
-  Folder,
-  Image as ImageIcon,
-  Landmark,
-  Lock,
-  Megaphone,
-  MessageCircle,
-  Music,
-  Settings,
-  Sparkles,
-  Users,
-  Utensils,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import type { VendorCategory } from "@/lib/domain/categories";
-import { vendorHomeModel, type VendorHomeIcon } from "@/lib/domain/vendor-space";
-
-const ICONS: Record<VendorHomeIcon, LucideIcon> = {
-  messages: MessageCircle,
-  quotes: FileText,
-  documents: Folder,
-  day: Clock,
-  gallery: ImageIcon,
-  music: Music,
-  guests: Utensils,
-  flowers: Flower2,
-  weddings: CalendarDays,
-  payments: Wallet,
-  settings: Settings,
-  groups: Users,
-  info: FileText,
-  agent: Sparkles,
-  urssaf: Landmark,
-  compta: Calculator,
-  marketing: Megaphone,
-  accounts: Lock,
-};
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 
 export function VendorHomeScreen({
   name,
   upcomingCount,
   weddingId,
   category,
+  nextLabel,
+  todoCount,
+  deliveryLabel,
+  urssafLabel,
 }: {
   name: string;
   upcomingCount: number;
   weddingId: string | null;
   category: VendorCategory | null;
+  nextLabel?: string;
+  todoCount?: number;
+  deliveryLabel?: string;
+  urssafLabel?: string;
 }) {
-  const model = vendorHomeModel({ category, weddingId, upcomingCount });
-
+  const dayHref = weddingId ? `/mariage/${weddingId}/jour` : "/mariages";
   return (
-    <div className="rl-couple rl-vendor-home">
-      <header className="rl-couple-header">
+    <div className="mk-home">
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "0.6rem" }}>
         <Link href="/espace" aria-label="RINGLINK">
           <RinglinkWordmark />
         </Link>
       </header>
-      <p className="rl-vendor-space">{model.spaceTitle}</p>
-      <p className="rl-couple-hello">Bonjour {name}</p>
-      <div className="rl-couple-main">
-        <section className="rl-couple-hero">
-          <div className="rl-couple-photo">
-            <Image
-              src="/hero/couple-card.jpg"
-              alt=""
-              fill
-              preload
-              quality={85}
-              sizes="(max-width: 899px) 100vw, 52vw"
-              className="rl-couple-photo-img"
-            />
-          </div>
-          <nav className="rl-couple-shortcuts" aria-label="Raccourcis">
-            {model.shortcuts.map((item) => {
-              const Icon = ICONS[item.icon];
-              return (
-                <Link key={item.label} href={item.href} className="rl-couple-shortcut">
-                  <span className="rl-couple-shortcut-icon">
-                    <Icon strokeWidth={1.5} aria-hidden />
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </section>
-        <nav className="rl-couple-list" aria-label={model.spaceTitle}>
-          {model.rows.map((item) => {
-            const Icon = ICONS[item.icon];
-            return (
-              <Link key={item.label} href={item.href} className="rl-couple-row">
-                <Icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />
-                <span className="rl-couple-row-copy">
-                  <span className="rl-couple-row-title">{item.label}</span>
-                  <span className="rl-couple-row-detail">{item.detail}</span>
-                </span>
-                <ChevronRight className="rl-couple-row-chevron" strokeWidth={1.5} aria-hidden />
-              </Link>
-            );
-          })}
-        </nav>
+      <p className="mk-muted" style={{ marginTop: "2.2rem", letterSpacing: "0.18em", fontSize: "0.72rem", textTransform: "uppercase" }}>
+        {vendorSpaceTitle(category)}
+      </p>
+      <h1 style={{ fontSize: "clamp(2.4rem, 8vw, 4rem)", fontWeight: 300, letterSpacing: "-0.03em", marginTop: "0.4rem" }}>
+        Bonjour {name}
+      </h1>
+      <div style={{ position: "relative", marginTop: "1.6rem", height: "min(52vw, 280px)", borderRadius: 18, overflow: "hidden" }}>
+        <Image src="/hero/couple-card.jpg" alt="" fill preload quality={85} sizes="100vw" style={{ objectFit: "cover" }} />
       </div>
+      {nextLabel ? (
+        <p className="mk-muted" style={{ marginTop: "0.9rem", fontSize: "0.9rem" }}>
+          {nextLabel} · <Link href={dayHref}>Ouvrir la fiche jour J</Link>
+        </p>
+      ) : upcomingCount > 0 ? (
+        <p className="mk-muted" style={{ marginTop: "0.9rem" }}>
+          {upcomingCount} mariage{upcomingCount > 1 ? "s" : ""} à venir
+        </p>
+      ) : null}
+      <nav className="mk-quick" aria-label="Actions rapides">
+        <Link href="/espace/mariages/nouveau" className="primary">
+          <i>+</i>
+          <span>Nouveau mariage</span>
+        </Link>
+        <Link href={dayHref}>
+          <i>◷</i>
+          <span>Fiche jour J</span>
+        </Link>
+        <Link href="/messages">
+          <i>✉</i>
+          <span>Messages</span>
+        </Link>
+        <Link href="/agent">
+          <i>✦</i>
+          <span>Agent</span>
+        </Link>
+      </nav>
+      <nav aria-label="Rubriques" style={{ marginTop: "1.6rem" }}>
+        <Link href="/mariages" className="mk-section">
+          <span>Ma saison</span>
+          <small>{nextLabel || "Calendrier"}</small>
+        </Link>
+        <Link href="/dossiers" className="mk-section">
+          <span>Dossiers</span>
+          <small>{todoCount ? `${todoCount} choses à faire` : "À jour"}</small>
+        </Link>
+        <Link href="/livraisons" className="mk-section">
+          <span>Livraisons</span>
+          <small>{deliveryLabel || "Galeries"}</small>
+        </Link>
+        <Link href="/comptabilite" className="mk-section">
+          <span>Comptabilité</span>
+          <small>{urssafLabel || "Encaissements"}</small>
+        </Link>
+        <Link href="/marketing" className="mk-section">
+          <span>Marketing</span>
+          <small>Publications et avis</small>
+        </Link>
+        <Link href="/reglages" className="mk-section">
+          <span>Réglages</span>
+          <small>Compte</small>
+        </Link>
+      </nav>
     </div>
   );
 }

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MkBack, MkLegal } from "@/components/studio/mk-back";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { Card } from "@/components/ui/card";
-import { ButtonLink } from "@/components/ui/button";
-import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { listInbox } from "@/server/data";
 import { requireSession } from "@/server/session";
 
@@ -12,8 +10,10 @@ export const metadata: Metadata = { title: "Messages" };
 export default async function InboxPage() {
   const session = await requireSession();
   const threads = await listInbox(session.userId);
+  const couple = session.profile.role === "couple";
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8">
+    <div className="mk-page">
+      <MkBack href="/espace" label="Accueil" />
       <RealtimeRefresh
         channel="inbox-messages"
         subscriptions={[
@@ -21,31 +21,26 @@ export default async function InboxPage() {
           { table: "message_reads", event: "INSERT" },
         ]}
       />
-      <PageHeader
-        eyebrow="Tous les mariages"
-        title="Messages"
-        description="Le dernier message de chaque mariage."
-      />
-      {threads.length === 0 ? (
-        <EmptyState title="Aucune conversation">
-          <ButtonLink href="/mariages">Ouvrir un mariage</ButtonLink>
-        </EmptyState>
-      ) : null}
-      <ul className="space-y-3">
+      <h1>Messages</h1>
+      <p className="mk-muted">Une ligne par mariage. Les fils Couple et Équipe restent séparés.</p>
+      {threads.length === 0 ? <p>Aucune conversation</p> : null}
+      <ul style={{ listStyle: "none", padding: 0 }}>
         {threads.map((thread) => (
           <li key={thread.weddingId}>
-            <Link href={`/mariage/${thread.weddingId}/messages`}>
-              <Card className="transition active:scale-[0.99]">
-                <p className="flex items-center gap-2 font-semibold tracking-tight">
-                  {thread.title}
-                  {thread.unread ? <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-label="Non lu" /> : null}
-                </p>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{thread.body}</p>
-              </Card>
+            <Link href={`/mariage/${thread.weddingId}/messages`} className="mk-line">
+              <span style={{ flex: 1 }}>
+                {thread.title}
+                <small className="mk-muted" style={{ display: "block" }}>
+                  {thread.body}
+                </small>
+              </span>
+              {thread.unread ? <span aria-label="Non lu">●</span> : null}
             </Link>
           </li>
         ))}
       </ul>
+      {!couple ? <p className="mk-muted">Les actions IA restent des boutons dans le fil, jamais un envoi automatique.</p> : null}
+      <MkLegal>Conversations conservées 3 ans après le dernier échange. Signaler un abus depuis le menu du fil.</MkLegal>
     </div>
   );
 }

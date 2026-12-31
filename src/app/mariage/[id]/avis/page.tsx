@@ -17,22 +17,42 @@ export default async function WeddingReviewsPage({ params }: { params: Promise<{
     );
   }
   const supabase = await createClient();
-  const vendorIds = space.members.filter((member) => member.role === "vendor").map((member) => member.userId);
-  const { data: vendors } = vendorIds.length
-    ? await supabase.from("vendor_profiles").select("id, business_name, user_id").in("user_id", vendorIds)
-    : { data: [] as { id: string; business_name: string; user_id: string }[] };
+  const cards = await supabase.rpc("wedding_vendor_cards" as never, { p_wedding: id } as never);
+  let vendors = ((cards.data ?? []) as Array<{ id: string; business_name: string }>).map((vendor) => ({
+    id: vendor.id,
+    name: vendor.business_name,
+  }));
+  if (cards.error || vendors.length === 0) {
+    const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
+    const userIds = (directory ?? []).filter((person) => person.member_role === "vendor").map((person) => person.user_id);
+    const { data: profiles } = userIds.length
+      ? await supabase.from("vendor_profiles").select("id, business_name, user_id").in("user_id", userIds)
+      : { data: [] as { id: string; business_name: string; user_id: string }[] };
+    vendors = (directory ?? [])
+      .filter((person) => person.member_role === "vendor")
+      .map((person) => {
+        const profile = (profiles ?? []).find((row) => row.user_id === person.user_id);
+        return {
+          id: profile?.id ?? person.user_id,
+          name: person.business_name || person.full_name || "Prestataire",
+        };
+      })
+      .filter((vendor) => vendor.id);
+  }
 
   return (
     <div className="mx-auto w-full max-w-lg px-5 py-8">
       <h1 className="text-4xl font-semibold tracking-tight">Avis</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Votre avis est publié sur la vitrine du prestataire. Il pourra le signaler, sans le masquer.
+        Votre avis est publié même si la vitrine du prestataire n&apos;est pas encore en ligne. Il pourra le signaler,
+        sans le masquer.
       </p>
       <div className="mt-6">
-        <ReviewForm
-          weddingId={id}
-          vendors={(vendors ?? []).map((vendor) => ({ id: vendor.id, name: vendor.business_name }))}
-        />
+        {vendors.length === 0 ? (
+          <p className="text-sm text-muted">Aucun prestataire n&apos;est encore rattaché à votre mariage.</p>
+        ) : (
+          <ReviewForm weddingId={id} vendors={vendors} />
+        )}
       </div>
     </div>
   );

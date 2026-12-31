@@ -1,45 +1,47 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { PlanLock } from "@/components/billing/plan-lock";
-import { atRisk, deliverySteps } from "@/lib/domain/delivery";
-import { isVendorCategory } from "@/lib/domain/categories";
-import { featureEnabled } from "@/lib/domain/plans";
-import { todayIso } from "@/lib/domain/format";
-import { createClient } from "@/lib/supabase/server";
-import { hasFeature } from "@/server/features";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { MkBack, MkLegal } from "@/components/studio/mk-back";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { loadGalleryState } from "@/server/gallery-state";
+import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Livraisons" };
 
 export default async function DeliveriesPage() {
-  if (!featureEnabled("delivery")) notFound();
   const session = await requireSession();
-  if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "delivery")) return <PlanLock feature="delivery" />;
-  const category = isVendorCategory(session.vendor.category) ? session.vendor.category : null;
-  const steps = deliverySteps(category);
-  const supabase = await createClient();
-  const { data } = await supabase.from("delivery_tracks").select("wedding_id, promised_on, step_index, note, file_url").eq("vendor_id", session.vendor.id).order("promised_on");
-  const today = todayIso();
+  if (session.profile.role !== "vendor") redirect("/espace");
+  const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
+  const rows = await Promise.all(
+    weddings.map(async (wedding) => ({ wedding, state: await loadGalleryState(wedding.id) })),
+  );
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8">
-      <h1 className="text-4xl font-semibold tracking-tight">Livraisons en cours</h1>
-      <p className="mt-2 text-sm text-muted">Un retard n&apos;est jamais annoncé aux mariés tout seul. Vous avancez l&apos;étape d&apos;un geste.</p>
-      <ol className="mt-4 flex flex-wrap gap-2 text-sm">
-        {steps.map((step) => <li key={step} className="rounded-full border border-line px-3 py-1">{step}</li>)}
-      </ol>
-      <ul className="mt-6 grid gap-2">
-        {(data ?? []).map((row) => {
-          const delivered = row.step_index >= steps.length - 1;
-          return (
-            <li key={row.wedding_id} className="rounded-2xl border border-line px-4 py-3 text-sm">
-              <p>Promis le {row.promised_on}</p>
-              <p className="text-muted">{steps[row.step_index] ?? steps[0]}{atRisk(row.promised_on, delivered, today) ? " · à risque" : ""}</p>
-              {row.file_url ? <p>{row.file_url}</p> : null}
-            </li>
-          );
-        })}
+    <div className="mk-page">
+      <MkBack href="/espace" label="Accueil" />
+      <h1>Livraisons</h1>
+      <p className="mk-muted" style={{ marginTop: "0.8rem" }}>
+        Suivi simplifié : tri, retouche, livré. L&apos;envoi aux prestataires reste bloqué sans l&apos;accord des mariés.
+      </p>
+      <ul style={{ listStyle: "none", padding: 0, marginTop: "1.4rem" }}>
+        {rows.map(({ wedding, state }) => (
+          <li key={wedding.id}>
+            <Link href={`/mariage/${wedding.id}/galerie`} className="mk-line">
+              <span style={{ flex: 1 }}>
+                {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
+                <small className="mk-muted" style={{ display: "block" }}>
+                  {formatLongDate(wedding.wedding_date)} · {state.vendorShareConsent ? "Accord prestataires donné" : "En attente de l'accord des mariés"}
+                </small>
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
+      {weddings.length === 0 ? <p>Aucune livraison pour l&apos;instant.</p> : null}
+      <MkLegal>
+        Droit à l&apos;image du couple, des invités et des enfants. Galerie conservée 12 mois, rappel 30 jours avant.
+        Ventes et rétractation 14 jours. RGPD.
+      </MkLegal>
     </div>
   );
 }

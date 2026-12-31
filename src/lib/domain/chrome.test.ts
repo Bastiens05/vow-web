@@ -27,6 +27,7 @@ describe("backTarget", () => {
       "/agent",
       "/messages",
       "/galerie",
+      "/livraisons",
       "/coffre-fort",
       "/demandes",
       "/nouveautes",

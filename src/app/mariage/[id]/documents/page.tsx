@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CoupleDocumentsPanel } from "@/components/wedding/couple-documents-panel";
 import { DocumentManager } from "@/components/wedding/document-manager";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
 import { VaultPicker } from "@/components/wedding/vault-picker";
@@ -35,6 +36,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
           <FullNames wedding={space.wedding} />
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
         </header>
+        <CoupleDocumentsPanel weddingId={id} />
         <Card>
           {vendors.length === 0 ? <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
           <AddVendorInvite weddingId={id} />

@@ -113,6 +113,13 @@ describe("migration", () => {
       "vendor_invoice_counters",
       "invoice_payments",
       "vendor_activity",
+      "gallery_settings",
+      "gallery_locks",
+      "gallery_selections",
+      "gallery_selection_items",
+      "gallery_proofs",
+      "wedding_shared_facts",
+      "privacy_requests",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -185,6 +192,14 @@ describe("migration", () => {
     expect(latest).not.toContain("create policy reviews_vendor_update");
     expect(latest).toContain("set search_path = public");
     expect(latest).toContain("security definer");
+  });
+
+  it("ferme la lecture des notifications sans destinataire et retire les extraits de message", () => {
+    const latest = readFileSync("supabase/migrations/20261231230000_notifications_private.sql", "utf8");
+    expect(latest).toContain("Nouveau message");
+    expect(latest).toContain("recipient_user_id = auth.uid()");
+    expect(latest).toContain("delete from public.wedding_notifications");
+    expect(sql).toContain("create table if not exists public.gallery_settings");
   });
 
   it("does not embed a shared access code", () => {

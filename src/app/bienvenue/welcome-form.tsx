@@ -75,6 +75,8 @@ export function WelcomeForm({ logo, userId, logoPath }: { logo: boolean; userId:
         <Link href="/cgu">CGU</Link>
         {" · "}
         <Link href="/confidentialite">Confidentialité</Link>
+        {" · "}
+        <Link href="/mentions-legales">Mentions légales</Link>
       </p>
     </RinglinkAuthShell>
   );
