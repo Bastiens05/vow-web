@@ -17,12 +17,12 @@ export function AuthDesktopFrame({ children }: { children: ReactNode }) {
         />
         <Logo variant="white" className="relative z-10" />
         <div className="relative z-10">
-          <p className="max-w-sm font-serif text-4xl font-normal text-[#f7f3ec]">Le mariage, dans un seul espace.</p>
-          <p className="mt-4 max-w-sm text-base leading-7 text-[#f7f3ec]">
+          <p className="max-w-sm font-serif text-4xl font-normal text-ink">Le mariage, dans un seul espace.</p>
+          <p className="mt-4 max-w-sm text-base leading-7 text-ink">
             Prestataires et couples, du premier message jusqu&apos;au jour J.
           </p>
         </div>
-        <p className="relative z-10 text-sm text-[#f7f3ec]">Imaginé près de Bordeaux.</p>
+        <p className="relative z-10 text-sm text-ink">Imaginé près de Bordeaux.</p>
       </aside>
       {children}
     </div>

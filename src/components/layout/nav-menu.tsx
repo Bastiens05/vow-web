@@ -106,7 +106,7 @@ function MoreTab({
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition active:scale-95 ${active || open ? "text-ink" : "text-muted"}`}
+        className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-medium transition active:scale-95 ${active || open ? "text-accent" : "text-muted"}`}
         onClick={() => setOpen(true)}
       >
         <LineIcon name="more" />

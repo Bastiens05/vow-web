@@ -90,7 +90,7 @@ export function MessageThread({
                 <div
                   className={
                     message.mine
-                      ? "rounded-[24px] bg-[#1c1b19]/80 px-4 py-3 text-[#f7f3ec] backdrop-blur-md"
+                      ? "rounded-[24px] bg-accent px-4 py-3 text-white backdrop-blur-md"
                       : "rounded-[24px] border border-white/70 bg-white/75 px-4 py-3 text-ink shadow-[var(--vow-shadow)] backdrop-blur-md"
                   }
                 >

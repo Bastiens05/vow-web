@@ -211,7 +211,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
       ) : null}
       {screen === "messages" ? (
         <div className="mx-auto w-full max-w-5xl px-4 py-6">
-          <div className="overflow-hidden rounded-[28px] border border-line bg-[rgba(255,255,255,0.04)] md:grid md:h-[calc(100dvh-8rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-8rem)] md:grid-cols-[300px_minmax(0,1fr)]">
             <aside className="hidden min-h-0 flex-col border-line md:flex md:border-r">
               <div className="px-5 pb-3 pt-5">
                 <h2 className="text-3xl font-semibold tracking-tight text-ink">Messages</h2>
@@ -242,7 +242,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
                       <div
                         className={
                           message.mine
-                            ? "rounded-[24px] bg-[#1c1b19]/80 px-4 py-3 text-[#f7f3ec]"
+                            ? "rounded-[24px] bg-accent px-4 py-3 text-white"
                             : "rounded-[24px] border border-white/70 bg-white/75 px-4 py-3 text-ink"
                         }
                       >

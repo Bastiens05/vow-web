@@ -101,7 +101,7 @@ export default async function MessagesPage({
   for (const [userId, url] of avatarOf) avatars[userId] = url;
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-line bg-[rgba(255,255,255,0.04)] md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
       <RealtimeRefresh
         channel={`messages-picker-${id}`}
         subscriptions={[
@@ -150,7 +150,7 @@ export default async function MessagesPage({
       <section className={`${mobileOpen ? "flex" : "hidden md:flex"} relative min-h-[70dvh] flex-col overflow-hidden md:min-h-0`}>
         {active ? (
           <>
-            <div className="relative z-10 flex items-center gap-3 border-b border-line bg-[rgba(255,255,255,0.04)] px-4 py-3">
+            <div className="relative z-10 flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
               <Link href={`/mariage/${id}/messages`} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden" aria-label="Retour">
                 <ChevronLeft className="h-5 w-5" aria-hidden />
               </Link>

@@ -151,7 +151,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
     <header
       className={`z-30 flex h-16 items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5 ${
         overlay
-          ? "fixed inset-x-0 top-0 border-0 bg-transparent text-[#f7f3ec]"
+          ? "fixed inset-x-0 top-0 border-0 bg-transparent text-[var(--land-ink)]"
           : "sticky top-0 border-b border-line bg-[var(--vow-glass)] backdrop-blur-md"
       }`}
     >
@@ -166,7 +166,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
             </Link>
             <Link
               href="/inscription"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "border border-[rgba(244,239,232,0.42)] bg-white/5 text-[#f4efe8]"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[var(--land-ink)] text-[var(--land-bg)]" : "border border-[var(--vow-sage)] bg-paper text-ink"}`}
             >
               <span className="sm:hidden">Compte</span>
               <span className="hidden sm:inline">Créer un compte</span>

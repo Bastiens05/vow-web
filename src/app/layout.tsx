@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         <FrenchValidity />
         <RinglinkAppClass />
-        {showDesktopSignOut ? <DesktopSignOut tone="dark" /> : null}
+        {showDesktopSignOut ? <DesktopSignOut /> : null}
         <ChromeFrame
           coupleHome={bareHome}
           role={session?.profile.role ?? null}

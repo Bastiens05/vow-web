@@ -7,7 +7,7 @@ export function Logo({ className }: { variant?: "ink" | "white"; className?: str
 
 export function LogoMark({ className }: { variant?: "ink" | "white"; className?: string }) {
   return (
-    <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#1c140f] text-[0.55rem] tracking-[0.18em] text-[#f4efe8]", className)} aria-label="RINGLINK">
+    <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--land-bg)] text-[0.55rem] tracking-[0.18em] text-[var(--land-ink)]", className)} aria-label="RINGLINK">
       RL
     </span>
   );
