@@ -58,11 +58,11 @@ describe("espaces prestataires", () => {
     expect(dj.rows.map((item) => item.label)).not.toContain("URSSAF");
     expect(dj.rows.map((item) => item.label)).not.toContain("Comptes confiés");
     expect(caterer.spaceTitle).toBe("Espace traiteur");
-    expect(caterer.shortcuts.map((item) => item.label)).toContain("Invités");
+    expect(caterer.shortcuts.find((item) => item.label === "Invités")?.href).toBe("/invites");
     expect(caterer.rows.map((item) => item.label)).toEqual(kept);
     expect(caterer.rows.map((item) => item.label)).not.toContain("Invités");
     expect(florist.spaceTitle).toBe("Espace fleuriste");
-    expect(florist.shortcuts.map((item) => item.label)).toContain("Fleurs");
+    expect(florist.shortcuts.find((item) => item.label === "Fleurs")?.href).toBe("/fleurs");
     expect(florist.rows.map((item) => item.label)).toEqual(kept);
     expect(florist.rows.map((item) => item.label)).not.toContain("Compositions");
     expect(florist.rows.map((item) => item.label)).not.toContain("Galerie");

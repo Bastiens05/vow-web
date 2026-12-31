@@ -789,6 +789,8 @@ a {
 .rl-couple {
   min-height: 100dvh;
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   padding: 1.15rem 1.15rem 1.6rem;
 }
 

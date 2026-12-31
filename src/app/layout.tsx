@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { FrenchValidity } from "@/components/forms/french-validity";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
 import { assistantEnabled } from "@/lib/domain/assistant";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        <FrenchValidity />
         <RinglinkAppClass />
         {showDesktopSignOut ? <DesktopSignOut tone="dark" /> : null}
         <ChromeFrame

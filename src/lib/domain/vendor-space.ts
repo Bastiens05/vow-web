@@ -92,8 +92,7 @@ export function vendorHomeModel(input: {
   weddingId: string | null;
   upcomingCount: number;
 }): { spaceTitle: string; shortcuts: VendorHomeLink[]; rows: VendorHomeLink[] } {
-  const wedding = input.weddingId;
-  const trade = tradeHome(input.category, wedding);
+  const trade = tradeHome(input.category);
   const photo = isPhotoTrade(input.category);
   return {
     spaceTitle: vendorSpaceTitle(input.category),
@@ -153,8 +152,7 @@ export function vendorWeddingTradeRow(
   return { href: `${base}/pratique`, label: sheet, detail: "Fiche métier", icon: "info" };
 }
 
-function tradeHome(category: VendorCategory | null, weddingId: string | null): VendorHomeLink {
-  const pratique = weddingId ? `/mariage/${weddingId}/pratique` : "/mariages";
+function tradeHome(category: VendorCategory | null): VendorHomeLink {
   if (canDeliver("vendor", category)) {
     return { href: "/galerie", label: "Galerie", icon: "gallery" };
   }
@@ -162,10 +160,10 @@ function tradeHome(category: VendorCategory | null, weddingId: string | null): V
     return { href: "/musique", label: "Musique", icon: "music" };
   }
   if (category === "caterer") {
-    return { href: pratique, label: "Invités", icon: "guests" };
+    return { href: "/invites", label: "Invités", icon: "guests" };
   }
   if (category === "florist") {
-    return { href: pratique, label: "Fleurs", icon: "flowers" };
+    return { href: "/fleurs", label: "Fleurs", icon: "flowers" };
   }
   return { href: "/coffre-fort", label: "Documents", icon: "documents" };
 }

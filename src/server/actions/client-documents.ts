@@ -16,6 +16,7 @@ async function ownVendorId() {
 function refresh(weddingId?: string) {
   revalidatePath("/reglages");
   if (weddingId) {
+    revalidatePath(`/mariage/${weddingId}`);
     revalidatePath(`/mariage/${weddingId}/documents`);
     revalidatePath(`/mariage/${weddingId}/bulle`);
   }
@@ -145,7 +146,22 @@ export async function submitDocumentRequest(input: {
   });
   if (error) return { error: "Le document n'a pas pu être envoyé." };
   refresh(input.weddingId);
+  revalidatePath(`/mariage/${input.weddingId}/bulle`, "layout");
   return { success: "Document envoyé." };
+}
+
+export async function documentRequestFileUrl(requestId: string): Promise<{ url?: string; error?: string }> {
+  await requireSession();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("wedding_document_requests")
+    .select("file_path, status")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!data?.file_path || data.status === "needed") return { error: "Fichier introuvable." };
+  const signed = await supabase.storage.from("wedding-documents").createSignedUrl(data.file_path, 60);
+  if (signed.error || !signed.data?.signedUrl) return { error: "Le fichier n'a pas pu être ouvert." };
+  return { url: signed.data.signedUrl };
 }
 
 export async function reviewDocumentRequest(formData: FormData): Promise<void> {

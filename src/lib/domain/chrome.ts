@@ -39,6 +39,8 @@ const TOP_LEVEL = new Set([
   "/tresorerie",
   "/galerie",
   "/musique",
+  "/invites",
+  "/fleurs",
 ]);
 
 export function isTopLevelPath(pathname: string): boolean {

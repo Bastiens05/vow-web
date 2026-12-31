@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DocumentManager } from "@/components/wedding/document-manager";
+import { DocumentRequests } from "@/components/wedding/document-requests-panel";
 import { VaultPicker } from "@/components/wedding/vault-picker";
 import { isVendorVaultCategory } from "@/lib/domain/vendor-vault";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
@@ -115,6 +116,16 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
             .filter((member) => member.role === "vendor" && member.userId !== space.session.userId)
             .map((member) => ({ userId: member.userId, label: member.fullName }))}
         />
+        </Card>
+      ) : null}
+      {space.session.vendor ? (
+        <Card>
+          <DocumentRequests
+            weddingId={id}
+            vendorUserId={space.session.userId}
+            vendorName={space.session.vendor.business_name || "Documents demandés"}
+            couple={false}
+          />
         </Card>
       ) : null}
       <Card>

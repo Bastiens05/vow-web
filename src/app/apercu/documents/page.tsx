@@ -45,6 +45,7 @@ export default function DocumentPreviewPage() {
               dueOn: "2027-05-20",
               status: "needed",
               fileName: null,
+              hasFile: false,
               correctionNote: "",
             },
             {
@@ -55,6 +56,7 @@ export default function DocumentPreviewPage() {
               dueOn: "2027-06-05",
               status: "sent",
               fileName: "acces.pdf",
+              hasFile: true,
               correctionNote: "",
             },
           ]}
@@ -77,6 +79,7 @@ export default function DocumentPreviewPage() {
               dueOn: "2027-06-05",
               status: "sent",
               fileName: "acces.pdf",
+              hasFile: true,
               correctionNote: "",
             },
           ]}

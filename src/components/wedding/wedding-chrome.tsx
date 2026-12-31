@@ -55,7 +55,7 @@ export function WeddingChrome({
       />
       {coupleView ? (
         homeLink ? (
-          <div className="sticky top-14 z-20 -mx-4 mb-4 border-b border-line bg-paper/80 px-2 py-1 backdrop-blur md:top-0 md:mx-0 md:rounded-2xl md:border md:px-1">
+          <div className={`-mx-4 mb-4 border-b border-line bg-paper px-2 py-1 md:mx-0 md:rounded-2xl md:border md:px-1 ${mode === "thread" ? "relative z-10" : "sticky top-14 z-20 backdrop-blur md:top-0"}`}>
             {homeLink}
           </div>
         ) : null

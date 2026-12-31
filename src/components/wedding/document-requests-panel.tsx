@@ -20,7 +20,7 @@ export async function DocumentRequests({
   const { data } = vendorProfileId
     ? await supabase
         .from("wedding_document_requests")
-        .select("id, title, note, required, due_on, status, file_name, correction_note")
+        .select("id, title, note, required, due_on, status, file_name, file_path, correction_note")
         .eq("wedding_id", weddingId)
         .eq("vendor_id", vendorProfileId)
         .order("position", { ascending: true })
@@ -37,6 +37,7 @@ export async function DocumentRequests({
             dueOn: row.due_on,
             status: row.status,
             fileName: row.file_name,
+            hasFile: Boolean(row.file_path),
             correctionNote: row.correction_note,
           },
         ]

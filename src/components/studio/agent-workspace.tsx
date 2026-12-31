@@ -20,7 +20,48 @@ import {
 } from "@/lib/domain/agent-work";
 import { usePreviewWork } from "@/components/studio/preview-work";
 
-export function AgentWorkspace({ photo }: { photo: boolean }) {
+export function AgentWorkspace({ photo, example = false }: { photo: boolean; example?: boolean }) {
+  if (example) return <ExampleAgentWorkspace photo={photo} />;
+  return (
+    <div className="grid gap-4">
+      <Card>
+        <p className="text-sm text-muted">État de l&apos;agent</p>
+        <h2 className="mt-1 text-3xl font-semibold tracking-tight">Il prépare. Vous validez.</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">{AGENT_AI_NOTICE}</p>
+        <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+          <div>
+            <dt className="text-sm text-muted">À valider</dt>
+            <dd className="mt-1 text-3xl">0</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Validé</dt>
+            <dd className="mt-1 text-3xl">0</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Comptes</dt>
+            <dd className="mt-1 text-3xl">0</dd>
+          </div>
+        </dl>
+        <p className="mt-5 text-sm leading-6 text-muted">Rien à valider pour l&apos;instant.</p>
+      </Card>
+
+      <Card>
+        <p className="text-sm text-muted">Réglages de l&apos;agent</p>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">Comptes confiés</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Mail, banque professionnelle, tickets et portail URSSAF. Connexion autorisée, sans mot de passe stocké.
+        </p>
+        <div className="mt-5">
+          <ButtonLink href="/agent/comptes" variant="secondary">
+            Ouvrir les comptes confiés
+          </ButtonLink>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function ExampleAgentWorkspace({ photo }: { photo: boolean }) {
   const [work, update] = usePreviewWork();
   const actions = agentActionsFor(photo);
   const pending = actions.filter((item) => !work.validatedActions.includes(item.id)).length;

@@ -9,7 +9,7 @@ import { requestStatusLabel, type RequestStatus } from "@/lib/domain/client-docu
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
 import type { ActionState } from "@/server/actions/auth";
-import { addWeddingDocumentRequest, reviewDocumentRequest, submitDocumentRequest } from "@/server/actions/client-documents";
+import { addWeddingDocumentRequest, documentRequestFileUrl, reviewDocumentRequest, submitDocumentRequest } from "@/server/actions/client-documents";
 
 export type RequestRow = {
   id: string;
@@ -19,6 +19,7 @@ export type RequestRow = {
   dueOn: string | null;
   status: RequestStatus;
   fileName: string | null;
+  hasFile: boolean;
   correctionNote: string;
 };
 
@@ -54,11 +55,11 @@ export function DocumentRequestList({
                     {request.required ? "Obligatoire" : "Facultatif"}
                     {request.dueOn ? ` · pour le ${new Date(`${request.dueOn}T12:00:00`).toLocaleDateString("fr-FR")}` : ""}
                     {" · "}
-                    {requestStatusLabel(request.status)}
+                    {requestStatusLabel(request.status, mode === "vendor" ? "vendor" : "couple")}
                   </p>
                   {request.note ? <p className="mt-2 text-sm leading-6 text-muted">{request.note}</p> : null}
                   {request.correctionNote ? <p className="mt-2 text-sm leading-6">À reprendre : {request.correctionNote}</p> : null}
-                  {request.fileName ? <p className="mt-2 text-sm">{request.fileName}</p> : null}
+                  {request.fileName ? <RequestFile requestId={request.id} fileName={request.fileName} canOpen={request.hasFile} /> : null}
                 </div>
               </div>
               {mode === "couple" && (request.status === "needed" || request.status === "correction") ? (
@@ -92,6 +93,28 @@ export function DocumentRequestList({
         </ul>
       )}
       {mode === "vendor" ? <OneOffForm weddingId={weddingId} /> : null}
+    </div>
+  );
+}
+
+function RequestFile({ requestId, fileName, canOpen }: { requestId: string; fileName: string; canOpen: boolean }) {
+  const [error, setError] = useState<string | null>(null);
+  if (!canOpen) return <p className="mt-2 text-sm">{fileName}</p>;
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        className="text-sm underline"
+        onClick={() => {
+          void documentRequestFileUrl(requestId).then((result) => {
+            if (result.url) window.open(result.url, "_blank", "noopener,noreferrer");
+            else setError(result.error ?? "Le fichier n'a pas pu être ouvert.");
+          });
+        }}
+      >
+        {fileName}
+      </button>
+      {error ? <p className="mt-1 text-sm text-danger">{error}</p> : null}
     </div>
   );
 }

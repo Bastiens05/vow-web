@@ -101,7 +101,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
               Le suivi continue même quand vous êtes chez vous et que vous faites autre chose. Un mariage en cours ne l&apos;arrête pas.
             </p>
           </Card>
-          <AgentWorkspace photo />
+          <AgentWorkspace photo example />
         </StudioShell>
       ) : null}
       {screen === "dossiers" ? (

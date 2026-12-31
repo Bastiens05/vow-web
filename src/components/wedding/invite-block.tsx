@@ -1,3 +1,4 @@
+import { requestSiteUrl } from "@/lib/site-origin";
 import { listInvitations } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { LinkInvite } from "@/components/wedding/link-invite";
@@ -27,8 +28,10 @@ export async function InviteBlock({
   const invitations = (await listInvitations(weddingId)).filter(
     (row) => row.invited_by === session.userId,
   );
+  const origin = await requestSiteUrl();
   return (
     <LinkInvite
+      origin={origin}
       weddingId={weddingId}
       role={role}
       invitations={invitations}
