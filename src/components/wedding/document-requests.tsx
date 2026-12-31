@@ -29,7 +29,7 @@ export function DocumentRequestList({
   weddingId,
   userId,
   vendorName,
-  requests,
+  requests: allRequests,
   mode,
 }: {
   weddingId: string;
@@ -38,8 +38,10 @@ export function DocumentRequestList({
   requests: RequestRow[];
   mode: "couple" | "vendor" | "read";
 }) {
+  const requests = mode === "couple" ? allRequests.filter((request) => request.status !== "validated") : allRequests;
+  const treated = mode === "couple" ? allRequests.filter((request) => request.status === "validated") : [];
   return (
-    <div>
+    <div className="relative z-0 scroll-mt-28">
       <h3 className="text-lg font-semibold tracking-tight">Documents demandés</h3>
       <p className="mt-2 text-sm text-muted">{vendorName}</p>
       {requests.length === 0 ? (
@@ -92,6 +94,18 @@ export function DocumentRequestList({
           ))}
         </ul>
       )}
+      {treated.length > 0 ? (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm text-muted">Documents traités</summary>
+          <ul className="mt-2 grid gap-2 text-sm">
+            {treated.map((request) => (
+              <li key={request.id}>
+                {request.title} · Validé
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {mode === "vendor" ? <OneOffForm weddingId={weddingId} /> : null}
     </div>
   );

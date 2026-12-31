@@ -55,7 +55,7 @@ export function WeddingChrome({
       />
       {coupleView ? (
         homeLink ? (
-          <div className={`-mx-4 mb-4 border-b border-line bg-paper px-2 py-1 md:mx-0 md:rounded-2xl md:border md:px-1 ${mode === "thread" ? "relative z-10" : "sticky top-14 z-20 backdrop-blur md:top-0"}`}>
+          <div className="-mx-4 mb-4 border-b border-line bg-paper px-2 py-1 md:mx-0 md:rounded-2xl md:border md:px-1">
             {homeLink}
           </div>
         ) : null
@@ -63,7 +63,7 @@ export function WeddingChrome({
         <div className="sticky top-14 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-paper/80 px-2 py-2 backdrop-blur md:top-0 md:mx-0 md:min-h-16 md:flex-nowrap md:rounded-2xl md:border md:py-0 md:pl-1 md:pr-40">
           {homeLink}
           <WeddingSwitcher currentId={id} weddings={weddings} />
-          <p className="min-w-0 flex-1 truncate text-sm text-muted">{title}</p>
+          <p className="min-w-0 basis-full truncate text-sm text-muted sm:basis-auto sm:flex-1">{title}</p>
         </div>
       )}
       {mode === "thread" ? null : (

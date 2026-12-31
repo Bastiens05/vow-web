@@ -627,6 +627,7 @@ export type Database = {
           title: string;
           amount_cents: number;
           status: string;
+          decline_reason: string;
           created_at: string;
         },
         {
@@ -637,8 +638,9 @@ export type Database = {
           title: string;
           amount_cents: number;
           status?: string;
+          decline_reason?: string;
         },
-        { status?: string; amount_cents?: number }
+        { status?: string; amount_cents?: number; decline_reason?: string }
       >;
       invoices: Table<
         {
@@ -1509,6 +1511,7 @@ export type Database = {
         Returns: number;
       };
       is_wedding_staff: { Args: { p_wedding: string }; Returns: boolean };
+      is_wedding_couple: { Args: { wid: string }; Returns: boolean };
       staff_wedding_ids: { Args: Record<string, never>; Returns: string[] };
       accept_team_invite: { Args: { p_token: string }; Returns: string };
       open_slots: { Args: { p_slug: string; p_day: string }; Returns: { starts_at: string }[] };
@@ -1610,6 +1613,7 @@ export type Database = {
       };
       submit_document_request: { Args: { p_id: string; p_path: string; p_name: string }; Returns: undefined };
       review_document_request: { Args: { p_id: string; p_status: string; p_note: string }; Returns: undefined };
+      respond_to_quote: { Args: { p_id: string; p_accept: boolean; p_reason: string }; Returns: undefined };
       replace_vendor_vault_file: { Args: { p_id: string; p_path: string; p_name: string; p_mime: string }; Returns: undefined };
       share_vendor_vault: { Args: { p_file: string; p_wedding: string; p_couple: boolean; p_users: string[] }; Returns: undefined };
       is_admin: { Args: Record<string, never>; Returns: boolean };

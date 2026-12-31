@@ -220,7 +220,7 @@ export function AlertDock({
       {toast ? (
         <div
           role="status"
-          className="fixed inset-x-4 top-16 z-50 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:left-auto md:right-6 md:top-16 md:max-w-sm"
+          className="fixed inset-x-4 top-28 z-40 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:left-auto md:right-6 md:top-16 md:max-w-sm"
         >
           {toastHref ? (
             <Link href={toastHref} className="block text-ivory">
