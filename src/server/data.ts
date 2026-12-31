@@ -417,7 +417,17 @@ export const latestUnreadAlert = cache(async (userId: string) => {
   const ids = others.map((note) => note.id);
   const { data: reads } = await supabase.from("notification_reads").select("notification_id").in("notification_id", ids);
   const seen = new Set((reads ?? []).map((row) => row.notification_id));
-  const note = others.find((item) => !seen.has(item.id));
+  const unread = others.filter((item) => !seen.has(item.id));
+  const asksForDocument = unread.some((item) => item.body.includes("vous demande"));
+  let openRequests = 0;
+  if (asksForDocument) {
+    const { count } = await supabase
+      .from("wedding_document_requests")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["needed", "correction"]);
+    openRequests = count ?? 0;
+  }
+  const note = unread.find((item) => openRequests > 0 || !item.body.includes("vous demande"));
   return note ? { ...note, href: null } : null;
 });
 

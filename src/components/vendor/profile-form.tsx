@@ -61,7 +61,7 @@ export function ProfileForm({ vendor }: { vendor: Tables<"vendor_profiles"> | nu
         </Field>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="published" defaultChecked={vendor?.published ?? false} className="accent-[#c5a059]" />
+        <input type="checkbox" name="published" defaultChecked={vendor?.published ?? false} className="accent-[var(--vow-accent)]" />
         Publier la vitrine
       </label>
       {state.error ? <Alert>{state.error}</Alert> : null}

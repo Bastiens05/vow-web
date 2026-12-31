@@ -2,14 +2,13 @@ import Link from "next/link";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
-import { SpaceBackButton } from "@/components/layout/space-back-button";
 import { CoupleSidebar } from "@/components/layout/couple-sidebar";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
-import { backTarget, isPublicPath, needsSpaceBack } from "@/lib/domain/chrome";
+import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
@@ -114,22 +113,9 @@ export async function DesktopNav() {
 export async function MobileChrome() {
   const session = await getSession();
   const context = await navContext(session);
-  const name = session?.vendor?.business_name || session?.profile.full_name || "";
   const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   return (
     <>
-      <header className="sticky top-0 z-30 grid h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-[var(--vow-glass)] px-4 pr-36 backdrop-blur-md md:hidden">
-        {session && needsSpaceBack(context.path) ? (
-          <SpaceBackButton />
-        ) : context.back ? (
-          <BackControl fallback={context.back.href} label={context.back.label} />
-        ) : (
-          <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="RINGLINK">
-            <RinglinkWordmark />
-          </Link>
-        )}
-        <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
-      </header>
       {context.quiet ? null : (
       <NavMenu
         role={session?.profile.role ?? null}
@@ -151,7 +137,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
     <header
       className={`z-30 flex h-16 items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5 ${
         overlay
-          ? "fixed inset-x-0 top-0 border-0 bg-transparent text-[#f7f3ec]"
+          ? "fixed inset-x-0 top-0 border-0 bg-transparent text-[var(--land-ink)]"
           : "sticky top-0 border-b border-line bg-[var(--vow-glass)] backdrop-blur-md"
       }`}
     >
@@ -166,7 +152,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
             </Link>
             <Link
               href="/inscription"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "border border-[rgba(244,239,232,0.42)] bg-white/5 text-[#f4efe8]"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[var(--land-ink)] text-[var(--land-bg)]" : "border border-[var(--vow-sage)] bg-paper text-ink"}`}
             >
               <span className="sm:hidden">Compte</span>
               <span className="hidden sm:inline">Créer un compte</span>

@@ -26,7 +26,7 @@ export function SignaturePanel({ requestId, weddingId }: { requestId: string; we
     const context = canvasRef.current?.getContext("2d");
     if (!pen || !context) return;
     drawing.current = true;
-    context.strokeStyle = "#14120b";
+    context.strokeStyle = "#1e2b24";
     context.lineWidth = 2.5;
     context.lineCap = "round";
     context.beginPath();
