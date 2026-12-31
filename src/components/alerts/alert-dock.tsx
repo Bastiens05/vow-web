@@ -38,6 +38,18 @@ export function AlertDock({
   }
 
   useEffect(() => {
+    if (!toast) return;
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setToast(null);
+      setToastHref(null);
+    }, 3000);
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, [toast]);
+
+  useEffect(() => {
     const supabase = createClient();
     let active = true;
 
@@ -73,7 +85,16 @@ export function AlertDock({
         ? await supabase.from("notification_reads").select("notification_id").in("notification_id", ids)
         : { data: [] };
       const seen = new Set((reads ?? []).map((row) => row.notification_id));
-      const fresh = others.filter((note) => !seen.has(note.id));
+      const freshNotes = others.filter((note) => !seen.has(note.id));
+      let openRequests = 0;
+      if (freshNotes.some((note) => note.body.includes("vous demande"))) {
+        const { count } = await supabase
+          .from("wedding_document_requests")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["needed", "correction"]);
+        openRequests = count ?? 0;
+      }
+      const fresh = freshNotes.filter((note) => openRequests > 0 || !note.body.includes("vous demande"));
       const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at);
       if (!active) return;
       setUnread(fresh.length + pendingOffers.length + freshSignups.length + (pendingInvites ?? []).length);
@@ -220,7 +241,7 @@ export function AlertDock({
       {toast ? (
         <div
           role="status"
-          className="fixed inset-x-4 top-28 z-40 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:left-auto md:right-6 md:top-16 md:max-w-sm"
+          className="fixed inset-x-4 bottom-24 z-40 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:bottom-auto md:left-auto md:right-6 md:top-16 md:max-w-sm"
         >
           {toastHref ? (
             <Link href={toastHref} className="block text-ivory">
