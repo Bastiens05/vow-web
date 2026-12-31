@@ -45,6 +45,7 @@ describe("needsSpaceBack", () => {
     expect(needsSpaceBack("/dossiers")).toBe(true);
     expect(needsSpaceBack("/comptabilite")).toBe(true);
     expect(needsSpaceBack("/marketing")).toBe(true);
+    expect(needsSpaceBack("/avis")).toBe(true);
     expect(needsSpaceBack("/tresorerie")).toBe(true);
     expect(needsSpaceBack("/reglages")).toBe(true);
     expect(needsSpaceBack("/mariage/abc/messages")).toBe(true);

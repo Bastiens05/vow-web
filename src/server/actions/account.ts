@@ -41,6 +41,34 @@ export async function saveNotificationPrefs(_prev: ActionState, formData: FormDa
   return { success: "Préférences enregistrées." };
 }
 
+export async function recordMarketingOptout(prev: ActionState, formData: FormData): Promise<ActionState> {
+  void prev;
+  void formData;
+  await requireSession();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_marketing_optout", { p_vendor_id: null });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "PGRST205" || /schema cache|does not exist|Could not find/i.test(error.message ?? "")) {
+      return { error: "La désinscription marketing n'est pas encore ouverte." };
+    }
+    return { error: messageFromError(error) };
+  }
+  revalidatePath("/reglages");
+  return { success: "Désinscription enregistrée." };
+}
+
+export async function clearMarketingOptout(prev: ActionState, formData: FormData): Promise<ActionState> {
+  void prev;
+  void formData;
+  const session = await requireSession();
+  const supabase = await createClient();
+  const email = (session.email ?? session.profile.email).toLowerCase();
+  const { error } = await supabase.from("marketing_optouts").delete().eq("email", email).is("vendor_id", null);
+  if (error) return { error: messageFromError(error) };
+  revalidatePath("/reglages");
+  return { success: "Vous pouvez à nouveau recevoir les e-mails marketing." };
+}
+
 export async function changePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSession();
   const password = String(formData.get("password") ?? "");

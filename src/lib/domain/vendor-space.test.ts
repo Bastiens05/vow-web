@@ -28,6 +28,7 @@ describe("espaces prestataires", () => {
       "Dossiers",
       "Comptabilité",
       "Marketing",
+      "Avis",
       "Paiements",
       "Administratif",
     ]);
@@ -47,7 +48,7 @@ describe("espaces prestataires", () => {
     const dj = vendorHomeModel({ category: "dj", weddingId, upcomingCount: 1 });
     const caterer = vendorHomeModel({ category: "caterer", weddingId, upcomingCount: 0 });
     const florist = vendorHomeModel({ category: "florist", weddingId, upcomingCount: 3 });
-    const kept = ["Mes mariages", "Dossiers", "Comptabilité", "Marketing", "Paiements", "Administratif"];
+    const kept = ["Mes mariages", "Dossiers", "Comptabilité", "Marketing", "Avis", "Paiements", "Administratif"];
     expect(dj.spaceTitle).toBe("Espace DJ");
     expect(dj.shortcuts.map((item) => item.label)).toEqual(["Agent", "Messages", "Musique", "Devis"]);
     expect(dj.shortcuts.find((item) => item.label === "Musique")?.href).toBe("/musique");

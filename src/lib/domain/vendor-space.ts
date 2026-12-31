@@ -124,6 +124,7 @@ export function vendorHomeModel(input: {
       { href: "/dossiers", label: "Dossiers", detail: "Mails, contrats, devis et factures", icon: "documents" },
       { href: "/comptabilite", label: "Comptabilité", detail: "Pièces, cotisations et déclaration URSSAF", icon: "compta" },
       { href: "/marketing", label: "Marketing", detail: "Contenus réseaux à valider", icon: "marketing" },
+      { href: "/avis", label: "Avis", detail: "Lire et signaler les avis clients", icon: "messages" },
       { href: "/tresorerie", label: "Paiements", detail: "Encaissements et factures", icon: "payments" },
       { href: "/reglages", label: "Administratif", detail: "Compte et préférences", icon: "settings" },
     ],

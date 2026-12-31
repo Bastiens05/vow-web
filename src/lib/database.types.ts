@@ -554,9 +554,9 @@ export type Database = {
         { send_on?: string; status?: string }
       >;
       marketing_optouts: Table<
-        { id: string; email: string; vendor_id: string | null; created_at: string },
-        { email: string; vendor_id?: string | null },
-        Record<string, never>
+        { id: string; email: string; vendor_id: string | null; user_id: string | null; created_at: string },
+        { email: string; vendor_id?: string | null; user_id?: string | null },
+        { user_id?: string | null }
       >;
       proven_references: Table<
         { id: string; vendor_id: string; wedding_id: string | null; month: string; venue_name: string; town: string; review: string; couple_public_name: string | null; published: boolean; confirmed: boolean },
@@ -790,6 +790,13 @@ export type Database = {
           body: string;
           status: string;
           created_at: string;
+          flag_reason: string | null;
+          flag_comment: string | null;
+          flagged_at: string | null;
+          flagged_by: string | null;
+          decided_at: string | null;
+          decided_by: string | null;
+          admin_note: string;
         },
         {
           id?: string;
@@ -800,7 +807,16 @@ export type Database = {
           body?: string;
           status?: string;
         },
-        { status?: string }
+        {
+          status?: string;
+          flag_reason?: string | null;
+          flag_comment?: string | null;
+          flagged_at?: string | null;
+          flagged_by?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          admin_note?: string;
+        }
       >;
       questionnaires: Table<
         {
@@ -1504,6 +1520,26 @@ export type Database = {
       };
       unsubscribe_reminders: {
         Args: { p_token: string };
+        Returns: boolean;
+      };
+      record_marketing_optout: {
+        Args: { p_vendor_id?: string | null };
+        Returns: boolean;
+      };
+      unsubscribe_marketing: {
+        Args: { p_token: string; p_vendor_id?: string | null };
+        Returns: boolean;
+      };
+      marketing_is_opted_out: {
+        Args: { p_email: string; p_vendor_id?: string | null };
+        Returns: boolean;
+      };
+      flag_review: {
+        Args: { p_id: string; p_reason: string; p_comment: string };
+        Returns: boolean;
+      };
+      decide_review: {
+        Args: { p_id: string; p_decision: string; p_note?: string };
         Returns: boolean;
       };
       enqueue_product_mail: {

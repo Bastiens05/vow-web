@@ -51,6 +51,7 @@ export function CoupleHomeScreen({
     { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
     { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
     { href: `${base}/galerie`, label: "Galerie", detail: "Travail publié, haute définition", icon: ImageIcon },
+    { href: `${base}/avis`, label: "Avis", detail: "Publier un avis sur un prestataire", icon: MessageSquare },
     { href: "/reglages", label: "Notre compte", detail: "Préférences", icon: UserRound },
   ];
 
