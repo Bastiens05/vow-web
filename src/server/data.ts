@@ -311,11 +311,7 @@ export async function listTimeline(weddingId: string, userId: string): Promise<S
 
 export async function listInvitations(weddingId: string) {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("invitations")
-    .select("*")
-    .eq("wedding_id", weddingId)
-    .order("created_at", { ascending: false });
+  const { data } = await supabase.rpc("list_sent_invitations", { p_wedding: weddingId });
   return data ?? [];
 }
 

@@ -1512,6 +1512,24 @@ export type Database = {
       };
       is_wedding_staff: { Args: { p_wedding: string }; Returns: boolean };
       is_wedding_couple: { Args: { wid: string }; Returns: boolean };
+      list_sent_invitations: {
+        Args: { p_wedding: string };
+        Returns: {
+          id: string;
+          wedding_id: string;
+          email: string;
+          token: string;
+          invited_role: AppRole;
+          invited_by: string;
+          expires_at: string;
+          accepted_at: string | null;
+          accepted_by: string | null;
+          invitee_name: string;
+          invitee_trade: string;
+          created_at: string;
+          invite_source: string;
+        }[];
+      };
       staff_wedding_ids: { Args: Record<string, never>; Returns: string[] };
       accept_team_invite: { Args: { p_token: string }; Returns: string };
       open_slots: { Args: { p_slug: string; p_day: string }; Returns: { starts_at: string }[] };
