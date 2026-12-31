@@ -14,22 +14,49 @@ describe("isPublicPath", () => {
 });
 
 describe("backTarget", () => {
-  it("gives top-level tabs no back link, including the weddings list", () => {
-    for (const path of ["/espace", "/mariages", "/demandes", "/nouveautes", "/reglages", "/coffre-fort", "/galerie"]) {
-      expect(backTarget(path, "vendor", false)).toBeNull();
+  it("keeps the home without a parent, and sends each rubric back home", () => {
+    expect(backTarget("/espace", "vendor", false)).toBeNull();
+    expect(backTarget("/espace", "couple", false)).toBeNull();
+    for (const path of [
+      "/mariages",
+      "/dossiers",
+      "/comptabilite",
+      "/marketing",
+      "/tresorerie",
+      "/reglages",
+      "/agent",
+      "/messages",
+      "/galerie",
+      "/coffre-fort",
+      "/demandes",
+      "/nouveautes",
+    ]) {
+      expect(backTarget(path, "vendor", false)).toEqual({ label: "Accueil", href: "/espace" });
+      expect(needsSpaceBack(path)).toBe(true);
       expect(isTopLevelPath(path)).toBe(true);
     }
   });
 
-  it("sends a wedding back to the list, and a sheet back to the wedding", () => {
+  it("sends a wedding sheet to its list or couple home, and a wedding page to the sheet", () => {
     expect(backTarget("/mariage/abc", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
-    expect(backTarget("/mariage/abc", "couple", true)).toEqual({ label: "Accueil", href: "/espace" });
-    expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
-    expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariage/abc/devis");
+    expect(backTarget("/mariage/abc", "couple", false)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/mariage/abc", "vendor", true)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Mariage", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/documents", "vendor", false)).toEqual({ label: "Mariage", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/documents", "couple", false)).toEqual({ label: "Mariage", href: "/mariage/abc" });
+    expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariages");
   });
 
-  it("renvoie les comptes confiés vers l'agent", () => {
+  it("sends nested pages to their rubric or parent sheet", () => {
     expect(backTarget("/agent/comptes", "vendor", false)).toEqual({ label: "Agent", href: "/agent" });
+    expect(backTarget("/espace/mariages/nouveau", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
+    expect(backTarget("/espace/profil", "vendor", false)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/espace/rendez-vous", "couple", false)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/compte", "vendor", false)).toEqual({ label: "Réglages", href: "/reglages" });
+    expect(backTarget("/mariage/abc/bulle/vendor-1", "couple", false)).toEqual({
+      label: "Documents",
+      href: "/mariage/abc/bulles",
+    });
   });
 });
 
@@ -47,7 +74,9 @@ describe("needsSpaceBack", () => {
     expect(needsSpaceBack("/marketing")).toBe(true);
     expect(needsSpaceBack("/tresorerie")).toBe(true);
     expect(needsSpaceBack("/reglages")).toBe(true);
+    expect(needsSpaceBack("/mariage/abc")).toBe(true);
     expect(needsSpaceBack("/mariage/abc/messages")).toBe(true);
     expect(needsSpaceBack("/mariage/abc/devis")).toBe(true);
+    expect(needsSpaceBack("/espace/mariages/nouveau")).toBe(true);
   });
 });

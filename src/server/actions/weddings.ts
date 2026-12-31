@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import type { Json } from "@/lib/database.types";
 import { messageFromError } from "@/lib/errors";
 import { generateInvitationToken } from "@/lib/domain/token";
@@ -66,7 +66,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
     await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
   }
-  redirect(`/mariage/${data}`);
+  redirect(`/mariage/${data}`, RedirectType.replace);
 }
 
 export async function createInvitation(_prev: ActionState, formData: FormData): Promise<ActionState> {

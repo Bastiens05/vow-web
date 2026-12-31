@@ -66,7 +66,7 @@ export function VendorWeddingHomeScreen({
     { href: `${base}/documents`, label: "Documents", detail: "Contrats et pièces", icon: Folder },
     { href: `${base}/equipe`, label: "Équipe prestataires", detail: "Contacts du mariage", icon: Users },
     { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
-    { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
+    { href: "/coffre-fort", label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
     ...(trade
       ? [{ href: trade.href, label: trade.label, detail: trade.detail ?? "Fiche métier", icon: TRADE_ICONS[trade.icon] ?? FileText }]
       : []),

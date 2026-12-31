@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "Coffre" };
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function VaultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
-  if (space.role !== "couple" && !space.actingAsCouple) notFound();
+  if (space.role !== "couple" && !space.actingAsCouple) redirect("/coffre-fort");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("vault_items")

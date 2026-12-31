@@ -12,6 +12,7 @@ import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { AppHeader } from "@/components/layout/app-header";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
+import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
@@ -52,39 +53,41 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         <FrenchValidity />
         <RinglinkAppClass />
-        <BillingGate>
-          {showAppHeader ? (
-            <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
-              <AppHeader
-                alerts={
-                  bareHome ? null : (
-                    <Suspense fallback={null}>
-                      <AlertSlot />
-                    </Suspense>
-                  )
-                }
-              />
-            </Suspense>
-          ) : null}
-          <ChromeFrame
-            coupleHome={bareHome}
-            role={session?.profile.role ?? null}
-            publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
-            mobile={
-              <Suspense fallback={<MobileBarFallback />}>
-                <MobileChrome />
+        <UnsavedChangesProvider>
+          <BillingGate>
+            {showAppHeader ? (
+              <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
+                <AppHeader
+                  alerts={
+                    bareHome ? null : (
+                      <Suspense fallback={null}>
+                        <AlertSlot />
+                      </Suspense>
+                    )
+                  }
+                />
               </Suspense>
-            }
-            desktop={
-              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-                <DesktopNav />
-              </Suspense>
-            }
-            alerts={null}
-          >
-            {children}
-          </ChromeFrame>
-        </BillingGate>
+            ) : null}
+            <ChromeFrame
+              coupleHome={bareHome}
+              role={session?.profile.role ?? null}
+              publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+              mobile={
+                <Suspense fallback={<MobileBarFallback />}>
+                  <MobileChrome />
+                </Suspense>
+              }
+              desktop={
+                <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                  <DesktopNav />
+                </Suspense>
+              }
+              alerts={null}
+            >
+              {children}
+            </ChromeFrame>
+          </BillingGate>
+        </UnsavedChangesProvider>
       </body>
     </html>
   );

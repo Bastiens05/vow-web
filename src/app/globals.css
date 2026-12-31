@@ -799,6 +799,60 @@ a {
   display: inline-flex;
 }
 
+.rl-leave-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--vow-ink) 38%, transparent);
+}
+
+.rl-leave-dialog-card {
+  width: min(22rem, 100%);
+  border: 1px solid var(--vow-line);
+  border-radius: 1.25rem;
+  background: var(--vow-paper);
+  padding: 1.25rem 1.2rem 1.1rem;
+  color: var(--vow-ink);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--vow-ink) 16%, transparent);
+}
+
+.rl-leave-dialog-card p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.rl-leave-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.rl-leave-stay,
+.rl-leave-quit {
+  min-height: 2.5rem;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font: inherit;
+}
+
+.rl-leave-stay {
+  border: 1px solid var(--vow-sage);
+  background: var(--vow-paper);
+  color: var(--vow-ink);
+}
+
+.rl-leave-quit {
+  border: 1px solid var(--vow-sage);
+  background: var(--vow-sage);
+  color: #fff;
+}
+
 .rl-desktop-signout {
   display: block;
 }
@@ -844,12 +898,6 @@ a {
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
-  }
-}
-
-@media (min-width: 768px) {
-  .rl-app-header-back {
-    display: none;
   }
 }
 

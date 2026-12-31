@@ -93,11 +93,6 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
           </span>
         </div>
       </div>
-      {screen === "accueil" ? null : (
-        <div className="rl-space-back-slot rl-space-back-desktop">
-          <span className="rl-space-back">←</span>
-        </div>
-      )}
       {screen === "accueil" ? (
         <VendorHomeScreen name="Camille" upcomingCount={1} weddingId="exemple-camille-hugo" category="photographer" />
       ) : null}
