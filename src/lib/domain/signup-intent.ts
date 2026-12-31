@@ -1,3 +1,4 @@
+import { readActivityProfile, type ActivityProfile } from "@/lib/domain/activity-profile";
 import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
@@ -19,6 +20,7 @@ export type SignupIntent = {
   partnerTwoLast: string;
   weddingDate: string;
   plan: VendorPlan | null;
+  activity: ActivityProfile | null;
 };
 
 function planFrom(value: string): VendorPlan | null {
@@ -48,11 +50,17 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     partnerTwoLast: text(form, "partner_two_last", 80),
     weddingDate: frenchDateToIso(text(form, "wedding_date", 10)) ?? "",
     plan: planFrom(text(form, "plan", 20)),
+    activity: readActivityProfile({
+      legalStatus: text(form, "legal_status", 40),
+      urssafNature: text(form, "urssaf_nature", 40),
+      vatFranchise: text(form, "vat_franchise", 8),
+      hasAccountant: text(form, "has_accountant", 8),
+    }),
   };
 }
 
 export function vendorIntentReady(intent: SignupIntent): boolean {
-  return Boolean(intent.category && intent.businessName.length >= 2 && intent.city.length >= 2);
+  return Boolean(intent.category && intent.businessName.length >= 2 && intent.city.length >= 2 && intent.activity);
 }
 
 export function coupleProfileName(intent: Pick<SignupIntent, "partnerOne" | "partnerOneLast">): string {
@@ -81,6 +89,12 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
     data.website = intent.website;
     data.instagram = intent.instagram;
     if (intent.weddingsPerYear) data.weddings_per_year = intent.weddingsPerYear;
+    if (intent.activity) {
+      data.legal_status = intent.activity.legalStatus;
+      data.urssaf_nature = intent.activity.urssafNature;
+      data.vat_franchise = intent.activity.vatFranchise ? "oui" : "non";
+      data.has_accountant = intent.activity.hasAccountant ? "oui" : "non";
+    }
     if (!data.full_name) data.full_name = intent.businessName;
   }
   if (coupleIntentReady(intent)) {
@@ -114,6 +128,10 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "partner_two_last",
     "wedding_date",
     "plan",
+    "legal_status",
+    "urssaf_nature",
+    "vat_franchise",
+    "has_accountant",
   ]) {
     const value = source[key];
     if (typeof value === "string") form.set(key, value);

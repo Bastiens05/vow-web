@@ -25,6 +25,18 @@ export async function materializeSignup(supabase: Client, userId: string, intent
     if (intent.plan) {
       await supabase.rpc("choose_vendor_plan", { p_plan: intent.plan });
     }
+    if (intent.activity) {
+      const { data: vendor } = await supabase.from("vendor_profiles").select("id").eq("user_id", userId).maybeSingle();
+      if (vendor) {
+        await supabase.from("vendor_activity").upsert({
+          vendor_id: vendor.id,
+          legal_status: intent.activity.legalStatus,
+          urssaf_nature: intent.activity.urssafNature,
+          vat_franchise: intent.activity.vatFranchise,
+          has_accountant: intent.activity.hasAccountant,
+        });
+      }
+    }
   }
 
   if (intent.role === "couple" && coupleIntentReady(intent)) {

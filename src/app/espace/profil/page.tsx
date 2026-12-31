@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ButtonLink } from "@/components/ui/button";
 import { getVendorEditor } from "@/server/data";
 import { requireSession } from "@/server/session";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Ma vitrine" };
 
@@ -38,7 +38,7 @@ export default async function ProfilePage() {
         <Card className="mb-6">
           <h2 className="text-lg font-semibold tracking-tight">Lien pour votre bio</h2>
           <div className="mt-3">
-            <ContactFormLink url={`${siteUrl()}/demande/${vendor.slug}`} />
+            <ContactFormLink url={`${await requestSiteUrl()}/demande/${vendor.slug}`} />
           </div>
           <div className="mt-4">
             <ButtonLink href="/demandes" variant="ghost">

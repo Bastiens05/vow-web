@@ -71,6 +71,21 @@ export async function setQuoteStatus(formData: FormData) {
   revalidatePath(`/mariage/${weddingId}/devis`);
 }
 
+export async function respondToQuote(formData: FormData) {
+  await requireSession();
+  const id = String(formData.get("id") ?? "");
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const accept = formData.get("accept") === "yes";
+  const reason = String(formData.get("reason") ?? "");
+  if (!id || !weddingId) return;
+  const supabase = await createClient();
+  const { data: couple } = await supabase.rpc("is_wedding_couple", { wid: weddingId });
+  if (!couple) return;
+  await supabase.rpc("respond_to_quote", { p_id: id, p_accept: accept, p_reason: reason });
+  revalidatePath(`/mariage/${weddingId}/devis`);
+  revalidatePath(`/mariage/${weddingId}`);
+}
+
 export async function setAgreedPrice(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
   if (!session.vendor) return { error: "Complétez d'abord votre vitrine." };

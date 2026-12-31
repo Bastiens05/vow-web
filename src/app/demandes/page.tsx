@@ -6,8 +6,9 @@ import { Card } from "@/components/ui/card";
 import { SelectInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { leadStatusLabel } from "@/lib/domain/leads";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { formatLongDate } from "@/lib/domain/format";
-import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { createWeddingFromLead, setLeadStatus } from "@/server/actions/leads";
 import { requireSession } from "@/server/session";
@@ -33,11 +34,11 @@ export default async function LeadsPage() {
     .eq("vendor_id", session.vendor.id)
     .order("created_at", { ascending: false });
   const rows = leads ?? [];
-  const formUrl = `${siteUrl()}/demande/${session.vendor.slug}`;
+  const formUrl = `${await requestSiteUrl()}/demande/${session.vendor.slug}`;
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-10">
       <PageHeader
-        eyebrow="Espace prestataire"
+        eyebrow={vendorSpaceTitle(session.vendor.category)}
         title="Demandes de contact"
         description="Les futurs mariés qui remplissent votre formulaire public arrivent ici. Mettez ce lien dans votre bio Instagram ou sur votre site."
       />

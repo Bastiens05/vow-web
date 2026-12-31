@@ -1,10 +1,10 @@
 {
-  "name": "VOW",
-  "short_name": "VOW",
+  "name": "RINGLINK",
+  "short_name": "RINGLINK",
   "start_url": "/espace",
   "display": "standalone",
-  "background_color": "#F7F3EC",
-  "theme_color": "#1C1B19",
+  "background_color": "#140e0a",
+  "theme_color": "#140e0a",
   "lang": "fr",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

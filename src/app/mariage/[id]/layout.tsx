@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { WeddingChrome } from "@/components/wedding/wedding-chrome";
-import { categoryLabel } from "@/lib/domain/categories";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { createClient } from "@/lib/supabase/server";
@@ -40,9 +40,9 @@ export default async function WeddingLayout({
   const venue = [space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser";
   const place = space.wedding.venue_name.trim() || space.wedding.venue_city.trim() || "Lieu à préciser";
   const roleLine = coupleView
-    ? "Espace mariés"
+    ? "Mariage"
     : vendor
-      ? `Espace prestataire${space.session.vendor ? ` · ${categoryLabel(space.session.vendor.category)}` : ""}`
+      ? vendorSpaceTitle(space.session.vendor?.category ?? null)
       : "Espace";
   const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
   return (

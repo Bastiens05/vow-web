@@ -18,7 +18,8 @@ import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { Card } from "@/components/ui/card";
 import { HashScroll } from "@/components/ui/hash-scroll";
 import { PageHeader } from "@/components/ui/page-header";
-import { siteUrl } from "@/lib/env";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
+import { requestSiteUrl } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { rotateCalendar } from "@/server/actions/suite";
 import { requireSession } from "@/server/session";
@@ -59,14 +60,15 @@ export default async function SettingsPage() {
         .maybeSingle()
     : { data: null };
   const { data: feedToken } = await supabase.rpc("ensure_calendar_feed");
-  const feed = feedToken ? `${siteUrl()}/api/calendar/${feedToken}` : "";
+  const origin = await requestSiteUrl();
+  const feed = feedToken ? `${origin}/api/calendar/${feedToken}` : "";
   const webcal = feed.replace(/^https?:/, "webcal:");
   const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
   return (
     <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-8 lg:max-w-3xl">
       <HashScroll />
       <PageHeader
-        eyebrow={vendor ? "Espace prestataire" : "Réglages"}
+        eyebrow={vendor ? vendorSpaceTitle(session.vendor?.category ?? null) : "Réglages"}
         title="Réglages"
         description="Le compte, l'activité et la sortie."
       />
@@ -238,7 +240,7 @@ export default async function SettingsPage() {
           <p className="text-sm leading-6 text-muted">
             La page publique et le formulaire de contact à mettre dans votre bio.
           </p>
-          <ContactFormLink url={`${siteUrl()}/demande/${session.vendor.slug}`} />
+          <ContactFormLink url={`${origin}/demande/${session.vendor.slug}`} />
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/espace/profil" variant="secondary">
               Modifier la vitrine

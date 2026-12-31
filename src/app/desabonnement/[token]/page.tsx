@@ -6,7 +6,7 @@ export default async function UnsubscribePage({ params }: { params: Promise<{ to
   const { data } = await supabase.rpc("unsubscribe_reminders", { p_token: token });
   return (
     <div className="mx-auto flex min-h-[70dvh] w-full max-w-md flex-col justify-center px-5 py-16">
-      <p className="text-sm font-semibold tracking-[0.28em]">VOW</p>
+      <p className="text-sm font-semibold tracking-[0.28em]">RINGLINK</p>
       <h1 className="mt-6 text-4xl font-semibold tracking-tight">Rappels</h1>
       <p className="mt-3 text-base leading-7 text-muted">
         {data

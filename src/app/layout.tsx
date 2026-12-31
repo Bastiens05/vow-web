@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { FrenchValidity } from "@/components/forms/french-validity";
 import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
 import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
+import { DesktopSignOut } from "@/components/layout/desktop-sign-out";
+import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
+import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -20,24 +24,38 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
+const jost = Jost({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jost" });
 
 export const metadata: Metadata = {
-  title: { default: "VOW", template: "%s · VOW" },
-  description: "L'espace partagé entre les prestataires de mariage et les couples.",
+  title: { default: "RINGLINK", template: "%s · RINGLINK" },
+  description: "L'application du mariage de demain.",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "VOW",
-    description: "L'espace commun des prestataires et des mariés.",
+    title: "RINGLINK",
+    description: "L'application du mariage de demain.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
+  const session = await getSession();
+  const coupleHome =
+    (path === "/espace" || /^\/mariage\/[^/]+$/.test(path)) && session?.profile.role === "couple";
+  const vendorHome = path === "/espace" && session?.profile.role === "vendor";
+  const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
+  const bareHome = coupleHome || vendorHome || vendorWeddingHome;
+  const showDesktopSignOut = Boolean(session) && !isPublicPath(path);
+  const ringlinkApp = path !== "/";
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} h-full antialiased`}>
-      <body className="min-h-dvh bg-ivory text-ink">
+    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
+      <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        <FrenchValidity />
+        <RinglinkAppClass />
+        {showDesktopSignOut ? <DesktopSignOut tone="dark" /> : null}
         <ChromeFrame
+          coupleHome={bareHome}
+          role={session?.profile.role ?? null}
           publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
           mobile={
             <Suspense fallback={<MobileBarFallback />}>
@@ -81,14 +99,14 @@ async function AlertSlot() {
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
   return (
     <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-      <div className="pointer-events-auto flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-9">
+      <div className="pointer-events-none flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-44 [&>*]:pointer-events-auto">
         {showCoupleVault && vault ? (
           <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
             <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />
           </VaultButton>
         ) : null}
         {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-        {assistantEnabled() ? (
+        {assistantEnabled() && session.profile.role !== "couple" ? (
           <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
         ) : null}
         <RealtimeRefresh

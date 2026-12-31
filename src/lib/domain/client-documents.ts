@@ -79,8 +79,8 @@ export function dueOn(weddingDate: string | null, offsetDays: number | null): st
   return date.toISOString().slice(0, 10);
 }
 
-export function requestStatusLabel(status: RequestStatus): string {
-  if (status === "sent") return "Envoyé";
+export function requestStatusLabel(status: RequestStatus, audience: "couple" | "vendor" = "couple"): string {
+  if (status === "sent") return audience === "vendor" ? "Reçu" : "Envoyé";
   if (status === "validated") return "Validé";
   if (status === "correction") return "À corriger";
   return "À fournir";

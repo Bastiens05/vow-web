@@ -33,12 +33,11 @@ test("le couple alimente chaque métier, et seulement le sien", async ({ browser
   for (const trade of trades) {
     const page = await freshPage(browser);
     await login(page, trade.email);
-    await expect(page.getByText(/J-\d+/).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Nouveautés/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "RINGLINK" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Alertes" })).toHaveCount(0);
     await expect(page.getByText(/\bbulle\b/i)).toHaveCount(0);
     await page.goto(`/mariage/${weddingId}`);
-    await expect(page.getByText(/J-\d+/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Léa|Hugo/ }).first()).toBeVisible();
     await page.goto(`/mariage/${weddingId}/jour`);
     await expect(page.getByRole("button", { name: "Décaler", exact: true })).toHaveCount(0);
     await expect(page.getByText("tenu par les mariés")).toBeVisible();

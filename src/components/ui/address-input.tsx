@@ -116,7 +116,7 @@ export function AddressInput({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-2xl border border-line bg-paper py-1 shadow-lg"
+          className="relative z-10 mt-2 max-h-64 w-full overflow-auto rounded-2xl border border-line bg-paper py-1 shadow-lg"
         >
           {items.map((item, index) => (
             <li key={`${item.label}-${index}`} role="option" aria-selected={index === active}>

@@ -37,7 +37,7 @@ test("prestataire, invitation, messages, déroulé et document", async ({ page, 
   await page.getByLabel("Ville du lieu").fill("Léognan");
   await page.getByRole("button", { name: "Créer le mariage" }).click();
   await expect(page.getByRole("heading", { name: "Léa & Hugo" })).toBeVisible();
-  await expect(page.locator('img[src*="venue-golden"]')).toBeVisible();
+  await expect(page.locator('img[src*="couple-card"]')).toBeVisible();
 
   await page.goto("/espace/mariages/nouveau");
   await page.getByLabel("Prénom", { exact: true }).nth(0).fill("Secret");
@@ -51,7 +51,7 @@ test("prestataire, invitation, messages, déroulé et document", async ({ page, 
   await expect(page.getByText("Léa & Hugo")).toBeVisible();
   await expect(page.getByText("Secret & Hidden")).toBeVisible();
   await page.getByRole("link", { name: "Ouvrir l'espace" }).first().click();
-  await page.getByRole("link", { name: "Invitations" }).click();
+  await page.getByRole("link", { name: "Inviter quelqu'un" }).click();
 
   await page.getByLabel("E-mail du couple").fill(coupleEmail);
   await page.getByRole("button", { name: "Envoyer l'invitation" }).click();
@@ -70,18 +70,19 @@ test("prestataire, invitation, messages, déroulé et document", async ({ page, 
   await couplePage.goto("/espace");
   await expect(couplePage.getByRole("heading", { name: "Léa & Hugo" })).toBeVisible();
   await expect(couplePage.getByText("Secret & Hidden")).toHaveCount(0);
+  await expect(couplePage.getByRole("button", { name: "Assistant IA" })).toHaveCount(0);
 
   await page.goto("/espace");
   await page.getByRole("link", { name: "Ouvrir l'espace" }).first().click();
   await expect(page.getByRole("heading", { name: "Léa & Hugo" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Espace prestataire" }).getByRole("link", { name: "Messages" }).click();
+  await page.getByRole("link", { name: "Messages" }).first().click();
   await page.getByLabel("Message").fill("Bonjour Léa, bienvenue dans l'espace.");
   await page.getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByText("Bonjour Léa, bienvenue dans l'espace.")).toBeVisible();
 
-  await couplePage.getByRole("link", { name: "Ouvrir l'espace" }).click();
+  await couplePage.goto("/espace");
   await expect(couplePage.getByRole("heading", { name: "Léa & Hugo" })).toBeVisible();
-  await couplePage.getByRole("navigation", { name: "Espace mariés" }).getByRole("link", { name: "Messages" }).click();
+  await couplePage.getByRole("link", { name: "Messages" }).first().click();
   await expect(couplePage.getByText("Bonjour Léa, bienvenue dans l'espace.")).toBeVisible({ timeout: 20_000 });
   await couplePage.getByLabel("Message").fill("Merci, on est bien arrivés.");
   await couplePage.getByRole("button", { name: "Envoyer" }).click();

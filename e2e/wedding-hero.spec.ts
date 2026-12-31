@@ -9,18 +9,18 @@ test("l'accueil du mariage montre la photo en arrivant depuis les invitations", 
   await page.goto(`/mariage/${weddingId}`);
   await expect(goldenHero(page)).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Espace prestataire" }).getByRole("link", { name: "Invitations" }).click();
+  await page.getByRole("link", { name: "Inviter quelqu'un" }).click();
   await expect(page).toHaveURL(new RegExp(`/mariage/${weddingId}/inviter`));
   await expect(goldenHero(page)).toHaveCount(0);
 
   await page.goBack();
   await expect(page).toHaveURL(new RegExp(`/mariage/${weddingId}$`));
   await expect(goldenHero(page)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ouvrir le Jour J" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Jour J" })).toBeVisible();
 });
 
 function goldenHero(page: Page) {
-  return page.locator('img[src*="venue-golden"]');
+  return page.locator('img[src*="couple-card"]');
 }
 
 async function login(page: Page, email: string) {

@@ -33,7 +33,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
         <p className="mt-1 text-sm text-muted">
           {rain?.active
             ? "Le plan pluie remplace les lieux prévus. On peut le retirer."
-            : "Les adresses restent dans VOW. L'itinéraire s'ouvre dans Plans ou Google Maps."}
+            : "Les adresses restent dans RINGLINK. L'itinéraire s'ouvre dans Plans ou Google Maps."}
         </p>
       </Card>
       {stops.map((stop, index) => {

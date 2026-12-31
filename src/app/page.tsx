@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Landing } from "@/components/marketing/landing";
-import { Pricing } from "@/components/marketing/pricing";
 import { landingFor } from "@/lib/domain/auth-routing";
 import { listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
+
+export const metadata: Metadata = {
+  title: { absolute: "RINGLINK" },
+  description: "L'application du mariage de demain.",
+};
 
 export default async function HomePage() {
   const session = await getSession();
@@ -28,10 +33,5 @@ export default async function HomePage() {
       }),
     );
   }
-  return (
-    <>
-      <Landing />
-      <Pricing />
-    </>
-  );
+  return <Landing />;
 }

@@ -2,13 +2,16 @@
 
 import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { AuthDesktopFrame } from "@/components/auth/auth-frame";
+import { RinglinkAuthShell } from "@/components/auth/ringlink-auth-shell";
 import { LoginForm } from "@/components/auth/auth-forms";
 import { AddressInput } from "@/components/ui/address-input";
+import { URSSAF_RATES_2026 } from "@/lib/domain/urssaf";
 import { Alert } from "@/components/ui/alert";
+import type { LegalStatus } from "@/lib/domain/activity-profile";
 import { isValidEmail } from "@/lib/domain/auth-routing";
+import type { UrssafNature } from "@/lib/domain/urssaf";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
-import { VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
+import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
 
@@ -60,6 +63,12 @@ export function AuthFlow({
   const [partnerTwoLast, setPartnerTwoLast] = useState("");
   const [weddingDate, setWeddingDate] = useState("");
   const [weddingsPerYear, setWeddingsPerYear] = useState<WeddingVolume | "">("");
+  const [legalStatus, setLegalStatus] = useState<LegalStatus | "">("");
+  const [urssafNature, setUrssafNature] = useState<UrssafNature | "">("");
+  const [vatFranchise, setVatFranchise] = useState<"oui" | "non" | "">("");
+  const [hasAccountant, setHasAccountant] = useState<"oui" | "non" | "">("");
+  const [fullName, setFullName] = useState(initialFullName ?? "");
+  const [vendorStep, setVendorStep] = useState(0);
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
@@ -70,7 +79,7 @@ export function AuthFlow({
       : step === "choose"
         ? "Bienvenue"
         : step === "vendor"
-          ? "Votre métier"
+          ? vendorQuestionTitle(vendorStep)
           : step === "couple"
             ? "Votre mariage"
             : "Créer le compte";
@@ -81,19 +90,16 @@ export function AuthFlow({
       : step === "choose"
         ? "Dites-nous qui vous êtes. Les mariés arrivent en général par l'invitation."
         : step === "vendor"
-          ? "Le métier, le nom et la ville. Le mot de passe ouvre l'espace tout de suite."
+          ? "Une question à la fois. Le mot de passe ouvre l'espace tout de suite."
           : step === "couple"
             ? "Les prénoms, les noms et la date. Le mot de passe ouvre l'espace tout de suite."
             : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
 
   return (
-    <AuthDesktopFrame>
-      <div className="auth-screen auth-step flex min-h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-10 md:min-h-dvh md:justify-center lg:min-h-dvh lg:justify-start lg:px-16 lg:py-12">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:flex-none">
-          {notice ? <div className="mb-6">{notice}</div> : null}
-          <p className="text-sm font-semibold tracking-[0.08em] lg:sr-only">VOW</p>
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2 text-base leading-7 text-muted">{intro}</p>
+    <RinglinkAuthShell>
+          {notice ? <div className="rl-login-notice">{notice}</div> : null}
+          <h1>{title}</h1>
+          <p className="rl-login-intro">{intro}</p>
 
           {mode === "login" ? (
             <div className="mt-8">
@@ -131,33 +137,86 @@ export function AuthFlow({
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
               <RoleChoice selected="vendor" />
               <input type="hidden" name="category" value={category ?? ""} />
-              <div className="flex flex-wrap gap-2">
-                {VENDOR_CATEGORIES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={value === category ? "auth-chip auth-chip-on" : "auth-chip"}
-                    onClick={() => setCategory(value)}
-                  >
-                    {categoryLabel(value)}
-                  </button>
-                ))}
-              </div>
-              <FieldLike label="Nom de l'activité" name="business_name" value={businessName} onChange={setBusinessName} autoComplete="organization" />
-              <label className="grid gap-2 text-sm">
-                Ville
-                <AddressInput
-                  name="city"
-                  required
-                  mode="city"
-                  value={city}
-                  onValueChange={setCity}
-                  className="auth-field min-h-14 rounded-2xl px-4 text-lg"
+              <input type="hidden" name="legal_status" value={legalStatus} />
+              <input type="hidden" name="urssaf_nature" value={urssafNature} />
+              <input type="hidden" name="vat_franchise" value={vatFranchise} />
+              <input type="hidden" name="has_accountant" value={hasAccountant} />
+              <input type="hidden" name="business_name" value={businessName} />
+              <input type="hidden" name="city" value={city} />
+              <input type="hidden" name="weddings_per_year" value={weddingsPerYear} />
+              <input type="hidden" name="phone" value={phone} />
+              <input type="hidden" name="instagram" value={instagram} />
+              <input type="hidden" name="website" value={website} />
+              <input type="hidden" name="full_name" value={fullName} />
+              <input type="hidden" name="email" value={email} />
+              <input type="hidden" name="password" value={password} />
+              {vendorStep === 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {SIGNUP_VENDOR_CATEGORIES.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={value === category ? "auth-chip auth-chip-on" : "auth-chip"}
+                      onClick={() => setCategory(value)}
+                    >
+                      {categoryLabel(value)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {vendorStep === 1 ? (
+                <ChoiceRow
+                  options={[
+                    ["auto_entreprise", "Auto-entreprise"],
+                    ["societe", "Société"],
+                  ]}
+                  value={legalStatus}
+                  onChange={setLegalStatus}
                 />
-              </label>
-              <fieldset className="grid gap-2">
-                <legend className="text-sm">Combien de mariages faites-vous par an ?</legend>
-                <p className="text-xs text-muted">Facultatif.</p>
+              ) : null}
+              {vendorStep === 2 ? (
+                <ChoiceRow
+                  options={(Object.keys(URSSAF_RATES_2026) as UrssafNature[]).map((value) => [value, URSSAF_RATES_2026[value].label])}
+                  value={urssafNature}
+                  onChange={setUrssafNature}
+                />
+              ) : null}
+              {vendorStep === 3 ? (
+                <ChoiceRow
+                  options={[
+                    ["oui", "Oui"],
+                    ["non", "Non"],
+                  ]}
+                  value={vatFranchise}
+                  onChange={setVatFranchise}
+                />
+              ) : null}
+              {vendorStep === 4 ? (
+                <ChoiceRow
+                  options={[
+                    ["oui", "Oui"],
+                    ["non", "Non"],
+                  ]}
+                  value={hasAccountant}
+                  onChange={setHasAccountant}
+                />
+              ) : null}
+              {vendorStep === 5 ? (
+                <FieldLike label="Nom de l'activité" name="business_name_visible" value={businessName} onChange={setBusinessName} autoComplete="organization" />
+              ) : null}
+              {vendorStep === 6 ? (
+                <label className="grid gap-2 text-sm">
+                  Ville
+                  <AddressInput
+                    name="city_visible"
+                    mode="city"
+                    value={city}
+                    onValueChange={setCity}
+                    className="auth-field min-h-14 rounded-2xl px-4 text-lg"
+                  />
+                </label>
+              ) : null}
+              {vendorStep === 7 ? (
                 <div className="flex flex-wrap gap-2">
                   {WEDDING_VOLUMES.map((value) => (
                     <button
@@ -170,22 +229,46 @@ export function AuthFlow({
                     </button>
                   ))}
                 </div>
-                <input type="hidden" name="weddings_per_year" value={weddingsPerYear} />
-              </fieldset>
-              <FieldLike label="Téléphone" name="phone" value={phone} onChange={setPhone} autoComplete="tel" optional />
-              <FieldLike label="Instagram" name="instagram" value={instagram} onChange={setInstagram} autoComplete="off" optional />
-              <FieldLike label="Site web" name="website" value={website} onChange={setWebsite} autoComplete="url" optional />
-              <NameField defaultValue={initialFullName ?? ""} />
-              <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
-              <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              ) : null}
+              {vendorStep === 8 ? <FieldLike label="Téléphone" name="phone_visible" value={phone} onChange={setPhone} autoComplete="tel" optional /> : null}
+              {vendorStep === 9 ? <FieldLike label="Instagram" name="instagram_visible" value={instagram} onChange={setInstagram} autoComplete="off" optional /> : null}
+              {vendorStep === 10 ? <FieldLike label="Site web" name="website_visible" value={website} onChange={setWebsite} autoComplete="url" optional /> : null}
+              {vendorStep === 11 ? <FieldLike label="Nom complet" name="full_name_visible" value={fullName} onChange={setFullName} autoComplete="name" /> : null}
+              {vendorStep === 12 ? (
+                <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
+              ) : null}
+              {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
-              <button
-                type="submit"
-                className="auth-primary"
-                disabled={pending || !isValidEmail(email) || password.length < 8 || !category || businessName.trim().length < 2 || city.trim().length < 2}
-              >
-                {pending ? "Création…" : "Créer mon compte"}
-              </button>
+              {vendorStep < 13 ? (
+                <button type="button" className="auth-primary" disabled={!vendorStepReady()} onClick={() => setVendorStep((value) => value + 1)}>
+                  Continuer
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="auth-primary"
+                  disabled={
+                    pending ||
+                    !isValidEmail(email) ||
+                    password.length < 8 ||
+                    !category ||
+                    !legalStatus ||
+                    !urssafNature ||
+                    !vatFranchise ||
+                    !hasAccountant ||
+                    businessName.trim().length < 2 ||
+                    city.trim().length < 2 ||
+                    fullName.trim().length < 2
+                  }
+                >
+                  {pending ? "Création…" : "Créer mon compte"}
+                </button>
+              )}
+              {vendorStep > 0 ? (
+                <button type="button" className="text-sm underline" onClick={() => setVendorStep((value) => value - 1)}>
+                  Retour
+                </button>
+              ) : null}
             </form>
           ) : null}
 
@@ -257,23 +340,76 @@ export function AuthFlow({
             </form>
           ) : null}
 
-          <p className="mt-auto pt-10 text-center text-xs text-muted">
-            <Link href="/cgu" className="underline">
-              CGU
-            </Link>
+          <p className="rl-login-legal">
+            <Link href="/cgu">CGU</Link>
             {" · "}
-            <Link href="/confidentialite" className="underline">
-              Confidentialité
-            </Link>
+            <Link href="/confidentialite">Confidentialité</Link>
+            {" · "}
+            <Link href="/mentions-legales">Mentions légales</Link>
           </p>
-        </div>
-      </div>
-    </AuthDesktopFrame>
+    </RinglinkAuthShell>
   );
 
   function pick(value: "vendor" | "couple") {
     setStep(value);
   }
+
+  function vendorStepReady() {
+    if (vendorStep === 0) return Boolean(category);
+    if (vendorStep === 1) return Boolean(legalStatus);
+    if (vendorStep === 2) return Boolean(urssafNature);
+    if (vendorStep === 3) return Boolean(vatFranchise);
+    if (vendorStep === 4) return Boolean(hasAccountant);
+    if (vendorStep === 5) return businessName.trim().length >= 2;
+    if (vendorStep === 6) return city.trim().length >= 2;
+    if (vendorStep === 11) return fullName.trim().length >= 2;
+    if (vendorStep === 12) return isValidEmail(email);
+    return true;
+  }
+}
+
+function vendorQuestionTitle(step: number) {
+  return [
+    "Votre métier",
+    "Votre statut",
+    "Vos cotisations",
+    "Franchise de TVA",
+    "Expert-comptable",
+    "Nom de l'activité",
+    "Votre ville",
+    "Mariages par an",
+    "Téléphone",
+    "Instagram",
+    "Site web",
+    "Votre nom",
+    "Votre e-mail",
+    "Mot de passe",
+  ][step] ?? "Votre métier";
+}
+
+function ChoiceRow<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly (readonly [T, string])[];
+  value: T | "";
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(([option, label]) => (
+        <button
+          key={option}
+          type="button"
+          className={value === option ? "auth-chip auth-chip-on" : "auth-chip"}
+          onClick={() => onChange(option)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function NameField({ defaultValue = "" }: { defaultValue?: string }) {

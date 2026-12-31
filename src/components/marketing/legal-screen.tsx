@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+
+export function LegalScreen({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rl-login rl-legal">
+      <article className="rl-login-card rl-legal-card">
+        <Link href="/" aria-label="RINGLINK">
+          <RinglinkWordmark className="rl-login-logo" />
+        </Link>
+        <h1>{title}</h1>
+        <div className="rl-legal-copy">{children}</div>
+        <p className="rl-login-legal">
+          <Link href="/connexion">Retour</Link>
+          {" · "}
+          <Link href="/cgu">CGU</Link>
+          {" · "}
+          <Link href="/confidentialite">Confidentialité</Link>
+          {" · "}
+          <Link href="/mentions-legales">Mentions légales</Link>
+        </p>
+      </article>
+    </div>
+  );
+}

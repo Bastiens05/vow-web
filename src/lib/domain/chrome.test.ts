@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backTarget, isPublicPath, isTopLevelPath } from "./chrome";
+import { backTarget, isPublicPath, isTopLevelPath, needsSpaceBack } from "./chrome";
 
 describe("isPublicPath", () => {
   it("keeps marketing, auth, showcase and quote requests public", () => {
@@ -15,7 +15,7 @@ describe("isPublicPath", () => {
 
 describe("backTarget", () => {
   it("gives top-level tabs no back link, including the weddings list", () => {
-    for (const path of ["/espace", "/mariages", "/demandes", "/nouveautes", "/reglages", "/coffre-fort"]) {
+    for (const path of ["/espace", "/mariages", "/demandes", "/nouveautes", "/reglages", "/coffre-fort", "/galerie"]) {
       expect(backTarget(path, "vendor", false)).toBeNull();
       expect(isTopLevelPath(path)).toBe(true);
     }
@@ -26,5 +26,28 @@ describe("backTarget", () => {
     expect(backTarget("/mariage/abc", "couple", true)).toEqual({ label: "Accueil", href: "/espace" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });
     expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariage/abc/devis");
+  });
+
+  it("renvoie les comptes confiés vers l'agent", () => {
+    expect(backTarget("/agent/comptes", "vendor", false)).toEqual({ label: "Agent", href: "/agent" });
+  });
+});
+
+describe("needsSpaceBack", () => {
+  it("montre la flèche sur les menus et les sous-écrans, pas sur l'accueil", () => {
+    expect(needsSpaceBack("/espace")).toBe(false);
+    expect(needsSpaceBack("/connexion")).toBe(false);
+    expect(needsSpaceBack("/agent")).toBe(true);
+    expect(needsSpaceBack("/agent/comptes")).toBe(true);
+    expect(needsSpaceBack("/messages")).toBe(true);
+    expect(needsSpaceBack("/galerie")).toBe(true);
+    expect(needsSpaceBack("/mariages")).toBe(true);
+    expect(needsSpaceBack("/dossiers")).toBe(true);
+    expect(needsSpaceBack("/comptabilite")).toBe(true);
+    expect(needsSpaceBack("/marketing")).toBe(true);
+    expect(needsSpaceBack("/tresorerie")).toBe(true);
+    expect(needsSpaceBack("/reglages")).toBe(true);
+    expect(needsSpaceBack("/mariage/abc/messages")).toBe(true);
+    expect(needsSpaceBack("/mariage/abc/devis")).toBe(true);
   });
 });

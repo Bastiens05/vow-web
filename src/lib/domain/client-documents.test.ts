@@ -33,6 +33,7 @@ describe("client documents", () => {
   it("labels the three states and a correction", () => {
     expect(requestStatusLabel("needed")).toBe("À fournir");
     expect(requestStatusLabel("sent")).toBe("Envoyé");
+    expect(requestStatusLabel("sent", "vendor")).toBe("Reçu");
     expect(requestStatusLabel("validated")).toBe("Validé");
     expect(requestStatusLabel("correction")).toBe("À corriger");
   });

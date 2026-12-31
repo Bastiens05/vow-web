@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DocumentManager } from "@/components/wedding/document-manager";
+import { DocumentRequests } from "@/components/wedding/document-requests-panel";
 import { VaultPicker } from "@/components/wedding/vault-picker";
 import { isVendorVaultCategory } from "@/lib/domain/vendor-vault";
 import { AddVendorInvite } from "@/components/wedding/invite-block";
@@ -27,19 +28,17 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     const photo = vendors.some((person) => person.category === "photographer" || person.category === "videographer" || person.category === "planner");
     const guests = vendors.some((person) => person.category === "caterer" || person.category === "venue" || person.category === "planner");
     return (
-      <div className="grid min-w-0 gap-4">
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-4 overflow-x-hidden">
         <HashScroll />
         <header className="min-w-0">
           <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
           <FullNames wedding={space.wedding} />
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
         </header>
-        {vendors.length === 0 ? (
-          <Card>
-            <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p>
-            <AddVendorInvite weddingId={id} />
-          </Card>
-        ) : null}
+        <Card>
+          {vendors.length === 0 ? <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
+          <AddVendorInvite weddingId={id} />
+        </Card>
         {(quotes ?? []).length > 0 ? (
           <Card>
             <h3 className="text-lg font-semibold">Devis déposés</h3>
@@ -117,6 +116,16 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
             .filter((member) => member.role === "vendor" && member.userId !== space.session.userId)
             .map((member) => ({ userId: member.userId, label: member.fullName }))}
         />
+        </Card>
+      ) : null}
+      {space.session.vendor ? (
+        <Card>
+          <DocumentRequests
+            weddingId={id}
+            vendorUserId={space.session.userId}
+            vendorName={space.session.vendor.business_name || "Documents demandés"}
+            couple={false}
+          />
         </Card>
       ) : null}
       <Card>

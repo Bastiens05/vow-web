@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthFlow } from "@/components/auth/auth-flow";
+import { LoginScreen } from "@/components/auth/login-screen";
 import { Alert } from "@/components/ui/alert";
 import { safeNextPath } from "@/lib/domain/paths";
 
@@ -17,12 +17,5 @@ export default async function LoginPage({
     ) : params.error === "config" ? (
       <Alert>Supabase n&apos;est pas configuré sur ce serveur.</Alert>
     ) : null;
-  return (
-    <AuthFlow
-      mode="login"
-      nextPath={safeNextPath(params.next)}
-      initialEmail={params.email ?? ""}
-      notice={notice}
-    />
-  );
+  return <LoginScreen nextPath={safeNextPath(params.next)} initialEmail={params.email ?? ""} notice={notice} />;
 }

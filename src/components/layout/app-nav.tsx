@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { headers } from "next/headers";
 import { BackControl } from "@/components/layout/back-control";
+import { SpaceBackButton } from "@/components/layout/space-back-button";
 import { CoupleSidebar } from "@/components/layout/couple-sidebar";
 import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
-import { backTarget, isPublicPath } from "@/lib/domain/chrome";
+import { backTarget, isPublicPath, needsSpaceBack } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
 import { countUnreadMessages, getWeddingSpace, listMyWeddings } from "@/server/data";
@@ -86,8 +87,8 @@ export async function DesktopNav() {
   }
   return (
     <aside className="sticky top-0 hidden h-dvh w-[232px] flex-col border-r border-line bg-ivory px-3 py-6 md:flex">
-      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="VOW">
-        <Logo />
+      <Link href={session ? "/espace" : "/"} className="px-3" aria-label="RINGLINK">
+        <RinglinkWordmark />
       </Link>
       <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
       {context.back ? (
@@ -118,11 +119,13 @@ export async function MobileChrome() {
   return (
     <>
       <header className="sticky top-0 z-30 grid h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-[var(--vow-glass)] px-4 pr-36 backdrop-blur-md md:hidden">
-        {context.back ? (
+        {session && needsSpaceBack(context.path) ? (
+          <SpaceBackButton />
+        ) : context.back ? (
           <BackControl fallback={context.back.href} label={context.back.label} />
         ) : (
-          <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="VOW">
-            <Logo className="h-[38px] w-auto" />
+          <Link href={session ? "/espace" : "/"} className="shrink-0" aria-label="RINGLINK">
+            <RinglinkWordmark />
           </Link>
         )}
         <p className="truncate text-right text-sm text-muted">{context.back || context.quiet ? "" : name}</p>
@@ -152,16 +155,10 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
           : "sticky top-0 border-b border-line bg-[var(--vow-glass)] backdrop-blur-md"
       }`}
     >
-      <Link href="/" aria-label="VOW">
-        <Logo variant={overlay ? "white" : "ink"} className="h-[38px] w-auto" />
+      <Link href="/" aria-label="RINGLINK">
+        <RinglinkWordmark />
       </Link>
       <nav className="flex items-center gap-1 text-base sm:gap-3">
-        <Link href="/#ce-qui-compte" className="hidden min-h-12 items-center px-3 sm:inline-flex">
-          Fonctionnalités
-        </Link>
-        <Link href="/#tarifs" className="hidden min-h-12 items-center px-3 sm:inline-flex">
-          Tarifs
-        </Link>
         {accounts ? (
           <>
             <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
@@ -169,7 +166,7 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
             </Link>
             <Link
               href="/inscription"
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "bg-ink text-ivory"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium sm:min-h-12 sm:px-4 sm:text-base ${overlay ? "bg-[#f7f3ec] text-[#1c1b19]" : "border border-[rgba(244,239,232,0.42)] bg-white/5 text-[#f4efe8]"}`}
             >
               <span className="sm:hidden">Compte</span>
               <span className="hidden sm:inline">Créer un compte</span>
@@ -186,6 +183,7 @@ async function navContext(session: SessionProfile | null) {
   const quiet = isPublicPath(path);
   if (!session) {
     return {
+      path,
       primaryWeddingId: null,
       actingAsCouple: false,
       quiet,
@@ -223,6 +221,7 @@ async function navContext(session: SessionProfile | null) {
     const focus = session.profile.role === "vendor" ? (primary ?? named) : named;
   const primaryWeddingId = session.profile.role === "couple" ? (coupleWedding?.id ?? null) : (primary?.id ?? null);
   return {
+    path,
     primaryWeddingId,
     actingAsCouple,
     quiet,

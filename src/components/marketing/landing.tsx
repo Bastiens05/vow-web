@@ -1,184 +1,503 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { HeroPhoto } from "@/components/brand/hero-photo";
-import { Archive, Briefcase, CalendarRange, FolderOpen, MessageCircle, PenLine, Share2, Sparkles, Users, WifiOff, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Camera, Flower2, Headphones, Users, Utensils } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { isValidEmail } from "@/lib/domain/auth-routing";
+import "./landing-immersive.css";
 
-type Audience = "couples" | "vendors";
-type Feature = { title: string; text: string; icon: LucideIcon };
+type Role = "vendor" | "couple";
 
-const couples: Feature[] = [
+const CARDS: Record<
+  Role,
   {
-    title: "Le déroulé du jour J",
-    text: "Vous le composez, en versions beau temps et mauvais temps. Vos prestataires voient le leur.",
-    icon: CalendarRange,
+    title: string;
+    text: string;
+    prompt: string;
+    photo: string;
+    photoAlt: string;
+    position: string;
+  }
+> = {
+  vendor: {
+    title: "Je suis prestataire",
+    text: "Gérez vos mariages, vos clients et votre activité.",
+    prompt: "Entrez votre e-mail pour créer votre espace prestataire.",
+    photo: "/hero/photographe-action.jpg",
+    photoAlt: "Photographe de mariage en action",
+    position: "72% 42%",
   },
-  {
-    title: "Un espace par prestataire",
-    text: "Documents, contrats, paiement et messages, chacun de son côté.",
-    icon: FolderOpen,
+  couple: {
+    title: "Je suis un couple",
+    text: "Organisez votre mariage.",
+    prompt: "Entrez votre e-mail pour créer votre espace mariage.",
+    photo: "/hero/couple-card.jpg",
+    photoAlt: "Couple de mariés",
+    position: "58% 38%",
   },
+};
+
+const OBJECTS = [
   {
-    title: "Coffre et budget",
-    text: "Vos documents au même endroit, un budget prérempli depuis les devis.",
-    icon: Archive,
-  },
-  {
-    title: "Invités et souvenirs",
-    text: "Page invités, réponses, plan de table et galerie.",
+    id: "maries",
+    label: "Mariés",
+    name: "Les alliances",
+    benefit: "Tout le mariage au même endroit.",
     icon: Users,
+    src: "/landing/objets/maries-880.webp",
+    srcSet: "/landing/objets/maries-605.webp 605w, /landing/objets/maries-880.webp 880w, /landing/objets/maries-1100.webp 1100w",
   },
   {
-    title: "Un assistant pour vous aider",
-    text: "Il propose un programme, dit ce qu'il reste à faire, rédige un message.",
-    icon: Sparkles,
+    id: "photo",
+    label: "Photo & vidéo",
+    name: "L'appareil",
+    benefit: "Les galeries sont livrées en un clic.",
+    icon: Camera,
+    src: "/landing/objets/photographe-880.webp",
+    srcSet: "/landing/objets/photographe-605.webp 605w, /landing/objets/photographe-880.webp 880w, /landing/objets/photographe-1100.webp 1100w",
   },
-];
+  {
+    id: "dj",
+    label: "DJ",
+    name: "Le casque",
+    benefit: "Musique, première danse et playlist partagées avec les mariés.",
+    icon: Headphones,
+    src: "/landing/objets/dj-716.webp",
+    srcSet: "/landing/objets/dj-492.webp 492w, /landing/objets/dj-716.webp 716w, /landing/objets/dj-895.webp 895w",
+  },
+  {
+    id: "traiteur",
+    label: "Traiteur",
+    name: "Le service",
+    benefit: "Menu, nombre d'invités et régimes.",
+    icon: Utensils,
+    src: "/landing/objets/traiteur-720.webp",
+    srcSet: "/landing/objets/traiteur-480.webp 480w, /landing/objets/traiteur-720.webp 720w, /landing/objets/traiteur-960.webp 960w",
+  },
+  {
+    id: "fleurs",
+    label: "Fleurs",
+    name: "Le bouquet",
+    benefit: "Choix floraux, devis et livraison le jour J.",
+    icon: Flower2,
+    src: "/landing/objets/fleuriste-895.webp",
+    srcSet: "/landing/objets/fleuriste-615.webp 615w, /landing/objets/fleuriste-895.webp 895w, /landing/objets/fleuriste-1119.webp 1119w",
+  },
+] as const;
 
-const vendors: Feature[] = [
+const SCREENS = [
   {
-    title: "Le déroulé partagé",
-    text: "Le planning du couple, et chaque changement vous est transmis.",
-    icon: Share2,
+    id: "accueil",
+    kicker: "Tableau de bord",
+    title: "Tout le mariage, au même endroit",
+    text: "Mariages, dossiers, comptabilité et paiements restent lisibles dès l'ouverture.",
+    src: "/landing/ecrans/accueil-1440.webp",
+    srcSet: "/landing/ecrans/accueil-1440-sm.webp 780w, /landing/ecrans/accueil-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/accueil-390.webp",
+    mobileSrcSet: "/landing/ecrans/accueil-390-sm.webp 390w, /landing/ecrans/accueil-390.webp 780w",
+    alt: "Exemple d'accueil de l'espace photographe Ringlink",
   },
   {
-    title: "Votre espace métier",
-    text: "Devis, factures, documents et questionnaire, pour votre métier.",
-    icon: Briefcase,
+    id: "agent",
+    kicker: "Agent",
+    title: "L'agent prépare. Vous validez.",
+    text: "Devis, factures, contrats et déclaration URSSAF restent en préparation. Rien ne part sans votre accord.",
+    src: "/landing/ecrans/agent-1440.webp",
+    srcSet: "/landing/ecrans/agent-1440-sm.webp 780w, /landing/ecrans/agent-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/agent-390.webp",
+    mobileSrcSet: "/landing/ecrans/agent-390-sm.webp 390w, /landing/ecrans/agent-390.webp 780w",
+    alt: "Exemple d'écran Agent de l'espace prestataire",
   },
   {
-    title: "Le jour J, même sans réseau",
-    text: "Le relais entre les étapes et votre tableau de bord.",
-    icon: WifiOff,
+    id: "dossiers",
+    kicker: "Dossiers",
+    title: "Devis, factures et documents",
+    text: "Mails, contrats, devis et factures restent dans le dossier du mariage.",
+    src: "/landing/ecrans/dossiers-1440.webp",
+    srcSet: "/landing/ecrans/dossiers-1440-sm.webp 780w, /landing/ecrans/dossiers-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/dossiers-390.webp",
+    mobileSrcSet: "/landing/ecrans/dossiers-390-sm.webp 390w, /landing/ecrans/dossiers-390.webp 780w",
+    alt: "Exemple de devis signé et de factures Ringlink",
   },
   {
-    title: "Un seul fil avec le couple",
-    text: "Messages et données partagées, sans rien ressaisir.",
-    icon: MessageCircle,
+    id: "compta",
+    kicker: "Comptabilité",
+    title: "Pièces, rapprochement et URSSAF",
+    text: "Le dossier du mois se prépare ici. La déclaration reste une préparation, sans transmission.",
+    src: "/landing/ecrans/compta-1440.webp",
+    srcSet: "/landing/ecrans/compta-1440-sm.webp 780w, /landing/ecrans/compta-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/compta-390.webp",
+    mobileSrcSet: "/landing/ecrans/compta-390-sm.webp 390w, /landing/ecrans/compta-390.webp 780w",
+    alt: "Exemple d'écran Comptabilité Ringlink",
   },
   {
-    title: "Un assistant pour vos mariages",
-    text: "Résumé d'un mariage, réponse au couple, questionnaire par métier.",
-    icon: Sparkles,
+    id: "galerie",
+    kicker: "Galerie",
+    title: "La livraison se fait en un clic",
+    text: "Le travail terminé arrive dans l'espace des mariés. Les fichiers restent en haute définition.",
+    src: "/landing/ecrans/galerie-1440.webp",
+    srcSet: "/landing/ecrans/galerie-1440-sm.webp 780w, /landing/ecrans/galerie-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/galerie-390.webp",
+    mobileSrcSet: "/landing/ecrans/galerie-390-sm.webp 390w, /landing/ecrans/galerie-390.webp 780w",
+    alt: "Exemple de galerie Ringlink avec photos",
   },
-];
+  {
+    id: "marketing",
+    kicker: "Marketing",
+    title: "Les contenus restent en brouillon",
+    text: "L'agent prépare les publications. Rien n'est publié avant votre validation.",
+    src: "/landing/ecrans/marketing-1440.webp",
+    srcSet: "/landing/ecrans/marketing-1440-sm.webp 780w, /landing/ecrans/marketing-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/marketing-390.webp",
+    mobileSrcSet: "/landing/ecrans/marketing-390-sm.webp 390w, /landing/ecrans/marketing-390.webp 780w",
+    alt: "Exemple d'écran Marketing de l'espace prestataire",
+  },
+  {
+    id: "messages",
+    kicker: "Messages",
+    title: "Les échanges restent avec le mariage",
+    text: "Mariés et prestataires se répondent dans le même espace, avec les documents utiles.",
+    src: "/landing/ecrans/messages-1440.webp",
+    srcSet: "/landing/ecrans/messages-1440-sm.webp 780w, /landing/ecrans/messages-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/messages-390.webp",
+    mobileSrcSet: "/landing/ecrans/messages-390-sm.webp 390w, /landing/ecrans/messages-390.webp 780w",
+    alt: "Exemple de conversation Messages entre Camille, Hugo et Atelier Lumière",
+  },
+  {
+    id: "couple",
+    kicker: "Espace couple",
+    title: "Le jour J et les prestataires",
+    text: "Déroulé, devis, lieux, coffre et galerie restent accessibles aux mariés.",
+    src: "/landing/ecrans/couple-1440.webp",
+    srcSet: "/landing/ecrans/couple-1440-sm.webp 780w, /landing/ecrans/couple-1440.webp 1440w",
+    mobileSrc: "/landing/ecrans/couple-390.webp",
+    mobileSrcSet: "/landing/ecrans/couple-390-sm.webp 390w, /landing/ecrans/couple-390.webp 780w",
+    alt: "Exemple de déroulé du jour J dans l'espace couple",
+  },
+] as const;
 
 export function Landing() {
-  const [audience, setAudience] = useState<Audience>("couples");
+  const router = useRouter();
+  const [selected, setSelected] = useState<Role | null>(null);
+  const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [objectIndex, setObjectIndex] = useState(0);
+  const [swap, setSwap] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [activeScreen, setActiveScreen] = useState(0);
+  const openRef = useRef<HTMLElement>(null);
+  const journeyRef = useRef<HTMLElement>(null);
+  const screenRefs = useRef<Array<HTMLElement | null>>([]);
+  const activeScreenRef = useRef(0);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (held || reduced) return;
+    const timer = window.setInterval(() => {
+      setSwap(true);
+      window.setTimeout(() => {
+        setObjectIndex((current) => (current + 1) % OBJECTS.length);
+        setSwap(false);
+      }, 280);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [held, reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const fine = window.matchMedia("(pointer: fine)");
+    if (!fine.matches) return;
+    const node = openRef.current;
+    if (!node) return;
+    let frame = 0;
+    const onMove = (event: PointerEvent) => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const rect = node.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+        const y = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+        node.style.setProperty("--px", `${x.toFixed(2)}px`);
+        node.style.setProperty("--py", `${y.toFixed(2)}px`);
+      });
+    };
+    node.addEventListener("pointermove", onMove);
+    return () => {
+      node.removeEventListener("pointermove", onMove);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const journey = journeyRef.current;
+    if (!journey) return;
+    let frame = 0;
+    const paint = () => {
+      const rect = journey.getBoundingClientRect();
+      const total = Math.max(1, journey.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / total));
+      const local = progress * (SCREENS.length - 1);
+      const mobile = window.innerWidth < 900;
+      screenRefs.current.forEach((screen, index) => {
+        if (!screen) return;
+        const delta = index - local;
+        const distance = Math.abs(delta);
+        const focus = Math.max(0, 1 - distance / 0.85);
+        const enter = Math.min(1, Math.max(0, -delta) / 0.5);
+        const x = delta * (mobile ? 68 : 50);
+        const y = delta * (mobile ? 2.6 : 5.2);
+        const z =
+          -distance * (mobile ? 360 : 820) +
+          focus * (mobile ? 40 : 90) +
+          enter * (mobile ? 180 : 340);
+        const rotate = delta * (mobile ? -16 : -28);
+        const zoom =
+          (mobile ? 0.92 : 0.84) +
+          focus * (mobile ? 0.08 : 0.16) +
+          enter * (mobile ? 0.14 : 0.28);
+        const opacity =
+          distance > 1.4 ? 0 : Math.max(0.04, 1 - distance * (mobile ? 0.72 : 0.5) - enter * 0.35);
+        screen.style.transform = `translate3d(calc(-50% + ${x}vw), calc(-50% + ${y}vh), ${z}px) rotateY(${rotate}deg) scale(${zoom})`;
+        screen.style.opacity = opacity.toFixed(3);
+        screen.style.zIndex = String(30 - Math.round(distance * 8) + (delta < 0 ? 0 : 2));
+      });
+      const next = Math.min(SCREENS.length - 1, Math.max(0, Math.floor(local + 0.52)));
+      if (next !== activeScreenRef.current) {
+        activeScreenRef.current = next;
+        setActiveScreen(next);
+      }
+    };
+    const onScroll = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(paint);
+    };
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
+  function chooseObject(index: number) {
+    setHeld(true);
+    if (index === objectIndex) return;
+    setSwap(true);
+    window.setTimeout(() => {
+      setObjectIndex(index);
+      setSwap(false);
+    }, reduced ? 0 : 280);
+  }
+
+  function choose(role: Role) {
+    setSelected(role);
+    setError(null);
+  }
+
+  function continueSignup(role: Role, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = emails[role].trim();
+    if (!isValidEmail(email)) {
+      setError("Indiquez un e-mail valide.");
+      return;
+    }
+    router.push(`/inscription?role=${role}&email=${encodeURIComponent(email)}`);
+  }
+
+  const object = OBJECTS[objectIndex];
+  const screen = SCREENS[Math.min(activeScreen, SCREENS.length - 1)];
+
   return (
-    <div>
-      <section className="relative flex min-h-[640px] items-end overflow-hidden bg-[#121110] text-[#f7f3ec] lg:min-h-[700px]">
-        <HeroPhoto src="/hero/venue-golden.jpg" position="75% 58%" positionFromMd="center 62%" priority sizes="100vw" />
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-8 pt-24 md:pb-28 lg:pb-36 lg:pt-28">
-          <h1 className="max-w-4xl font-serif text-6xl font-normal leading-[0.95] tracking-tight text-[#f7f3ec] sm:text-7xl lg:text-8xl">
-            Le mariage, orchestré.
-          </h1>
-          <p className="mt-6 max-w-xl text-xl leading-8 text-[#f7f3ec]">L&apos;espace commun des prestataires et des mariés.</p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/inscription?role=vendor" className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#1c1b19] px-7 text-base font-medium text-[#f7f3ec]">
-              Je suis prestataire
-            </Link>
-            <Link href="/inscription?role=couple" className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#fbf8f3] px-7 text-base font-medium text-[#1c1b19]">
-              Nous nous marions
-            </Link>
+    <div className="rl-landing rl-landing-immersive">
+      <header className="rl-landing-header">
+        <Link href="/" className="rl-landing-logo" aria-label="RINGLINK">
+          <RinglinkWordmark />
+        </Link>
+        <Link href="/connexion" className="rl-bubble">
+          Se connecter
+        </Link>
+      </header>
+
+      <section ref={openRef} className="rl-open" aria-label="Ouverture">
+        <h1 className="rl-open-word">RINGLINK</h1>
+        <div className="rl-open-stage">
+          <div className="rl-open-halo" />
+          <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
+            <img src={object.src} srcSet={object.srcSet} sizes="(max-width: 899px) 62vw, 42vw" alt="" />
+          </div>
+        </div>
+        <div className="rl-open-foot">
+          <div className="rl-open-caption">
+            <p className="rl-open-name">{object.name}</p>
+            <span className="rl-open-rule" />
+            <p className="rl-open-benefit">{object.benefit}</p>
+          </div>
+          <div className="rl-open-pills" role="tablist" aria-label="Objets du mariage">
+            {OBJECTS.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === objectIndex}
+                  className="rl-open-pill"
+                  onClick={() => chooseObject(index)}
+                >
+                  <span className="rl-open-pill-icon">
+                    <Icon size={18} strokeWidth={1.5} aria-hidden />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <a className="rl-open-scroll" href="#fonctions">
+            Défiler pour entrer ↓
+          </a>
+        </div>
+      </section>
+
+      <section ref={journeyRef} id="fonctions" className="rl-journey" aria-label="Fonctions de Ringlink">
+        <div className="rl-journey-stage">
+          <div className="rl-journey-world">
+            {SCREENS.map((item, index) => (
+              <figure
+                key={item.id}
+                className={"mobileSrcSet" in item ? "rl-journey-screen is-phone" : "rl-journey-screen"}
+                ref={(node) => {
+                  screenRefs.current[index] = node;
+                }}
+              >
+                <picture>
+                  {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
+                  <img
+                    src={item.src}
+                    srcSet={item.srcSet}
+                    sizes="(max-width: 899px) 58vw, 70vw"
+                    alt={item.alt}
+                    loading={index === 0 ? "eager" : "lazy"}
+                  />
+                </picture>
+              </figure>
+            ))}
+          </div>
+          <div className="rl-journey-copy">
+            <p className="rl-journey-kicker">{screen.kicker}</p>
+            <h2>{screen.title}</h2>
+            <p>{screen.text}</p>
+          </div>
+        </div>
+        <div className="rl-journey-static">
+          {SCREENS.map((item) => (
+            <article key={item.id}>
+              <p className="rl-journey-kicker">{item.kicker}</p>
+              <h2>{item.title}</h2>
+              <p>{item.text}</p>
+              <picture>
+                {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
+                <img src={item.src} srcSet={item.srcSet} sizes="100vw" alt={item.alt} loading="lazy" />
+              </picture>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rl-landing-enter" id="entrer">
+        <div className="rl-landing-main">
+          <h2 className="rl-landing-title">
+            L&apos;application du
+            <br />
+            mariage de demain
+          </h2>
+          <div className="rl-landing-cards">
+            {(Object.keys(CARDS) as Role[]).map((role) => {
+              const card = CARDS[role];
+              const open = selected === role;
+              return (
+                <article key={role} className={open ? "rl-card rl-card-open" : "rl-card"}>
+                  <div className="rl-card-visual">
+                    <Image
+                      src={card.photo}
+                      alt={card.photoAlt}
+                      fill
+                      quality={85}
+                      sizes="(max-width: 899px) 100vw, 52vw"
+                      className="rl-card-photo"
+                      style={{ objectPosition: card.position }}
+                    />
+                    <div className="rl-card-veil" />
+                    <div className="rl-card-copy">
+                      <h2>{card.title}</h2>
+                      <p>{card.text}</p>
+                      {open ? null : (
+                        <button type="button" className="rl-bubble rl-card-select-mobile" onClick={() => choose(role)}>
+                          Sélectionner
+                        </button>
+                      )}
+                    </div>
+                    {open ? (
+                      <p className="rl-bubble rl-card-selected">✓ Sélectionné</p>
+                    ) : (
+                      <button type="button" className="rl-bubble rl-card-select-desktop" onClick={() => choose(role)}>
+                        Sélectionner →
+                      </button>
+                    )}
+                  </div>
+
+                  {open ? (
+                    <form className="rl-card-form" onSubmit={(event) => continueSignup(role, event)}>
+                      <p>{card.prompt}</p>
+                      <div className="rl-card-form-row">
+                        <label className="sr-only" htmlFor={`email-${role}`}>
+                          Votre e-mail
+                        </label>
+                        <input
+                          id={`email-${role}`}
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          placeholder="Votre e-mail"
+                          value={emails[role]}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            setEmails((current) => ({ ...current, [role]: value }));
+                            setError(null);
+                          }}
+                        />
+                        <button type="submit" className="rl-bubble">
+                          Continuer
+                        </button>
+                      </div>
+                      {error ? (
+                        <p className="rl-card-error" role="alert">
+                          {error}
+                        </p>
+                      ) : null}
+                    </form>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
-      <div className="relative z-10 mx-auto mt-6 grid max-w-6xl gap-4 px-5 md:-mt-28 md:grid-cols-3 md:px-6 lg:-mt-32">
-        <HeroCard icon={CalendarRange} title="Jour J partagé" text="Le programme, visible par chaque métier." />
-        <HeroCard icon={PenLine} title="Documents & signatures" text="Contrats et signatures au même endroit." />
-        <HeroCard icon={MessageCircle} title="Messages" text="Un fil entre les mariés et chaque métier." />
-      </div>
-      <section id="ce-qui-compte" className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Ce qui compte, du premier contact au jour J.
-        </h2>
-        <div className="mt-8 flex rounded-full border border-line bg-paper p-1 text-sm lg:hidden" role="group" aria-label="À qui s'adresse VOW">
-          <AudienceButton current={audience} value="couples" onSelect={setAudience}>
-            Mariés
-          </AudienceButton>
-          <AudienceButton current={audience} value="vendors" onSelect={setAudience}>
-            Prestataires
-          </AudienceButton>
-        </div>
-        <div className="mt-8 grid gap-12 lg:mt-12 lg:grid-cols-2">
-          <FeatureColumn title="Mariés" note="Gratuit" items={couples} hidden={audience !== "couples"} />
-          <FeatureColumn title="Prestataires" items={vendors} hidden={audience !== "vendors"} />
-        </div>
-        <p className="mt-10 text-sm text-muted">Imaginé près de Bordeaux, pour tous les métiers du mariage.</p>
-      </section>
     </div>
   );
 }
-
-function HeroCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
-  return (
-    <article className="rounded-[28px] border border-line bg-paper px-6 py-8 text-center shadow-[var(--vow-shadow)]">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-accent text-accent">
-        <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
-      </span>
-      <h2 className="mt-5 text-xl font-semibold tracking-tight text-ink">{title}</h2>
-      <p className="mt-2 text-base leading-7 text-ink">{text}</p>
-    </article>
-  );
-}
-
-function AudienceButton({
-  current,
-  value,
-  onSelect,
-  children,
-}: {
-  current: Audience;
-  value: Audience;
-  onSelect: (value: Audience) => void;
-  children: string;
-}) {
-  const selected = current === value;
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={() => onSelect(value)}
-      className={`min-h-11 flex-1 rounded-full px-4 ${selected ? "bg-ink font-medium text-ivory" : "text-muted"}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function FeatureColumn({
-  title,
-  note,
-  items,
-  hidden,
-}: {
-  title: string;
-  note?: string;
-  items: Feature[];
-  hidden: boolean;
-}) {
-  return (
-    <div className={hidden ? "hidden lg:block" : undefined}>
-      <div className="flex items-baseline gap-3">
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-        {note ? <p className="text-xs font-medium uppercase tracking-[0.16em] text-gold-deep">{note}</p> : null}
-      </div>
-      <ul className="mt-4 grid gap-3">
-        {items.map((item) => (
-          <li key={item.title} className="flex gap-4 rounded-3xl border border-line bg-paper px-4 py-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-accent">
-              <item.icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="font-semibold tracking-tight">{item.title}</p>
-              <p className="mt-1 text-base leading-7 text-ink">{item.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-

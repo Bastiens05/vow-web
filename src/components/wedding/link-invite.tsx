@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 import { VENDOR_CATEGORIES, categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { invitationPath } from "@/lib/domain/paths";
-import { siteUrl } from "@/lib/env";
 import type { Tables } from "@/lib/database.types";
 import { createInvitation, resendInvitation, revokeInvitation } from "@/server/actions/weddings";
 
 export function LinkInvite({
+  origin,
   weddingId,
   role,
   invitations,
@@ -25,6 +25,7 @@ export function LinkInvite({
   withTrade = false,
   quiet = false,
 }: {
+  origin: string;
   weddingId: string;
   role: "vendor" | "couple";
   invitations: Tables<"invitations">[];
@@ -91,16 +92,16 @@ export function LinkInvite({
       <ul className="mt-5 space-y-3">
         {waiting.length === 0 ? <li className="text-sm text-muted">Aucune invitation en attente.</li> : null}
         {waiting.map((invitation) => (
-          <PendingInvite key={invitation.id} weddingId={weddingId} invitation={invitation} />
+          <PendingInvite key={invitation.id} origin={origin} weddingId={weddingId} invitation={invitation} />
         ))}
       </ul>
     </section>
   );
 }
 
-function PendingInvite({ weddingId, invitation }: { weddingId: string; invitation: Tables<"invitations"> }) {
+function PendingInvite({ origin, weddingId, invitation }: { origin: string; weddingId: string; invitation: Tables<"invitations"> }) {
   const [copied, setCopied] = useState(false);
-  const link = `${siteUrl()}${invitationPath(invitation.token)}`;
+  const link = `${origin}${invitationPath(invitation.token)}`;
   const trade = invitation.invitee_trade && isVendorCategory(invitation.invitee_trade) ? categoryLabel(invitation.invitee_trade) : "";
   return (
     <li className="rounded-2xl border border-line bg-ivory/60 p-4">
@@ -124,7 +125,7 @@ function PendingInvite({ weddingId, invitation }: { weddingId: string; invitatio
         </button>
         <a
           className="rounded-full border border-line bg-paper px-3 py-2 text-sm"
-          href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace VOW")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
+          href={`mailto:${invitation.email}?subject=${encodeURIComponent("Votre espace RINGLINK")}&body=${encodeURIComponent(`Bonjour,\n\nVotre espace est prêt :\n${link}\n`)}`}
         >
           Écrire
         </a>

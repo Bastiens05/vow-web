@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { invoiceQuote, markInvoicePaid, payDeposit, setQuoteStatus } from "@/server/actions/ledger";
 import { getWeddingSpace } from "@/server/data";
 import { AgreedPriceForm, QuoteForm, DepositForm, PaymentForm } from "@/components/wedding/ledger-forms";
+import { QuoteResponse } from "@/components/wedding/quote-response";
 
 export const metadata: Metadata = { title: "Devis" };
 
@@ -27,6 +28,7 @@ const QUOTE_LABEL: Record<string, string> = {
   draft: "Brouillon",
   sent: "Envoyé",
   accepted: "Accepté",
+  refused: "Refusé",
   invoiced: "Facturé",
 };
 
@@ -49,6 +51,7 @@ export default async function QuotesPage({
     supabase.from("invoice_payments").select("*").eq("wedding_id", id).order("paid_on"),
   ]);
   const canWrite = space.host && Boolean(vendorId);
+  const couple = space.role === "couple" || space.actingAsCouple;
   const payments = paymentsResult.error ? [] : paymentsResult.data ?? [];
   const agreed = [...(quotes.data ?? [])].reverse().find((quote) => quote.vendor_id === vendorId && quote.status !== "invoiced");
   const agreedAmount = agreed ? centsInput(agreed.amount_cents) : "";
@@ -73,13 +76,17 @@ export default async function QuotesPage({
           </div>
         ) : null}
       </Card>
-      {(quotes.data ?? []).map((quote) => {
+      {(quotes.data ?? []).filter((quote) => canWrite || quote.status !== "draft").map((quote) => {
         const year = new Date(quote.created_at).getFullYear();
         return (
           <Card key={quote.id} className="space-y-3">
             <p className="text-xs text-muted">{documentNumber("D", year, quote.number)}</p>
             <h3 className="text-xl font-semibold">{quote.title}</h3>
             <p>{formatEuros(quote.amount_cents)} · {QUOTE_LABEL[quote.status] ?? quote.status}</p>
+            {quote.status === "refused" && quote.decline_reason ? (
+              <p className="text-sm leading-6 text-muted">Motif : {quote.decline_reason}</p>
+            ) : null}
+            {couple && quote.status === "sent" ? <QuoteResponse quoteId={quote.id} weddingId={id} title={quote.title} /> : null}
             <div className="flex flex-wrap gap-2">
               <a className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm" href={`/api/quotes/${quote.id}/pdf`}>PDF</a>
               {canWrite && quote.status === "draft" ? (
@@ -98,7 +105,7 @@ export default async function QuotesPage({
                   <Button type="submit" variant="secondary">Marquer accepté</Button>
                 </form>
               ) : null}
-              {canWrite && quote.status !== "invoiced" ? (
+              {canWrite && quote.status !== "invoiced" && quote.status !== "refused" ? (
                 <form action={invoiceQuote}>
                   <input type="hidden" name="id" value={quote.id} />
                   <input type="hidden" name="wedding_id" value={id} />

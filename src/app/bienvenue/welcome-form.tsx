@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { AuthDesktopFrame } from "@/components/auth/auth-frame";
+import { RinglinkAuthShell } from "@/components/auth/ringlink-auth-shell";
 import { AddressInput } from "@/components/ui/address-input";
 import { Alert } from "@/components/ui/alert";
 import { LogoField } from "@/components/account/settings-forms";
@@ -14,31 +14,23 @@ export function WelcomeForm({ logo, userId, logoPath }: { logo: boolean; userId:
   const [state, action, pending] = useActionState(completeVendor, {});
   if (logo) {
     return (
-      <AuthDesktopFrame>
-      <div className="auth-screen auth-step flex min-h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-10 md:min-h-dvh md:justify-center lg:min-h-dvh lg:px-16">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:flex-none">
-        <p className="text-sm font-semibold tracking-[0.28em] lg:sr-only">VOW</p>
-        <h1 className="mt-6 text-4xl font-semibold tracking-tight">Votre logo</h1>
-        <p className="mt-2 text-base leading-7 text-muted">Facultatif. Vous pourrez le changer plus tard.</p>
-        <div className="mt-8">
+      <RinglinkAuthShell>
+        <h1>Votre logo</h1>
+        <p className="rl-login-intro">Facultatif. Vous pourrez le changer plus tard.</p>
+        <div className="rl-auth-form">
           <LogoField userId={userId} logoPath={logoPath} />
         </div>
-        <Link href="/espace" className="auth-primary mt-6 inline-flex items-center justify-center">
+        <Link href="/espace" className="rl-bubble rl-login-submit">
           Continuer
         </Link>
-      </div>
-      </div>
-      </AuthDesktopFrame>
+      </RinglinkAuthShell>
     );
   }
   return (
-    <AuthDesktopFrame>
-    <div className="auth-screen auth-step flex min-h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-10 md:min-h-dvh md:justify-center lg:min-h-dvh lg:px-16">
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:flex-none">
-      <p className="text-sm font-semibold tracking-[0.28em] lg:sr-only">VOW</p>
-      <h1 className="mt-6 text-4xl font-semibold tracking-tight">Votre activité</h1>
-      <p className="mt-2 text-base leading-7 text-muted">Le nom, le métier et la ville. Le reste viendra après.</p>
-      <form action={action} className="mt-8 grid gap-4">
+    <RinglinkAuthShell>
+      <h1>Votre activité</h1>
+      <p className="rl-login-intro">Le nom, le métier et la ville. Le reste viendra après.</p>
+      <form action={action} className="rl-auth-form">
         <div className="flex flex-wrap gap-2">
           {VENDOR_CATEGORIES.map((value) => (
             <button
@@ -79,13 +71,11 @@ export function WelcomeForm({ logo, userId, logoPath }: { logo: boolean; userId:
           {pending ? "Enregistrement…" : "Continuer"}
         </button>
       </form>
-      <p className="mt-auto pt-10 text-center text-xs text-muted">
-        <Link href="/cgu" className="underline">CGU</Link>
+      <p className="rl-login-legal">
+        <Link href="/cgu">CGU</Link>
         {" · "}
-        <Link href="/confidentialite" className="underline">Confidentialité</Link>
+        <Link href="/confidentialite">Confidentialité</Link>
       </p>
-    </div>
-    </div>
-    </AuthDesktopFrame>
+    </RinglinkAuthShell>
   );
 }

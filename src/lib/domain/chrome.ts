@@ -8,6 +8,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/bienvenue" ||
     pathname === "/cgu" ||
     pathname === "/confidentialite" ||
+    pathname === "/mentions-legales" ||
     pathname.startsWith("/demande/") ||
     pathname.startsWith("/p/") ||
     pathname.startsWith("/invitation/") ||
@@ -19,10 +20,35 @@ export function isPublicPath(pathname: string): boolean {
   );
 }
 
-const TOP_LEVEL = new Set(["/espace", "/mariages", "/demandes", "/messages", "/nouveautes", "/alertes", "/reglages", "/abonnement", "/admin", "/coffre-fort"]);
+const TOP_LEVEL = new Set([
+  "/espace",
+  "/mariages",
+  "/demandes",
+  "/messages",
+  "/nouveautes",
+  "/alertes",
+  "/reglages",
+  "/abonnement",
+  "/admin",
+  "/coffre-fort",
+  "/agent",
+  "/dossiers",
+  "/urssaf",
+  "/comptabilite",
+  "/marketing",
+  "/tresorerie",
+  "/galerie",
+  "/musique",
+  "/invites",
+  "/fleurs",
+]);
 
 export function isTopLevelPath(pathname: string): boolean {
   return TOP_LEVEL.has(pathname);
+}
+
+export function needsSpaceBack(pathname: string): boolean {
+  return Boolean(pathname) && !isPublicPath(pathname) && pathname !== "/espace";
 }
 
 export function backTarget(
@@ -46,6 +72,7 @@ export function backTarget(
   }
   if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };
+  if (pathname.startsWith("/agent/")) return { label: "Agent", href: "/agent" };
   if (pathname === "/compte") return { label: "Réglages", href: "/reglages" };
   return { label: "Accueil", href: "/espace" };
 }
