@@ -47,6 +47,12 @@ describe("backTarget", () => {
     expect(backTarget("/mariage/abc/devis", "vendor", false)?.href).not.toBe("/mariages");
   });
 
+  it("recomputes the parent from the current path, including agent", () => {
+    expect(backTarget("/agent", "vendor", false)).toEqual({ label: "Accueil", href: "/espace" });
+    expect(backTarget("/agent/comptes", "vendor", false)).toEqual({ label: "Agent", href: "/agent" });
+    expect(backTarget("/agent", "vendor", false)?.href).not.toBe("/agent");
+  });
+
   it("sends nested pages to their rubric or parent sheet", () => {
     expect(backTarget("/agent/comptes", "vendor", false)).toEqual({ label: "Agent", href: "/agent" });
     expect(backTarget("/espace/mariages/nouveau", "vendor", false)).toEqual({ label: "Mariages", href: "/mariages" });

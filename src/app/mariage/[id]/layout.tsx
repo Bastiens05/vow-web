@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { WeddingNavRole } from "@/components/layout/back-nav";
 import { WeddingChrome } from "@/components/wedding/wedding-chrome";
 import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
@@ -46,6 +47,8 @@ export default async function WeddingLayout({
       : "Espace";
   const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
   return (
+    <>
+    <WeddingNavRole actingAsCouple={space.actingAsCouple} />
     <WeddingChrome
       id={id}
       coupleView={coupleView}
@@ -65,5 +68,6 @@ export default async function WeddingLayout({
     >
       {children}
     </WeddingChrome>
+    </>
   );
 }

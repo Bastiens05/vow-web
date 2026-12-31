@@ -11,9 +11,9 @@ import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { AppHeader } from "@/components/layout/app-header";
+import { BackNavProvider } from "@/components/layout/back-nav";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
-import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vendorHome = path === "/espace" && session?.profile.role === "vendor";
   const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
   const bareHome = coupleHome || vendorHome || vendorWeddingHome;
-  const showAppHeader = Boolean(session) && !isPublicPath(path);
+  const showAppHeader = Boolean(session);
   const ringlinkApp = path !== "/";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
@@ -54,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FrenchValidity />
         <RinglinkAppClass />
         <UnsavedChangesProvider>
+          <BackNavProvider role={session?.profile.role ?? null}>
           <BillingGate>
             {showAppHeader ? (
               <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
@@ -87,6 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {children}
             </ChromeFrame>
           </BillingGate>
+          </BackNavProvider>
         </UnsavedChangesProvider>
       </body>
     </html>
