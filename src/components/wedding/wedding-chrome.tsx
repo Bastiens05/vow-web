@@ -67,7 +67,7 @@ export function WeddingChrome({
         </div>
       )}
       {mode === "thread" ? null : (
-        <header className="mb-8">
+        <header className="relative z-10 mb-8 bg-ivory">
           <p className="text-[11px] uppercase tracking-[0.22em] text-accent">{dateLabel}</p>
           <h1 className="mt-2 text-5xl tracking-tight text-ink sm:text-6xl">{title}</h1>
           {fullNames ? <p className="mt-2 text-sm text-muted">{fullNames}</p> : null}

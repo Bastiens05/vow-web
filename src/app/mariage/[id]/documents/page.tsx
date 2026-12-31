@@ -30,7 +30,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
     return (
       <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-4 overflow-x-hidden">
         <HashScroll />
-        <header className="min-w-0">
+        <header className="relative z-10 min-w-0 bg-ivory pb-1">
           <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
           <FullNames wedding={space.wedding} />
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
@@ -86,7 +86,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
   const names = Object.fromEntries(space.members.map((member) => [member.userId, member.fullName]));
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4">
-      <header className="min-w-0">
+      <header className="relative z-10 min-w-0 bg-ivory pb-1">
         <h2 className="text-3xl font-semibold tracking-tight text-balance">Documents</h2>
         <FullNames wedding={space.wedding} />
         <p className="mt-2 max-w-prose break-words text-sm leading-6 text-pretty text-muted">

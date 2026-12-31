@@ -38,10 +38,10 @@ export function DocumentRequestList({
   requests: RequestRow[];
   mode: "couple" | "vendor" | "read";
 }) {
-  const requests = mode === "couple" ? allRequests.filter((request) => request.status !== "validated") : allRequests;
-  const treated = mode === "couple" ? allRequests.filter((request) => request.status === "validated") : [];
+  const requests = allRequests.filter((request) => request.status !== "validated");
+  const treated = allRequests.filter((request) => request.status === "validated");
   return (
-    <div className="relative z-0 scroll-mt-28">
+    <div className="relative z-0 scroll-mt-36 pt-1">
       <h3 className="text-lg font-semibold tracking-tight">Documents demandés</h3>
       <p className="mt-2 text-sm text-muted">{vendorName}</p>
       {requests.length === 0 ? (
@@ -96,11 +96,12 @@ export function DocumentRequestList({
       )}
       {treated.length > 0 ? (
         <details className="mt-4">
-          <summary className="cursor-pointer text-sm text-muted">Documents traités</summary>
+          <summary className="cursor-pointer text-sm text-muted">{mode === "vendor" ? "Documents reçus" : "Documents traités"}</summary>
           <ul className="mt-2 grid gap-2 text-sm">
             {treated.map((request) => (
               <li key={request.id}>
                 {request.title} · Validé
+                {request.fileName ? <RequestFile requestId={request.id} fileName={request.fileName} canOpen={request.hasFile} /> : null}
               </li>
             ))}
           </ul>

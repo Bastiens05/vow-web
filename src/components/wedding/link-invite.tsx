@@ -101,6 +101,7 @@ export function LinkInvite({
 
 function PendingInvite({ origin, weddingId, invitation }: { origin: string; weddingId: string; invitation: Tables<"invitations"> }) {
   const [copied, setCopied] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const link = `${origin}${invitationPath(invitation.token)}`;
   const trade = invitation.invitee_trade && isVendorCategory(invitation.invitee_trade) ? categoryLabel(invitation.invitee_trade) : "";
   return (
@@ -139,13 +140,23 @@ function PendingInvite({ origin, weddingId, invitation }: { origin: string; wedd
             Renvoyer
           </Button>
         </form>
-        <form action={revokeInvitation}>
-          <input type="hidden" name="wedding_id" value={weddingId} />
-          <input type="hidden" name="id" value={invitation.id} />
-          <Button type="submit" variant="ghost">
+        {confirmCancel ? (
+          <form action={revokeInvitation} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="wedding_id" value={weddingId} />
+            <input type="hidden" name="id" value={invitation.id} />
+            <p className="text-sm">Annuler cette invitation ?</p>
+            <Button type="submit" variant="secondary">
+              Confirmer l&apos;annulation
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setConfirmCancel(false)}>
+              Garder
+            </Button>
+          </form>
+        ) : (
+          <Button type="button" variant="ghost" onClick={() => setConfirmCancel(true)}>
             Annuler
           </Button>
-        </form>
+        )}
       </div>
     </li>
   );
