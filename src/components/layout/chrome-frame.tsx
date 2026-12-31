@@ -44,7 +44,7 @@ export function ChromeFrame({
     return (
       <main className="min-w-0">
         {needsSpaceBack(path) ? (
-          <div className="rl-space-back-slot">
+          <div className="rl-space-back-slot rl-space-back-desktop">
             <SpaceBackButton />
           </div>
         ) : null}

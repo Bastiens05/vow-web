@@ -10,7 +10,7 @@ import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
-import { DesktopSignOut } from "@/components/layout/desktop-sign-out";
+import { AppHeader } from "@/components/layout/app-header";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { isPublicPath } from "@/lib/domain/chrome";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
@@ -45,36 +45,46 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vendorHome = path === "/espace" && session?.profile.role === "vendor";
   const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
   const bareHome = coupleHome || vendorHome || vendorWeddingHome;
-  const showDesktopSignOut = Boolean(session) && !isPublicPath(path);
+  const showAppHeader = Boolean(session) && !isPublicPath(path);
   const ringlinkApp = path !== "/";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         <FrenchValidity />
         <RinglinkAppClass />
-        {showDesktopSignOut ? <DesktopSignOut /> : null}
-        <ChromeFrame
-          coupleHome={bareHome}
-          role={session?.profile.role ?? null}
-          publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
-          mobile={
-            <Suspense fallback={<MobileBarFallback />}>
-              <MobileChrome />
+        <BillingGate>
+          {showAppHeader ? (
+            <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
+              <AppHeader
+                alerts={
+                  bareHome ? null : (
+                    <Suspense fallback={null}>
+                      <AlertSlot />
+                    </Suspense>
+                  )
+                }
+              />
             </Suspense>
-          }
-          desktop={
-            <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-              <DesktopNav />
-            </Suspense>
-          }
-          alerts={
-            <Suspense fallback={null}>
-              <AlertSlot />
-            </Suspense>
-          }
-        >
-          <BillingGate>{children}</BillingGate>
-        </ChromeFrame>
+          ) : null}
+          <ChromeFrame
+            coupleHome={bareHome}
+            role={session?.profile.role ?? null}
+            publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+            mobile={
+              <Suspense fallback={<MobileBarFallback />}>
+                <MobileChrome />
+              </Suspense>
+            }
+            desktop={
+              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                <DesktopNav />
+              </Suspense>
+            }
+            alerts={null}
+          >
+            {children}
+          </ChromeFrame>
+        </BillingGate>
       </body>
     </html>
   );
@@ -98,8 +108,8 @@ async function AlertSlot() {
   const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
   return (
-    <div className="pointer-events-none fixed right-0 top-0 z-50 md:sticky md:right-auto md:z-40 md:h-0">
-      <div className="pointer-events-none flex h-14 items-center justify-end gap-0.5 px-3 md:mx-auto md:h-16 md:w-full md:max-w-6xl md:pl-6 md:pr-44 [&>*]:pointer-events-auto">
+    <div className="rl-app-header-alerts">
+      <div className="flex items-center justify-end gap-0.5">
         {showCoupleVault && vault ? (
           <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
             <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />

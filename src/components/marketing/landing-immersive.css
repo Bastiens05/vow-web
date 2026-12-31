@@ -3,10 +3,6 @@
 }
 
 .rl-example-badge {
-  position: fixed;
-  top: 2.7rem;
-  right: 0.85rem;
-  z-index: 40;
   margin: 0;
   border: 1px solid color-mix(in srgb, var(--land-line) 55%, transparent);
   border-radius: 999px;

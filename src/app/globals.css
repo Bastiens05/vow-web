@@ -772,15 +772,44 @@ a {
   }
 }
 
+.rl-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.4rem 1.15rem;
+}
+
+.rl-app-header-start,
+.rl-app-header-actions,
+.rl-app-header-alerts,
+.rl-app-header-alerts > div {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rl-app-header-logo {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.rl-app-header-back {
+  display: inline-flex;
+}
+
 .rl-desktop-signout {
-  display: none;
+  display: block;
 }
 
 .rl-desktop-signout button {
   display: inline-flex;
   min-height: 2.35rem;
+  min-width: 2.35rem;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem;
   border: 1px solid var(--vow-sage);
   border-radius: 999px;
   background: var(--vow-glass);
@@ -793,6 +822,37 @@ a {
   backdrop-filter: blur(10px);
 }
 
+.rl-signout-icon {
+  display: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+@media (max-width: 767px) {
+  .rl-desktop-signout button {
+    width: 2.35rem;
+    padding: 0;
+  }
+
+  .rl-signout-icon {
+    display: block;
+  }
+
+  .rl-signout-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+@media (min-width: 768px) {
+  .rl-app-header-back {
+    display: none;
+  }
+}
+
 .rl-desktop-signout-dark button {
   border-color: var(--vow-sage);
   background: var(--vow-paper);
@@ -801,10 +861,6 @@ a {
 
 @media (min-width: 768px) {
   .rl-desktop-signout {
-    position: fixed;
-    top: 1rem;
-    right: 1.25rem;
-    z-index: 70;
     display: block;
   }
 }
@@ -827,8 +883,7 @@ a {
 }
 
 .rl-couple-header {
-  display: flex;
-  justify-content: center;
+  display: none;
 }
 
 .rl-couple-header a {
@@ -1094,11 +1149,6 @@ body.rl-app h4 {
   border-color: var(--vow-line) !important;
 }
 
-@media (min-width: 768px) {
-  .rl-trial {
-    padding-right: 11.5rem !important;
-  }
-}
 
 .rl-trial a {
   color: var(--vow-ink) !important;
@@ -1425,9 +1475,14 @@ body.rl-app h4 {
     padding: 0.85rem 2.2rem 0.9rem;
   }
 
+  body:has(.rl-app-header) .rl-vendor-home {
+    height: calc(100dvh - 3.4rem);
+    min-height: calc(100dvh - 3.4rem);
+  }
+
   body:has(.rl-trial) .rl-vendor-home {
-    height: calc(100dvh - 2.4rem);
-    min-height: calc(100dvh - 2.4rem);
+    height: calc(100dvh - 2.4rem - 3.4rem);
+    min-height: calc(100dvh - 2.4rem - 3.4rem);
   }
 
   .rl-vendor-home .rl-vendor-space {

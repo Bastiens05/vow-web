@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { AgentWorkspace } from "@/components/studio/agent-workspace";
 import { ComptaBoard } from "@/components/studio/compta-board";
 import { StudioShell } from "@/components/studio/studio-shell";
@@ -68,23 +69,35 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
 
   return (
     <div className="rl-example-capture min-h-dvh bg-[var(--vow-bg)] text-ink">
-      <p className="rl-example-badge">Exemple</p>
       {screen === "couple" ? null : (
-        <p className="rl-trial border-b border-line bg-paper px-5 py-2 text-center text-sm text-muted">
+        <p className="rl-trial border-b border-line px-5 py-2 text-center text-sm text-muted">
           Essai en cours · 13 jours restants. <span className="text-ink underline">Voir l&apos;offre</span>
         </p>
       )}
+      <div className="rl-app-header">
+        <div className="rl-app-header-start">
+          {screen === "accueil" ? null : (
+            <span className="rl-app-header-back">
+              <span className="rl-space-back">←</span>
+            </span>
+          )}
+          <span className="rl-wordmark">RINGLINK</span>
+        </div>
+        <div className="rl-app-header-actions">
+          <p className="rl-example-badge">Exemple</p>
+          <span className="rl-desktop-signout">
+            <button type="button" tabIndex={-1} aria-hidden>
+              <LogOut className="rl-signout-icon" aria-hidden />
+              <span className="rl-signout-label">Se déconnecter</span>
+            </button>
+          </span>
+        </div>
+      </div>
       {screen === "accueil" ? null : (
-        <div className="flex items-center justify-between px-5 pt-4">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink">←</span>
-          <span className="hidden rounded-full border border-line px-4 py-2 text-sm md:inline">Se déconnecter</span>
+        <div className="rl-space-back-slot rl-space-back-desktop">
+          <span className="rl-space-back">←</span>
         </div>
       )}
-      {screen === "accueil" ? (
-        <div className="flex justify-end px-5 pt-3">
-          <span className="hidden rounded-full border border-line px-4 py-2 text-sm md:inline">Se déconnecter</span>
-        </div>
-      ) : null}
       {screen === "accueil" ? (
         <VendorHomeScreen name="Camille" upcomingCount={1} weddingId="exemple-camille-hugo" category="photographer" />
       ) : null}
