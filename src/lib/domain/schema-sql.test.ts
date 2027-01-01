@@ -244,6 +244,9 @@ describe("migration", () => {
     expect(journey).toContain("security definer");
     expect(journey).not.toContain("start_vendor_trial");
     expect(journey).not.toContain("interval '14 days'");
+    const invite = readFileSync("supabase/migrations/20270101210000_accept_invitation_no_merge.sql", "utf8");
+    expect(invite).toContain("create or replace function public.accept_invitation");
+    expect(invite).not.toContain("merge_weddings");
   });
 
   it("does not embed a shared access code", () => {
