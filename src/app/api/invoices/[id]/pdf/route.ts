@@ -53,6 +53,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
   const vat = vatExempt ? VAT_CIBS : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);
+  const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
   const paid = (payments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0);
   const remaining = remainingCents(invoice.amount_cents, paid);
   const settled = invoice.status === "paid" || invoiceSettled(invoice.amount_cents, paid);
@@ -70,8 +71,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       ? [
           {
             title: invoice.title,
-            amount: formatPdfEuros(invoice.amount_cents),
-            detail: `1 × ${formatPdfEuros(invoice.amount_cents)} · ${invoice.title}`,
+            amount: formatPdfEuros(signedAmount),
+            detail: `1 × ${formatPdfEuros(signedAmount)} · ${invoice.title}`,
           },
         ]
       : kind === "acompte"
@@ -93,9 +94,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const paymentRows =
     kind === "avoir"
       ? [
-          { label: "Nouveau total de la prestation", amount: formatPdfEuros(Math.max(0, orderTotal + invoice.amount_cents)) },
+          { label: "Nouveau total de la prestation", amount: formatPdfEuros(Math.max(0, orderTotal + signedAmount)) },
           { label: "Acompte déjà versé", amount: formatPdfEuros(-deposit) },
-          { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, orderTotal + invoice.amount_cents - deposit)) },
+          { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, orderTotal + signedAmount - deposit)) },
         ]
       : kind === "acompte"
         ? [
@@ -131,13 +132,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         : `Émission ${shortFr(invoice.created_at)} · Prestation ${wedding?.wedding_date ? shortFr(`${wedding.wedding_date}T00:00:00Z`) : "—"} · Échéance ${due} · ${invoice.title}`,
     items,
     totalCaption: kind === "avoir" ? "Total TTC de l’avoir" : kind === "acompte" ? "Total TTC de l’acompte" : "Total TTC",
-    totalAmount: formatPdfEuros(invoice.amount_cents),
+    totalAmount: formatPdfEuros(signedAmount),
     vatMention: vat,
     payments: paymentRows,
     footerLines:
       kind === "avoir"
         ? [
-            `Avoir de ${formatPdfEuros(Math.abs(invoice.amount_cents))} · Aucun paiement demandé au titre de cet avoir · Escompte : néant.`,
+            `Avoir de ${formatPdfEuros(Math.abs(signedAmount))} · Aucun paiement demandé au titre de cet avoir · Escompte : néant.`,
             "Solde : virement ou carte · Retard : intérêt légal · Médiateur de la consommation.",
           ]
         : [
