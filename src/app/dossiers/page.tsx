@@ -291,7 +291,6 @@ export default async function DossiersPage({
               {(() => {
                 const focusQuotes = (quotes ?? []).filter((quote) => quote.wedding_id === focus.id);
                 const focusInvoices = (invoices ?? []).filter((invoice) => invoice.wedding_id === focus.id);
-                const accepted = focusQuotes.find((quote) => quoteAcceptedForBilling(quote.status));
                 const focusSignatures = (signatures ?? []).filter((row) => row.wedding_id === focus.id);
                 const contractLabel = contractStatusLabel({
                   signed: focusSignatures.filter((row) => row.status === "signed").length,
