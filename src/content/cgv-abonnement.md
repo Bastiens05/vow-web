@@ -40,7 +40,7 @@ Selon la formule choisie, Ringlink permet notamment de :
 
 Les prix des formules sont indiqués à l'article 7. Le détail de chaque formule (fonctions incluses, limites de stockage, nombre d'utilisateurs) figure sur [la page Tarifs de ringlink.fr](https://ringlink.fr/tarifs), qui fait partie du contrat.
 
-Ringlink est un outil. Vous restez seul responsable de vos relations avec vos couples : contenu de vos devis, contrats, factures et messages, prix, respect de vos obligations professionnelles, fiscales et de protection des données. Les modèles de documents proposés par Ringlink, notamment les [modèles pour photographes](modeles-photographe/), sont des aides à personnaliser et ne constituent pas un conseil juridique.
+Ringlink est un outil. Vous restez seul responsable de vos relations avec vos couples : contenu de vos devis, contrats, factures et messages, prix, respect de vos obligations professionnelles, fiscales et de protection des données. Les modèles de documents proposés par Ringlink, notamment les modèles pour photographes, sont des aides à personnaliser et ne constituent pas un conseil juridique.
 
 ## 5. Création du compte
 

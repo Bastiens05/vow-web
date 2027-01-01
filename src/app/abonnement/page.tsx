@@ -11,6 +11,7 @@ import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
+import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Abonnement" };
 
@@ -43,7 +44,7 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Paiement bientôt disponible."}{" "}
+        {stripeEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
         {stripeEnabled() && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
           : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
@@ -104,6 +105,7 @@ export default async function SubscriptionPage({
         {stripeEnabled() && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
+            <input type="hidden" name="interval" value="month" />
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="cgv" value="1" required />
               <span>
@@ -114,9 +116,11 @@ export default async function SubscriptionPage({
               <button type="submit" name="interval" value="month" className="rounded-full border border-line px-4 py-2 text-sm">
                 Souscrire au mois
               </button>
-              <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
-                Souscrire à l&apos;année
-              </button>
+              {BILLING_YEARLY_ENABLED ? (
+                <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
+                  Souscrire à l&apos;année
+                </button>
+              ) : null}
             </div>
           </form>
         ) : null}
