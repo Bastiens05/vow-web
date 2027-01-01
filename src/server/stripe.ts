@@ -1,11 +1,21 @@
-import { checkoutFields, FOUNDERS_COUPON_ID, isStripeTestKey, type CheckoutDecision } from "@/lib/domain/stripe-billing";
+import { checkoutFields, FOUNDERS_COUPON_ID, isStripeTestKey, REFERRAL_COUPON_ID, type CheckoutDecision } from "@/lib/domain/stripe-billing";
+
+export function stripeMode(env: Record<string, string | undefined> = process.env): "test" | "live" | null {
+  if (env.STRIPE_MODE === "live" || env.STRIPE_MODE === "test") return env.STRIPE_MODE;
+  return null;
+}
 
 export function stripeEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_STRIPE_ENABLED === "true" && Boolean(process.env.STRIPE_SECRET_KEY);
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  if (!key) return false;
+  const mode = stripeMode();
+  if (mode === "test") return isStripeTestKey(key);
+  if (mode === "live") return key.startsWith("sk_live");
+  return process.env.NEXT_PUBLIC_STRIPE_ENABLED === "true";
 }
 
 export function stripeTestMode(): boolean {
-  return isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? "");
+  return stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? "");
 }
 
 async function stripeRequest(path: string, body?: URLSearchParams): Promise<unknown | null> {
@@ -63,7 +73,7 @@ export async function createSubscriptionCheckout(input: {
 }): Promise<{ url: string | null }> {
   return createVendorCheckout({
     ...input,
-    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null, interval: "month" },
+    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null, interval: "month", collectPaymentMethod: true },
     customerId: null,
     vendorId: "",
   });
@@ -96,7 +106,58 @@ export async function createVendorCheckout(input: {
     cancelUrl: input.cancelUrl,
   });
   const payload = (await stripeRequest("checkout/sessions", new URLSearchParams(fields))) as { url?: string } | null;
-  return { url: payload?.url ?? null };
+  if (payload?.url) return { url: payload.url };
+  if (input.decision.mode === "subscription" && input.decision.trialEnd && !input.decision.collectPaymentMethod) {
+    const retry = checkoutFields({
+      decision: { ...input.decision, collectPaymentMethod: true },
+      priceId,
+      email: input.email,
+      customerId: input.customerId,
+      vendorId: input.vendorId,
+      successUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
+    });
+    const second = (await stripeRequest("checkout/sessions", new URLSearchParams(retry))) as { url?: string } | null;
+    return { url: second?.url ?? null };
+  }
+  return { url: null };
+}
+
+export async function creditStripeCustomer(customerId: string, amountCents: number, idempotency: string): Promise<string | null> {
+  if (!stripeEnabled() || amountCents <= 0) return null;
+  const secret = process.env.STRIPE_SECRET_KEY ?? "";
+  const response = await fetch(`https://api.stripe.com/v1/customers/${encodeURIComponent(customerId)}/balance_transactions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": idempotency,
+    },
+    body: new URLSearchParams({
+      amount: String(-amountCents),
+      currency: "eur",
+      description: "Mois offert, parrainage Ringlink",
+    }),
+  });
+  if (!response.ok) return null;
+  const payload = (await response.json()) as { id?: string };
+  return payload.id ?? null;
+}
+
+export async function ensureReferralCoupon(): Promise<string | null> {
+  if (!stripeEnabled()) return null;
+  const existing = (await stripeRequest(`coupons/${REFERRAL_COUPON_ID}`)) as { id?: string } | null;
+  if (existing?.id) return existing.id;
+  const created = (await stripeRequest(
+    "coupons",
+    new URLSearchParams({
+      id: REFERRAL_COUPON_ID,
+      percent_off: "100",
+      duration: "once",
+      name: "Parrainage : un mois offert",
+    }),
+  )) as { id?: string } | null;
+  return created?.id ?? REFERRAL_COUPON_ID;
 }
 
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {

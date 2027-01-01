@@ -25,6 +25,9 @@ export async function materializeSignup(supabase: Client, userId: string, intent
     if (intent.plan) {
       await supabase.rpc("choose_vendor_plan", { p_plan: intent.plan });
     }
+    if (intent.referralCode) {
+      await supabase.rpc("claim_referral_code", { p_code: intent.referralCode });
+    }
     if (intent.activity) {
       const { data: vendor } = await supabase.from("vendor_profiles").select("id").eq("user_id", userId).maybeSingle();
       if (vendor) {

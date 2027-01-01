@@ -1115,6 +1115,7 @@ export type Database = {
           comped: boolean;
           free_until: string | null;
           discount_percent: number | null;
+          referral_credit_cents: number;
           updated_at: string;
         },
         {
@@ -1126,6 +1127,7 @@ export type Database = {
           comped?: boolean;
           free_until?: string | null;
           discount_percent?: number | null;
+          referral_credit_cents?: number;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         },
@@ -1137,6 +1139,7 @@ export type Database = {
           comped?: boolean;
           free_until?: string | null;
           discount_percent?: number | null;
+          referral_credit_cents?: number;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         }
@@ -1428,6 +1431,70 @@ export type Database = {
         { item_id: string; vendor_user_id: string },
         Record<string, never>
       >;
+      vendor_referral_codes: Table<
+        { vendor_id: string; code: string; created_at: string },
+        { vendor_id: string; code: string; created_at?: string },
+        { code?: string }
+      >;
+      vendor_referrals: Table<
+        {
+          referred_vendor_id: string;
+          referrer_vendor_id: string;
+          created_at: string;
+          subscribed_at: string | null;
+          credited_at: string | null;
+          credit_cents: number | null;
+          stripe_credit_id: string | null;
+        },
+        { referred_vendor_id: string; referrer_vendor_id: string },
+        {
+          subscribed_at?: string | null;
+          credited_at?: string | null;
+          credit_cents?: number | null;
+          stripe_credit_id?: string | null;
+        }
+      >;
+      vendor_price_inputs: Table<
+        {
+          vendor_id: string;
+          desired_annual_net_cents: number;
+          social_charges_bps: number;
+          annual_fixed_costs_cents: number;
+          weddings_per_year: number;
+          variable_album_cents: number;
+          variable_assistant_cents: number;
+          variable_lab_cents: number;
+          variable_packaging_cents: number;
+          variable_shipping_cents: number;
+          variable_travel_cents: number;
+          updated_at: string;
+        },
+        {
+          vendor_id: string;
+          desired_annual_net_cents?: number;
+          social_charges_bps?: number;
+          annual_fixed_costs_cents?: number;
+          weddings_per_year?: number;
+          variable_album_cents?: number;
+          variable_assistant_cents?: number;
+          variable_lab_cents?: number;
+          variable_packaging_cents?: number;
+          variable_shipping_cents?: number;
+          variable_travel_cents?: number;
+        },
+        {
+          desired_annual_net_cents?: number;
+          social_charges_bps?: number;
+          annual_fixed_costs_cents?: number;
+          weddings_per_year?: number;
+          variable_album_cents?: number;
+          variable_assistant_cents?: number;
+          variable_lab_cents?: number;
+          variable_packaging_cents?: number;
+          variable_shipping_cents?: number;
+          variable_travel_cents?: number;
+        }
+      >;
     };
     Views: Record<string, never>;
     Functions: {
@@ -1631,6 +1698,10 @@ export type Database = {
         Returns: string;
       };
       choose_vendor_plan: { Args: { p_plan: string }; Returns: string };
+      founder_paying_count: { Args: Record<string, never>; Returns: number };
+      ensure_vendor_referral_code: { Args: Record<string, never>; Returns: string };
+      lookup_referral_code: { Args: { p_code: string }; Returns: boolean };
+      claim_referral_code: { Args: { p_code: string }; Returns: string };
       mark_admin_notices_seen: { Args: Record<string, never>; Returns: undefined };
       lookup_tester_invite: {
         Args: { p_token: string };

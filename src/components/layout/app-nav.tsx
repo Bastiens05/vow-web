@@ -147,7 +147,10 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
       <nav className="flex items-center gap-1 text-base sm:gap-3">
         {accounts ? (
           <>
-            <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
+            <Link
+              href="/connexion"
+              className={`inline-flex min-h-12 items-center px-2 font-medium sm:px-3 ${overlay ? "text-[var(--land-ink)]" : "text-ink"}`}
+            >
               Connexion
             </Link>
             <Link

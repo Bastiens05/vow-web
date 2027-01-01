@@ -26,6 +26,7 @@ export function AuthFlow({
   initialCategory,
   initialFullName,
   initialPlan,
+  initialReferral,
   notice,
 }: {
   mode: "login" | "signup";
@@ -36,6 +37,7 @@ export function AuthFlow({
   initialCategory?: VendorCategory;
   initialFullName?: string;
   initialPlan?: VendorPlan;
+  initialReferral?: string;
   notice?: ReactNode;
 }) {
   const invite = nextPath.startsWith("/invitation/") || nextPath.startsWith("/equipe/");
@@ -135,6 +137,7 @@ export function AuthFlow({
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
+              {initialReferral ? <input type="hidden" name="parrain" value={initialReferral} /> : null}
               <RoleChoice selected="vendor" />
               <input type="hidden" name="category" value={category ?? ""} />
               <input type="hidden" name="legal_status" value={legalStatus} />

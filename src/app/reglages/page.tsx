@@ -22,6 +22,9 @@ import {
   SubscriptionPanel,
 } from "@/components/settings/reglages-forms";
 import { TeamInviteForm } from "@/app/reglages/extras";
+import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
+import { ReferralPanel } from "@/components/settings/referral-panel";
+import { loadTruePriceInputs } from "@/server/actions/true-price";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -137,7 +140,15 @@ export default async function SettingsPage({
         );
       } else if (view === "formules" || view === "produits") {
         const catalog = view === "formules" ? await loadVendorCatalog(session.vendor.id) : null;
+        const savedPrice = view === "formules" && session.vendor ? await loadTruePriceInputs(session.vendor.id) : null;
+        const formulaRows = (catalog?.formulas ?? (offers ?? []).filter((offer) => !isOfferOption(offer))).map((offer) => ({
+          id: offer.id,
+          title: offer.title,
+          priceCents: "priceCents" in offer ? (offer.priceCents ?? 0) : (offer.price_cents ?? 0),
+        }));
         body = (
+          <>
+          {view === "formules" ? <TruePriceCalculator saved={savedPrice} formulas={formulaRows} /> : null}
           <OffersPanel
             kind={view}
             vatFranchise={settings.vatFranchise}
@@ -156,6 +167,7 @@ export default async function SettingsPage({
               priceValue: priceInput(option.priceCents),
             }))}
           />
+          </>
         );
       } else if (view === "paiements") {
         body = <PaymentsForm stripe={stripeConnected} depositPercent={settings.depositPercent} terms={identity?.payment_terms ?? ""} />;
@@ -177,7 +189,12 @@ export default async function SettingsPage({
     } else if (view === "abonnement") {
       const plan = effectiveVendorPlan(session.billing?.plan);
       const offer = PLAN_OFFERS.find((item) => item.id === plan);
-      body = <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />;
+      body = (
+        <>
+          <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />
+          {session.vendor ? <ReferralPanel /> : null}
+        </>
+      );
     } else if (view === "donnees") {
       body = (
         <div className="form" id="donnees">

@@ -498,6 +498,9 @@ export function Landing() {
           </div>
         </div>
       </section>
+      <p className="rl-landing-legal">
+        <Link href="/tarifs">Voir les tarifs prestataires</Link>
+      </p>
       <footer className="rl-landing-legal">
         <Link href="/cgu">CGU</Link>
         {" · "}

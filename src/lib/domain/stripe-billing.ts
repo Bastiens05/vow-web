@@ -14,6 +14,7 @@ export const STRIPE_PRICE_CENTS: Record<VendorPlan, number> = {
 
 export const TESTER_COUPON_ID = "vow_tester_40";
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
+export const REFERRAL_COUPON_ID = "ringlink_parrain_mois";
 
 export type BillingStatus = "trialing" | "active" | "expired" | "tester";
 
@@ -25,6 +26,7 @@ export type CheckoutDecision = {
   trialEnd: number | null;
   coupon: string | null;
   interval: BillingInterval;
+  collectPaymentMethod: boolean;
 };
 
 export function isStripeTestKey(key: string): boolean {
@@ -42,14 +44,15 @@ export function checkoutDecision(input: {
   foundersOpen?: boolean;
   interval?: BillingInterval;
   subscribe?: boolean;
+  trialEndsAt?: string | null;
   now: Date;
 }): CheckoutDecision {
   const interval = input.interval ?? "month";
   if (!input.subscribe && (input.comped || input.status === "trialing")) {
-    return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null, interval };
+    return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null, interval, collectPaymentMethod: true };
   }
   const now = input.now.getTime();
-  const ends = [input.freeUntil, input.testerUntil]
+  const ends = [input.freeUntil, input.testerUntil, input.status === "trialing" ? input.trialEndsAt : null]
     .map((iso) => (iso ? new Date(iso).getTime() : 0))
     .filter((time) => time > now);
   const trialEnd = ends.length > 0 ? Math.floor(Math.max(...ends) / 1000) : null;
@@ -60,6 +63,7 @@ export function checkoutDecision(input: {
     trialEnd,
     coupon: input.discountPercent === 40 ? TESTER_COUPON_ID : founders ? FOUNDERS_COUPON_ID : input.discountPercent === 30 ? FOUNDERS_COUPON_ID : null,
     interval,
+    collectPaymentMethod: trialEnd == null,
   };
 }
 
@@ -78,6 +82,7 @@ export type BillingPatch = {
   stripe_subscription_id?: string | null;
   status?: BillingStatus;
   plan?: VendorPlan;
+  discount_percent?: number | null;
 };
 
 type StripeObject = Record<string, unknown>;
@@ -147,7 +152,10 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
   if (type === "customer.subscription.deleted") {
     const patch: BillingPatch = {};
     if (customer) patch.stripe_customer_id = customer;
-    if (!comped) patch.status = "expired";
+    if (!comped) {
+      patch.status = "expired";
+      patch.discount_percent = null;
+    }
     return Object.keys(patch).length > 0 ? patch : null;
   }
   if (type === "invoice.paid") {
@@ -193,6 +201,7 @@ export function checkoutFields(input: {
   if (input.decision.trialEnd) {
     fields["subscription_data[trial_end]"] = String(input.decision.trialEnd);
     fields["metadata[trial]"] = "1";
+    fields.payment_method_collection = input.decision.collectPaymentMethod ? "always" : "if_required";
   }
   if (input.decision.coupon) fields["discounts[0][coupon]"] = input.decision.coupon;
   return fields;

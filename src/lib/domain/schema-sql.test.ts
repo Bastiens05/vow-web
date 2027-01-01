@@ -128,6 +128,9 @@ describe("migration", () => {
       "vendor_rdv_answers",
       "vendor_offer_options",
       "vendor_offer_options_state",
+      "vendor_referral_codes",
+      "vendor_referrals",
+      "vendor_price_inputs",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -239,6 +242,12 @@ describe("migration", () => {
     expect(extras).toContain("__ringlink_option__");
     expect(extras).not.toContain("delete from public.vendor_offers");
     expect(extras).not.toContain("like '__ringlink_option__%'");
+    const pricing = readFileSync("supabase/migrations/20270101180000_pricing_referral_calculator.sql", "utf8");
+    expect(pricing).toContain("vendor_price_inputs");
+    expect(pricing).toContain("vendor_referrals");
+    expect(pricing).toContain("ensure_vendor_referral_code");
+    expect(pricing).toContain("interval '14 days'");
+    expect(pricing).toContain("enable row level security");
   });
 
   it("does not embed a shared access code", () => {

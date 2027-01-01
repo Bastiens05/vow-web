@@ -4,6 +4,7 @@ import {
   vendorIdFrom,
   type BillingPatch,
 } from "@/lib/domain/stripe-billing";
+import { applyPendingReferralCredit, creditReferrerIfNeeded } from "@/server/referral";
 import { serviceClient } from "@/server/service";
 import { verifyStripeSignature } from "@/server/stripe-signature";
 
@@ -31,32 +32,50 @@ export async function POST(request: Request) {
 
   const vendorId = vendorIdFrom(object);
   const customer = customerIdFrom(object);
-  let current: { vendor_id: string; comped: boolean } | null = null;
+  let current: { vendor_id: string; comped: boolean; discount_percent: number | null; status: string } | null = null;
   if (vendorId) {
-    const { data } = await admin.from("vendor_billing").select("vendor_id, comped").eq("vendor_id", vendorId).maybeSingle();
+    const { data } = await admin
+      .from("vendor_billing")
+      .select("vendor_id, comped, discount_percent, status")
+      .eq("vendor_id", vendorId)
+      .maybeSingle();
     current = data;
   } else if (customer) {
-    const { data } = await admin.from("vendor_billing").select("vendor_id, comped").eq("stripe_customer_id", customer).maybeSingle();
+    const { data } = await admin
+      .from("vendor_billing")
+      .select("vendor_id, comped, discount_percent, status")
+      .eq("stripe_customer_id", customer)
+      .maybeSingle();
     current = data;
   }
   if (!current) return Response.json({ received: true });
 
   const patch: BillingPatch | null = billingPatchFromEvent(type, object, current.comped);
   if (!patch) return Response.json({ received: true });
+
+  if (patch.status === "expired" && current.discount_percent === 30) {
+    patch.discount_percent = null;
+  }
+
   if (patch.status === "active" && !current.comped) {
-    const { count } = await admin
+    const counted = await admin.rpc("founder_paying_count");
+    const { data: self } = await admin
       .from("vendor_billing")
-      .select("vendor_id", { count: "exact", head: true })
-      .eq("status", "active")
-      .eq("comped", false);
-    const { data: self } = await admin.from("vendor_billing").select("status, discount_percent").eq("vendor_id", current.vendor_id).maybeSingle();
+      .select("status, discount_percent")
+      .eq("vendor_id", current.vendor_id)
+      .maybeSingle();
     const alreadyPaying = self?.status === "active";
-    const taken = typeof count === "number" ? count : 20;
-    if ((!alreadyPaying && taken < 20) || self?.discount_percent === 30) {
-      await admin.from("vendor_billing").update({ ...patch, discount_percent: 30 }).eq("vendor_id", current.vendor_id);
-      return Response.json({ received: true });
+    const taken = typeof counted.data === "number" ? counted.data : 20;
+    const seatsOpen = alreadyPaying ? self?.discount_percent === 30 : taken < 20;
+    if (seatsOpen || self?.discount_percent === 30) {
+      patch.discount_percent = 30;
     }
   }
+
   await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+
+  if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
+  if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);
+
   return Response.json({ received: true });
 }

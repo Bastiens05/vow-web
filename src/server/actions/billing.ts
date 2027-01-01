@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { siteUrl } from "@/lib/env";
+import { checkoutOrigin } from "@/lib/env";
 import { effectiveVendorPlan, isVendorPlan, planLabel } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
@@ -39,7 +39,7 @@ export async function startPaymentSetup(): Promise<void> {
   if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
   refuseLiveCheckoutWithoutAddress();
   const email = session.email ?? session.profile.email;
-  const origin = siteUrl();
+  const origin = checkoutOrigin();
   const billing = session.billing;
   const decision = checkoutDecision({
     plan: effectiveVendorPlan(billing?.plan),
@@ -48,6 +48,7 @@ export async function startPaymentSetup(): Promise<void> {
     freeUntil: billing?.free_until ?? null,
     testerUntil: billing?.tester_until ?? null,
     discountPercent: billing?.discount_percent ?? null,
+    trialEndsAt: billing?.trial_ends_at ?? null,
     now: new Date(),
   });
   const checkout = await createVendorCheckout({
@@ -64,15 +65,15 @@ export async function startPaymentSetup(): Promise<void> {
 
 export async function startSubscriptionCheckout(formData: FormData): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
+  const returnTo = String(formData.get("retour") ?? "") === "tarifs" ? "/tarifs" : "/abonnement";
+  if (!session.vendor || !stripeEnabled()) redirect(returnTo);
   refuseLiveCheckoutWithoutAddress();
-  if (formData.get("cgv") !== "1") redirect("/abonnement?cgv=1");
+  if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
   const requested = String(formData.get("plan") ?? session.billing?.plan ?? "pro");
   const interval = String(formData.get("interval") ?? "month") === "year" ? "year" : "month";
   const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(session.billing?.plan);
   const { loadFoundersOffer } = await import("@/server/founders");
-  const { laterFeatureEnabled } = await import("@/lib/domain/release-flags");
-  const founders = laterFeatureEnabled("founders") ? await loadFoundersOffer() : null;
+  const founders = await loadFoundersOffer();
   const decision = checkoutDecision({
     plan,
     comped: Boolean(session.billing?.comped),
@@ -83,17 +84,19 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
     foundersOpen: Boolean(founders?.open) || session.billing?.discount_percent === 30,
     interval,
     subscribe: true,
+    trialEndsAt: session.billing?.trial_ends_at ?? null,
     now: new Date(),
   });
+  const origin = checkoutOrigin();
   const checkout = await createVendorCheckout({
     email: session.email ?? session.profile.email,
-    successUrl: `${siteUrl()}/abonnement?regle=1`,
-    cancelUrl: `${siteUrl()}/abonnement`,
+    successUrl: `${origin}${returnTo}?regle=1`,
+    cancelUrl: `${origin}${returnTo}`,
     decision,
     customerId: session.billing?.stripe_customer_id ?? null,
     vendorId: session.vendor.id,
   });
-  if (!checkout.url) redirect("/abonnement?paiement=indisponible");
+  if (!checkout.url) redirect(`${returnTo}?paiement=indisponible`);
   redirect(checkout.url);
 }
 
@@ -104,7 +107,7 @@ export async function openBillingPortal(): Promise<void> {
   if (!customerId) redirect("/abonnement?paiement=client");
   const portal = await createBillingPortal({
     customerId,
-    returnUrl: `${siteUrl()}/abonnement`,
+    returnUrl: `${checkoutOrigin()}/reglages?v=abonnement`,
   });
   if (!portal.url) redirect("/abonnement?paiement=indisponible");
   redirect(portal.url);

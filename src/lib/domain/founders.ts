@@ -27,7 +27,7 @@ export function foundersPriceCents(cents: number, open: boolean): number {
   return Math.floor((cents * (100 - FOUNDERS_PERCENT)) / 100);
 }
 
-export function formatHtEuros(cents: number): string {
+export function formatPriceEuros(cents: number): string {
   const euros = Math.floor(cents / 100);
   const rest = cents % 100;
   if (rest === 0) return `${euros} €`;
