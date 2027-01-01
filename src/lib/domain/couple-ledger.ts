@@ -33,6 +33,60 @@ export function invoiceLooksPaid(invoice: { id: string; amount_cents: number; st
   return invoice.status === "paid" || invoicePaidCents(invoice, payments) >= invoice.amount_cents;
 }
 
+export type VendorPaymentProgress = "none" | "partial" | "paid";
+
+/** Payé seulement quand le total est couvert. Un acompte seul reste partiel. */
+export function vendorPaymentProgress(paidCents: number, totalCents: number): VendorPaymentProgress {
+  if (paidCents <= 0) return "none";
+  if (totalCents > 0 && paidCents < totalCents) return "partial";
+  return "paid";
+}
+
+export function coupleBudgetPaymentLabel(input: {
+  paidCents: number;
+  totalCents: number;
+  markedPaid: boolean;
+}): "Payé" | "Acompte payé" | "Reste" {
+  const progress = vendorPaymentProgress(input.paidCents, input.totalCents);
+  if (progress === "partial") return "Acompte payé";
+  if (progress === "paid" || (input.markedPaid && input.paidCents <= 0)) return "Payé";
+  return "Reste";
+}
+
+export function photographerFilePaymentSummary(input: {
+  paidCents: number;
+  totalCents: number;
+  hasUnpaidInvoice: boolean;
+}): string {
+  const progress = vendorPaymentProgress(input.paidCents, input.totalCents);
+  if (progress === "paid") return "Facture payée.";
+  if (progress === "partial") return "Acompte payé.";
+  if (input.hasUnpaidInvoice) return "Facture en attente de paiement.";
+  return "Aucun paiement reçu pour l'instant.";
+}
+
+export function weddingLedgerPaidCents(
+  invoices: readonly { id: string; amount_cents: number; status: string; title: string }[],
+  payments: readonly LedgerPayment[],
+): number {
+  return invoices
+    .filter((invoice) => invoice.amount_cents > 0 && !/avoir/i.test(invoice.title))
+    .reduce((sum, invoice) => sum + invoicePaidCents(invoice, payments), 0);
+}
+
+export function weddingLedgerTotalCents(
+  quotes: readonly { status: string; amount_cents: number }[],
+  invoices: readonly { amount_cents: number; title: string }[],
+): number {
+  const billed = quotes.filter((quote) => quote.status === "accepted" || quote.status === "signed" || quote.status === "invoiced");
+  if (billed.length > 0) return billed.reduce((sum, quote) => sum + quote.amount_cents, 0);
+  const factures = invoices.filter((invoice) => invoice.amount_cents > 0 && !/avoir|acompte/i.test(invoice.title));
+  if (factures.length > 0) return factures.reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+  return invoices
+    .filter((invoice) => invoice.amount_cents > 0 && !/avoir/i.test(invoice.title))
+    .reduce((sum, invoice) => sum + invoice.amount_cents, 0);
+}
+
 /** Relie une facture au prestataire même si la vitrine n'est pas lisible par le couple. */
 export function vendorUserIdForLedger(input: {
   vendorProfileId: string;
