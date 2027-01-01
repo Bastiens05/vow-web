@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 function linkNode(label: string, rawHref: string, key: number): ReactNode {
+  if (rawHref === "modeles-photographe/" || rawHref === "modeles-photographe") {
+    return label;
+  }
   const mapped =
     rawHref === "politique-confidentialite.md" || rawHref === "politique-confidentialite-final.md"
       ? "/confidentialite"
@@ -106,6 +109,21 @@ export function LegalMarkdown({ source }: { source: string }) {
             <li key={item}>{inline(item)}</li>
           ))}
         </ul>,
+      );
+      continue;
+    }
+    if (/^\d+\.\s/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^\d+\.\s/.test(lines[index])) {
+        items.push(lines[index].replace(/^\d+\.\s/, ""));
+        index += 1;
+      }
+      blocks.push(
+        <ol key={`o${index}`}>
+          {items.map((item) => (
+            <li key={item}>{inline(item)}</li>
+          ))}
+        </ol>,
       );
       continue;
     }

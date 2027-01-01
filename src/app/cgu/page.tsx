@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { PLAN_OFFERS, PLAN_SUMMARIES } from "@/lib/domain/plans";
+import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 import { legalRegistrationLine } from "@/lib/legal-config";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
@@ -81,13 +82,14 @@ export default function TermsPage() {
         <li>Gratuit : 1 mariage au total.</li>
         {PLAN_OFFERS.map((plan) => (
           <li key={plan.id}>
-            {plan.label} : {plan.cents / 100} € par mois ou {plan.yearlyCents / 100} € par an, {PLAN_SUMMARIES[plan.id].replace(/\.$/, "")}.
+            {plan.label} : {plan.cents / 100} € par mois
+            {BILLING_YEARLY_ENABLED ? ` ou ${plan.yearlyCents / 100} € par an` : ""}, {PLAN_SUMMARIES[plan.id].replace(/\.$/, "")}.
           </li>
         ))}
       </ul>
       <p>
         Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de
-        paiement n&apos;est demandé pour l&apos;essai, et aucun prélèvement n&apos;a lieu à son issue. À la fin de
+        paiement n&apos;est demandé pour l&apos;essai, et aucun paiement n&apos;a lieu à son issue. À la fin de
         l&apos;essai, le compte passe à l&apos;offre Gratuite. Le second photographe invité sur un mariage est gratuit
         sur toutes les formules et n&apos;occupe pas une place d&apos;utilisateur interne.
       </p>

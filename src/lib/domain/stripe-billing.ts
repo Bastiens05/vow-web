@@ -16,6 +16,15 @@ export const TESTER_COUPON_ID = "vow_tester_40";
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
 export const REFERRAL_COUPON_ID = "ringlink_parrain_mois";
 
+/** Yearly prices stay in the catalog. Turn this on when the yearly plan opens. */
+export const BILLING_YEARLY_ENABLED = false;
+/** SEPA stays wired in Checkout. Turn this on when prélèvement opens. */
+export const SEPA_ENABLED = false;
+
+export function checkoutInterval(requested?: string | null, yearlyEnabled = BILLING_YEARLY_ENABLED): BillingInterval {
+  return yearlyEnabled && requested === "year" ? "year" : "month";
+}
+
 export type BillingStatus = "trialing" | "active" | "expired" | "tester";
 
 export type BillingInterval = "month" | "year";
@@ -48,7 +57,7 @@ export function checkoutDecision(input: {
   trialEndsAt?: string | null;
   now: Date;
 }): CheckoutDecision {
-  const interval = input.interval ?? "month";
+  const interval = checkoutInterval(input.interval);
   if (!input.subscribe && (input.comped || input.status === "trialing")) {
     return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null, interval, collectPaymentMethod: true };
   }
@@ -190,8 +199,8 @@ export function checkoutFields(input: {
     "metadata[vendor_id]": input.vendorId,
     client_reference_id: input.vendorId,
     "payment_method_types[0]": "card",
-    "payment_method_types[1]": "sepa_debit",
   };
+  if (SEPA_ENABLED) fields["payment_method_types[1]"] = "sepa_debit";
   if (input.customerId) fields.customer = input.customerId;
   else fields.customer_email = input.email;
   if (input.decision.mode === "setup") {
