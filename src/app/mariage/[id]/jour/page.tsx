@@ -65,6 +65,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
       ) : null}
       <JourCache
         weddingId={id}
+        weddingDate={space.wedding.wedding_date}
         slots={slots.map((slot) => ({ startsAt: slot.startsAt, title: slot.title, place: slot.place }))}
       />
       <div className="mt-6">

@@ -40,7 +40,7 @@ export default async function InboxPage() {
         ))}
       </ul>
       {!couple ? <p className="mk-muted">Les actions IA restent des boutons dans le fil, jamais un envoi automatique.</p> : null}
-      <MkLegal>Conversations conservées 3 ans après le dernier échange. Signaler un abus depuis le menu du fil.</MkLegal>
+      <MkLegal>Conversations conservées 3 ans après le mariage. Signaler un abus depuis le menu du fil.</MkLegal>
     </div>
   );
 }

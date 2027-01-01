@@ -12,6 +12,7 @@ import { HashScroll } from "@/components/ui/hash-scroll";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace, listDocuments } from "@/server/data";
+import { coupleHealthConsent } from "@/server/health-consent";
 
 export const metadata: Metadata = { title: "Documents" };
 
@@ -156,6 +157,7 @@ function FullNames({ wedding }: { wedding: { partner_one_name: string; partner_o
 
 async function OrphanSheet({ weddingId, kind }: { weddingId: string; kind: "photos" | "guests" }) {
   const sheet = await getPracticalSheet(weddingId, { photos: kind === "photos", guests: kind === "guests" });
+  const healthConsent = kind === "guests" ? await coupleHealthConsent(weddingId) : false;
   return (
     <Card>
       <PracticalBoard
@@ -169,6 +171,7 @@ async function OrphanSheet({ weddingId, kind }: { weddingId: string; kind: "phot
         showGuests={kind === "guests"}
         canEditPhotos={kind === "photos"}
         canEditGuests={kind === "guests"}
+        healthConsent={healthConsent}
       />
     </Card>
   );

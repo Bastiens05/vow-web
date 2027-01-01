@@ -200,6 +200,9 @@ describe("migration", () => {
     expect(latest).toContain("recipient_user_id = auth.uid()");
     expect(latest).toContain("delete from public.wedding_notifications");
     expect(sql).toContain("create table if not exists public.gallery_settings");
+    const health = readFileSync("supabase/migrations/20270101090000_rsvp_health_consent.sql", "utf8");
+    expect(health).toContain("healthConsent");
+    expect(health).toContain("create or replace function public.submit_rsvp");
   });
 
   it("does not embed a shared access code", () => {

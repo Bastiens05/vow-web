@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AddressInput } from "@/components/ui/address-input";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
-import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical } from "@/server/actions/sheets";
+import { addGuest, addPhotoGroup, deleteGuest, deletePhotoGroup, saveMusic, savePractical, setHealthConsent } from "@/server/actions/sheets";
 import type { GuestRow, PhotoGroupRow, PracticalRow } from "@/server/data";
 
 export function PracticalBoard({
@@ -25,6 +25,7 @@ export function PracticalBoard({
   showHeadings = true,
   photosId = "photos",
   guestsId = "guests",
+  healthConsent = false,
 }: {
   weddingId: string;
   practical: PracticalRow | null;
@@ -42,13 +43,14 @@ export function PracticalBoard({
   showHeadings?: boolean;
   photosId?: string;
   guestsId?: string;
+  healthConsent?: boolean;
 }) {
   return (
     <div className="space-y-8">
       {showMusic ? <Music weddingId={weddingId} notes={musicNotes} canEdit={canEditMusic} showHeading={showHeadings} /> : null}
       {showDetails ? <DetailsForm weddingId={weddingId} practical={practical} canEdit={canEditDetails} /> : null}
       {showPhotos ? <Groups id={photosId} weddingId={weddingId} groups={groups} canEdit={canEditPhotos} showHeading={showHeadings} /> : null}
-      {showGuests ? <Guests id={guestsId} weddingId={weddingId} guests={guests} canEdit={canEditGuests} showHeading={showHeadings} /> : null}
+      {showGuests ? <Guests id={guestsId} weddingId={weddingId} guests={guests} canEdit={canEditGuests} showHeading={showHeadings} healthConsent={Boolean(healthConsent)} /> : null}
     </div>
   );
 }
@@ -204,12 +206,14 @@ function Guests({
   guests,
   canEdit,
   showHeading,
+  healthConsent,
 }: {
   id: string;
   weddingId: string;
   guests: GuestRow[];
   canEdit: boolean;
   showHeading: boolean;
+  healthConsent: boolean;
 }) {
   const action = addGuest.bind(null, weddingId);
   const [state, formAction, pending] = useActionState(action, {});
@@ -220,6 +224,20 @@ function Guests({
           <h2 className="text-lg font-semibold tracking-tight">Invités</h2>
           <p className="mt-1 mb-4 text-sm text-muted">Table et régime, pour le traiteur et le plan de salle.</p>
         </>
+      ) : null}
+      {canEdit ? (
+        <form action={setHealthConsent.bind(null, weddingId)} className="mb-4 grid gap-2 text-sm">
+          <label className="flex items-start gap-2">
+            <input type="checkbox" name="health_consent" defaultChecked={healthConsent} />
+            <span>
+              J&apos;autorise l&apos;enregistrement des régimes et allergènes des invités, uniquement pour la
+              restauration. Ce consentement est explicite et retirable.
+            </span>
+          </label>
+          <button type="submit" className="justify-self-start text-sm underline">
+            Enregistrer le consentement
+          </button>
+        </form>
       ) : null}
       <div className="max-w-full min-w-0 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[32rem] text-left text-sm">

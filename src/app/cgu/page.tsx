@@ -1,59 +1,201 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
 
 export default function TermsPage() {
   return (
     <LegalScreen title="Conditions générales d'utilisation">
-      <p>Dernière mise à jour : 31 décembre 2026. Texte de bêta, à faire valider avant l&apos;ouverture au public.</p>
-      <h2>1. Éditeur</h2>
       <p>
-        Ringlink est édité par Bastien Sellier, photographe de mariage. SIRET : À compléter. Adresse : À compléter.
-        Contact : À compléter.
+        Version du 6 décembre 2026, mise à jour le 1er janvier 2027. Service accessible à l&apos;adresse{" "}
+        <a href="https://ringlink.fr">https://ringlink.fr</a>.
       </p>
-      <h2>2. Objet</h2>
       <p>
-        Ringlink est l&apos;espace partagé entre un prestataire de mariage et ses couples. L&apos;application est gratuite
-        pour les couples. Le prestataire peut souscrire une offre payante.
+        Ces conditions s&apos;appliquent à la phase de bêta. Elles ne constituent pas un avis juridique. Pendant la bêta,
+        aucune adresse postale ni aucun numéro de téléphone n&apos;est publié. Contact :{" "}
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
-      <h2>3. Compte</h2>
+
+      <h2>Mentions légales</h2>
       <p>
-        L&apos;accès repose sur un compte personnel. L&apos;utilisateur fournit des informations exactes et protège ses
-        identifiants. Un couple rejoint un mariage par invitation liée à son e-mail.
+        Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l&apos;économie numérique :
       </p>
-      <h2>4. Rôle de Ringlink</h2>
       <p>
-        Chaque prestataire reste responsable des données de ses clients. Ringlink héberge le service et agit comme
-        sous-traitant pour ces données, selon la{" "}
-        <Link href="/confidentialite">politique de confidentialité</Link>. Ringlink reste responsable de la sécurité du
-        service et de la modération.
+        <strong>Éditeur du service</strong>
+        <br />
+        Bastien Sellier
+        <br />
+        Personne physique
+        <br />
+        Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+        <br />
+        Directeur de la publication : Bastien Sellier
       </p>
-      <h2>5. Documents, galeries et messages</h2>
+      <p>
+        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur, personne physique, a choisi de préserver son
+        anonymat pendant la bêta ; ses coordonnées ont été communiquées à l&apos;hébergeur.
+      </p>
+      <p>
+        <strong>Hébergeur</strong>
+        <br />
+        Vercel Inc. Site : <a href="https://vercel.com">https://vercel.com</a>. Les fonctions serveur de
+        l&apos;application sont configurées sur la région de Paris.
+      </p>
+      <p>
+        La base de données et le stockage des fichiers sont fournis par Supabase, projet situé dans la région Paris. Voir
+        la <Link href="/confidentialite">politique de confidentialité</Link> pour le détail des sous-traitants.
+      </p>
+
+      <h2>1. Objet</h2>
+      <p>
+        Ringlink est une application web destinée aux prestataires de mariage, en premier lieu les photographes, et aux
+        couples. Elle permet, pour un mariage donné, de se retrouver au même endroit : messages, documents, informations
+        pratiques, liste d&apos;invités, déroulé du jour J, galerie privée, sélection d&apos;album et échanges liés à la
+        préparation.
+      </p>
+      <p>
+        L&apos;éditeur ne devient pas partie aux contrats conclus entre un couple et un prestataire. Ringlink est un outil
+        d&apos;organisation, pas un mandataire.
+      </p>
+
+      <h2>2. Compte</h2>
+      <p>
+        Un compte se crée avec une adresse e-mail et un mot de passe. Vous êtes responsable de la confidentialité de vos
+        identifiants et des actions réalisées depuis votre compte. Vous vous engagez à fournir des informations exactes.
+        Un couple rejoint un mariage par invitation liée à son e-mail.
+      </p>
+
+      <h2>3. Gratuité pour les couples, offres prestataires et essai</h2>
+      <p>
+        L&apos;application est gratuite pour les couples. Aucune commission n&apos;est prélevée sur les prestations.
+      </p>
+      <p>
+        Le prestataire peut souscrire une offre payante. Les prix sont indiqués hors taxes, avec la mention HT, sur la
+        page Abonnement :
+      </p>
+      <ul>
+        <li>Gratuit : 1 mariage au total.</li>
+        <li>Essentiel : 29 € HT par mois ou 290 € HT par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
+        <li>Pro : 39 € HT par mois ou 390 € HT par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
+        <li>Studio : 69 € HT par mois ou 690 € HT par an, 1 To, 5 utilisateurs.</li>
+      </ul>
+      <p>
+        Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de
+        paiement n&apos;est demandé pour l&apos;essai, et aucun prélèvement n&apos;a lieu à son issue. À la fin de
+        l&apos;essai, le compte passe à l&apos;offre Gratuite. Le second photographe invité sur un mariage est gratuit
+        sur toutes les formules et n&apos;occupe pas une place d&apos;utilisateur interne.
+      </p>
+      <p>
+        Le paiement en ligne reste en mode test tant que l&apos;ouverture des encaissements n&apos;est pas annoncée.
+        Aucun tarif nouveau ne s&apos;applique sans information préalable.
+      </p>
+
+      <h2>4. Service fourni pendant la bêta</h2>
+      <p>
+        La bêta peut comporter des anomalies ou des interruptions. Conservez une copie des documents importants en dehors
+        de l&apos;application. L&apos;éditeur met en œuvre des moyens raisonnables pour assurer la disponibilité et la
+        sécurité du service.
+      </p>
+      <p>
+        Dans les limites autorisées par la loi, l&apos;éditeur n&apos;est pas responsable des dommages indirects. Cette
+        limitation ne s&apos;applique pas en cas de faute lourde ou dolosive, ni aux dommages corporels, ni aux autres cas
+        où la loi l&apos;interdit.
+      </p>
+
+      <h2>5. Contenus, documents, galeries et messages</h2>
+      <p>
+        Vous restez seul responsable des contenus que vous déposez : photos, textes, messages, devis, contrats, factures,
+        listes d&apos;invités, régimes alimentaires et informations sur des tiers. Vous garantissez disposer des droits et
+        autorisations nécessaires, notamment le droit à l&apos;image.
+      </p>
       <p>
         Les devis, contrats, factures et galeries sont produits pour le mariage concerné. Les messages privés restent
         entre le couple et le prestataire. L&apos;équipe du mariage voit le planning partagé, pas les budgets ni les
-        devis. L&apos;envoi de photos aux autres prestataires exige l&apos;accord des mariés, non précoché et retirable à
-        tout moment.
+        devis.
       </p>
+      <p>
+        La galerie privée est réservée au couple et au photographe. Eux seuls peuvent verrouiller un moment ou une photo.
+        L&apos;envoi de photos aux autres prestataires exige l&apos;accord des mariés, non précoché et retirable à tout
+        moment. Le retrait de cet accord bloque à nouveau les envois.
+      </p>
+      <p>
+        La validation d&apos;une sélection d&apos;album et le bon pour impression sont horodatés et conservés comme
+        preuve. La signature d&apos;un devis s&apos;accompagne du formulaire de rétractation et des conditions générales
+        de vente.
+      </p>
+      <p>
+        Les régimes alimentaires et allergènes des invités sont des données de santé. Ils ne sont enregistrés
+        qu&apos;avec le consentement explicite du couple, et servent uniquement à la restauration. Ils ne sont pas
+        utilisés pour un autre usage.
+      </p>
+
       <h2>6. Intelligence artificielle</h2>
       <p>
-        L&apos;assistant est réservé aux prestataires. Il n&apos;envoie rien à un couple sans validation. Les réponses
-        portent la mention IA. Les données des clients ne servent pas à entraîner un modèle sans accord.
+        L&apos;assistant est réservé aux prestataires. Il peut préparer une réponse ou un devis à partir d&apos;une
+        demande et des formules du prestataire. Rien n&apos;est envoyé à un couple sans validation du prestataire. Les
+        réponses portent la mention IA. Les données des clients ne servent pas à entraîner un modèle sans accord.
       </p>
-      <h2>7. Données personnelles</h2>
+
+      <h2>7. Comportements interdits</h2>
+      <p>Il est interdit notamment :</p>
+      <ul>
+        <li>d&apos;utiliser le compte d&apos;un tiers ;</li>
+        <li>de tenter de contourner les mesures de sécurité ou d&apos;accéder aux données d&apos;un autre mariage ;</li>
+        <li>d&apos;envoyer du spam, d&apos;harceler ou d&apos;usurper une identité ;</li>
+        <li>d&apos;introduire un virus ou tout code nuisible ;</li>
+        <li>d&apos;extraire massivement des données au-delà d&apos;un usage normal du service.</li>
+      </ul>
+
+      <h2>8. Suspension et clôture</h2>
       <p>
-        Export et suppression sont proposés dans les réglages. Les factures sont conservées 10 ans. Les autres durées
-        sont indiquées dans la politique de confidentialité.
+        L&apos;éditeur peut suspendre ou clôturer un compte en cas de manquement à ces conditions ou de risque pour la
+        sécurité. Vous pouvez demander la clôture de votre compte à tout moment depuis les réglages, ou en écrivant à{" "}
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Après la clôture, les données du compte sont supprimées dans un
+        délai de 30 jours, sauf obligation légale de conservation. Les durées sont indiquées dans la politique de
+        confidentialité.
       </p>
-      <h2>8. Responsabilité</h2>
+
+      <h2>9. Propriété intellectuelle</h2>
       <p>
-        Ringlink fournit un outil d&apos;organisation. Le prestataire reste responsable de ses prestations, de ses
-        documents commerciaux et des autorisations d&apos;image.
+        L&apos;application, son nom, ses textes, son interface et ses éléments graphiques restent la propriété de
+        l&apos;éditeur ou de leurs titulaires. Le service confère un droit d&apos;usage personnel, non exclusif et
+        révocable.
       </p>
-      <h2>9. Droit applicable</h2>
-      <p>Les présentes conditions sont soumises au droit français. Médiateur de la consommation : À compléter.</p>
+      <p>
+        Les contenus que vous déposez restent les vôtres. Vous accordez à l&apos;éditeur une licence limitée pour les
+        héberger, les afficher et les transmettre dans le seul but de fournir le service. Les photographies restent la
+        propriété de leur auteur.
+      </p>
+
+      <h2>10. Données personnelles</h2>
+      <p>
+        Le traitement des données personnelles est décrit dans la{" "}
+        <Link href="/confidentialite">politique de confidentialité</Link>. Export et suppression sont proposés dans les
+        réglages, pour les mariés comme pour les prestataires.
+      </p>
+      <p>Durées de conservation :</p>
+      <ul>
+        <li>données du compte : pendant que le compte est actif, puis 30 jours ;</li>
+        <li>factures et pièces comptables : 10 ans ;</li>
+        <li>devis et contrats signés : 5 ans après la fin de la prestation ;</li>
+        <li>messages : 3 ans après le mariage ;</li>
+        <li>prospects : 3 ans après le dernier contact ;</li>
+        <li>journaux techniques : 12 mois ;</li>
+        <li>fiche Jour J conservée hors ligne sur l&apos;appareil : effacée 7 jours après le mariage.</li>
+      </ul>
+
+      <h2>11. Droit applicable</h2>
+      <p>
+        Ces conditions sont régies par le droit français. En cas de litige, une solution amiable sera recherchée en
+        priorité en écrivant à <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. À défaut d&apos;accord, les tribunaux
+        français compétents seront saisis, sous réserve des règles impératives de protection du consommateur.
+      </p>
+      <p>Si une clause est déclarée invalide, les autres restent en vigueur.</p>
+      <p>
+        Pour toute question : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+      </p>
     </LegalScreen>
   );
 }

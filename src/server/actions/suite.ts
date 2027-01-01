@@ -133,11 +133,12 @@ export async function ensureRsvp(formData: FormData) {
 
 export async function submitRsvp(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
+  const diet = String(formData.get("diet") ?? "").trim();
   const { error } = await supabase.rpc("submit_rsvp", {
     p_token: String(formData.get("token") ?? ""),
     p_name: String(formData.get("full_name") ?? ""),
     p_attending: formData.get("attending") === "yes",
-    p_diet: String(formData.get("diet") ?? ""),
+    p_diet: diet,
   });
   if (error) return { error: messageFromError(error) };
   return { success: "Réponse enregistrée. Merci." };

@@ -26,6 +26,10 @@ export function RsvpForm({ token }: { token: string }) {
       <Field label="Régime">
         <TextInput name="diet" placeholder="Aucun, végétarien, sans gluten…" />
       </Field>
+      <p className="text-sm leading-6 text-muted">
+        Un régime ou des allergènes ne sont enregistrés qu&apos;avec le consentement explicite des mariés, et uniquement
+        pour la restauration.
+      </p>
       {state.error ? <Alert>{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
       <Button type="submit" disabled={pending}>
