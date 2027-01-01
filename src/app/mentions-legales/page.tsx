@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
-import { LEGAL_MEDIATOR, LEGAL_SIRET, legalMediatorConfirmed, legalPublishedAt } from "@/lib/legal-config";
+import { LEGAL_MEDIATOR, legalMediatorConfirmed, legalPublishedAt, legalRegistrationLine } from "@/lib/legal-config";
 import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Mentions légales" };
@@ -15,7 +15,7 @@ export default function LegalNoticePage() {
       <p>
         Bastien Sellier EI
         <br />
-        SIRET {LEGAL_SIRET}
+        {legalRegistrationLine()}
         <br />
         {legalAddressLine()}
         <br />

@@ -127,6 +127,7 @@ describe("migration", () => {
       "pennylane_archives",
       "vendor_rdv_answers",
       "vendor_offer_options",
+      "vendor_offer_options_state",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -233,8 +234,11 @@ describe("migration", () => {
     expect(extras).toContain("vendor_offer_options");
     expect(extras).toContain("enable row level security");
     expect(extras).toContain("insert into public.vendor_offer_options");
+    expect(extras).toContain("vendor_offer_options_state");
+    expect(extras).toContain("starts_with(o.description, '__ringlink_option__')");
     expect(extras).toContain("__ringlink_option__");
     expect(extras).not.toContain("delete from public.vendor_offers");
+    expect(extras).not.toContain("like '__ringlink_option__%'");
   });
 
   it("does not embed a shared access code", () => {

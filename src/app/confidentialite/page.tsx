@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
-import { LEGAL_SIRET } from "@/lib/legal-config";
+import { legalRegistrationLine } from "@/lib/legal-config";
 import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
       <h2>1. Responsable de traitement</h2>
       <p>
         Le responsable de traitement des données liées à la fourniture du service, comptes et fonctionnement de
-        l&apos;application, est Bastien Sellier EI, SIRET {LEGAL_SIRET}, {legalAddressLine()}. Contact :{" "}
+        l&apos;application, est Bastien Sellier EI, {legalRegistrationLine()}, {legalAddressLine()}. Contact :{" "}
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
       <p>

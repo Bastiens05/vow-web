@@ -1,10 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { fillLegalPlaceholders, LEGAL_MEDIATOR, LEGAL_SIRET, legalMediatorConfirmed, legalPlaceholderOpen, legalPublishedAt, withoutUnconfirmedMediator } from "./legal-config";
+import {
+  fillLegalPlaceholders,
+  LEGAL_MEDIATOR,
+  LEGAL_SIREN,
+  legalMediatorConfirmed,
+  legalPlaceholderOpen,
+  legalPublishedAt,
+  legalRegistration,
+  documentRegistrationLine,
+  legalRegistrationLine,
+  withoutUnconfirmedMediator,
+} from "./legal-config";
 import { legalAddressLine, liveCheckoutBlocked } from "@/server/legal-address";
 
 describe("legal config", () => {
-  it("fills SIRET, mediator and date, and publishes the domiciliation address by default", () => {
-    expect(LEGAL_SIRET).toBe("934 683 624 00019");
+  it("shows the SIREN until LEGAL_SIRET is set, and publishes the domiciliation address by default", () => {
+    expect(LEGAL_SIREN).toBe("934 683 624");
+    expect(legalRegistration({})).toEqual({ label: "SIREN", value: "934 683 624" });
+    expect(legalRegistrationLine({})).toBe("SIREN 934 683 624");
+    expect(legalRegistrationLine({})).not.toContain("00019");
+    expect(documentRegistrationLine("93468362400019")).toBe("SIREN 934 683 624");
+    expect(documentRegistrationLine("12345678901234")).toBe("SIREN 123456789 · SIRET 12345678901234");
+    expect(legalRegistration({ LEGAL_SIRET: "93468362400099" })).toEqual({ label: "SIRET", value: "934 683 624 00099" });
     expect(LEGAL_MEDIATOR).toContain("Société Médiation Professionnelle");
     expect(legalPlaceholderOpen({ VERCEL_ENV: "preview" })).toBe(false);
     expect(legalPlaceholderOpen({ VERCEL_ENV: "preview", LEGAL_MEDIATOR_CONFIRMED: "false" })).toBe(false);
@@ -16,7 +33,8 @@ describe("legal config", () => {
     expect(hidden).toBe("Adresse communiquée sur demande à contact@ringlink.fr");
     expect(hidden).not.toContain("Cagnac");
     expect(legalAddressLine({ LEGAL_ADDRESS: "45 route de Cagnac, 33460 Arcins" })).not.toContain("Arcins");
-    expect(fillLegalPlaceholders("SIRET [SIRET], [adresse], [médiateur]", hidden, { VERCEL_ENV: "preview" })).toContain("934 683 624 00019");
+    expect(fillLegalPlaceholders("[immatriculation], [adresse], [médiateur]", hidden, { VERCEL_ENV: "preview" })).toContain("SIREN 934 683 624");
+    expect(fillLegalPlaceholders("[immatriculation]", hidden, { LEGAL_SIRET: "934 683 624 00099" })).toContain("SIRET 934 683 624 00099");
     expect(legalMediatorConfirmed({})).toBe(false);
     expect(withoutUnconfirmedMediator("médiation auprès de [médiateur].")).toBe("");
   });

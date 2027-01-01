@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const showAppHeader = Boolean(session) && !mockupChrome;
   const ringlinkApp = path !== "/";
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         <FrenchValidity />
         <RinglinkAppClass />

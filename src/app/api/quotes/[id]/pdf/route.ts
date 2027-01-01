@@ -11,6 +11,7 @@ import {
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
+import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
 
@@ -47,7 +48,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const brand = vendor?.business_name || "Prestataire";
   const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = identity?.siret || "";
-  const siren = siret.replace(/\s/g, "").slice(0, 9);
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(identity?.legal_address || vendor?.city || "");
   const amount = quote.amount_cents;
@@ -66,7 +66,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     sellerLines: [
       sellerIdentityLine(legalName, brand, settings.showEi),
       address || "Adresse à compléter",
-      `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
+      documentRegistrationLine(siret),
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
     ],
     clientLines: [names, "Facturation à l’adresse du couple", "Coordonnées dans l’espace Ringlink"],

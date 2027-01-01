@@ -42,25 +42,45 @@ create policy vendor_offer_options_owner on public.vendor_offer_options
   using (public.owns_vendor(vendor_id))
   with check (public.owns_vendor(vendor_id));
 
--- Copie les options déjà enregistrées dans vendor_offers. Les lignes d'origine restent en place.
+-- Marqueur : une fois posé, une liste d'options vide reste vide.
+create table if not exists public.vendor_offer_options_state (
+  vendor_id uuid primary key references public.vendor_profiles (id) on delete cascade,
+  initialized_at timestamptz not null default now()
+);
+
+alter table public.vendor_offer_options_state enable row level security;
+grant select, insert, update, delete on public.vendor_offer_options_state to authenticated;
+
+drop policy if exists vendor_offer_options_state_owner on public.vendor_offer_options_state;
+create policy vendor_offer_options_state_owner on public.vendor_offer_options_state
+  for all to authenticated
+  using (public.owns_vendor(vendor_id))
+  with check (public.owns_vendor(vendor_id));
+
+-- Copie unique des options déjà enregistrées dans vendor_offers.
+-- Les lignes d'origine restent en place. Un second passage ne restaure pas
+-- une option ensuite modifiée ou retirée.
 insert into public.vendor_offer_options (vendor_id, title, description, price_cents, sort_order)
 select
   o.vendor_id,
   o.title,
-  btrim(replace(o.description, '__ringlink_option__', '')),
+  btrim(substr(o.description, char_length('__ringlink_option__') + 1)),
   coalesce(o.price_cents, 0),
   o.sort_order
 from public.vendor_offers o
-where o.description like '__ringlink_option__%'
+where starts_with(o.description, '__ringlink_option__')
   and char_length(btrim(o.title)) between 2 and 120
   and not exists (
     select 1
-    from public.vendor_offer_options n
-    where n.vendor_id = o.vendor_id
-      and n.title = o.title
-      and n.price_cents = coalesce(o.price_cents, 0)
-      and n.sort_order = o.sort_order
+    from public.vendor_offer_options_state s
+    where s.vendor_id = o.vendor_id
   );
+
+insert into public.vendor_offer_options_state (vendor_id)
+select distinct o.vendor_id
+from public.vendor_offers o
+where starts_with(o.description, '__ringlink_option__')
+on conflict (vendor_id) do nothing;
 
 alter table public.messages
   add column if not exists channel text not null default 'couple';

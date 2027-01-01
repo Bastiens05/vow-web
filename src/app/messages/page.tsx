@@ -31,7 +31,7 @@ export default async function InboxPage({
           {active ? (
             <>
               <header className="innerhead">
-                <Link className="back mobileonly" href="/messages" aria-label="Retour aux messages">
+                <Link className="back" href="/messages" aria-label="Retour aux messages">
                   ← Messages
                 </Link>
                 <div className="person">

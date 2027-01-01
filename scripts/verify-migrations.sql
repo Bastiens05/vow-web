@@ -30,26 +30,54 @@ select relname, relrowsecurity from pg_class where relname = 'ai_monthly_budget'
 select proname from pg_proc where proname = 'consume_ai_budget';
 
 -- Après 20270101170000_rdv_team_options.sql
-select relname, relrowsecurity from pg_class where relname in ('vendor_rdv_answers', 'vendor_offer_options');
-select policyname from pg_policies where tablename in ('vendor_rdv_answers', 'vendor_offer_options');
+select relname, relrowsecurity from pg_class where relname in ('vendor_rdv_answers', 'vendor_offer_options', 'vendor_offer_options_state');
+select policyname from pg_policies where tablename in ('vendor_rdv_answers', 'vendor_offer_options', 'vendor_offer_options_state');
 select column_name from information_schema.columns where table_name = 'messages' and column_name in ('channel', 'attachment_path');
 -- Chaque option encore stockée dans vendor_offers doit avoir une copie. Le compte d'origine reste inchangé.
-select
-  (select count(*) from public.vendor_offers where description like '__ringlink_option__%') as options_origine,
-  (select count(*) from public.vendor_offer_options) as options_copiees,
-  (
-    select count(*)
+do $$
+declare
+  options_origine integer;
+  options_copiees integer;
+  options_manquantes integer;
+  vendeurs_sans_marqueur integer;
+begin
+  select count(*) into options_origine
+  from public.vendor_offers
+  where starts_with(description, '__ringlink_option__')
+    and char_length(btrim(title)) between 2 and 120;
+
+  select count(*) into options_copiees
+  from public.vendor_offer_options;
+
+  select count(*) into options_manquantes
+  from public.vendor_offers o
+  where starts_with(o.description, '__ringlink_option__')
+    and char_length(btrim(o.title)) between 2 and 120
+    and not exists (
+      select 1
+      from public.vendor_offer_options n
+      where n.vendor_id = o.vendor_id
+        and n.title = o.title
+        and n.price_cents = coalesce(o.price_cents, 0)
+        and n.sort_order = o.sort_order
+    );
+
+  select count(*) into vendeurs_sans_marqueur
+  from (
+    select distinct o.vendor_id
     from public.vendor_offers o
-    where o.description like '__ringlink_option__%'
-      and not exists (
-        select 1
-        from public.vendor_offer_options n
-        where n.vendor_id = o.vendor_id
-          and n.title = o.title
-          and n.price_cents = coalesce(o.price_cents, 0)
-          and n.sort_order = o.sort_order
-      )
-  ) as options_manquantes;
+    where starts_with(o.description, '__ringlink_option__')
+  ) source
+  where not exists (
+    select 1 from public.vendor_offer_options_state s where s.vendor_id = source.vendor_id
+  );
+
+  if options_manquantes <> 0 or vendeurs_sans_marqueur <> 0 or options_copiees < options_origine then
+    raise exception
+      'Copie des options incomplète : origine=%, copiees=%, manquantes=%, vendeurs_sans_marqueur=%',
+      options_origine, options_copiees, options_manquantes, vendeurs_sans_marqueur;
+  end if;
+end $$;
 
 -- Contrôle RLS général : aucune table publique sans RLS.
 select c.relname

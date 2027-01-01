@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { legalRegistrationLine } from "@/lib/legal-config";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
 
@@ -27,7 +28,7 @@ export default function TermsPage() {
         <br />
         Bastien Sellier EI
         <br />
-        SIRET 934 683 624 00019
+        {legalRegistrationLine()}
         <br />
         33 rue de la Chaussée d&apos;Antin, 75009 Paris
         <br />

@@ -11,6 +11,7 @@ import { invoiceSettled, remainingCents, vatExemptMention } from "@/lib/domain/f
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
+import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
 
@@ -59,7 +60,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   ]);
   const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = invoice.seller_siret || identity?.siret || "";
-  const siren = siret.replace(/\s/g, "").slice(0, 9);
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(invoice.seller_address || identity?.legal_address || vendor?.city || "");
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
@@ -135,7 +135,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     sellerLines: [
       sellerIdentityLine(legalName, brand, settings.showEi),
       address || "Adresse à compléter",
-      `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
+      documentRegistrationLine(siret),
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
     ],
     clientLines: [names, "Facturation à la même adresse", "Coordonnées dans l’espace Ringlink"],

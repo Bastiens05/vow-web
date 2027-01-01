@@ -8,6 +8,21 @@ export type CatalogOffer = {
   priceCents: number | null;
 };
 
+async function optionsInitialized(vendorId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const state = await supabase
+    .from("vendor_offer_options_state" as never)
+    .select("vendor_id")
+    .eq("vendor_id", vendorId)
+    .maybeSingle();
+  return !state.error && Boolean(state.data);
+}
+
+async function markOptionsInitialized(vendorId: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.from("vendor_offer_options_state" as never).upsert({ vendor_id: vendorId } as never, { onConflict: "vendor_id" });
+}
+
 export async function loadVendorCatalog(vendorId: string): Promise<{ formulas: CatalogOffer[]; options: CatalogOffer[] }> {
   const supabase = await createClient();
   const dedicated = await supabase
@@ -30,7 +45,7 @@ export async function loadVendorCatalog(vendorId: string): Promise<{ formulas: C
     }));
   if (!dedicated.error) {
     const rows = (dedicated.data ?? []) as { id: string; title: string; description: string; price_cents: number }[];
-    if (rows.length > 0) {
+    if (rows.length > 0 || (await optionsInitialized(vendorId))) {
       return {
         formulas,
         options: rows.map((row) => ({
@@ -68,17 +83,20 @@ export async function replaceOfferOptions(
   const dedicated = await supabase.from("vendor_offer_options" as never).select("id").eq("vendor_id", vendorId).limit(1);
   if (!dedicated.error) {
     await supabase.from("vendor_offer_options" as never).delete().eq("vendor_id", vendorId);
-    if (options.length === 0) return null;
-    const { error } = await supabase.from("vendor_offer_options" as never).insert(
-      options.map((option, index) => ({
-        vendor_id: vendorId,
-        title: option.title,
-        description: option.description,
-        price_cents: option.priceCents,
-        sort_order: index,
-      })) as never,
-    );
-    return error?.message ?? null;
+    if (options.length > 0) {
+      const { error } = await supabase.from("vendor_offer_options" as never).insert(
+        options.map((option, index) => ({
+          vendor_id: vendorId,
+          title: option.title,
+          description: option.description,
+          price_cents: option.priceCents,
+          sort_order: index,
+        })) as never,
+      );
+      if (error) return error.message;
+    }
+    await markOptionsInitialized(vendorId);
+    return null;
   }
   const { data: existing } = await supabase.from("vendor_offers").select("id, description").eq("vendor_id", vendorId);
   const optionIds = (existing ?? []).filter((offer) => isOfferOption(offer)).map((offer) => offer.id);
