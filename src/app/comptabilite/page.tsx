@@ -8,6 +8,8 @@ import { vatThresholdView } from "@/lib/domain/vat-threshold";
 import { createClient } from "@/lib/supabase/server";
 import { loadActivityProfile } from "@/server/activity-profile";
 import { requireSession } from "@/server/session";
+import { PennylaneImportForm } from "@/components/finance/pennylane-import-form";
+import { loadPennylaneArchive } from "@/server/pennylane-archive";
 
 export const metadata: Metadata = { title: "Comptabilité" };
 
@@ -34,6 +36,7 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
       .order("paid_on", { ascending: false }),
   ]);
   const payments = paymentsResult.data;
+  const pennylane = await loadPennylaneArchive(session.vendor.id);
   const weddingIds = [...new Set((payments ?? []).map((row) => row.wedding_id))];
   const { data: weddings } = weddingIds.length
     ? await supabase.from("weddings").select("id, partner_one_name, partner_two_name").in("id", weddingIds)
@@ -104,6 +107,20 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
             </Link>
           </nav>
         </div>
+        <PennylaneImportForm />
+        {pennylane.length > 0 ? (
+          <ul>
+            {pennylane.slice(0, 30).map((row) => (
+              <li key={`${row.kind}-${row.numberLabel}`} className="row">
+                <span className="d">{row.issuedOn || "—"}</span>
+                <span className="grow">
+                  {row.numberLabel} · {row.client || "Client"} · lecture seule
+                </span>
+                <span className="a">{(row.amountCents / 100).toLocaleString("fr-FR")} €</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {listVue === "declarations" ? (
           <p>
             Montant encaissé : {formatEuros(collected)}. Cotisations estimées : {formatEuros(Math.round(urssaf.contributionEuros * 100))}. Rien

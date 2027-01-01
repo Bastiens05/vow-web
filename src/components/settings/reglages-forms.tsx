@@ -16,6 +16,7 @@ import {
 } from "@/server/actions/settings";
 import { PLAN_OFFERS, planLabel, type VendorPlan } from "@/lib/domain/plans";
 import type { DocumentSettings } from "@/lib/domain/document-settings";
+import { NextInvoiceForm } from "@/components/settings/next-invoice-form";
 
 export function CompanyForm(props: {
   userId?: string;
@@ -198,6 +199,7 @@ export function DocumentsForm({
           <div className="grow">Prochaine facture</div>
           <span className="end">{nextInvoice}</span>
         </div>
+        <NextInvoiceForm suggested={Number(nextInvoice.replace(/\D/g, "").slice(-3)) || 1} />
         <div className="row">
           <div className="grow">Prochain devis</div>
           <span className="end">{nextQuote}</span>

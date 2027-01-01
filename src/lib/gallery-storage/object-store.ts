@@ -31,9 +31,11 @@ export interface ObjectStore {
 }
 
 export function r2Configured(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean(env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET);
+  return Boolean((env.R2_ENDPOINT || env.R2_ACCOUNT_ID) && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET);
 }
 
-export function r2Endpoint(accountId: string): string {
+export function r2Endpoint(accountId: string, endpoint?: string): string {
+  const custom = endpoint?.trim();
+  if (custom) return custom.replace(/\/$/, "");
   return `https://${accountId}.eu.r2.cloudflarestorage.com`;
 }

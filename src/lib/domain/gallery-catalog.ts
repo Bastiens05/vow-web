@@ -113,6 +113,25 @@ export function zipBatches<T extends { size: number }>(items: T[], limit = ZIP_B
   return batches;
 }
 
+export function galleryObjectKeys(input: {
+  backend: "r2" | "supabase";
+  vendorId: string;
+  weddingId: string;
+  userId: string;
+  photoId: string;
+}): { hdKey: string; webKey: string; thumbKey: string } {
+  if (input.backend === "r2") {
+    const base = `vendor/${input.vendorId}/wedding/${input.weddingId}`;
+    return {
+      hdKey: `${base}/original/${input.photoId}.jpg`,
+      webKey: `${base}/web/${input.photoId}.jpg`,
+      thumbKey: `${base}/thumb/${input.photoId}.jpg`,
+    };
+  }
+  const base = `${input.weddingId}/${input.userId}/${input.photoId}`;
+  return { hdKey: `${base}/hd.jpg`, webKey: `${base}/web.jpg`, thumbKey: `${base}/thumb.jpg` };
+}
+
 export function asCatalog(raw: unknown): GalleryCatalog {
   const base = emptyCatalog();
   if (!raw || typeof raw !== "object") return base;

@@ -47,7 +47,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const used = new Set<string>();
   async function* files() {
     for (const photo of batch) {
-      const object = await store.get(variant === "web" ? photo.webKey : photo.hdKey);
+      const objectKey = variant === "web" ? photo.webKey : photo.hdKey;
+      const object =
+        store.backend === "r2"
+          ? await fetch(await store.presignGet(objectKey, 120)).then(async (response) =>
+              response.ok ? { body: new Uint8Array(await response.arrayBuffer()) } : null,
+            )
+          : await store.get(objectKey);
       if (!object) continue;
       const folder = photo.section ? `${photo.section}/` : "";
       yield { name: uniqueZipName(`${folder}${photo.name}`, used), data: object.body };

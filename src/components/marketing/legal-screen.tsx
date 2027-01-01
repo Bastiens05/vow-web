@@ -22,6 +22,8 @@ export function LegalScreen({
           {" · "}
           <Link href="/cgu">CGU</Link>
           {" · "}
+          <Link href="/cgv">CGV</Link>
+          {" · "}
           <Link href="/confidentialite">Confidentialité</Link>
           {" · "}
           <Link href="/mentions-legales">Mentions légales</Link>

@@ -13,14 +13,18 @@ export const STRIPE_PRICE_CENTS: Record<VendorPlan, number> = {
 };
 
 export const TESTER_COUPON_ID = "vow_tester_40";
+export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
 
 export type BillingStatus = "trialing" | "active" | "expired" | "tester";
+
+export type BillingInterval = "month" | "year";
 
 export type CheckoutDecision = {
   mode: "setup" | "subscription";
   lookupKey: string | null;
   trialEnd: number | null;
   coupon: string | null;
+  interval: BillingInterval;
 };
 
 export function isStripeTestKey(key: string): boolean {
@@ -35,21 +39,27 @@ export function checkoutDecision(input: {
   freeUntil: string | null;
   testerUntil: string | null;
   discountPercent: number | null;
+  foundersOpen?: boolean;
+  interval?: BillingInterval;
+  subscribe?: boolean;
   now: Date;
 }): CheckoutDecision {
-  if (input.comped || input.status === "trialing") {
-    return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null };
+  const interval = input.interval ?? "month";
+  if (!input.subscribe && (input.comped || input.status === "trialing")) {
+    return { mode: "setup", lookupKey: null, trialEnd: null, coupon: null, interval };
   }
   const now = input.now.getTime();
   const ends = [input.freeUntil, input.testerUntil]
     .map((iso) => (iso ? new Date(iso).getTime() : 0))
     .filter((time) => time > now);
   const trialEnd = ends.length > 0 ? Math.floor(Math.max(...ends) / 1000) : null;
+  const founders = Boolean(input.foundersOpen) && input.discountPercent !== 40;
   return {
     mode: "subscription",
-    lookupKey: STRIPE_LOOKUP[input.plan],
+    lookupKey: interval === "year" ? `${STRIPE_LOOKUP[input.plan]}_yearly` : STRIPE_LOOKUP[input.plan],
     trialEnd,
-    coupon: input.discountPercent === 40 ? TESTER_COUPON_ID : null,
+    coupon: input.discountPercent === 40 ? TESTER_COUPON_ID : founders ? FOUNDERS_COUPON_ID : input.discountPercent === 30 ? FOUNDERS_COUPON_ID : null,
+    interval,
   };
 }
 
@@ -57,6 +67,9 @@ export function planFromLookup(lookup: string | null | undefined): VendorPlan | 
   if (lookup === "vow_essentiel") return "essentiel";
   if (lookup === "vow_pro") return "pro";
   if (lookup === "vow_studio") return "studio";
+  if (lookup === "vow_essentiel_yearly") return "essentiel";
+  if (lookup === "vow_pro_yearly") return "pro";
+  if (lookup === "vow_studio_yearly") return "studio";
   return null;
 }
 

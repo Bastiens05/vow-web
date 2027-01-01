@@ -139,7 +139,7 @@ export default function PrivacyPage() {
       <h2>7. Durées de conservation</h2>
       <p>Les durées suivantes s&apos;appliquent :</p>
       <ul>
-        <li>données du compte : pendant que le compte est actif, puis 30 jours après sa clôture ;</li>
+        <li>données du compte : pendant que le compte est actif. L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées ;</li>
         <li>factures et pièces comptables : 10 ans ;</li>
         <li>devis et contrats signés : 5 ans après la fin de la prestation ;</li>
         <li>messages : 3 ans après le mariage ;</li>
@@ -148,10 +148,9 @@ export default function PrivacyPage() {
         <li>fiche Jour J conservée hors ligne sur l&apos;appareil : effacée 7 jours après le mariage.</li>
       </ul>
       <p>
-        Si vous demandez la suppression de votre compte, les données personnelles associées sont supprimées ou
-        anonymisées dans un délai de 30 jours, sauf obligation légale de conservation, notamment les factures et pièces
-        comptables conservées 10 ans. Les copies de sauvegarde techniques peuvent subsister le temps de leur rotation,
-        puis sont effacées.
+        L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées, sauf
+        obligation légale de conservation, notamment les factures et pièces comptables conservées 10 ans. Les copies de
+        sauvegarde techniques peuvent subsister le temps de leur rotation, puis sont effacées.
       </p>
       <p>
         Les galeries livrées restent consultables par le couple pendant la durée du compte, dans la limite du stockage de

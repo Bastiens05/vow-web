@@ -8,6 +8,7 @@ import {
 } from "./gallery-access";
 import {
   emptyCatalog,
+  galleryObjectKeys,
   galleryQuotaGb,
   galleryQuotaLabel,
   isDuplicate,
@@ -48,6 +49,11 @@ describe("gallery catalog", () => {
     expect(galleryQuotaGb("gratuit")).toBeNull();
     expect(galleryQuotaLabel("gratuit", 0, 1)).toContain("1 mariage");
     expect(galleryQuotaLabel("essentiel", 0, 1)).toContain("150 Go");
+    expect(galleryObjectKeys({ backend: "r2", vendorId: "v1", weddingId: "w1", userId: "u1", photoId: "p1" })).toEqual({
+      hdKey: "vendor/v1/wedding/w1/original/p1.jpg",
+      webKey: "vendor/v1/wedding/w1/web/p1.jpg",
+      thumbKey: "vendor/v1/wedding/w1/thumb/p1.jpg",
+    });
   });
 });
 
@@ -77,6 +83,8 @@ describe("storage and zip", () => {
     expect(r2Configured({})).toBe(false);
     expect(r2Configured({ R2_ACCOUNT_ID: "a", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "d" })).toBe(true);
     expect(r2Endpoint("abc")).toBe("https://abc.eu.r2.cloudflarestorage.com");
+    expect(r2Endpoint("abc", "https://abc.eu.r2.cloudflarestorage.com/")).toBe("https://abc.eu.r2.cloudflarestorage.com");
+    expect(r2Configured({ R2_ENDPOINT: "https://abc.eu.r2.cloudflarestorage.com", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "ringlink-galeries" })).toBe(true);
     const store = createMemoryStore();
     await store.put({ key: "a.jpg", body: new Uint8Array([1, 2]), contentType: "image/jpeg" });
     expect((await store.get("a.jpg"))?.body).toEqual(new Uint8Array([1, 2]));

@@ -123,6 +123,7 @@ describe("migration", () => {
       "vendor_agent_names",
       "gallery_photos",
       "gallery_downloads",
+      "pennylane_archives",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -218,6 +219,9 @@ describe("migration", () => {
     expect(photos).toContain("create table if not exists public.gallery_photos");
     expect(photos).toContain("gallery_guest_catalog");
     expect(photos).toContain("can_read_gallery");
+    const founders = readFileSync("supabase/migrations/20270101150000_founder_paying_count.sql", "utf8");
+    expect(founders).toContain("founder_paying_count");
+    expect(founders).toContain("status = 'active'");
   });
 
   it("does not embed a shared access code", () => {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { GALLERY_JPEG_MAX, isDuplicate } from "@/lib/domain/gallery-catalog";
+import { GALLERY_JPEG_MAX, galleryObjectKeys, isDuplicate } from "@/lib/domain/gallery-catalog";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
 import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
@@ -19,15 +19,21 @@ export async function POST(request: Request) {
   const catalog = await loadGalleryCatalog(weddingId);
   if (isDuplicate(catalog, name, size)) return NextResponse.json({ duplicate: true });
   const id = crypto.randomUUID();
-  const base = `${weddingId}/${space.session.userId}/${id}`;
   const supabase = await createClient();
   const store = createObjectStore(supabase);
+  const keys = galleryObjectKeys({
+    backend: store.backend,
+    vendorId: space.session.vendor?.id ?? "",
+    weddingId,
+    userId: space.session.userId,
+    photoId: id,
+  });
   const type = body.type || "image/jpeg";
-  const multipart = store.createMultipart ? await store.createMultipart(`${base}/hd.jpg`, type, size) : null;
+  const multipart = store.createMultipart ? await store.createMultipart(keys.hdKey, type, size) : null;
   const [hd, thumb, web] = await Promise.all([
-    multipart ? Promise.resolve(null) : store.presignPut(`${base}/hd.jpg`, type),
-    store.presignPut(`${base}/thumb.jpg`, "image/jpeg"),
-    store.presignPut(`${base}/web.jpg`, "image/jpeg"),
+    multipart ? Promise.resolve(null) : store.presignPut(keys.hdKey, type),
+    store.presignPut(keys.thumbKey, "image/jpeg"),
+    store.presignPut(keys.webKey, "image/jpeg"),
   ]);
   return NextResponse.json({
     id,

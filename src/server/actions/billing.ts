@@ -9,6 +9,13 @@ import type { ActionState } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { checkoutDecision } from "@/lib/domain/stripe-billing";
 import { createBillingPortal, createVendorCheckout, stripeEnabled } from "@/server/stripe";
+import { liveCheckoutBlocked } from "@/server/legal-address";
+
+function refuseLiveCheckoutWithoutAddress(): void {
+  if (!liveCheckoutBlocked()) return;
+  console.error("Checkout refusé : Stripe est en mode live et l'adresse légale n'est pas publiée.");
+  redirect("/abonnement?paiement=indisponible");
+}
 
 export async function chooseVendorPlan(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
@@ -30,6 +37,7 @@ export async function chooseVendorPlan(_prev: ActionState, formData: FormData): 
 export async function startPaymentSetup(): Promise<void> {
   const session = await requireSession();
   if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
+  refuseLiveCheckoutWithoutAddress();
   const email = session.email ?? session.profile.email;
   const origin = siteUrl();
   const billing = session.billing;
@@ -48,6 +56,40 @@ export async function startPaymentSetup(): Promise<void> {
     cancelUrl: `${origin}/abonnement`,
     decision,
     customerId: billing?.stripe_customer_id ?? null,
+    vendorId: session.vendor.id,
+  });
+  if (!checkout.url) redirect("/abonnement?paiement=indisponible");
+  redirect(checkout.url);
+}
+
+export async function startSubscriptionCheckout(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
+  refuseLiveCheckoutWithoutAddress();
+  if (formData.get("cgv") !== "1") redirect("/abonnement?cgv=1");
+  const requested = String(formData.get("plan") ?? session.billing?.plan ?? "pro");
+  const interval = String(formData.get("interval") ?? "month") === "year" ? "year" : "month";
+  const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(session.billing?.plan);
+  const { loadFoundersOffer } = await import("@/server/founders");
+  const founders = await loadFoundersOffer();
+  const decision = checkoutDecision({
+    plan,
+    comped: Boolean(session.billing?.comped),
+    status: session.billing?.status ?? null,
+    freeUntil: session.billing?.free_until ?? null,
+    testerUntil: session.billing?.tester_until ?? null,
+    discountPercent: session.billing?.discount_percent ?? null,
+    foundersOpen: Boolean(founders?.open) || session.billing?.discount_percent === 30,
+    interval,
+    subscribe: true,
+    now: new Date(),
+  });
+  const checkout = await createVendorCheckout({
+    email: session.email ?? session.profile.email,
+    successUrl: `${siteUrl()}/abonnement?regle=1`,
+    cancelUrl: `${siteUrl()}/abonnement`,
+    decision,
+    customerId: session.billing?.stripe_customer_id ?? null,
     vendorId: session.vendor.id,
   });
   if (!checkout.url) redirect("/abonnement?paiement=indisponible");

@@ -31,7 +31,10 @@ export function Pricing() {
           ))}
         </ul>
         <p className="mt-10 max-w-xl text-sm leading-6 text-muted">
-          Les couples restent gratuits, sans formule à choisir.{" "}
+          <Link href="/tarifs" className="text-ink underline underline-offset-4">
+            Voir les tarifs
+          </Link>
+          . Les couples restent gratuits, sans formule à choisir.{" "}
           <Link href="/inscription?role=couple" className="text-ink underline underline-offset-4">
             Créer un espace mariage
           </Link>

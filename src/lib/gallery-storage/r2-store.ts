@@ -17,7 +17,7 @@ export function createR2Store(env: Record<string, string | undefined> = process.
   const bucket = env.R2_BUCKET ?? "";
   const client = new S3Client({
     region: "auto",
-    endpoint: r2Endpoint(accountId),
+    endpoint: r2Endpoint(accountId, env.R2_ENDPOINT),
     credentials: {
       accessKeyId: env.R2_ACCESS_KEY_ID ?? "",
       secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "",

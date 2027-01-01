@@ -1,4 +1,4 @@
-import { checkoutFields, isStripeTestKey, type CheckoutDecision } from "@/lib/domain/stripe-billing";
+import { checkoutFields, FOUNDERS_COUPON_ID, isStripeTestKey, type CheckoutDecision } from "@/lib/domain/stripe-billing";
 
 export function stripeEnabled(): boolean {
   return process.env.NEXT_PUBLIC_STRIPE_ENABLED === "true" && Boolean(process.env.STRIPE_SECRET_KEY);
@@ -23,11 +23,37 @@ async function stripeRequest(path: string, body?: URLSearchParams): Promise<unkn
   return response.json();
 }
 
+export function priceIdFromEnv(lookupKey: string, env: Record<string, string | undefined> = process.env): string | null {
+  const yearly = lookupKey.endsWith("_yearly");
+  const plan = lookupKey.replace(/^vow_/, "").replace(/_yearly$/, "").toUpperCase();
+  const key = yearly ? `STRIPE_PRICE_${plan}_YEARLY` : `STRIPE_PRICE_${plan}`;
+  const value = env[key]?.trim();
+  return value || null;
+}
+
 export async function priceIdForLookup(lookupKey: string): Promise<string | null> {
+  const fromEnv = priceIdFromEnv(lookupKey);
+  if (fromEnv) return fromEnv;
   const payload = (await stripeRequest(`prices?lookup_keys[]=${encodeURIComponent(lookupKey)}&active=true&limit=1`)) as {
     data?: { id?: string }[];
   } | null;
   return payload?.data?.[0]?.id ?? null;
+}
+
+export async function ensureFoundersCoupon(): Promise<string | null> {
+  if (!stripeEnabled()) return null;
+  const existing = (await stripeRequest(`coupons/${FOUNDERS_COUPON_ID}`)) as { id?: string } | null;
+  if (existing?.id) return existing.id;
+  const created = (await stripeRequest(
+    "coupons",
+    new URLSearchParams({
+      id: FOUNDERS_COUPON_ID,
+      percent_off: "30",
+      duration: "forever",
+      name: "Fondateurs -30 % à vie",
+    }),
+  )) as { id?: string } | null;
+  return created?.id ?? FOUNDERS_COUPON_ID;
 }
 
 export async function createSubscriptionCheckout(input: {
@@ -37,7 +63,7 @@ export async function createSubscriptionCheckout(input: {
 }): Promise<{ url: string | null }> {
   return createVendorCheckout({
     ...input,
-    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null },
+    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null, interval: "month" },
     customerId: null,
     vendorId: "",
   });
@@ -52,8 +78,14 @@ export async function createVendorCheckout(input: {
   vendorId: string;
 }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
+  const { liveCheckoutBlocked } = await import("@/server/legal-address");
+  if (liveCheckoutBlocked()) {
+    console.error("Checkout refusé : Stripe est en mode live et l'adresse légale n'est pas publiée.");
+    return { url: null };
+  }
   const priceId = input.decision.lookupKey ? await priceIdForLookup(input.decision.lookupKey) : null;
   if (input.decision.mode === "subscription" && !priceId) return { url: null };
+  if (input.decision.coupon === FOUNDERS_COUPON_ID) await ensureFoundersCoupon();
   const fields = checkoutFields({
     decision: input.decision,
     priceId,

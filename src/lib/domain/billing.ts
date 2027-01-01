@@ -54,6 +54,8 @@ const OPEN = [
   "/inscription",
   "/bienvenue",
   "/cgu",
+  "/cgv",
+  "/tarifs",
   "/confidentialite",
   "/mentions-legales",
 ];

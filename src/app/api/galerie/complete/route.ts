@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
+import { galleryObjectKeys } from "@/lib/domain/gallery-catalog";
 import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
 import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
@@ -29,7 +30,14 @@ export async function POST(request: Request) {
     await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
   }
   const catalog = await loadGalleryCatalog(weddingId);
-  const base = `${weddingId}/${space.session.userId}/${id}`;
+  const store = createObjectStore(supabase);
+  const keys = galleryObjectKeys({
+    backend: store.backend,
+    vendorId: space.session.vendor?.id ?? "",
+    weddingId,
+    userId: space.session.userId,
+    photoId: id,
+  });
   const section = String(body.section ?? "Galerie").slice(0, 80) || "Galerie";
   if (!catalog.photos.some((photo) => photo.id === id)) {
     catalog.photos.push({
@@ -37,9 +45,9 @@ export async function POST(request: Request) {
       name,
       size: Number(body.size ?? 0),
       section,
-      hdKey: `${base}/hd.jpg`,
-      thumbKey: `${base}/thumb.jpg`,
-      webKey: `${base}/web.jpg`,
+      hdKey: keys.hdKey,
+      thumbKey: keys.thumbKey,
+      webKey: keys.webKey,
       takenAt: String(body.takenAt ?? new Date().toISOString()),
       favorite: false,
     });
@@ -59,7 +67,7 @@ export async function POST(request: Request) {
     if (deliveryId) {
       await supabase.from("delivery_files").insert({
         delivery_id: deliveryId,
-        storage_path: `${base}/web.jpg`,
+        storage_path: keys.webKey,
         file_name: `${section}/${name}`.slice(0, 180),
         mime_type: "image/jpeg",
         size_bytes: Number(body.size ?? 0),

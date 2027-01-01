@@ -62,6 +62,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${variant === "hd" ? "HD" : "web"}`, vendorId);
   }
   const store = createObjectStore(storeClient);
+  if (store.backend === "r2") {
+    const signed = await store.presignGet(key, 120);
+    return NextResponse.redirect(signed);
+  }
   const object = await store.get(key);
   if (!object) return new NextResponse("Introuvable", { status: 404 });
   const headers: Record<string, string> = {

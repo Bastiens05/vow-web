@@ -152,9 +152,9 @@ export default function TermsPage() {
       <p>
         L&apos;éditeur peut suspendre ou clôturer un compte en cas de manquement à ces conditions ou de risque pour la
         sécurité. Vous pouvez demander la clôture de votre compte à tout moment depuis les réglages, ou en écrivant à{" "}
-        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Après la clôture, les données du compte sont supprimées dans un
-        délai de 30 jours, sauf obligation légale de conservation. Les durées sont indiquées dans la politique de
-        confidentialité.
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. L&apos;export des données reste disponible 30 jours après la
+        résiliation, puis les données sont supprimées, sauf obligation légale de conservation. Les durées sont indiquées
+        dans la politique de confidentialité.
       </p>
 
       <h2>9. Propriété intellectuelle</h2>
@@ -177,7 +177,7 @@ export default function TermsPage() {
       </p>
       <p>Durées de conservation :</p>
       <ul>
-        <li>données du compte : pendant que le compte est actif, puis 30 jours ;</li>
+        <li>données du compte : pendant que le compte est actif. L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées ;</li>
         <li>factures et pièces comptables : 10 ans ;</li>
         <li>devis et contrats signés : 5 ans après la fin de la prestation ;</li>
         <li>messages : 3 ans après le mariage ;</li>

@@ -501,6 +501,10 @@ export function Landing() {
       <footer className="rl-landing-legal">
         <Link href="/cgu">CGU</Link>
         {" · "}
+        <Link href="/cgv">CGV</Link>
+        {" · "}
+        <Link href="/tarifs">Tarifs</Link>
+        {" · "}
         <Link href="/confidentialite">Confidentialité</Link>
         {" · "}
         <Link href="/mentions-legales">Mentions légales</Link>

@@ -2,27 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { LEGAL_SIRET, legalPublishedAt } from "@/lib/legal-config";
+import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
 export default function LegalNoticePage() {
   return (
     <LegalScreen title="Mentions légales">
-      <p>Dernière mise à jour : 1er janvier 2027. Textes de bêta issus de la version validée le 6 décembre 2026.</p>
+      <p>Dernière mise à jour : {legalPublishedAt()}.</p>
       <h2>Éditeur</h2>
       <p>
-        Bastien Sellier
+        Bastien Sellier EI
         <br />
-        Personne physique
+        SIRET {LEGAL_SIRET}
+        <br />
+        {legalAddressLine()}
         <br />
         Directeur de la publication : Bastien Sellier
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
-      </p>
-      <p>
-        Pendant la bêta, aucune adresse postale ni aucun numéro de téléphone n&apos;est publié. Conformément à
-        l&apos;article 6-III-2 de la LCEN, l&apos;éditeur a choisi de préserver son anonymat ; ses coordonnées ont été
-        communiquées à l&apos;hébergeur.
       </p>
       <h2>Hébergeur</h2>
       <p>
