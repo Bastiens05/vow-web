@@ -26,7 +26,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   });
   if (!allowed) forbidden();
 
-  if (!laterFeatureEnabled("gallery")) {
+  if (!laterFeatureEnabled("gallery") && process.env.VERCEL_ENV === "production") {
     const supabase = await createClient();
     const { data: deliveries } = await supabase.from("deliveries").select("id").eq("wedding_id", id);
     const ids = (deliveries ?? []).map((row) => row.id);
@@ -56,7 +56,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   }
 
   const catalog = await loadGalleryCatalog(id);
-  const photos = sortPhotos(catalog.photos, "exif");
+  const photos = sortPhotos(catalog.photos, "position");
   const billing = space.session.billing;
   const paid = billing?.plan === "essentiel" || billing?.plan === "pro" || billing?.plan === "studio";
   const quotaPlan = photographer ? (paid ? effectiveVendorPlan(billing?.plan) : "gratuit") : null;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
-import { galleryObjectKeys } from "@/lib/domain/gallery-catalog";
+import { galleryObjectKeys, nextSectionPosition, sortSectionPhotos } from "@/lib/domain/gallery-catalog";
 import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
 import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     size?: number;
     section?: string;
     takenAt?: string;
+    importOrder?: "exif" | "pixieset";
     multipart?: { key: string; uploadId: string; parts: { partNumber: number; etag: string }[] };
   };
   const weddingId = String(body.weddingId ?? "");
@@ -50,7 +51,11 @@ export async function POST(request: Request) {
       webKey: keys.webKey,
       takenAt: String(body.takenAt ?? new Date().toISOString()),
       favorite: false,
+      position: nextSectionPosition(catalog.photos, section),
     });
+    if (body.importOrder !== "pixieset") {
+      catalog.photos = sortSectionPhotos(catalog.photos, section, "exif");
+    }
   }
   if (!catalog.coverId) catalog.coverId = id;
   await saveGalleryCatalog(weddingId, catalog, { vendorId: space.session.vendor?.id });

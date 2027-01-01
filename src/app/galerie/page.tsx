@@ -21,10 +21,11 @@ export default async function VendorGalleryHubPage() {
   const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8">
+    <div className="mq-livraisons">
+      <div className="wrap galerie-wrap">
       <PageHeader
         eyebrow={vendorSpaceTitle(category)}
-        title="Galerie"
+        title="Galeries"
         description="Publiez le travail terminé directement aux mariés. Les fichiers restent en haute définition, et le téléchargement se fait en un clic depuis leur espace."
       />
       <Card className="mb-4">
@@ -64,6 +65,7 @@ export default async function VendorGalleryHubPage() {
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

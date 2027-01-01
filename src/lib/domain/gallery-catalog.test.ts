@@ -14,7 +14,10 @@ import {
   isDuplicate,
   lightroomList,
   sectionFromPath,
+  movePhotos,
+  photosInSavedOrder,
   sortPhotos,
+  sortSectionPhotos,
   zipBatches,
 } from "./gallery-catalog";
 import { zipBatchCount, zipStream } from "./zip-stream";
@@ -37,6 +40,7 @@ describe("gallery catalog", () => {
       webKey: "w",
       takenAt: "2027-06-01",
       favorite: true,
+      position: 0,
     });
     expect(isDuplicate(catalog, "img_1.jpg", 12)).toBe(true);
     expect(isDuplicate(catalog, "Cérémonie/IMG_1.jpg", 12)).toBe(true);
@@ -44,6 +48,24 @@ describe("gallery catalog", () => {
     expect(lightroomList(catalog.photos)).toBe("IMG_1.jpg");
     expect(sectionFromPath("Pixieset/Cérémonie/IMG_1.jpg")).toBe("Cérémonie");
     expect(sortPhotos(catalog.photos, "name")[0]?.name).toBe("IMG_1.jpg");
+    const ordered = [
+      { ...catalog.photos[0]!, id: "b", name: "b.jpg", takenAt: "2027-06-02T10:00:00", position: 1 },
+      { ...catalog.photos[0]!, id: "a", name: "a.jpg", takenAt: "2027-06-02T09:00:00", position: 0 },
+    ];
+    expect(photosInSavedOrder(ordered).map((photo) => photo.id)).toEqual(["a", "b"]);
+    expect(photosInSavedOrder(sortSectionPhotos(ordered, "Cérémonie", "exif")).map((photo) => photo.id)).toEqual(["a", "b"]);
+    expect(photosInSavedOrder(sortSectionPhotos(ordered, "Cérémonie", "reverse")).map((photo) => photo.id)).toEqual(["b", "a"]);
+    const moved = movePhotos(
+      [
+        { ...ordered[1]!, section: "Cérémonie" },
+        { ...ordered[0]!, section: "Cérémonie" },
+        { ...catalog.photos[0]!, id: "c", section: "Soirée", position: 0 },
+      ],
+      ["a"],
+      "Soirée",
+      "c",
+    );
+    expect(photosInSavedOrder(moved.filter((photo) => photo.section === "Soirée")).map((photo) => photo.id)).toEqual(["a", "c"]);
     expect(galleryQuotaGb("pro")).toBe(400);
     expect(galleryQuotaGb("studio")).toBe(1000);
     expect(galleryQuotaGb("gratuit")).toBeNull();
@@ -81,10 +103,18 @@ describe("gallery access", () => {
 describe("storage and zip", () => {
   it("falls back when R2 variables are absent and uses the EU endpoint", async () => {
     expect(r2Configured({})).toBe(false);
-    expect(r2Configured({ R2_ACCOUNT_ID: "a", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "d" })).toBe(true);
+    expect(r2Configured({ R2_ACCOUNT_ID: "a", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "d" })).toBe(false);
     expect(r2Endpoint("abc")).toBe("https://abc.eu.r2.cloudflarestorage.com");
     expect(r2Endpoint("abc", "https://abc.eu.r2.cloudflarestorage.com/")).toBe("https://abc.eu.r2.cloudflarestorage.com");
-    expect(r2Configured({ R2_ENDPOINT: "https://abc.eu.r2.cloudflarestorage.com", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "ringlink-galeries" })).toBe(true);
+    expect(
+      r2Configured({
+        R2_ACCOUNT_ID: "a",
+        R2_ENDPOINT: "https://abc.eu.r2.cloudflarestorage.com",
+        R2_ACCESS_KEY_ID: "b",
+        R2_SECRET_ACCESS_KEY: "c",
+        R2_BUCKET: "ringlink-galeries",
+      }),
+    ).toBe(true);
     const store = createMemoryStore();
     await store.put({ key: "a.jpg", body: new Uint8Array([1, 2]), contentType: "image/jpeg" });
     expect((await store.get("a.jpg"))?.body).toEqual(new Uint8Array([1, 2]));

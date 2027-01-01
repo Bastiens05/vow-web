@@ -128,6 +128,9 @@ describe("migration", () => {
       "vendor_rdv_answers",
       "vendor_offer_options",
       "vendor_offer_options_state",
+      "gallery_face_consents",
+      "gallery_face_designations",
+      "gallery_face_access_log",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);

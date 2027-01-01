@@ -31,6 +31,7 @@ function fromDelivery(row: { id: string; file_name: string; size_bytes: number; 
     webKey,
     takenAt: row.created_at,
     favorite: false,
+    position: 0,
   };
 }
 
@@ -77,6 +78,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       webKey: String(row.web_key),
       takenAt: String(row.taken_at ?? ""),
       favorite: Boolean(row.favorite),
+      position: Number(row.position ?? 0),
     }));
     const downloads = await supabase.from("gallery_downloads" as never).select("*").eq("wedding_id", weddingId).order("created_at", { ascending: false });
     if (!downloads.error && Array.isArray(downloads.data)) {
@@ -93,6 +95,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       catalog.guestPasswordHash = stored.guestPasswordHash;
       catalog.guestDownload = stored.guestDownload;
       catalog.expiresAt = stored.expiresAt;
+      catalog.faces = stored.faces;
     }
     return catalog;
   }
@@ -154,6 +157,7 @@ export async function saveGalleryCatalog(
         web_key: photo.webKey,
         taken_at: photo.takenAt,
         favorite: photo.favorite,
+        position: photo.position ?? 0,
       } as never);
     }
   }

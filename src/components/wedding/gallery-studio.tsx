@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { lightroomList, sectionFromPath, type GalleryPhoto } from "@/lib/domain/gallery-catalog";
+import { useMemo, useRef, useState } from "react";
+import { lightroomList, movePhotos, photosInSavedOrder, sectionFromPath, sortSectionPhotos, type GalleryPhoto } from "@/lib/domain/gallery-catalog";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -62,18 +62,21 @@ export function GalleryStudio({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const [sort, setSort] = useState<"exif" | "name">("exif");
+  const [items, setItems] = useState(photos);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [importOrder, setImportOrder] = useState<"exif" | "pixieset">("exif");
+  const [tab, setTab] = useState<"photos" | "presentation" | "partage" | "bulles">("photos");
+  const holdTimer = useRef<number | null>(null);
   const [sectionFilter, setSectionFilter] = useState<string | null>(null);
   const [favorites, setFavorites] = useState(() => new Set(photos.filter((photo) => photo.favorite).map((photo) => photo.id)));
   const [cover, setCover] = useState(coverId ?? photos[0]?.id ?? null);
   const [shareState, setShareState] = useState(share);
   const ordered = useMemo(() => {
-    const list = [...photos].sort((a, b) =>
-      sort === "name" ? a.name.localeCompare(b.name, "fr") : a.takenAt.localeCompare(b.takenAt) || a.name.localeCompare(b.name, "fr"),
-    );
+    const list = photosInSavedOrder(items);
     return sectionFilter ? list.filter((photo) => photo.section === sectionFilter) : list;
-  }, [photos, sort, sectionFilter]);
-  const sections = useMemo(() => [...new Set(photos.map((photo) => photo.section))], [photos]);
+  }, [items, sectionFilter]);
+  const sections = useMemo(() => [...new Set(items.map((photo) => photo.section))], [items]);
   const canDownload = photographer || couple || guestDownload;
   const media = (id: string, variant: "thumb" | "web" | "hd", download = false) => {
     const params = new URLSearchParams({ mariage: weddingId, v: variant });
@@ -154,6 +157,7 @@ export function GalleryStudio({
                   size: photo.size,
                   section: item.section,
                   takenAt,
+                  importOrder,
                   multipart,
                 }),
               });
@@ -199,6 +203,7 @@ export function GalleryStudio({
         status: "attente" as const,
       }));
     setZipFile(null);
+    setImportOrder("exif");
     setQueue(items);
     setDone(0);
   }
@@ -208,6 +213,7 @@ export function GalleryStudio({
     setError(null);
     const entries = await listZipJpegs(file);
     setZipFile(file);
+    setImportOrder("pixieset");
     setQueue(
       entries.map((entry) => ({
         zip: entry,
@@ -235,7 +241,16 @@ export function GalleryStudio({
   const zipHref = guestToken
     ? `/api/galerie/invite?token=${encodeURIComponent(guestToken)}${sectionFilter ? `&section=${encodeURIComponent(sectionFilter)}` : ""}`
     : `/api/mariage/${weddingId}/galerie${sectionFilter ? `?section=${encodeURIComponent(sectionFilter)}` : ""}`;
-  const coverPhoto = photos.find((photo) => photo.id === cover) ?? photos[0];
+  const coverPhoto = items.find((photo) => photo.id === cover) ?? items[0];
+
+  async function persistOrder(next: GalleryPhoto[], section: string, ids: string[], beforeId: string | null, sort?: "exif" | "name" | "reverse") {
+    setItems(next);
+    await fetch("/api/galerie/ordre", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sort ? { weddingId, section, sort } : { weddingId, section, ids, beforeId }),
+    });
+  }
 
   return (
     <div className="mq-livraisons">
@@ -256,9 +271,26 @@ export function GalleryStudio({
           <div className="galerie-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={media(coverPhoto.id, "web")} alt="" />
+            {couple || guest ? <h1 className="galerie-cover-title">{title}</h1> : null}
           </div>
         ) : null}
         {photographer ? (
+          <div className="galerie-toolbar">
+            {(
+              [
+                ["photos", "Photos"],
+                ["presentation", "Présentation"],
+                ["partage", "Partage"],
+                ["bulles", "Bulles"],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {photographer && tab === "photos" ? (
           <div className="upload galerie-upload">
             <label>
               Photos JPEG
@@ -272,7 +304,27 @@ export function GalleryStudio({
               Export Pixieset · Gallery Download (.zip)
               <input type="file" accept=".zip,application/zip" onChange={(event) => void takeZip(event.target.files?.[0])} />
             </label>
-            <p className="fine">Drive reste fermé. Le zip visiteur Pixieset est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés.</p>
+            <p className="fine">Drive reste fermé. Le zip visiteur Pixieset est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés. À l&apos;import, l&apos;ordre par défaut suit l&apos;heure de prise de vue. Pixieset garde l&apos;ordre du zip.</p>
+            {zipFile && queue.length > 0 ? (
+              <table className="galerie-check">
+                <thead>
+                  <tr>
+                    <th>Photo</th>
+                    <th>Section</th>
+                    <th>État</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {queue.map((item) => (
+                    <tr key={`${item.section}-${item.name}-${item.size}`}>
+                      <td>{item.name}</td>
+                      <td>{item.section}</td>
+                      <td>{item.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
             {queue.length > 0 ? (
               <>
                 <p>
@@ -289,7 +341,7 @@ export function GalleryStudio({
             {error ? <p>{error}</p> : null}
           </div>
         ) : null}
-        {photographer ? (
+        {photographer && tab === "partage" ? (
           <section className="galerie-share">
             <h2>Lien privé</h2>
             <p className="fine">Les invités lisent la galerie. Le téléchargement se règle ici.</p>
@@ -350,11 +402,36 @@ export function GalleryStudio({
               {section}
             </button>
           ))}
-          <button type="button" onClick={() => setSort(sort === "exif" ? "name" : "exif")}>
-            {sort === "exif" ? "Ordre date" : "Ordre nom"}
-          </button>
+          {photographer && sectionFilter ? (
+            <>
+              <button type="button" onClick={() => void persistOrder(sortSectionPhotos(items, sectionFilter, "exif"), sectionFilter, [], null, "exif")}>
+                Heure de prise de vue
+              </button>
+              <button type="button" onClick={() => void persistOrder(sortSectionPhotos(items, sectionFilter, "name"), sectionFilter, [], null, "name")}>
+                Nom
+              </button>
+              <button type="button" onClick={() => void persistOrder(sortSectionPhotos(items, sectionFilter, "reverse"), sectionFilter, [], null, "reverse")}>
+                Inverser
+              </button>
+            </>
+          ) : null}
         </div>
-        {sections.map((section) => {
+        {photographer && selected.length > 0 ? (
+          <div className="galerie-actions">
+            <span>{selected.length} photo{selected.length > 1 ? "s" : ""} sélectionnée{selected.length > 1 ? "s" : ""}</span>
+            {sections.map((section) => (
+              <button
+                key={section}
+                type="button"
+                className="galerie-btn"
+                onClick={() => void persistOrder(movePhotos(items, selected, section, null), section, selected, null)}
+              >
+                Déplacer vers {section}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {(!photographer || tab === "photos") && sections.map((section) => {
           const group = ordered.filter((photo) => photo.section === section);
           if (group.length === 0) return null;
           return (
@@ -364,7 +441,39 @@ export function GalleryStudio({
                 {group.map((photo) => {
                   const index = ordered.findIndex((item) => item.id === photo.id);
                   return (
-                    <button key={photo.id} type="button" className="shot" onClick={() => setOpen(index)}>
+                    <button
+                      key={photo.id}
+                      type="button"
+                      className={`shot${selected.includes(photo.id) ? " on" : ""}`}
+                      draggable={photographer}
+                      onDragStart={() => setDragId(photo.id)}
+                      onDragOver={(event) => {
+                        if (photographer) event.preventDefault();
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        if (!photographer || !dragId) return;
+                        const ids = selected.includes(dragId) ? selected : [dragId];
+                        void persistOrder(movePhotos(items, ids, photo.section, photo.id), photo.section, ids, photo.id);
+                        setDragId(null);
+                      }}
+                      onPointerDown={() => {
+                        if (!photographer) return;
+                        holdTimer.current = window.setTimeout(() => {
+                          setSelected((current) => (current.includes(photo.id) ? current : [...current, photo.id]));
+                        }, 450);
+                      }}
+                      onPointerUp={() => {
+                        if (holdTimer.current) window.clearTimeout(holdTimer.current);
+                      }}
+                      onClick={(event) => {
+                        if (photographer && (event.metaKey || event.ctrlKey || selected.length > 0)) {
+                          setSelected((current) => (current.includes(photo.id) ? current.filter((id) => id !== photo.id) : [...current, photo.id]));
+                          return;
+                        }
+                        setOpen(index);
+                      }}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={media(photo.id, "thumb")} alt="" loading="lazy" />
                       {!guest ? (
@@ -419,6 +528,67 @@ export function GalleryStudio({
         ) : (
           <p className="fine">Le téléchargement est fermé pour les invités.</p>
         )}
+        {photographer && tab === "presentation" ? (
+          <section className="galerie-share">
+            <h2>Présentation</h2>
+            <p className="fine">La couverture ouvre la galerie. Le titre du couple s&apos;affiche sur la photo.</p>
+            <p>{coverPhoto ? coverPhoto.name : "Aucune couverture"}</p>
+          </section>
+        ) : null}
+        {photographer && tab === "bulles" ? (
+          <section className="galerie-share">
+            <h2>Bulles visage</h2>
+            <p className="fine">L&apos;analyse reste fermée. Le consentement et la désignation manuelle se préparent ici, sans calcul de gabarit.</p>
+            <p className="fine">Moins de 15 ans : accord de l&apos;enfant et d&apos;un parent. Preuves conservées 5 ans. Données effacées à la livraison, et au plus tard 90 jours après l&apos;activation. Journal d&apos;accès conservé 6 mois. Accord de responsabilité conjointe à l&apos;activation. Sous-traitant dans l&apos;Union européenne.</p>
+            <button
+              type="button"
+              className="galerie-btn"
+              onClick={() =>
+                void fetch("/api/galerie/bulles", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ weddingId, joint: true }),
+                })
+              }
+            >
+              Accepter la responsabilité conjointe
+            </button>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void fetch("/api/galerie/bulles", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    weddingId,
+                    consent: {
+                      name: String(form.get("name") ?? ""),
+                      underFifteen: form.get("under") === "on",
+                      person: form.get("person") === "on",
+                      parent: form.get("parent") === "on",
+                    },
+                  }),
+                });
+              }}
+            >
+              <input name="name" placeholder="Prénom de la personne" aria-label="Prénom de la personne" />
+              <label>
+                <input type="checkbox" name="person" /> Consentement de la personne
+              </label>
+              <label>
+                <input type="checkbox" name="under" /> Moins de 15 ans
+              </label>
+              <label>
+                <input type="checkbox" name="parent" /> Consentement d&apos;un parent
+              </label>
+              <button className="galerie-btn" type="submit">
+                Enregistrer le consentement
+              </button>
+            </form>
+            <p className="fine">Désignez ensuite un visage à la main sur une photo sélectionnée. Aucun gabarit n&apos;est calculé tant que l&apos;analyse est fermée.</p>
+          </section>
+        ) : null}
         {photographer ? (
           <section>
             <h2>Téléchargements</h2>
