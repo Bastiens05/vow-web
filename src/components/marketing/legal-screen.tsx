@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { CONTACT_EMAIL, CONTACT_MAILTO, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/contact";
 
 export function LegalScreen({
   title,
@@ -17,6 +18,11 @@ export function LegalScreen({
         </Link>
         <h1>{title}</h1>
         <div className="rl-legal-copy">{children}</div>
+        <p className="rl-legal-help">
+          Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+          {" · "}
+          Aide : <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+        </p>
         <p className="rl-login-legal">
           <Link href="/connexion">Retour</Link>
           {" · "}

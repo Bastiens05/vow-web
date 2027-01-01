@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
-import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_MAILTO, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/contact";
 import {
   LEGAL_MEDIATOR_EMAIL,
   LEGAL_MEDIATOR_NAME,
@@ -30,6 +30,8 @@ export default function LegalNoticePage() {
         Directeur de la publication : Bastien Sellier
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+        <br />
+        Aide : <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
       </p>
       <h2>Hébergeur</h2>
       <p>
@@ -71,7 +73,8 @@ export default function LegalNoticePage() {
       <h2>Droit applicable</h2>
       <p>
         Le service est soumis au droit français. À défaut d&apos;accord amiable, les tribunaux compétents sont déterminés
-        selon les règles légales. Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+        selon les règles légales. Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Aide :{" "}
+        <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
     </LegalScreen>
   );

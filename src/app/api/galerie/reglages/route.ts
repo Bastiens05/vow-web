@@ -10,6 +10,7 @@ export async function POST(request: Request) {
     weddingId?: string;
     coverId?: string | null;
     guestDownload?: boolean;
+    guestZip?: boolean;
     expiresAt?: string | null;
     password?: string | null;
     rotateToken?: boolean;
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
   const catalog = await loadGalleryCatalog(weddingId);
   if (body.coverId !== undefined) catalog.coverId = body.coverId;
   if (body.guestDownload !== undefined) catalog.guestDownload = Boolean(body.guestDownload);
+  if (body.guestZip !== undefined) catalog.guestZip = Boolean(body.guestZip);
   if (body.expiresAt !== undefined) catalog.expiresAt = body.expiresAt;
   if (body.rotateToken || (body.password && !catalog.guestToken)) catalog.guestToken = newGuestToken(weddingId);
   if (body.password !== undefined) {
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
     ok: true,
     guestToken: catalog.guestToken,
     guestDownload: catalog.guestDownload,
+    guestZip: catalog.guestZip,
     expiresAt: catalog.expiresAt,
     coverId: catalog.coverId,
     hasPassword: Boolean(catalog.guestPasswordHash),

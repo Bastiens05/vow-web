@@ -8,11 +8,22 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
-import { issueQuoteDocument, markInvoicePaid } from "@/server/actions/ledger";
+import { issueQuoteDocument, markInvoicePaid, remindQuote } from "@/server/actions/ledger";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
 
 export const metadata: Metadata = { title: "Dossiers" };
+
+function quoteStatusLine(status: string, createdAt: string) {
+  const day = formatLongDate(createdAt.slice(0, 10));
+  if (status === "sent") return `Envoyé le ${day} · en attente de la signature des mariés`;
+  if (status === "draft") return `Brouillon du ${day}`;
+  if (status === "accepted" || status === "signed") return "Signé";
+  if (status === "declined" || status === "refused") return "Refusé";
+  if (status === "expired") return "Expiré";
+  if (status === "invoiced") return "Facturé";
+  return status;
+}
 
 function isAvoir(invoice: { title: string; amount_cents: number }) {
   return invoice.amount_cents < 0 || /avoir/i.test(invoice.title);
@@ -21,7 +32,7 @@ function isAvoir(invoice: { title: string; amount_cents: number }) {
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; mariage?: string; q?: string; nouveau?: string }>;
+  searchParams: Promise<{ vue?: string; mariage?: string; devis?: string; q?: string; nouveau?: string }>;
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
@@ -30,7 +41,7 @@ export default async function DossiersPage({
   const supabase = await createClient();
   const ids = weddings.map((wedding) => wedding.id);
   const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
-    ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     ids.length ? supabase.from("invoices").select("id, wedding_id, quote_id, status, amount_cents, title, number, vat_exempt, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     session.vendor
       ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
@@ -314,7 +325,7 @@ export default async function DossiersPage({
                     </div>
                     <div className="docs">
                       {focusQuotes.map((quote) => (
-                        <div className="doc" key={quote.id}>
+                        <div className={query.devis === quote.id ? "doc sel" : "doc"} key={quote.id} id={`devis-${quote.id}`}>
                           <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M6 3h9l4 4v14H6z" />
                             <path d="M9 12h6M9 16h6" />
@@ -322,6 +333,16 @@ export default async function DossiersPage({
                           <span className="nm">
                             Devis {quote.title}
                             <small>{formatEuros(quote.amount_cents)}</small>
+                            <small>{quoteStatusLine(quote.status, quote.created_at)}</small>
+                            {quote.status === "sent" ? (
+                              <form action={remindQuote}>
+                                <input type="hidden" name="id" value={quote.id} />
+                                <input type="hidden" name="wedding_id" value={focus.id} />
+                                <button className="s" type="submit">
+                                  Relancer le couple
+                                </button>
+                              </form>
+                            ) : null}
                           </span>
                           <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
                             PDF

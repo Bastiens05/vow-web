@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const token = url.searchParams.get("token") ?? "";
   const opened = await loadGuestGallery(token);
   if (!opened.ok) return new NextResponse(opened.error, { status: opened.status });
-  if (!opened.catalog.guestDownload) return new NextResponse("Téléchargement fermé", { status: 403 });
+  if (!opened.catalog.guestZip) return new NextResponse("Téléchargement fermé", { status: 403 });
   const admin = serviceClient();
   if (!admin && !r2Configured()) return new NextResponse("Stockage invité indisponible", { status: 503 });
   const section = url.searchParams.get("section");

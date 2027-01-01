@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
-import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_MAILTO, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/contact";
 import { legalRegistrationLine } from "@/lib/legal-config";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
@@ -16,7 +16,7 @@ export default function TermsPage() {
       <p>
         Ces conditions s&apos;appliquent à la phase de bêta. Elles ne constituent pas un avis juridique. Pendant la bêta,
         l&apos;adresse légale est Bastien Sellier EI, 33 rue de la Chaussée d&apos;Antin, 75009 Paris. Contact :{" "}
-        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Aide : <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
 
       <h2>Mentions légales</h2>
@@ -33,6 +33,8 @@ export default function TermsPage() {
         33 rue de la Chaussée d&apos;Antin, 75009 Paris
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+        <br />
+        Aide : <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
         <br />
         Directeur de la publication : Bastien Sellier
       </p>
@@ -195,7 +197,8 @@ export default function TermsPage() {
       </p>
       <p>Si une clause est déclarée invalide, les autres restent en vigueur.</p>
       <p>
-        Pour toute question : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+        Pour toute question : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Aide :{" "}
+        <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
     </LegalScreen>
   );

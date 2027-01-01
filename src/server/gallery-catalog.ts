@@ -67,6 +67,13 @@ async function coupleFavorites(supabase: SupabaseClient, weddingId: string): Pro
   return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
 }
 
+export async function galleryCatalogExists(weddingId: string, client?: SupabaseClient): Promise<boolean> {
+  const supabase = client ?? (await createClient());
+  if (await readTrackCatalog(supabase, weddingId)) return true;
+  const dedicated = await supabase.from("gallery_photos" as never).select("id").eq("wedding_id", weddingId).limit(1);
+  return !dedicated.error && Array.isArray(dedicated.data) && dedicated.data.length > 0;
+}
+
 export async function loadGalleryCatalog(weddingId: string, client?: SupabaseClient): Promise<GalleryCatalog> {
   const supabase = client ?? (await createClient());
   const dedicated = await supabase.from("gallery_photos" as never).select("*").eq("wedding_id", weddingId);
@@ -98,6 +105,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       catalog.guestToken = stored.guestToken;
       catalog.guestPasswordHash = stored.guestPasswordHash;
       catalog.guestDownload = stored.guestDownload;
+      catalog.guestZip = stored.guestZip;
       catalog.expiresAt = stored.expiresAt;
       catalog.faces = stored.faces;
       catalog.presentation = asPresentation(stored.presentation);

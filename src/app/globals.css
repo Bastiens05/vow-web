@@ -1890,5 +1890,14 @@ body.rl-app .bg-white {
 .cookie-banner #cookie-title{font-size:18px;font-weight:400}
 .cookie-actions{display:flex;gap:10px;margin-top:12px}
 .cookie-actions button{flex:1;min-height:44px;border-radius:999px;border:1px solid #6b7f62;background:transparent;color:#1f2a22;font:inherit;cursor:pointer}
-.cookie-foot{position:fixed;left:16px;bottom:8px;z-index:40}
+.cookie-foot{padding:20px 16px 28px;text-align:center}
 .cookie-manage{border:0;background:transparent;color:#1f2a22;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.help-foot{padding:0 16px 8px;text-align:center}
+.help-contact{color:#5d6b60;font:inherit;font-size:13px;font-weight:300;letter-spacing:.01em;text-decoration:none}
+.help-contact:hover,.help-contact:focus-visible{color:#1f2a22;text-decoration:underline;text-underline-offset:3px}
+.mq-home .home-actions{display:flex;align-items:center;gap:18px}
+.mq-home .home-actions .help-contact{font-size:14px;color:var(--sub)}
+.mq-reglages a.row.help-contact,.mq-reglages a.help-contact.row{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--sub);font-size:15px}
+.rl-couple-header .help-contact{margin-left:auto}
+.rl-legal-help{margin:28px 0 0;color:#5d6b60;font-size:14px;font-weight:300}
+.rl-legal-help a{color:inherit}

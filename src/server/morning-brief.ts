@@ -1,4 +1,4 @@
-import { daysBetween, morningBriefLines, type BriefLine } from "@/lib/domain/morning-brief";
+import { daysBetween, morningBriefLines, quoteAwaitsCoupleSignature, quoteDossierHref, type BriefLine } from "@/lib/domain/morning-brief";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { listInbox } from "@/server/data";
@@ -17,7 +17,7 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
       : Promise.resolve({ data: [] }),
     supabase.from("deposits").select("id, status, due_on").eq("vendor_id", vendorId),
     ids.length
-      ? supabase.from("quotes").select("id, status").eq("vendor_id", vendorId).in("wedding_id", ids)
+      ? supabase.from("quotes").select("id, status, wedding_id").eq("vendor_id", vendorId).in("wedding_id", ids)
       : Promise.resolve({ data: [] }),
     supabase.from("deliveries").select("id, created_at").eq("vendor_id", vendorId).gte("created_at", weekAgo.toISOString()),
     listInbox(userId),
@@ -27,7 +27,10 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
   ).length;
   const overdueDeposits = (deposits ?? []).filter((deposit) => deposit.status !== "paid" && deposit.due_on < today).length;
   const waitingRequests = inbox.filter((thread) => thread.unread).length;
-  const quotesWaiting = (quotes ?? []).filter((quote) => quote.status === "sent" || quote.status === "draft").length;
+  const weddingIds = new Set(ids);
+  const waitingQuotes = (quotes ?? []).filter((quote) => quoteAwaitsCoupleSignature(quote, weddingIds));
+  const quotesWaiting = waitingQuotes.length;
+  const firstWaiting = waitingQuotes[0];
   const next = weddings
     .filter((wedding) => wedding.wedding_date >= today)
     .sort((a, b) => a.wedding_date.localeCompare(b.wedding_date))[0];
@@ -37,6 +40,7 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
     overdueDeposits,
     waitingRequests,
     quotesWaiting,
+    quoteHref: firstWaiting?.wedding_id ? quoteDossierHref(firstWaiting.wedding_id, firstWaiting.id) : undefined,
     nextWedding: next
       ? {
           id: next.id,

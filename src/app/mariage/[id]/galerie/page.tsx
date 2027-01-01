@@ -5,7 +5,8 @@ import { GalleryStudio } from "@/components/wedding/gallery-studio";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
 import { galleryQuotaLabel, sortPhotos } from "@/lib/domain/gallery-catalog";
 import { faceBubblesEnabled } from "@/lib/domain/gallery-state";
-import { weddingTitle } from "@/lib/domain/format";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { GALLERY_MOMENTS } from "@/lib/domain/gallery-state";
 import { effectiveVendorPlan } from "@/lib/domain/plans";
 import { laterFeatureEnabled } from "@/lib/domain/release-flags";
 import { createClient } from "@/lib/supabase/server";
@@ -40,12 +41,13 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
         id: file.id,
         name: file.file_name,
         href: `/api/deliveries/${file.id}`,
-        moment: "Couple",
+        moment: galleryMoment(file.file_name),
       }));
     return (
       <CoupleGallery
         weddingId={id}
         title={weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}
+        weddingDate={formatLongDate(space.wedding.wedding_date)}
         files={items}
         state={state}
         photographerName={space.session.vendor?.business_name || "le photographe"}
@@ -66,9 +68,11 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
     <GalleryStudio
       weddingId={id}
       title={weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}
+      weddingDate={formatLongDate(space.wedding.wedding_date)}
       photos={photos}
       photographer={photographer}
       couple={couple}
+      guestZip={catalog.guestZip}
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
       downloads={catalog.downloads}
       coverId={catalog.coverId}
@@ -79,6 +83,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
           ? {
               token: catalog.guestToken,
               download: catalog.guestDownload,
+              zip: catalog.guestZip,
               expiresAt: catalog.expiresAt,
               hasPassword: Boolean(catalog.guestPasswordHash),
             }
@@ -86,4 +91,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       }
     />
   );
+}
+
+function galleryMoment(fileName: string): string {
+  const head = fileName.split("/")[0] ?? "";
+  return (GALLERY_MOMENTS as readonly string[]).includes(head) ? head : "Couple";
 }

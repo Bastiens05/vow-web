@@ -46,6 +46,7 @@ export type GalleryCatalog = {
   guestToken: string | null;
   guestPasswordHash: string | null;
   guestDownload: boolean;
+  guestZip: boolean;
   expiresAt: string | null;
   photos: GalleryPhoto[];
   downloads: GalleryDownload[];
@@ -63,6 +64,7 @@ export function emptyCatalog(): GalleryCatalog {
     guestToken: null,
     guestPasswordHash: null,
     guestDownload: false,
+    guestZip: false,
     expiresAt: null,
     photos: [],
     downloads: [],
@@ -219,6 +221,7 @@ export function asCatalog(raw: unknown): GalleryCatalog {
     ...base,
     ...data,
     guestPasswordHash: data.guestPasswordHash ?? null,
+    guestZip: data.guestZip ?? data.guestDownload ?? false,
     photos: Array.isArray(data.photos)
       ? data.photos.map((photo, index) => ({ ...photo, position: Number.isFinite(photo.position) ? photo.position : index }))
       : [],

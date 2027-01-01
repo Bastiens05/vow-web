@@ -72,6 +72,30 @@ export async function setQuoteStatus(formData: FormData) {
   revalidatePath(`/mariage/${weddingId}/devis`);
 }
 
+export async function remindQuote(formData: FormData) {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const id = String(formData.get("id") ?? "");
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  if (!id || !weddingId) return;
+  const supabase = await createClient();
+  const { data: quote } = await supabase
+    .from("quotes")
+    .select("id, title, amount_cents, status, wedding_id, vendor_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId || quote.status !== "sent") return;
+  const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
+  await sendCoupleMail(supabase, weddingId, {
+    subject: `Rappel · devis ${quote.title}`,
+    heading: "Votre devis attend votre signature",
+    body: `${quote.title}, ${euros} €. Il attend toujours votre signature.`,
+    buttonLabel: "Voir le devis",
+    path: `/mariage/${weddingId}/devis`,
+  });
+  revalidatePath(`/dossiers`);
+}
+
 export async function respondToQuote(formData: FormData) {
   await requireSession();
   const id = String(formData.get("id") ?? "");
