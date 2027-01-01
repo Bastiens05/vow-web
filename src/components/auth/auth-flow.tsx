@@ -505,11 +505,12 @@ function ChosenPlan({ plan }: { plan: VendorPlan }) {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
   if (!offer) return null;
   return (
-    <p className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-      Formule choisie : {planLabel(plan)}, {formatPriceEuros(offer.cents)} / mois.
-      {" "}
-      Tarif fondateurs −30 % à vie à l&apos;ouverture du paiement (20 places). TVA non applicable, art. L.233-3 du CIBS.
-    </p>
+    <div className="grid gap-0.5">
+      <p className="text-sm font-medium text-ink">
+        {planLabel(plan)} · {formatPriceEuros(offer.cents)} / mois
+      </p>
+      <p className="text-xs leading-5 text-muted">Essai gratuit 14 jours, sans carte · −30 % à vie pour les 20 premiers</p>
+    </div>
   );
 }
 
