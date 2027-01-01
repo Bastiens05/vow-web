@@ -48,3 +48,14 @@ $$;
 
 revoke all on function public.submit_rsvp(text, text, boolean, text) from public;
 grant execute on function public.submit_rsvp(text, text, boolean, text) to anon, authenticated;
+
+create or replace function public.rsvp_health_ready()
+returns boolean
+language sql
+stable
+as $$
+  select true;
+$$;
+
+revoke all on function public.rsvp_health_ready() from public;
+grant execute on function public.rsvp_health_ready() to anon, authenticated;

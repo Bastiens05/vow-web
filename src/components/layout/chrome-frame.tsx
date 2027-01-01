@@ -39,7 +39,7 @@ export function ChromeFrame({
     path === "/confidentialite" ||
     path === "/mentions-legales";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
-  if (bareHome) {
+  if (bareHome || role) {
     return <main className="min-w-0">{children}</main>;
   }
   if (pub || !role) {

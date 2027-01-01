@@ -203,6 +203,10 @@ describe("migration", () => {
     const health = readFileSync("supabase/migrations/20270101090000_rsvp_health_consent.sql", "utf8");
     expect(health).toContain("healthConsent");
     expect(health).toContain("create or replace function public.submit_rsvp");
+    expect(health).toContain("rsvp_health_ready");
+    const gallery = readFileSync("supabase/migrations/20270101100000_gallery_photographer_only.sql", "utf8");
+    expect(gallery).toContain("v.category = 'photographer'");
+    expect(gallery).toContain("can_read_gallery");
   });
 
   it("does not embed a shared access code", () => {

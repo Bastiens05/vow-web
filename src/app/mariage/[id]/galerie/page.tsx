@@ -4,6 +4,8 @@ import { faceBubblesEnabled } from "@/lib/domain/gallery-state";
 import { weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { loadGalleryState } from "@/server/gallery-state";
+import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
+import { forbidden } from "next/navigation";
 import { getWeddingSpace } from "@/server/data";
 
 export const metadata: Metadata = { title: "Galerie" };
@@ -11,6 +13,11 @@ export const metadata: Metadata = { title: "Galerie" };
 export default async function GalleryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
+  const allowed = canAccessPrivateGallery({
+    couple: space.actingAsCouple || space.role === "couple",
+    vendorCategory: space.session.vendor?.category,
+  });
+  if (!allowed) forbidden();
   const supabase = await createClient();
   const { data: deliveries } = await supabase.from("deliveries").select("id").eq("wedding_id", id);
   const ids = (deliveries ?? []).map((row) => row.id);

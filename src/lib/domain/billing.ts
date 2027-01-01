@@ -1,6 +1,6 @@
-export const TRIAL_DAYS = 7;
-export const PLAN_CENTS = 2900;
-export const PLAN_LABEL = "29 € TTC / mois";
+export const TRIAL_DAYS = 14;
+export const PLAN_CENTS = 3900;
+export const PLAN_LABEL = "39 € HT / mois";
 
 export type BillingStatus = "trialing" | "active" | "expired" | "tester";
 

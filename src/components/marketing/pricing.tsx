@@ -21,8 +21,9 @@ export function Pricing() {
           Trois formules pour les prestataires.
         </h2>
         <p className="mt-4 max-w-xl text-base leading-7 text-muted">
-          Studio comprend Pro, qui comprend Essentiel. Les mariés ne paient jamais. Aucune commission.
-          Le paiement en ligne n&apos;est pas encore ouvert.
+          Offre réservée aux professionnels. Prix HT. Gratuit : 1 mariage. Essentiel 29 € HT/mois ou 290 € HT/an.
+          Pro 39 € HT/mois ou 390 € HT/an. Studio 69 € HT/mois ou 690 € HT/an. Essai Pro de 14 jours, sans carte et sans prélèvement.
+          Le second shooter est invité gratuitement. Les mariés ne paient jamais.
         </p>
         <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-stretch">
           {PLAN_OFFERS.map((plan) => (

@@ -4,8 +4,8 @@ import { PLAN_OFFERS, coupleIsFree, discountedMonthlyCents, featurePlanLabel, fe
 describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
-    expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 4900, 8900]);
-    expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
+    expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 3900, 6900]);
+    expect(PLAN_OFFERS[0]?.price).toBe("29 € HT/mois");
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {
@@ -43,11 +43,11 @@ describe("plans", () => {
       "Offre testeur : gratuit jusqu'au 12/11/2027, puis -40 % à vie",
     );
     expect(discountedMonthlyCents(2900, 40)).toBe(1740);
-    expect(discountedMonthlyCents(4900, 40)).toBe(2940);
-    expect(discountedMonthlyCents(8900, 40)).toBe(5340);
+    expect(discountedMonthlyCents(3900, 40)).toBe(2340);
+    expect(discountedMonthlyCents(6900, 40)).toBe(4140);
     expect(formatMonthlyEuros(1740)).toBe("17,40 €/mois");
-    expect(formatMonthlyEuros(2940)).toBe("29,40 €/mois");
-    expect(formatMonthlyEuros(5340)).toBe("53,40 €/mois");
+    expect(formatMonthlyEuros(2340)).toBe("23,40 €/mois");
+    expect(formatMonthlyEuros(4140)).toBe("41,40 €/mois");
     expect(testerInviteHref("alex@example.com", "tok-1")).toBe(
       "/inscription?role=vendor&email=alex%40example.com&invite=tok-1",
     );

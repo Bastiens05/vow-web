@@ -1,46 +1,61 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MkBack, MkLegal } from "@/components/studio/mk-back";
-import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { listInbox } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default async function InboxPage() {
+export default async function InboxPage({ searchParams }: { searchParams: Promise<{ filtre?: string; fil?: string }> }) {
   const session = await requireSession();
+  const query = await searchParams;
   const threads = await listInbox(session.userId);
-  const couple = session.profile.role === "couple";
+  const filtre = query.filtre ?? "tous";
+  const active = threads.find((thread) => thread.weddingId === query.fil) ?? threads[0] ?? null;
   return (
-    <div className="mk-page">
-      <MkBack href="/espace" label="Accueil" />
-      <RealtimeRefresh
-        channel="inbox-messages"
-        subscriptions={[
-          { table: "messages", event: "INSERT" },
-          { table: "message_reads", event: "INSERT" },
-        ]}
-      />
-      <h1>Messages</h1>
-      <p className="mk-muted">Une ligne par mariage. Les fils Couple et Équipe restent séparés.</p>
-      {threads.length === 0 ? <p>Aucune conversation</p> : null}
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {threads.map((thread) => (
-          <li key={thread.weddingId}>
-            <Link href={`/mariage/${thread.weddingId}/messages`} className="mk-line">
-              <span style={{ flex: 1 }}>
-                {thread.title}
-                <small className="mk-muted" style={{ display: "block" }}>
-                  {thread.body}
-                </small>
-              </span>
-              {thread.unread ? <span aria-label="Non lu">●</span> : null}
+    <div className="mq-messages">
+      <div className={`screen${active ? "" : " is-home"}`}>
+        <aside className="sidebar">
+          <div className="top">
+            <Link className="back" href="/espace">
+              ← Accueil
             </Link>
-          </li>
-        ))}
-      </ul>
-      {!couple ? <p className="mk-muted">Les actions IA restent des boutons dans le fil, jamais un envoi automatique.</p> : null}
-      <MkLegal>Conversations conservées 3 ans après le mariage. Signaler un abus depuis le menu du fil.</MkLegal>
+          </div>
+          <div className="title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18 }}>
+            <h1>Messages</h1>
+          </div>
+          <nav className="filters" style={{ display: "flex", gap: 8, margin: "16px 0" }}>
+            {[
+              ["tous", "Tous", "/messages"],
+              ["couples", "Couples", "/messages?filtre=couples"],
+              ["equipes", "Équipes", "/messages?filtre=equipes"],
+              ["prospects", "Prospects", "/messages?filtre=prospects"],
+            ].map(([id, label, href]) => (
+              <Link key={id} href={href} className={filtre === id ? "on" : ""} style={{ padding: "8px 12px", borderRadius: 999, background: filtre === id ? "#fff" : "transparent" }}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {threads.length === 0 ? <p>Aucune conversation</p> : null}
+          {threads.map((thread) => (
+            <Link key={thread.weddingId} href={`/messages?fil=${thread.weddingId}`} style={{ display: "block", padding: "12px 0", borderBottom: "1px solid rgba(31,42,34,.08)" }}>
+              <strong>{thread.title}</strong>
+              <div style={{ color: "#5f6e65", fontSize: 14 }}>{thread.body}</div>
+            </Link>
+          ))}
+        </aside>
+        <section className="conversation" style={{ padding: 28 }}>
+          {active ? (
+            <>
+              <h2>{active.title}</h2>
+              <p style={{ marginTop: 12 }}>
+                <Link href={`/mariage/${active.weddingId}/messages`}>Ouvrir le fil</Link>
+              </p>
+            </>
+          ) : (
+            <p>Choisissez une conversation.</p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

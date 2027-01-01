@@ -4,8 +4,8 @@
   /* Palette unique. App = ivoire chaud. Accueil public = vert forêt. */
   --vow-bg: #f5f1e8;
   --vow-paper: #ffffff;
-  --vow-ink: #1c2420;
-  --vow-muted: #5b6059;
+  --vow-ink: #1f2a22;
+  --vow-muted: #5f6e65;
   --vow-line: color-mix(in srgb, #6b7f62 28%, transparent);
   --vow-accent: #3f5c4c;
   --vow-accent-soft: #e7efe4;
@@ -57,7 +57,7 @@ html {
 body {
   background: var(--vow-bg);
   color: var(--vow-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-jost), Jost, system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 

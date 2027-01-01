@@ -32,10 +32,19 @@ const MINIMUM: Record<FeatureKey, VendorPlan | "couple"> = {
 };
 
 export const PLAN_OFFERS = [
-  { id: "essentiel" as const, cents: 2900, label: "Essentiel", price: "29 €/mois" },
-  { id: "pro" as const, cents: 4900, label: "Pro", price: "49 € / mois" },
-  { id: "studio" as const, cents: 8900, label: "Studio", price: "89 € / mois" },
+  { id: "essentiel" as const, cents: 2900, yearlyCents: 29000, weddings: 15, storageGb: 150, users: 1, label: "Essentiel", price: "29 € HT/mois" },
+  { id: "pro" as const, cents: 3900, yearlyCents: 39000, weddings: null, storageGb: 400, users: 2, label: "Pro", price: "39 € HT/mois" },
+  { id: "studio" as const, cents: 6900, yearlyCents: 69000, weddings: null, storageGb: 1000, users: 5, label: "Studio", price: "69 € HT/mois" },
 ];
+
+export const FREE_PLAN = { id: "gratuit" as const, label: "Gratuit", price: "0 € HT", weddings: 1 };
+
+export const PLAN_LIMITS = {
+  gratuit: { weddingsTotal: 1, weddingsPerYear: null, storageGb: 3, users: 1 },
+  essentiel: { weddingsTotal: null, weddingsPerYear: 15, storageGb: 150, users: 1 },
+  pro: { weddingsTotal: null, weddingsPerYear: null, storageGb: 400, users: 2 },
+  studio: { weddingsTotal: null, weddingsPerYear: null, storageGb: 1000, users: 5 },
+} as const;
 
 export const PUBLIC_PLAN = PLAN_OFFERS[0];
 
@@ -130,9 +139,9 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
-  essentiel: "La vitrine, le couple, le déroulé, et les outils du jour.",
-  pro: "Comprend Essentiel, plus le suivi des couples.",
-  studio: "Comprend Pro, plus l'équipe volante.",
+  essentiel: "15 mariages par an, 150 Go, 1 utilisateur.",
+  pro: "Mariages illimités, 400 Go, 2 utilisateurs.",
+  studio: "1 To, 5 utilisateurs.",
 };
 
 export type PlanFeatureSummary = { key: Exclude<FeatureKey, "core" | "guest_live">; title: string; text: string };

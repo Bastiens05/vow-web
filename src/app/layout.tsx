@@ -20,10 +20,11 @@ import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import "./globals.css";
+import "@/styles/mockups.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
-const jost = Jost({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jost" });
+const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost" });
 
 export const metadata: Metadata = {
   title: { default: "RINGLINK", template: "%s · RINGLINK" },
@@ -44,7 +45,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vendorHome = path === "/espace" && session?.profile.role === "vendor";
   const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
   const bareHome = coupleHome || vendorHome || vendorWeddingHome;
-  const showAppHeader = Boolean(session);
+  const mockupChrome = Boolean(session) && path !== "/" && !path.startsWith("/admin");
+  const showAppHeader = Boolean(session) && !mockupChrome;
   const ringlinkApp = path !== "/";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>

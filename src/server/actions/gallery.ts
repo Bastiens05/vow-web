@@ -44,8 +44,8 @@ export async function markDeliverySeen(weddingId: string) {
 
 export async function toggleGalleryLock(weddingId: string, input: { fileId?: string | null; moment?: string | null; locked: boolean }) {
   const space = await getWeddingSpace(weddingId);
-  const photographer = !space.actingAsCouple && space.session.vendor;
-  if (!space.actingAsCouple && !photographer) return { error: "Action impossible." };
+  const photographer = !space.actingAsCouple && space.session.vendor?.category === "photographer";
+  if (!space.actingAsCouple && !photographer) return { error: "403" };
   const state = await loadGalleryState(weddingId);
   const role = space.actingAsCouple ? "couple" : "photographer";
   state.locks = state.locks.filter((lock) => !(lock.fileId === (input.fileId ?? null) && lock.moment === (input.moment ?? null) && lock.lockedByRole === role));
@@ -65,12 +65,12 @@ export async function toggleGalleryLock(weddingId: string, input: { fileId?: str
 
 export async function setGuestMoments(weddingId: string, moments: Record<string, boolean>, downloadHd: boolean) {
   const space = await getWeddingSpace(weddingId);
-  if (!space.actingAsCouple && !space.session.vendor) return { error: "Action impossible." };
+  if (!space.actingAsCouple && space.session.vendor?.category !== "photographer") return { error: "403" };
   const state = await loadGalleryState(weddingId);
   state.guestMoments = { ...state.guestMoments, ...moments };
   state.guestDownloadHd = downloadHd;
   if (space.actingAsCouple) await saveCoupleGalleryState(weddingId, state);
-  else if (space.session.vendor) {
+  else if (space.session.vendor?.category === "photographer") {
     await saveVendorGalleryState(weddingId, space.session.vendor.id, state);
     await saveCoupleGalleryState(weddingId, state).catch(() => undefined);
   }
@@ -150,7 +150,7 @@ export async function approveAlbumPrint(weddingId: string) {
 
 export async function reopenSelection(weddingId: string, productKey: string) {
   const space = await getWeddingSpace(weddingId);
-  if (space.actingAsCouple || !space.session.vendor) return { error: "Réservé au photographe." };
+  if (space.actingAsCouple || space.session.vendor?.category !== "photographer") return { error: "Réservé au photographe." };
   const state = await loadGalleryState(weddingId);
   const selection = state.selections.find((item) => item.key === productKey);
   if (selection) {
@@ -167,7 +167,7 @@ export async function reopenSelection(weddingId: string, productKey: string) {
 
 export async function sendPhotosToVendors(weddingId: string) {
   const space = await getWeddingSpace(weddingId);
-  if (space.actingAsCouple || !space.session.vendor) return { error: "Seul le photographe peut envoyer." };
+  if (space.actingAsCouple || space.session.vendor?.category !== "photographer") return { error: "Seul le photographe peut envoyer." };
   const state = await loadGalleryState(weddingId);
   if (!state.vendorShareConsent) return { error: "En attente de l'accord des mariés." };
   refresh(weddingId);

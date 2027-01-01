@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MkBack, MkLegal } from "@/components/studio/mk-back";
+import { MqBack } from "@/components/studio/mq-back";
 import { formatEuros } from "@/lib/domain/money";
 import { urssafContribution, isUrssafNature } from "@/lib/domain/urssaf";
 import { createClient } from "@/lib/supabase/server";
@@ -10,9 +10,10 @@ import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Comptabilité" };
 
-export default async function ComptabilitePage() {
+export default async function ComptabilitePage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
+  const vue = (await searchParams).vue ?? "encaissements";
   const supabase = await createClient();
   const profile = await loadActivityProfile(session.vendor.id);
   const { data: payments } = await supabase
@@ -25,43 +26,56 @@ export default async function ComptabilitePage() {
   const urssaf = urssafContribution(collected / 100, nature);
   const spendable = Math.max(0, collected - Math.round(urssaf.contributionEuros * 100));
   return (
-    <div className="mk-page">
-      <MkBack href="/espace" label="Accueil" />
-      <h1>Comptabilité</h1>
-      <p className="mk-muted" style={{ marginTop: "1.4rem" }}>
-        Ce que vous pouvez dépenser
-      </p>
-      <p className="mk-hero-num">{formatEuros(spendable)}</p>
-      <p className="mk-muted">Estimation indicative, ne remplace pas un conseil comptable.</p>
-      <p style={{ marginTop: "1.2rem" }}>
-        <Link href="/comptabilite#declarations" className="mk-btn">
-          Déclarer · {formatEuros(Math.round(urssaf.contributionEuros * 100))}
-        </Link>
-      </p>
-      <div className="mk-tabs">
-        <span className="on">Encaissements</span>
-        <span>Dépenses</span>
-        <span>Déclarations</span>
+    <div className="mq-compta">
+      <div className="wrap">
+        <header className="top">
+          <MqBack href="/espace" label="Comptabilité" />
+          <Link href="/comptabilite?vue=declarations" aria-label="Plus">
+            …
+          </Link>
+        </header>
+        <section className="hero">
+          <div className="lbl">Ce que vous pouvez dépenser</div>
+          <b>{formatEuros(spendable)}</b>
+          <div className="disclaimer">Estimation indicative, ne remplace pas un conseil comptable.</div>
+        </section>
+        <div className="actions" style={{ textAlign: "center" }}>
+          <Link className="go primary declare" href="/comptabilite?vue=declarations">
+            Déclarer · {formatEuros(Math.round(urssaf.contributionEuros * 100))}
+          </Link>
+        </div>
+        <div className="tabrow">
+          <nav className="tabs">
+            <Link className={vue === "encaissements" ? "on" : ""} href="/comptabilite">
+              Encaissements
+            </Link>
+            <Link className={vue === "depenses" ? "on" : ""} href="/comptabilite?vue=depenses">
+              Dépenses
+            </Link>
+            <Link className={vue === "declarations" ? "on" : ""} href="/comptabilite?vue=declarations">
+              Déclarations
+            </Link>
+          </nav>
+        </div>
+        {vue === "declarations" ? (
+          <p>
+            Montant encaissé : {formatEuros(collected)}. Cotisations estimées : {formatEuros(Math.round(urssaf.contributionEuros * 100))}. Rien
+            n&apos;est transmis à l&apos;URSSAF.
+          </p>
+        ) : vue === "depenses" ? (
+          <p>Aucune dépense enregistrée.</p>
+        ) : (
+          <ul>
+            {(payments ?? []).map((payment) => (
+              <li key={`${payment.wedding_id}-${payment.paid_on}-${payment.amount_cents}`} className="row">
+                <span>{payment.paid_on}</span>
+                <span className="grow">Encaissement</span>
+                <span>{formatEuros(payment.amount_cents)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {(payments ?? []).map((payment) => (
-          <li key={`${payment.wedding_id}-${payment.paid_on}-${payment.amount_cents}`} className="mk-line">
-            <span className="mk-muted">{payment.paid_on}</span>
-            <span style={{ flex: 1 }}>Encaissement</span>
-            <span>{formatEuros(payment.amount_cents)}</span>
-          </li>
-        ))}
-      </ul>
-      {(payments ?? []).length === 0 ? <p className="mk-muted">Aucun encaissement enregistré.</p> : null}
-      <section id="declarations" style={{ marginTop: "1.6rem" }}>
-        <h2 style={{ fontWeight: 300 }}>Déclarations</h2>
-        <p>
-          Montant encaissé : {formatEuros(collected)}. Cotisations estimées :{" "}
-          {formatEuros(Math.round(urssaf.contributionEuros * 100))}. Rien n&apos;est transmis à l&apos;URSSAF.
-        </p>
-        <p className="mk-muted">Aucun statut n&apos;impose un expert-comptable. Il est surtout utile au réel et en société.</p>
-      </section>
-      <MkLegal>Livre des recettes, conservation 10 ans, franchise de TVA selon votre profil. Préparation uniquement.</MkLegal>
     </div>
   );
 }

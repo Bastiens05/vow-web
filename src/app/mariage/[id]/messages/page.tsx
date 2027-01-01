@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
@@ -101,6 +100,12 @@ export default async function MessagesPage({
   for (const [userId, url] of avatarOf) avatars[userId] = url;
 
   return (
+    <div className="mq-messages">
+    <div className="top" style={{ padding: "16px 16px 0" }}>
+      <a className="back" href={couple ? "/espace" : "/messages"}>
+        ← {active?.name || "Messages"}
+      </a>
+    </div>
     <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
       <RealtimeRefresh
         channel={`messages-picker-${id}`}
@@ -116,8 +121,7 @@ export default async function MessagesPage({
         </div>
         {threads.length === 0 ? (
           <div className="px-5 pb-5">
-            <p className="text-sm text-ink">Aucun prestataire pour l&apos;instant.</p>
-            <AddVendorInvite weddingId={id} />
+            <p className="text-sm text-ink">Aucune conversation pour l&apos;instant.</p>
           </div>
         ) : (
           <ul className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
@@ -173,6 +177,7 @@ export default async function MessagesPage({
           <p className="relative z-10 m-auto max-w-xs px-6 text-center text-base text-ink">Choisissez une conversation.</p>
         )}
       </section>
+    </div>
     </div>
   );
 }
