@@ -43,6 +43,9 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
                 <Link href="/agent?v=historique">Historique</Link>
                 <Link href="/agent?v=autonomie">Autonomie</Link>
               </nav>
+              <span className="topr">
+                {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date())}
+              </span>
             </div>
             {ACTIONS.map((action) => (
               <article className="act" key={action.id}>
@@ -61,9 +64,17 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
                   <Link className="btn small" href={`/agent?v=action&a=${action.id}`}>
                     Modifier
                   </Link>
+                  <Link className="btn small" href="/agent">
+                    Ignorer
+                  </Link>
                 </div>
               </article>
             ))}
+            <p className="fine" style={{ marginTop: 28 }}>
+              L&apos;agent n&apos;envoie rien sans votre validation. Aucun message, devis, publication ou déclaration ne part vers un
+              couple, un tiers ou l&apos;URSSAF sans votre accord. Les brouillons sont rédigés par une intelligence artificielle et
+              signalés comme tels.
+            </p>
           </>
         ) : null}
         {view === "chat" ? (

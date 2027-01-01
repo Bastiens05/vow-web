@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
-import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { WeddingTeamContacts, type TeamContact } from "@/components/wedding/wedding-team-contacts";
+import { formatWeddingDay, weddingTitle } from "@/lib/domain/format";
 
 export function VendorWeddingHomeScreen({
   weddingId,
@@ -8,6 +9,8 @@ export function VendorWeddingHomeScreen({
   partnerTwo,
   weddingDate,
   venueName,
+  contacts = [],
+  calendarHref = "/reglages?v=agenda",
 }: {
   weddingId: string;
   partnerOne: string;
@@ -15,6 +18,8 @@ export function VendorWeddingHomeScreen({
   weddingDate: string;
   venueName: string;
   category: string | null;
+  contacts?: TeamContact[];
+  calendarHref?: string;
 }) {
   const name = weddingTitle(partnerOne, partnerTwo);
   return (
@@ -27,7 +32,7 @@ export function VendorWeddingHomeScreen({
           <div>
             <h1>{name}</h1>
             <p>
-              {formatLongDate(weddingDate)} · {venueName || "Lieu à préciser"}
+              {formatWeddingDay(weddingDate)} · {venueName || "Lieu à préciser"}
             </p>
           </div>
           <div className="links">
@@ -79,13 +84,14 @@ export function VendorWeddingHomeScreen({
                 </span>
                 <span className="end">›</span>
               </Link>
+              <a className="row" href={calendarHref}>
+                <span className="grow">Ajouter à mon agenda</span>
+                <span className="end">›</span>
+              </a>
             </section>
             <section style={{ marginTop: 34 }}>
               <h2>Équipe du mariage</h2>
-              <Link className="row" href={`/mariage/${weddingId}/equipe`}>
-                <span className="grow">Voir l&apos;équipe</span>
-                <span className="end">›</span>
-              </Link>
+              <WeddingTeamContacts contacts={contacts} />
             </section>
           </div>
         </div>

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { JourCache } from "@/components/wedding/jour-cache";
-import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { formatWeddingDay, weddingTitle } from "@/lib/domain/format";
+import { WeddingTeamContacts, tradeLabel } from "@/components/wedding/wedding-team-contacts";
+import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listTimeline } from "@/server/data";
 
 export const metadata: Metadata = { title: "Jour J" };
@@ -12,7 +14,33 @@ const SHOTS = ["Famille de la mariée", "Famille du marié", "Les témoins", "Le
 export default async function WeddingDayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
-  const slots = await listTimeline(id, space.session.userId);
+  const supabase = await createClient();
+  const vendorId = space.session.vendor?.id;
+  const [slots, directoryResult, crewResult, assignmentResult] = await Promise.all([
+    listTimeline(id, space.session.userId),
+    supabase.rpc("wedding_directory", { p_wedding_id: id }),
+    vendorId
+      ? supabase.from("crew_members").select("name, role, phone").eq("vendor_id", vendorId).eq("active", true)
+      : Promise.resolve({ data: [] }),
+    vendorId ? supabase.from("crew_assignments").select("member_id").eq("wedding_id", id) : Promise.resolve({ data: [] }),
+  ]);
+  const directory = directoryResult.data;
+  const crew = crewResult.data;
+  const assignedIds = [...new Set((assignmentResult.data ?? []).map((row) => row.member_id))];
+  const { data: assignedCrew } = assignedIds.length
+    ? await supabase.from("crew_members").select("name, role").in("id", assignedIds)
+    : { data: [] };
+  const shooter = (assignedCrew ?? [])[0] ?? null;
+  const missionStart = slots[0]?.startsAt?.slice(0, 5).replace(":", " h ").replace(" h 00", " h") ?? null;
+  const missionEnd = slots.at(-1)?.startsAt?.slice(0, 5).replace(":", " h ").replace(" h 00", " h") ?? null;
+  const contacts = [
+    ...(directory ?? []).map((person) => ({
+      name: person.business_name || person.full_name || "Contact",
+      role: person.member_role === "couple" ? "Mariés" : tradeLabel(person.category, "Prestataire"),
+      phone: person.phone,
+    })),
+    ...(crew ?? []).map((person) => ({ name: person.name, role: person.role || "Second shooter", phone: person.phone || null })),
+  ];
   const couple = space.role === "couple" || space.actingAsCouple;
   const name = weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name);
   return (
@@ -26,7 +54,7 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
           <div>
             <h1>{name}</h1>
             <p>
-              {formatLongDate(space.wedding.wedding_date)} · {space.wedding.venue_name || "Lieu à préciser"}
+              {formatWeddingDay(space.wedding.wedding_date)} · {space.wedding.venue_name || "Lieu à préciser"}
             </p>
           </div>
         </div>
@@ -89,15 +117,23 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
           <div className="day-col">
             <section className="day-team">
               <h2>{couple ? "Contacts" : "Équipe du mariage"}</h2>
-              <p className="muted">Les coordonnées servent uniquement à organiser ce mariage.</p>
+              <WeddingTeamContacts contacts={contacts} />
             </section>
             <section className="day-addresses">
               <h2>Adresses</h2>
               <div className="row">
                 <span className="grow">
                   Réception
-                  <small>{[space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(", ") || "Lieu à préciser"}</small>
+                  <span className="small">{[space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(", ") || "Lieu à préciser"}</span>
                 </span>
+                {space.wedding.venue_name ? (
+                  <a
+                    className="end"
+                    href={`https://maps.google.com/?q=${encodeURIComponent([space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(" "))}`}
+                  >
+                    Itinéraire ›
+                  </a>
+                ) : null}
               </div>
               <Link className="row" href={`/mariage/${id}/reperage`}>
                 <span className="grow">Repérage du lieu</span>
@@ -107,6 +143,15 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
             {!couple ? (
               <section className="day-second">
                 <h2>Second shooter</h2>
+                {shooter ? (
+                  <Link className="row" href={`/mariage/${id}/second-shooter`}>
+                    <span className="grow">
+                      {shooter.name}
+                      <small>{shooter.role || "Second shooter"}</small>
+                    </span>
+                    <span className="end">{missionStart && missionEnd ? `${missionStart} – ${missionEnd}` : "›"}</span>
+                  </Link>
+                ) : null}
                 <Link className="row" href={`/mariage/${id}/second-shooter`}>
                   <span className="grow">Contrat de sous-traitance et facture</span>
                   <span className="end">›</span>

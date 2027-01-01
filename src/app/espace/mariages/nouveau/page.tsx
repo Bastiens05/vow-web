@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { VendorHomeScreen } from "@/components/wedding/vendor-home-screen";
 import { WeddingForm } from "@/components/wedding/wedding-form";
+import { vendorGreetingName } from "@/lib/domain/vendor-space";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Nouveau mariage" };
@@ -15,26 +17,21 @@ export default async function NewWeddingPage({ searchParams }: { searchParams: P
       <div className="mq-rdv">
         <div className="wrap" style={{ maxWidth: 760, margin: "0 auto", padding: 32 }}>
           <Link href="/espace/mariages/nouveau">← Nouveau mariage</Link>
-          <h1 style={{ margin: "24px 0" }}>Mariage déjà signé</h1>
+          <h1 style={{ margin: "24px 0", fontWeight: 300 }}>Mariage déjà signé</h1>
           <WeddingForm />
         </div>
       </div>
     );
   }
   return (
-    <div className="mq-home">
-      <div className="wrap" style={{ filter: "blur(0px)" }}>
-        <header>
-          <Link className="logo" href="/espace">
-            RINGLINK
-          </Link>
-        </header>
-        <section className="intro">
-          <div>
-            <p className="eyebrow">Espace photographe et vidéaste</p>
-            <h1>Nouveau mariage</h1>
-          </div>
-        </section>
+    <div style={{ position: "relative", minHeight: "100dvh" }}>
+      <div style={{ filter: "blur(7px)", pointerEvents: "none", userSelect: "none" }} aria-hidden>
+        <VendorHomeScreen
+          name={vendorGreetingName(session.profile.full_name, session.vendor?.business_name)}
+          upcomingCount={0}
+          weddingId={null}
+          category={session.vendor?.category ?? null}
+        />
       </div>
       <aside
         style={{

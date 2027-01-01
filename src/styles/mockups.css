@@ -1093,6 +1093,8 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-compta .actions{display:flex;justify-content:center;margin-top:76px}
 .mq-compta .go.declare{height:48px;padding:0 28px;font-size:16px;font-weight:400}
 .mq-compta .under{display:flex;justify-content:space-between;align-items:center;margin-top:38px;font-size:13px;color:var(--sub)}
+.mq-compta .row .grow{flex:1;min-width:0}
+.mq-compta .panel .x{font-size:22px;line-height:1;color:var(--sub)}
 .mq-compta .tabrow{margin-top:28px;border-bottom:1px solid var(--line)}
 .mq-compta .tabs{gap:32px}
 .mq-compta .tabs span{font-size:16px;padding-bottom:12px}
@@ -1148,7 +1150,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-compta .under span:last-child{text-decoration:underline;text-decoration-color:rgba(31,42,34,.22);text-underline-offset:4px}
 .mq-compta .tabrow{margin-top:42px}
 .mq-compta #v-encaissements .row,.mq-compta #v-depenses .row,.mq-compta #v-declarations .row{padding:26px 0}
-@media(max-width:600px){.mq-compta .under{margin-top:32px}.mq-compta .tabrow{margin-top:36px}}
+@media(max-width:600px){.mq-compta .under{margin-top:32px}.mq-compta .tabrow{margin-top:36px}.mq-compta .panel{width:100%;left:0;right:0}.mq-compta .disclaimer{white-space:normal}}
 
 .mq-compta /* Déclarations */
 .drow{display:grid;grid-template-columns:1fr 110px 120px;align-items:center;gap:24px;padding:18px 0;font-size:17px;cursor:pointer}

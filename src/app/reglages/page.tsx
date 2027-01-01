@@ -5,6 +5,7 @@ import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { effectiveVendorPlan, planLabel } from "@/lib/domain/plans";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -26,6 +27,14 @@ const ROWS = [
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const session = await requireSession();
   const view = (await searchParams).v;
+  const supabase = await createClient();
+  const { data: feed } = await supabase
+    .from("calendar_feeds")
+    .select("token, revoked_at")
+    .eq("user_id", session.userId)
+    .maybeSingle();
+  const stripeConnected = Boolean(session.vendor?.stripe_account_id);
+  const agendaActive = Boolean(feed?.token && !feed.revoked_at);
   const vendor = session.profile.role === "vendor";
   const initials = (session.profile.full_name || "R")
     .split(" ")
@@ -92,6 +101,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     </div>
                     <span className="end">
                       {row.href === "/abonnement" ? planLabel(effectiveVendorPlan(session.billing?.plan)) : null}
+                      {row.href === "/reglages?v=paiements" ? (stripeConnected ? "Stripe connecté" : "Stripe non connecté") : null}
+                      {row.href === "/reglages?v=agenda" ? (agendaActive ? "Activée" : "Inactive") : null}
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M9 6l6 6-6 6" />
                       </svg>
@@ -102,6 +113,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
           ))}
           {!vendor ? <CoupleShareSettings /> : null}
+          {session.isAdmin ? (
+            <div className="group">
+              <h3>Administration</h3>
+              <div className="gl">
+                <Link className="row" href="/admin">
+                  <div className="grow">
+                    Admin
+                    <small>Visible uniquement pour l&apos;administrateur</small>
+                  </div>
+                  <span className="end">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              </div>
+            </div>
+          ) : null}
           <div className="group">
             <div className="gl">
               <form action={signOut}>

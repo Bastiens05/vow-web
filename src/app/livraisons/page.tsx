@@ -47,6 +47,13 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
             Préparer la livraison
           </Link>
         </div>
+        {shown[0] ? (
+          <div className="under">
+            <Link href={`/mariage/${shown[0].wedding.id}/galerie`}>
+              Aperçu de {weddingTitle(shown[0].wedding.partner_one_name, shown[0].wedding.partner_two_name)} prêt
+            </Link>
+          </div>
+        ) : null}
         <div className="tabrow">
           <nav className="tabs" aria-label="Livraisons">
             <Link className={vue === "encours" ? "on" : ""} href="/livraisons">
@@ -72,6 +79,10 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
               </Link>
             ))
           : null}
+        <footer className="legal" style={{ marginTop: 36, textAlign: "center", color: "#5f6e65", fontSize: 13 }}>
+          <p>Droit à l&apos;image : accord du couple, des invités et des parents</p>
+          <p>Galerie conservée 12 mois · Ventes et rétractation 14 jours · RGPD</p>
+        </footer>
       </div>
     </div>
   );

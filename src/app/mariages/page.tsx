@@ -66,7 +66,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <p>Saison {year}</p>
               </div>
               <Link className="btn primary" href="/espace/mariages/nouveau">
-                Nouveau mariage
+                + Nouveau mariage
               </Link>
             </div>
             <div className="tabrow">
@@ -103,7 +103,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
               </div>
               {session.profile.role === "vendor" ? (
                 <Link className="btn primary" href="/espace/mariages/nouveau">
-                  Nouveau mariage
+                  + Nouveau mariage
                 </Link>
               ) : null}
             </section>

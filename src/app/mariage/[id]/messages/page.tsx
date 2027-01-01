@@ -93,7 +93,7 @@ export default async function MessagesPage({
     threads[0]?.userId ??
     "";
   const active = threads.find((thread) => thread.userId === requested) ?? threads.find((thread) => thread.userId === fallbackId) ?? null;
-  const mobileOpen = Boolean(query.avec && active && active.userId === query.avec) || (!couple && Boolean(query.avec));
+  const mobileOpen = couple ? Boolean(active) : Boolean(query.avec);
   const messages = active ? await listMessages(id, space.session.userId, couple ? active.userId : space.session.userId) : [];
   const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
   const avatars: Record<string, string | null> = {};
@@ -103,7 +103,7 @@ export default async function MessagesPage({
     <div className="mq-messages">
     <div className="top" style={{ padding: "16px 16px 0" }}>
       <a className="back" href={couple ? "/espace" : "/messages"}>
-        ← {active?.name || "Messages"}
+        ← {couple ? active?.name || "Photographe" : active?.name || "Messages"}
       </a>
     </div>
     <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">

@@ -21,9 +21,9 @@ export default async function DeliveryConsentPage({ params }: { params: Promise<
         </header>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mockup/couple.jpg" alt="" style={{ width: "100%", height: 220, objectFit: "cover", borderRadius: 16 }} />
-        <h1>Vos photos sont livrées</h1>
-        <p>{weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}</p>
-        <form
+        <h1 style={{ fontWeight: 300, fontSize: 40, marginTop: 18 }}>Vos photos sont livrées</h1>
+        <p style={{ color: "#5f6e65" }}>{weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}</p>
+        <form style={{ marginTop: 18 }}
           action={async (formData) => {
             "use server";
             await setVendorShareConsent(id, formData.get("consent") === "on");
@@ -35,7 +35,18 @@ export default async function DeliveryConsentPage({ params }: { params: Promise<
             <input type="checkbox" name="consent" defaultChecked={false} /> J&apos;autorise l&apos;envoi de photos de notre mariage à nos prestataires
           </label>
           <p>Ce choix est facultatif et modifiable à tout moment dans vos réglages.</p>
-          <button type="submit" style={{ marginTop: 16, background: "#6b7f62", color: "#fff", border: 0, borderRadius: 999, padding: "12px 22px" }}>
+          <button
+            type="submit"
+            style={{
+              marginTop: 18,
+              background: "#6b7f62",
+              color: "#fff",
+              border: 0,
+              borderRadius: 999,
+              padding: "14px 26px",
+              fontSize: 16,
+            }}
+          >
             Continuer vers ma galerie
           </button>
         </form>

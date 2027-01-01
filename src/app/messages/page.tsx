@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listInbox } from "@/server/data";
+import { MessageThread } from "@/components/wedding/message-thread";
+import { listInbox, listMessages } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -11,6 +12,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const threads = await listInbox(session.userId);
   const filtre = query.filtre ?? "tous";
   const active = threads.find((thread) => thread.weddingId === query.fil) ?? threads[0] ?? null;
+  const messages = active ? await listMessages(active.weddingId, session.userId, session.userId) : [];
   return (
     <div className="mq-messages">
       <div className={`screen${active ? "" : " is-home"}`}>
@@ -43,13 +45,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             </Link>
           ))}
         </aside>
-        <section className="conversation" style={{ padding: 28 }}>
+        <section className="conversation" style={{ padding: 28, display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
           {active ? (
             <>
               <h2>{active.title}</h2>
-              <p style={{ marginTop: 12 }}>
-                <Link href={`/mariage/${active.weddingId}/messages`}>Ouvrir le fil</Link>
-              </p>
+              <MessageThread weddingId={active.weddingId} vendorUserId={session.userId} messages={messages} />
             </>
           ) : (
             <p>Choisissez une conversation.</p>
