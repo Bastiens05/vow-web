@@ -4,7 +4,8 @@ import { quoteAcceptedForBilling, quoteCanBeSent, quoteStatusLabel } from "./quo
 describe("statuts de devis", () => {
   it("affiche les statuts en français", () => {
     expect(quoteStatusLabel("draft")).toBe("Brouillon");
-    expect(quoteStatusLabel("sent")).toBe("Envoyé");
+    expect(quoteStatusLabel("sent")).toBe("Envoyé · en attente du couple");
+    expect(quoteStatusLabel("sent", "couple")).toBe("À accepter");
     expect(quoteStatusLabel("accepted")).toBe("Accepté");
     expect(quoteStatusLabel("refused")).toBe("Refusé");
     expect(quoteStatusLabel("invoiced")).toBe("Facturé");

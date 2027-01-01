@@ -409,7 +409,7 @@ export default async function DossiersPage({
                               </button>
                             </form>
                           ) : quote.status === "sent" ? (
-                            <span className="s">En attente du couple</span>
+                            <span className="s">{quoteStatusLabel(quote.status)}</span>
                           ) : null}
                         </div>
                       ))}

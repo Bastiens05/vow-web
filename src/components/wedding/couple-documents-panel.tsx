@@ -9,8 +9,8 @@ import { loadDocumentSettings } from "@/server/document-settings";
 function frenchStatus(status: string): string {
   if (status === "paid") return "Payée";
   if (status === "pending") return "En attente";
-  if (status === "sent") return "À accepter";
-  return quoteStatusLabel(status);
+  if (status === "sent") return quoteStatusLabel(status, "couple");
+  return quoteStatusLabel(status, "couple");
 }
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
