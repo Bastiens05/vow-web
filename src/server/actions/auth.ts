@@ -6,6 +6,7 @@ import { isVendorCategory } from "@/lib/domain/categories";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { safeNextPath } from "@/lib/domain/paths";
 import { coupleIntentReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady } from "@/lib/domain/signup-intent";
+import { signupTermsAccepted, signupTermsError, signupTermsVersion } from "@/lib/domain/signup-terms";
 import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
@@ -61,6 +62,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   }
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (!role) return { error: "Choisissez un type de compte : prestataire ou couple." };
+  if (!signupTermsAccepted(formData)) return { error: signupTermsError(role) };
   if (role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
     return { error: "Indiquez le métier, le statut, la catégorie de cotisations, la TVA, l'expert-comptable, le nom de l'activité et la ville." };
   }
@@ -77,7 +79,13 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     password,
     options: {
       emailRedirectTo: `${siteUrl()}/auth/callback`,
-      data: { ...intentMetadata({ ...intent, fullName, role }), role, full_name: fullName },
+      data: {
+        ...intentMetadata({ ...intent, fullName, role }),
+        role,
+        full_name: fullName,
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: signupTermsVersion(role),
+      },
     },
   });
   if (error) return { error: messageFromError(error) };

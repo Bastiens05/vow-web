@@ -338,8 +338,12 @@ export function Landing() {
       setError("Indiquez un e-mail valide.");
       return;
     }
-    if (role === "vendor" && !consent) {
-      setError("Acceptez les CGV et la politique de confidentialité.");
+    if (!consent) {
+      setError(
+        role === "vendor"
+          ? "Acceptez les CGV et le contrat de sous-traitance des données."
+          : "Acceptez les conditions générales d'utilisation.",
+      );
       return;
     }
     const params = new URLSearchParams({ role, email });
@@ -597,20 +601,26 @@ export function Landing() {
                           Continuer
                         </button>
                       </div>
-                      {role === "vendor" ? (
-                        <div className="rl-signup-legal">
-                          <label className="rl-consent">
-                            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
-                            <span>
-                              J’accepte les <Link href="/cgv">CGV</Link> et la <Link href="/confidentialite">politique de confidentialité</Link>
-                            </span>
-                          </label>
-                          <p className="rl-gdpr">
-                            Bastien Sellier EI, éditeur de Ringlink, traite vos données pour créer et gérer votre compte. Consultez la{" "}
-                            <Link href="/confidentialite">politique de confidentialité</Link> pour en savoir plus et exercer vos droits.
-                          </p>
-                        </div>
-                      ) : null}
+                      <div className="rl-signup-legal">
+                        <label className="rl-consent">
+                          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+                          <span>
+                            {role === "vendor" ? (
+                              <>
+                                J’accepte les <Link href="/cgv">CGV</Link> et le <Link href="/sous-traitance">contrat de sous-traitance des données</Link>
+                              </>
+                            ) : (
+                              <>
+                                J’accepte les <Link href="/cgu">conditions générales d’utilisation</Link>
+                              </>
+                            )}
+                          </span>
+                        </label>
+                        <p className="rl-gdpr">
+                          Vos données sont traitées pour gérer votre compte, voir notre{" "}
+                          <Link href="/confidentialite">politique de confidentialité</Link>
+                        </p>
+                      </div>
                       {error ? (
                         <p className="rl-card-error" role="alert">
                           {error}

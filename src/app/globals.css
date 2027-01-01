@@ -1280,12 +1280,19 @@ body.rl-app h4 {
   color: var(--vow-muted) !important;
 }
 
-.rl-auth input[type="radio"] {
+.rl-auth input[type="radio"],
+.rl-auth input[type="checkbox"] {
   width: 1rem !important;
   min-height: 1rem !important;
   height: 1rem;
   padding: 0;
   accent-color: var(--vow-ink);
+  flex: none;
+}
+
+.rl-auth .rl-signup-consent a {
+  color: var(--vow-ink);
+  text-decoration: underline;
 }
 
 .rl-auth .auth-choice,
