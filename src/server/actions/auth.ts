@@ -10,6 +10,7 @@ import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
 import { siteUrl } from "@/lib/env";
+import { supportMessage } from "@/lib/contact";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { landingPath } from "@/server/auth-landing";
@@ -205,7 +206,7 @@ function otpError(message: string, code: boolean): string {
   if (lower.includes("signups not allowed") || lower.includes("user not found") || lower.includes("signups")) {
     return "Aucun compte pour cette adresse. Créez-le d'abord.";
   }
-  return code ? "L'envoi du code a échoué. Réessayez." : "L'envoi du lien a échoué. Réessayez.";
+  return supportMessage(code ? "L'envoi du code a échoué. Réessayez." : "L'envoi du lien a échoué. Réessayez.");
 }
 
 export async function requestPasswordReset(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -215,7 +216,7 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${siteUrl()}/auth/callback?next=/mot-de-passe`,
   });
-  if (error) return { error: "L'envoi n'a pas abouti. Réessayez dans un instant." };
+  if (error) return { error: supportMessage("L'envoi n'a pas abouti. Réessayez dans un instant.") };
   return { success: "Si un compte existe pour cette adresse, un e-mail permet de choisir un nouveau mot de passe." };
 }
 

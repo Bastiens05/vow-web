@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { legalRegistrationLine } from "@/lib/legal-config";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
 
@@ -14,7 +15,7 @@ export default function TermsPage() {
       </p>
       <p>
         Ces conditions s&apos;appliquent à la phase de bêta. Elles ne constituent pas un avis juridique. Pendant la bêta,
-        aucune adresse postale ni aucun numéro de téléphone n&apos;est publié. Contact :{" "}
+        l&apos;adresse légale est Bastien Sellier EI, 33 rue de la Chaussée d&apos;Antin, 75009 Paris. Contact :{" "}
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
 
@@ -25,17 +26,18 @@ export default function TermsPage() {
       <p>
         <strong>Éditeur du service</strong>
         <br />
-        Bastien Sellier
+        Bastien Sellier EI
         <br />
-        Personne physique
+        {legalRegistrationLine()}
+        <br />
+        33 rue de la Chaussée d&apos;Antin, 75009 Paris
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
         <br />
         Directeur de la publication : Bastien Sellier
       </p>
       <p>
-        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur, personne physique, a choisi de préserver son
-        anonymat pendant la bêta ; ses coordonnées ont été communiquées à l&apos;hébergeur.
+        L&apos;adresse publiée est l&apos;adresse de domiciliation. Aucun numéro de téléphone n&apos;est publié.
       </p>
       <p>
         <strong>Hébergeur</strong>
@@ -72,14 +74,13 @@ export default function TermsPage() {
         L&apos;application est gratuite pour les couples. Aucune commission n&apos;est prélevée sur les prestations.
       </p>
       <p>
-        Le prestataire peut souscrire une offre payante. Les prix sont indiqués hors taxes, avec la mention HT, sur la
-        page Abonnement :
+        Le prestataire peut souscrire une offre payante. Les prix affichés sont 29 / 39 / 69 €, TVA non applicable, art. L.233-3 du CIBS :
       </p>
       <ul>
         <li>Gratuit : 1 mariage au total.</li>
-        <li>Essentiel : 29 € HT par mois ou 290 € HT par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
-        <li>Pro : 39 € HT par mois ou 390 € HT par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
-        <li>Studio : 69 € HT par mois ou 690 € HT par an, 1 To, 5 utilisateurs.</li>
+        <li>Essentiel : 29 € par mois ou 290 € par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
+        <li>Pro : 39 € par mois ou 390 € par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
+        <li>Studio : 69 € par mois ou 690 € par an, 1 To, 5 utilisateurs.</li>
       </ul>
       <p>
         Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de
@@ -152,9 +153,9 @@ export default function TermsPage() {
       <p>
         L&apos;éditeur peut suspendre ou clôturer un compte en cas de manquement à ces conditions ou de risque pour la
         sécurité. Vous pouvez demander la clôture de votre compte à tout moment depuis les réglages, ou en écrivant à{" "}
-        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Après la clôture, les données du compte sont supprimées dans un
-        délai de 30 jours, sauf obligation légale de conservation. Les durées sont indiquées dans la politique de
-        confidentialité.
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. L&apos;export des données reste disponible 30 jours après la
+        résiliation, puis les données sont supprimées, sauf obligation légale de conservation. Les durées sont indiquées
+        dans la politique de confidentialité.
       </p>
 
       <h2>9. Propriété intellectuelle</h2>
@@ -177,7 +178,7 @@ export default function TermsPage() {
       </p>
       <p>Durées de conservation :</p>
       <ul>
-        <li>données du compte : pendant que le compte est actif, puis 30 jours ;</li>
+        <li>données du compte : pendant que le compte est actif. L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées ;</li>
         <li>factures et pièces comptables : 10 ans ;</li>
         <li>devis et contrats signés : 5 ans après la fin de la prestation ;</li>
         <li>messages : 3 ans après le mariage ;</li>

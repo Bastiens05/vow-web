@@ -124,7 +124,7 @@ export function BillingControls({
         {hasCustomer ? (
           <form action={openBillingPortal}>
             <Button type="submit" variant="secondary">
-              Gérer mon abonnement
+              Résilier ou gérer l&apos;abonnement
             </Button>
           </form>
         ) : (

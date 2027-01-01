@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import { CookieConsent, CookieManageButton } from "@/components/consent/cookie-consent";
+import { gaMeasurementId } from "@/lib/analytics";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
 import { preferredCoupleWedding } from "@/lib/domain/access";
@@ -24,7 +26,11 @@ import "@/styles/mockups.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
-const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost" });
+const jost = Jost({ subsets: ["latin"], weight: ["200", "300", "400", "500"], variable: "--font-jost" });
+
+export const viewport: Viewport = {
+  themeColor: "#0B0B0C",
+};
 
 export const metadata: Metadata = {
   title: { default: "RINGLINK", template: "%s · RINGLINK" },
@@ -48,9 +54,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const mockupChrome = Boolean(session) && path !== "/" && !path.startsWith("/admin");
   const showAppHeader = Boolean(session) && !mockupChrome;
   const ringlinkApp = path !== "/";
+  const measurementId = gaMeasurementId();
   return (
-    <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        {measurementId ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});",
+            }}
+          />
+        ) : null}
         <FrenchValidity />
         <RinglinkAppClass />
         <UnsavedChangesProvider>
@@ -87,6 +102,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               {children}
             </ChromeFrame>
+            {measurementId ? (
+              <>
+                <CookieConsent measurementId={measurementId} />
+                <footer className="cookie-foot">
+                  <CookieManageButton />
+                </footer>
+              </>
+            ) : null}
           </BillingGate>
           </BackNavProvider>
         </UnsavedChangesProvider>

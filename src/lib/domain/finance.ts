@@ -1,4 +1,9 @@
-export const VAT_EXEMPT_MENTION = "TVA non applicable, art. 293 B du CGI";
+export const VAT_EXEMPT_MENTION = "TVA non applicable, art. L.233-3 du CIBS";
+export const VAT_EXEMPT_MENTION_CGI = "TVA non applicable, art. 293 B du CGI";
+
+export function vatExemptMention(kind: "cibs" | "cgi" = "cibs"): string {
+  return kind === "cgi" ? VAT_EXEMPT_MENTION_CGI : VAT_EXEMPT_MENTION;
+}
 export const LATE_PENALTY_MENTION =
   "Pénalités de retard : trois fois le taux d'intérêt légal. Indemnité forfaitaire de recouvrement : 40 €.";
 export const NO_DISCOUNT_MENTION = "Escompte pour paiement anticipé : néant.";
@@ -137,8 +142,46 @@ export function remainingCents(invoiceCents: number, paidCents: number): number 
   return Math.max(0, invoiceCents - paidCents);
 }
 
+/** Un acompte n'est déduit que s'il est réellement payé. */
+export function paidDepositCents(input: {
+  depositAmountCents: number;
+  depositStatus: string;
+  depositPaymentsCents: number;
+  recordedOnDocumentCents: number;
+}): number {
+  if (input.depositAmountCents <= 0 && input.recordedOnDocumentCents <= 0) return 0;
+  const expected = input.depositAmountCents > 0 ? input.depositAmountCents : input.recordedOnDocumentCents;
+  const paid = input.depositStatus === "paid" || input.depositPaymentsCents >= expected;
+  if (!paid) return 0;
+  return input.recordedOnDocumentCents > 0 ? input.recordedOnDocumentCents : input.depositAmountCents;
+}
+
+export function nextDocumentSequence(numbers: readonly number[]): number {
+  return numbers.reduce((max, value) => Math.max(max, value), 0) + 1;
+}
+
 export function invoiceSettled(invoiceCents: number, paidCents: number): boolean {
   return invoiceCents > 0 && paidCents >= invoiceCents;
+}
+
+/** Montant encore dû sur une facture, acompte payé déduit comme sur le PDF. */
+export function invoiceDueCents(input: {
+  invoiceAmountCents: number;
+  invoicePaidCents: number;
+  acompteRecordedOnInvoice: boolean;
+  depositAmountCents: number;
+  depositStatus: string;
+  depositPaymentsCents: number;
+  recordedOnDocumentCents: number;
+}): number {
+  const remaining = remainingCents(input.invoiceAmountCents, input.invoicePaidCents);
+  const deduction = paidDepositCents({
+    depositAmountCents: input.depositAmountCents,
+    depositStatus: input.depositStatus,
+    depositPaymentsCents: input.depositPaymentsCents,
+    recordedOnDocumentCents: input.recordedOnDocumentCents,
+  });
+  return Math.max(0, remaining - (input.acompteRecordedOnInvoice ? 0 : deduction));
 }
 
 export function invoiceDocumentLines(input: {

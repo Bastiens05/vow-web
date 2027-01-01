@@ -43,6 +43,20 @@ export async function POST(request: Request) {
 
   const patch: BillingPatch | null = billingPatchFromEvent(type, object, current.comped);
   if (!patch) return Response.json({ received: true });
+  if (patch.status === "active" && !current.comped) {
+    const { count } = await admin
+      .from("vendor_billing")
+      .select("vendor_id", { count: "exact", head: true })
+      .eq("status", "active")
+      .eq("comped", false);
+    const { data: self } = await admin.from("vendor_billing").select("status, discount_percent").eq("vendor_id", current.vendor_id).maybeSingle();
+    const alreadyPaying = self?.status === "active";
+    const taken = typeof count === "number" ? count : 20;
+    if ((!alreadyPaying && taken < 20) || self?.discount_percent === 30) {
+      await admin.from("vendor_billing").update({ ...patch, discount_percent: 30 }).eq("vendor_id", current.vendor_id);
+      return Response.json({ received: true });
+    }
+  }
   await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
   return Response.json({ received: true });
 }

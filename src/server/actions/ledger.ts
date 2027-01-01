@@ -159,6 +159,52 @@ export async function invoiceQuote(formData: FormData) {
   revalidatePath("/tresorerie");
 }
 
+export async function issueQuoteDocument(formData: FormData) {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const quoteId = String(formData.get("id") ?? "");
+  const weddingId = String(formData.get("wedding_id") ?? "");
+  const kind = String(formData.get("kind") ?? "");
+  const supabase = await createClient();
+  const { data: quote } = await supabase.from("quotes").select("*").eq("id", quoteId).maybeSingle();
+  if (!quote || quote.vendor_id !== session.vendor.id) return;
+  if (kind === "facture") {
+    const due = new Date();
+    due.setUTCDate(due.getUTCDate() + 14);
+    const { error } = await supabase.from("invoices").insert({
+      wedding_id: quote.wedding_id,
+      vendor_id: quote.vendor_id,
+      quote_id: quote.id,
+      number: await nextNumber("invoices", session.vendor.id),
+      title: quote.title,
+      amount_cents: quote.amount_cents,
+      due_on: due.toISOString().slice(0, 10),
+    });
+    if (error) redirect(`/dossiers?mariage=${weddingId}`);
+    await supabase.from("quotes").update({ status: "invoiced" }).eq("id", quote.id);
+    revalidatePath("/dossiers");
+    revalidatePath("/tresorerie");
+    return;
+  }
+  const deposit = Math.round(quote.amount_cents * 0.3);
+  const amount = kind === "avoir" ? quote.amount_cents : deposit;
+  const title = kind === "avoir" ? `Avoir · ${quote.title}` : `Acompte · ${quote.title}`;
+  const due = new Date();
+  due.setUTCDate(due.getUTCDate() + 14);
+  const { error } = await supabase.from("invoices").insert({
+    wedding_id: quote.wedding_id,
+    vendor_id: quote.vendor_id,
+    quote_id: quote.id,
+    number: await nextNumber("invoices", session.vendor.id),
+    title,
+    amount_cents: amount,
+    due_on: due.toISOString().slice(0, 10),
+  });
+  if (error) redirect(`/dossiers?mariage=${weddingId}`);
+  revalidatePath("/dossiers");
+  revalidatePath("/tresorerie");
+}
+
 export async function markInvoicePaid(formData: FormData) {
   const session = await requireSession();
   if (!session.vendor) return;
@@ -251,7 +297,8 @@ export async function saveBillingIdentity(_prev: ActionState, formData: FormData
       legal_address: legalAddress,
       vat_exempt: vatExempt,
       payment_terms: paymentTerms,
-    },
+      legal_name: String(formData.get("legal_name") ?? "").trim() || undefined,
+    } as never,
     { onConflict: "vendor_id" },
   );
   if (error) {

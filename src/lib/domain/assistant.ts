@@ -1,8 +1,12 @@
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import type { TemplateSlot } from "@/lib/domain/timeline-templates";
 
-export const ASSISTANT_MODEL = "google/gemini-2.5-flash-lite";
+export const AGENT_MODEL = "google/gemini-2.5-flash";
+export const DRAFT_MODEL = "google/gemini-2.5-flash-lite";
+/** @deprecated Use AGENT_MODEL or DRAFT_MODEL. */
+export const ASSISTANT_MODEL = DRAFT_MODEL;
 export const ASSISTANT_DAILY_LIMIT = 30;
-export const ASSISTANT_UNAVAILABLE = "Assistant indisponible pour le moment.";
+export const ASSISTANT_UNAVAILABLE = `Assistant indisponible pour le moment. Si cela continue, écrivez à ${SUPPORT_EMAIL}.`;
 export const ASSISTANT_LIMIT = "Vous avez atteint les 30 messages du jour. On reprend demain.";
 
 export function assistantEnabled(): boolean {

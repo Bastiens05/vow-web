@@ -27,7 +27,7 @@ export async function DocumentRequests({
         .order("created_at", { ascending: true })
     : { data: [] };
   const requests: RequestRow[] = (data ?? []).flatMap((row) =>
-    isRequestStatus(row.status)
+    isRequestStatus(row.status) && !row.title.startsWith("__ringlink_") && !row.note.trim().startsWith("{")
       ? [
           {
             id: row.id,

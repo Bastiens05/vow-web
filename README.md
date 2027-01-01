@@ -69,6 +69,10 @@ Le fichier `supabase/seed.sql` est volontairement vide : le seed passe par l'API
 npm run seed
 ```
 
+Adresse légale publiée : Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris (SIREN 934 683 624). Elle figure sur les mentions légales, les CGU, les CGV et la confidentialité. Tant que `LEGAL_SIRET` est vide, ces pages affichent le SIREN. Quand le SIRET de Paris arrive, renseigner `LEGAL_SIRET` avec les 14 chiffres. `LEGAL_SHOW_ADDRESS` vaut true par défaut. L'adresse personnelle d'Arcins n'est jamais affichée. Le médiateur est affiché par défaut : Société Médiation Professionnelle, convention du 30/11/2026, saisine `saisine@mediateur-consommation-smp.fr`. `LEGAL_MEDIATOR_CONFIRMED=false` le masque.
+
+L'Agent (`/api/agent/chat` et `/api/assistant`) utilise `google/gemini-2.5-flash`. Les brouillons courts (demandes, devis) utilisent `google/gemini-2.5-flash-lite`. Le compteur mensuel applique le tarif de chaque modèle. Le plafond par défaut est `AI_MONTHLY_BUDGET_EUR=5`.
+
 Comptes de démonstration (mot de passe `DemoVow2026!`) :
 
 - prestataire photographe : `camille@demo.vow.test`

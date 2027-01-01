@@ -16,6 +16,32 @@ export function formatLongDate(isoDate: string | null): string {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export function formatWeddingDay(isoDate: string | null): string {
+  if (!isoDate) return "Date à confirmer";
+  const weekday = formatWeekday(isoDate);
+  const day = formatLongDate(isoDate);
+  if (!weekday) return day;
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${day}`;
+}
+
+export function formatShortDay(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return isoDate;
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))));
+}
+
+export function formatWeekday(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return "";
+  return new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
+  );
+}
+
 export function formatSlotTime(value: string): string {
   const match = /^(\d{2}):(\d{2})/.exec(value);
   if (!match) return value;

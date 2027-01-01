@@ -1,21 +1,38 @@
 import { QuoteResponse } from "@/components/wedding/quote-response";
+import { vatExemptMention } from "@/lib/domain/finance";
 import { CGV_TEXT, WITHDRAWAL_FORM } from "@/lib/domain/legal-docs";
 import { formatEuros } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
+import { loadDocumentSettings } from "@/server/document-settings";
+
+function frenchStatus(status: string): string {
+  if (status === "paid") return "Payée";
+  if (status === "invoiced") return "Facturé";
+  if (status === "pending" || status === "sent") return "En attente";
+  if (status === "accepted" || status === "signed") return "Accepté";
+  if (status === "draft") return "Brouillon";
+  return "En cours";
+}
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
   const [{ data: quotes }, { data: invoices }] = await Promise.all([
     supabase.from("quotes").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId).neq("status", "draft"),
-    supabase.from("invoices").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId),
+    supabase.from("invoices").select("id, title, amount_cents, status, number, vendor_id, vat_exempt").eq("wedding_id", weddingId),
   ]);
+  const vendorIds = [...new Set((invoices ?? []).map((invoice) => invoice.vendor_id))];
+  const mentions = Object.fromEntries(
+    await Promise.all(
+      vendorIds.map(async (vendorId) => [vendorId, vatExemptMention((await loadDocumentSettings(vendorId)).vatMention)] as const),
+    ),
+  );
   return (
     <section className="mk-page" style={{ paddingTop: 0 }}>
       <h2 style={{ fontWeight: 300, fontSize: "1.6rem" }}>Devis, signature et paiement</h2>
       {(quotes ?? []).map((quote) => (
         <article key={quote.id} className="mk-line" style={{ display: "grid", gap: "0.6rem" }}>
           <p>
-            {quote.title} · {formatEuros(quote.amount_cents)} · {quote.status}
+            {quote.title} · {formatEuros(quote.amount_cents)} · {frenchStatus(quote.status)}
           </p>
           <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
             Télécharger le devis
@@ -26,7 +43,8 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
       {(invoices ?? []).map((invoice) => (
         <p key={invoice.id} className="mk-line">
           <span style={{ flex: 1 }}>
-            Facture {invoice.title} · {formatEuros(invoice.amount_cents)} · {invoice.status}
+            Facture {invoice.title} · {formatEuros(invoice.amount_cents)} · {frenchStatus(invoice.status)}
+            {invoice.vat_exempt === false ? "" : ` · ${mentions[invoice.vendor_id] ?? vatExemptMention()}`}
           </span>
           <a className="mk-btn-outline" href={`/api/invoices/${invoice.id}/pdf`}>
             PDF

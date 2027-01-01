@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BillingControls, PlanPicker } from "@/app/abonnement/offer";
 import { vendorAccess } from "@/lib/domain/billing";
 import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
 import { categoryLabel } from "@/lib/domain/categories";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
+import { loadFoundersOffer } from "@/server/founders";
+import { startSubscriptionCheckout } from "@/server/actions/billing";
 
 export const metadata: Metadata = { title: "Abonnement" };
 
 export default async function SubscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paiement?: string; regle?: string }>;
+  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string }>;
 }) {
   const query = await searchParams;
   const session = await requireSession();
@@ -28,6 +32,7 @@ export default async function SubscriptionPage({
     testerUntil: session.billing?.tester_until ?? null,
   });
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
+  const founders = await loadFoundersOffer();
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
@@ -35,8 +40,13 @@ export default async function SubscriptionPage({
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        Prix HT. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}
+        29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
+        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}{" "}
+        {founders?.open
+          ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
+          : founders
+            ? "L'offre fondateurs est close."
+            : ""}
       </p>
       <div className="mt-8">
         <PlanPicker
@@ -71,8 +81,12 @@ export default async function SubscriptionPage({
                       : "L'essai est terminé. Vos mariages restent enregistrés."}
           </p>
         )}
+        {query.cgv === "1" ? <p className="mt-3 text-sm">Acceptez les CGV avant le paiement.</p> : null}
         {query.paiement === "indisponible" ? (
-          <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Les prix Stripe doivent exister.</p>
+          <p className="mt-3 text-sm">
+            Le paiement n&apos;a pas pu s&apos;ouvrir. Les prix Stripe doivent exister. Si cela continue, écrivez à{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          </p>
         ) : null}
         {query.paiement === "client" ? (
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>
@@ -85,6 +99,30 @@ export default async function SubscriptionPage({
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
+        {stripeEnabled() && !comped ? (
+          <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
+            <input type="hidden" name="plan" value={plan} />
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="cgv" value="1" required />
+              <span>
+                J&apos;accepte les <Link href="/cgv">CGV d&apos;abonnement</Link>.
+              </span>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" name="interval" value="month" className="rounded-full border border-line px-4 py-2 text-sm">
+                Souscrire au mois
+              </button>
+              <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
+                Souscrire à l&apos;année
+              </button>
+            </div>
+          </form>
+        ) : null}
+        <p className="mt-4 text-sm text-muted">
+          <Link href="/tarifs">Voir les tarifs</Link>
+          {" · "}
+          <Link href="/cgv">CGV d&apos;abonnement</Link>
+        </p>
       </section>
     </div>
   );

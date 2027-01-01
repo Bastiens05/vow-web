@@ -1,5 +1,7 @@
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
-import { ASSISTANT_MODEL, ASSISTANT_UNAVAILABLE, assistantEnabled } from "@/lib/domain/assistant";
+import { AGENT_MODEL, ASSISTANT_UNAVAILABLE, assistantEnabled } from "@/lib/domain/assistant";
+import { AI_BUDGET_REACHED } from "@/lib/domain/ai-budget";
+import { reserveAiBudget } from "@/server/ai-budget";
 import { prepareAssistant } from "@/server/assistant";
 
 export const maxDuration = 30;
@@ -18,6 +20,7 @@ function textMessages(messages: UIMessage[]): UIMessage[] {
 
 export async function POST(request: Request) {
   if (!assistantEnabled()) return new Response(ASSISTANT_UNAVAILABLE, { status: 503 });
+  if ((await reserveAiBudget(800, 500, AGENT_MODEL)) === "limited") return new Response(AI_BUDGET_REACHED, { status: 429 });
   let body: { messages?: UIMessage[]; weddingId?: string | null };
   try {
     body = (await request.json()) as { messages?: UIMessage[]; weddingId?: string | null };
@@ -32,7 +35,7 @@ export async function POST(request: Request) {
   }
   try {
     const result = streamText({
-      model: ASSISTANT_MODEL,
+      model: AGENT_MODEL,
       system: prepared.system,
       messages: await convertToModelMessages(messages),
       tools: prepared.tools,

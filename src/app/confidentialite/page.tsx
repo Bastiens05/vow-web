@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { legalRegistrationLine } from "@/lib/legal-config";
+import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
@@ -11,19 +13,15 @@ export default function PrivacyPage() {
       <p>Version du 6 décembre 2026, mise à jour le 1er janvier 2027.</p>
       <p>
         Cette politique décrit comment les données personnelles sont traitées sur Ringlink. Elle complète les{" "}
-        <Link href="/cgu">conditions générales d&apos;utilisation</Link>. Pendant la bêta, aucune adresse postale ni
-        aucun numéro de téléphone n&apos;est publié. Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+        <Link href="/cgu">conditions générales d&apos;utilisation</Link>. Contact :{" "}
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
 
       <h2>1. Responsable de traitement</h2>
       <p>
         Le responsable de traitement des données liées à la fourniture du service, comptes et fonctionnement de
-        l&apos;application, est Bastien Sellier, personne physique. Contact :{" "}
+        l&apos;application, est Bastien Sellier EI, {legalRegistrationLine()}, {legalAddressLine()}. Contact :{" "}
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
-      </p>
-      <p>
-        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur a choisi de préserver son anonymat pendant la
-        bêta ; ses coordonnées ont été communiquées à l&apos;hébergeur.
       </p>
       <p>
         Pour les données d&apos;un mariage saisies par un couple ou un prestataire, le couple ou le prestataire est en
@@ -120,6 +118,11 @@ export default function PrivacyPage() {
           contractuelles types (SCC).
         </li>
         <li>
+          <strong>Cloudflare R2</strong> — stockage des photos de galerie, juridiction Union européenne, lorsque ce
+          stockage est activé. Tant que les accès R2 ne sont pas configurés, les fichiers restent dans Supabase Storage,
+          région Paris.
+        </li>
+        <li>
           <strong>Fournisseur d&apos;intelligence artificielle</strong> — Vercel AI Gateway et Google, pour
           l&apos;assistant réservé aux prestataires, avec non-conservation demandée côté passerelle. Un transfert hors de
           l&apos;Union européenne d&apos;un extrait des données utiles à la réponse reste possible. Garanties : Data
@@ -134,7 +137,7 @@ export default function PrivacyPage() {
       <h2>7. Durées de conservation</h2>
       <p>Les durées suivantes s&apos;appliquent :</p>
       <ul>
-        <li>données du compte : pendant que le compte est actif, puis 30 jours après sa clôture ;</li>
+        <li>données du compte : pendant que le compte est actif. L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées ;</li>
         <li>factures et pièces comptables : 10 ans ;</li>
         <li>devis et contrats signés : 5 ans après la fin de la prestation ;</li>
         <li>messages : 3 ans après le mariage ;</li>
@@ -143,10 +146,9 @@ export default function PrivacyPage() {
         <li>fiche Jour J conservée hors ligne sur l&apos;appareil : effacée 7 jours après le mariage.</li>
       </ul>
       <p>
-        Si vous demandez la suppression de votre compte, les données personnelles associées sont supprimées ou
-        anonymisées dans un délai de 30 jours, sauf obligation légale de conservation, notamment les factures et pièces
-        comptables conservées 10 ans. Les copies de sauvegarde techniques peuvent subsister le temps de leur rotation,
-        puis sont effacées.
+        L&apos;export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées, sauf
+        obligation légale de conservation, notamment les factures et pièces comptables conservées 10 ans. Les copies de
+        sauvegarde techniques peuvent subsister le temps de leur rotation, puis sont effacées.
       </p>
       <p>
         Les galeries livrées restent consultables par le couple pendant la durée du compte, dans la limite du stockage de

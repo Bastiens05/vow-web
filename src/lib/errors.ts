@@ -1,5 +1,7 @@
+import { supportMessage } from "@/lib/contact";
+
 export function messageFromError(error: { message: string } | null): string {
-  const message = error?.message ?? "Une erreur est survenue.";
+  const message = error?.message ?? supportMessage("Une erreur est survenue.");
   if (message.toLowerCase().includes("row-level security") || message.toLowerCase().includes("permission denied")) {
     return "Vous n'avez pas accès à cette action.";
   }
@@ -15,5 +17,6 @@ export function messageFromError(error: { message: string } | null): string {
   if (message.toLowerCase().includes("password")) {
     return "Le mot de passe doit contenir au moins 8 caractères.";
   }
+  if (message === "Une erreur est survenue.") return supportMessage(message);
   return message;
 }

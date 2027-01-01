@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isVendorCategory } from "@/lib/domain/categories";
+import { tradeLabel } from "@/components/wedding/wedding-team-contacts";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
@@ -29,6 +30,25 @@ export default async function WeddingOverviewPage({
       />
     );
   }
+  const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
+  const { data: feed } = await supabase
+    .from("calendar_feeds")
+    .select("token, revoked_at")
+    .eq("user_id", space.session.userId)
+    .maybeSingle();
+  const { data: crew } = space.session.vendor
+    ? await supabase.from("crew_members").select("name, role, phone").eq("vendor_id", space.session.vendor.id).eq("active", true)
+    : { data: [] };
+  const contacts = [
+    ...(directory ?? [])
+      .filter((person) => person.user_id !== space.session.userId)
+      .map((person) => ({
+        name: person.business_name || person.full_name || "Contact",
+        role: person.member_role === "couple" ? "Mariés" : tradeLabel(person.category, "Prestataire"),
+        phone: person.phone,
+      })),
+    ...(crew ?? []).map((person) => ({ name: person.name, role: person.role || "Second shooter", phone: person.phone || null })),
+  ];
   return (
     <VendorWeddingHomeScreen
       weddingId={id}
@@ -37,6 +57,8 @@ export default async function WeddingOverviewPage({
       weddingDate={space.wedding.wedding_date}
       venueName={space.wedding.venue_name}
       category={space.session.vendor?.category && isVendorCategory(space.session.vendor.category) ? space.session.vendor.category : null}
+      contacts={contacts}
+      calendarHref={feed?.token && !feed.revoked_at ? `/api/calendar/${feed.token}` : "/reglages?v=agenda"}
     />
   );
 }

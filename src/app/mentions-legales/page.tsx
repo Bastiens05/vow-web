@@ -2,27 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import {
+  LEGAL_MEDIATOR_EMAIL,
+  LEGAL_MEDIATOR_NAME,
+  LEGAL_MEDIATOR_SIGNED_ON,
+  LEGAL_MEDIATOR_URL,
+  legalMediatorConfirmed,
+  legalPublishedAt,
+  legalRegistrationLine,
+} from "@/lib/legal-config";
+import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
 export default function LegalNoticePage() {
   return (
     <LegalScreen title="Mentions légales">
-      <p>Dernière mise à jour : 1er janvier 2027. Textes de bêta issus de la version validée le 6 décembre 2026.</p>
+      <p>Dernière mise à jour : {legalPublishedAt()}.</p>
       <h2>Éditeur</h2>
       <p>
-        Bastien Sellier
+        Bastien Sellier EI
         <br />
-        Personne physique
+        {legalRegistrationLine()}
+        <br />
+        {legalAddressLine()}
         <br />
         Directeur de la publication : Bastien Sellier
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
-      </p>
-      <p>
-        Pendant la bêta, aucune adresse postale ni aucun numéro de téléphone n&apos;est publié. Conformément à
-        l&apos;article 6-III-2 de la LCEN, l&apos;éditeur a choisi de préserver son anonymat ; ses coordonnées ont été
-        communiquées à l&apos;hébergeur.
       </p>
       <h2>Hébergeur</h2>
       <p>
@@ -47,6 +54,20 @@ export default function LegalNoticePage() {
         Les photographies restent la propriété de leur auteur. Ringlink n&apos;acquiert aucun droit sur les images des
         mariages.
       </p>
+      {legalMediatorConfirmed() ? (
+        <>
+          <h2>Médiateur</h2>
+          <p>
+            {LEGAL_MEDIATOR_NAME}
+            <br />
+            Convention signée le {LEGAL_MEDIATOR_SIGNED_ON}
+            <br />
+            Saisine : <a href={`mailto:${LEGAL_MEDIATOR_EMAIL}`}>{LEGAL_MEDIATOR_EMAIL}</a>
+            <br />
+            <a href={LEGAL_MEDIATOR_URL}>{LEGAL_MEDIATOR_URL}</a>
+          </p>
+        </>
+      ) : null}
       <h2>Droit applicable</h2>
       <p>
         Le service est soumis au droit français. À défaut d&apos;accord amiable, les tribunaux compétents sont déterminés

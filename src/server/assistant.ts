@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isVendorCategory, categoryLabel } from "@/lib/domain/categories";
 import {
   ASSISTANT_DAILY_LIMIT,
+  ASSISTANT_UNAVAILABLE,
   clipText,
   coupleRemaining,
   parseProgrammeSlots,
@@ -115,16 +116,16 @@ export async function prepareAssistant(weddingId: string | null): Promise<
 > {
   const turn = await consumeTurn();
   if (turn === "limited") return { ok: false, status: 429, message: "Vous avez atteint les 30 messages du jour. On reprend demain." };
-  if (turn === "unavailable") return { ok: false, status: 503, message: "Assistant indisponible pour le moment." };
-  if (!weddingId) return { ok: false, status: 400, message: "Assistant indisponible pour le moment." };
+  if (turn === "unavailable") return { ok: false, status: 503, message: ASSISTANT_UNAVAILABLE };
+  if (!weddingId) return { ok: false, status: 400, message: ASSISTANT_UNAVAILABLE };
   let space: WeddingSpace;
   try {
     space = await getWeddingSpace(weddingId);
   } catch {
-    return { ok: false, status: 404, message: "Assistant indisponible pour le moment." };
+    return { ok: false, status: 404, message: ASSISTANT_UNAVAILABLE };
   }
   const audience = audienceOf(space);
-  if (audience === "couple") return { ok: false, status: 403, message: "Assistant indisponible pour le moment." };
+  if (audience === "couple") return { ok: false, status: 403, message: ASSISTANT_UNAVAILABLE };
   const context = await snapshot(space);
   const tools = vendorTools(space);
   return {

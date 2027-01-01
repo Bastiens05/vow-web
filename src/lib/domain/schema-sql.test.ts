@@ -120,6 +120,14 @@ describe("migration", () => {
       "gallery_proofs",
       "wedding_shared_facts",
       "privacy_requests",
+      "vendor_agent_names",
+      "ai_monthly_budget",
+      "gallery_photos",
+      "gallery_downloads",
+      "pennylane_archives",
+      "vendor_rdv_answers",
+      "vendor_offer_options",
+      "vendor_offer_options_state",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -207,6 +215,30 @@ describe("migration", () => {
     const gallery = readFileSync("supabase/migrations/20270101100000_gallery_photographer_only.sql", "utf8");
     expect(gallery).toContain("v.category = 'photographer'");
     expect(gallery).toContain("can_read_gallery");
+    const names = readFileSync("supabase/migrations/20270101120000_vendor_agent_names.sql", "utf8");
+    expect(names).toContain("create table if not exists public.vendor_agent_names");
+    expect(names).toContain("enable row level security");
+    expect(names).toContain("owns_vendor(vendor_id)");
+    const photos = readFileSync("supabase/migrations/20270101140000_gallery_photos.sql", "utf8");
+    expect(photos).toContain("create table if not exists public.gallery_photos");
+    expect(photos).toContain("gallery_guest_catalog");
+    expect(photos).toContain("can_read_gallery");
+    const founders = readFileSync("supabase/migrations/20270101150000_founder_paying_count.sql", "utf8");
+    expect(founders).toContain("founder_paying_count");
+    expect(founders).toContain("status = 'active'");
+    const budget = readFileSync("supabase/migrations/20270101130000_ai_monthly_budget.sql", "utf8");
+    expect(budget).toContain("consume_ai_budget");
+    expect(budget).toContain("enable row level security");
+    const extras = readFileSync("supabase/migrations/20270101170000_rdv_team_options.sql", "utf8");
+    expect(extras).toContain("create table if not exists public.vendor_rdv_answers");
+    expect(extras).toContain("vendor_offer_options");
+    expect(extras).toContain("enable row level security");
+    expect(extras).toContain("insert into public.vendor_offer_options");
+    expect(extras).toContain("vendor_offer_options_state");
+    expect(extras).toContain("starts_with(o.description, '__ringlink_option__')");
+    expect(extras).toContain("__ringlink_option__");
+    expect(extras).not.toContain("delete from public.vendor_offers");
+    expect(extras).not.toContain("like '__ringlink_option__%'");
   });
 
   it("does not embed a shared access code", () => {

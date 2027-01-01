@@ -7,8 +7,11 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/mot-de-passe-oublie" ||
     pathname === "/bienvenue" ||
     pathname === "/cgu" ||
+    pathname === "/cgv" ||
+    pathname === "/tarifs" ||
     pathname === "/confidentialite" ||
     pathname === "/mentions-legales" ||
+    pathname === "/contact" ||
     pathname.startsWith("/demande/") ||
     pathname.startsWith("/p/") ||
     pathname.startsWith("/invitation/") ||

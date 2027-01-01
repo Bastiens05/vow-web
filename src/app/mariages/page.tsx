@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
-import { formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
+import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { partitionWeddings } from "@/lib/domain/access";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -66,7 +66,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <p>Saison {year}</p>
               </div>
               <Link className="btn primary" href="/espace/mariages/nouveau">
-                Nouveau mariage
+                + Nouveau mariage
               </Link>
             </div>
             <div className="tabrow">
@@ -95,15 +95,17 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
           <main>
             <section className="hero">
               <h1>
-                {upcoming.length}
-                <small>mariages en {year}</small>
+                {upcoming.length}{" "}
+                <small>
+                  {upcoming.length > 1 ? "mariages" : "mariage"} en {year}
+                </small>
               </h1>
               <div className="counts">
                 {upcoming.length} signés · {free.length} samedis libres d&apos;avril à octobre
               </div>
               {session.profile.role === "vendor" ? (
                 <Link className="btn primary" href="/espace/mariages/nouveau">
-                  Nouveau mariage
+                  + Nouveau mariage
                 </Link>
               ) : null}
             </section>
@@ -124,6 +126,10 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <Link href="/mariages?vue=reperages">Repérages</Link>
               </nav>
               <Link className="plain" href="/reglages?v=agenda">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M7 3v4M17 3v4M3 11h18" />
+                </svg>
                 Synchroniser mon agenda
               </Link>
             </div>
@@ -170,9 +176,13 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 Date libre
               </span>
             </div>
-            <p className="muted" style={{ marginTop: 16 }}>
-              {upcoming[0] ? formatLongDate(upcoming[0].wedding_date) : "Aucun mariage à venir."}
-            </p>
+            <Link className="plain mobile-sync" href="/reglages?v=agenda">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M7 3v4M17 3v4M3 11h18" />
+              </svg>
+              Synchroniser mon agenda
+            </Link>
           </main>
         )}
       </div>

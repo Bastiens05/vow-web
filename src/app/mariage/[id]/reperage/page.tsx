@@ -8,7 +8,7 @@ export default async function ReperagePage({ params }: { params: Promise<{ id: s
     <div className="mq-saison">
       <div className="wrap">
         <header className="top">
-          <MqBack href={`/mariage/${id}`} label="Ma saison" />
+          <MqBack href={`/mariage/${id}`} label="Mariage" />
         </header>
         <div className="heading">
           <div>

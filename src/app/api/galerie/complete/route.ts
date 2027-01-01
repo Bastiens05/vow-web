@@ -1,0 +1,78 @@
+import { NextResponse } from "next/server";
+import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
+import { galleryObjectKeys } from "@/lib/domain/gallery-catalog";
+import { createObjectStore } from "@/lib/gallery-storage";
+import { createClient } from "@/lib/supabase/server";
+import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
+import { getWeddingSpace } from "@/server/data";
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as {
+    weddingId?: string;
+    id?: string;
+    name?: string;
+    size?: number;
+    section?: string;
+    takenAt?: string;
+    multipart?: { key: string; uploadId: string; parts: { partNumber: number; etag: string }[] };
+  };
+  const weddingId = String(body.weddingId ?? "");
+  const space = await getWeddingSpace(weddingId);
+  if (space.actingAsCouple || !canAccessPrivateGallery({ couple: false, vendorCategory: space.session.vendor?.category })) {
+    return NextResponse.json({ error: "403" }, { status: 403 });
+  }
+  const id = String(body.id ?? "");
+  const name = String(body.name ?? "").slice(0, 180);
+  if (!id || !name) return NextResponse.json({ error: "Photo incomplète." }, { status: 400 });
+  const supabase = await createClient();
+  if (body.multipart?.uploadId) {
+    const store = createObjectStore(supabase);
+    await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
+  }
+  const catalog = await loadGalleryCatalog(weddingId);
+  const store = createObjectStore(supabase);
+  const keys = galleryObjectKeys({
+    backend: store.backend,
+    vendorId: space.session.vendor?.id ?? "",
+    weddingId,
+    userId: space.session.userId,
+    photoId: id,
+  });
+  const section = String(body.section ?? "Galerie").slice(0, 80) || "Galerie";
+  if (!catalog.photos.some((photo) => photo.id === id)) {
+    catalog.photos.push({
+      id,
+      name,
+      size: Number(body.size ?? 0),
+      section,
+      hdKey: keys.hdKey,
+      thumbKey: keys.thumbKey,
+      webKey: keys.webKey,
+      takenAt: String(body.takenAt ?? new Date().toISOString()),
+      favorite: false,
+    });
+  }
+  if (!catalog.coverId) catalog.coverId = id;
+  await saveGalleryCatalog(weddingId, catalog, { vendorId: space.session.vendor?.id });
+
+  const vendorId = space.session.vendor?.id;
+  if (vendorId) {
+    let deliveryId = (
+      await supabase.from("deliveries").select("id").eq("wedding_id", weddingId).eq("vendor_id", vendorId).order("created_at", { ascending: false }).limit(1).maybeSingle()
+    ).data?.id;
+    if (!deliveryId) {
+      const created = await supabase.from("deliveries").insert({ wedding_id: weddingId, vendor_id: vendorId, title: "Galerie" }).select("id").single();
+      deliveryId = created.data?.id;
+    }
+    if (deliveryId) {
+      await supabase.from("delivery_files").insert({
+        delivery_id: deliveryId,
+        storage_path: keys.webKey,
+        file_name: `${section}/${name}`.slice(0, 180),
+        mime_type: "image/jpeg",
+        size_bytes: Number(body.size ?? 0),
+      });
+    }
+  }
+  return NextResponse.json({ ok: true });
+}

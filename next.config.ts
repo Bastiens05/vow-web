@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true,
   },
+  outputFileTracingIncludes: {
+    "/api/quotes/[id]/pdf": ["./src/lib/domain/fonts/**"],
+    "/api/invoices/[id]/pdf": ["./src/lib/domain/fonts/**"],
+  },
   // Per-user wedding data is request-specific. Cache Components would force
   // every Supabase read behind a Suspense boundary without making it cacheable.
   turbopack: {

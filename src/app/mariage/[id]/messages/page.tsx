@@ -1,35 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
+import { InboxSidebar } from "@/components/messages/inbox-sidebar";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
-import { formatParisTime, parisDayKey, todayIso } from "@/lib/domain/format";
-import { threadHasUnread } from "@/lib/domain/message-reads";
-import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import { getWeddingSpace, listMessages, messageReadIds } from "@/server/data";
+import { getWeddingSpace, listMessages, type InboxThread } from "@/server/data";
 
 export const metadata: Metadata = { title: "Messages" };
-
-type Thread = {
-  userId: string;
-  name: string;
-  role: string;
-  avatar: string | null;
-  excerpt: string;
-  time: string;
-  unread: boolean;
-};
 
 export default async function MessagesPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avec?: string }>;
+  searchParams: Promise<{ avec?: string; vue?: string; fil?: string; nouveau?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -38,75 +24,52 @@ export default async function MessagesPage({
   const supabase = await createClient();
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
-  const { data: recent } = await supabase
-    .from("messages")
-    .select("id, body, created_at, author_id, vendor_user_id")
-    .eq("wedding_id", id)
-    .order("created_at", { ascending: false })
-    .limit(80);
-  const history = (recent ?? []).map((row) => ({
-    id: row.id,
-    authorId: row.author_id,
-    vendorUserId: row.vendor_user_id,
-  }));
-  const readIds = await messageReadIds(history.map((row) => row.id));
-  const latest = new Map<string, { body: string; createdAt: string; authorId: string }>();
-  for (const row of recent ?? []) {
-    const key = row.vendor_user_id;
-    if (!key || latest.has(key)) continue;
-    latest.set(key, { body: row.body, createdAt: row.created_at, authorId: row.author_id });
-  }
-  const { data: logos } = vendors.length
-    ? await supabase.from("vendor_profiles").select("user_id, logo_path").in("user_id", vendors.map((person) => person.user_id))
-    : { data: [] as { user_id: string; logo_path: string | null }[] };
-  const avatarOf = new Map(
-    (logos ?? []).map((row) => [row.user_id, row.logo_path ? publicObjectUrl("vendor-media", row.logo_path) : null]),
-  );
-  const threads: Thread[] = couple
-    ? vendors.map((person) => {
-        const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
-        const last = latest.get(person.user_id);
-        return {
-          userId: person.user_id,
-          name: person.business_name || person.full_name || trade,
-          role: trade,
-          avatar: avatarOf.get(person.user_id) ?? null,
-          excerpt: last ? excerptOf(last.body) : "",
-          time: last ? threadTime(last.createdAt) : "",
-          unread: threadUnread(history, person.user_id, space.session.userId, readIds, last?.authorId),
-        };
-      })
-    : [
+  const team = query.vue === "equipe" || query.fil === "equipe";
+  const requestedVendor = query.avec || (query.fil && query.fil !== "equipe" ? query.fil : "");
+  const host = vendors.find((person) => person.user_id === requestedVendor) ?? vendors[0] ?? null;
+  const vendorUserId = couple ? requestedVendor || host?.user_id || "" : space.session.userId;
+  const vendorName = host?.full_name || host?.business_name || "Prestataire";
+  const trade = host?.category && isVendorCategory(host.category) ? categoryLabel(host.category) : "Prestataire";
+  const messages = vendorUserId ? await listMessages(id, space.session.userId, vendorUserId, team ? "team" : "couple") : [];
+  const title = couple ? (team ? "Équipe du mariage" : vendorName) : space.title;
+  const placeholder = couple ? `Message à ${team ? "l’équipe" : vendorName.split(" ")[0] || vendorName}…` : `Message à ${space.title}…`;
+  const opened = Boolean(query.fil || query.vue || query.avec);
+  const picking = couple && query.nouveau === "1";
+  const threads: InboxThread[] = couple
+    ? [
+        ...vendors.map((person) => ({
+          weddingId: person.user_id,
+          title: person.business_name || person.full_name || "Prestataire",
+          body: person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire",
+          createdAt: new Date().toISOString(),
+          unread: false,
+          photo: null,
+          initials: (person.business_name || person.full_name || "P").slice(0, 2).toUpperCase(),
+          dateLabel: "",
+          place: "",
+          prospect: false,
+          hasTeam: true,
+          leadId: null,
+        })),
         {
-          userId: space.session.userId,
-          name: space.title,
-          role: "Mariés",
-          avatar: null,
-          excerpt: latest.get(space.session.userId) ? excerptOf(latest.get(space.session.userId)!.body) : "",
-          time: latest.get(space.session.userId) ? threadTime(latest.get(space.session.userId)!.createdAt) : "",
-          unread: threadUnread(history, space.session.userId, space.session.userId, readIds, latest.get(space.session.userId)?.authorId),
+          weddingId: "equipe",
+          title: "Équipe du mariage",
+          body: "Prestataires et mariés",
+          createdAt: new Date().toISOString(),
+          unread: false,
+          photo: null,
+          initials: "EQ",
+          dateLabel: "",
+          place: "",
+          prospect: false,
+          hasTeam: true,
+          leadId: null,
         },
-      ];
-  const requested = couple ? query.avec ?? "" : query.avec ?? space.session.userId;
-  const fallbackId =
-    (recent ?? []).find((row) => row.vendor_user_id && threads.some((thread) => thread.userId === row.vendor_user_id))?.vendor_user_id ??
-    threads[0]?.userId ??
-    "";
-  const active = threads.find((thread) => thread.userId === requested) ?? threads.find((thread) => thread.userId === fallbackId) ?? null;
-  const mobileOpen = Boolean(query.avec && active && active.userId === query.avec) || (!couple && Boolean(query.avec));
-  const messages = active ? await listMessages(id, space.session.userId, couple ? active.userId : space.session.userId) : [];
-  const figure = heroCountdown(daysUntil(space.wedding.wedding_date, todayIso())).figure;
-  const avatars: Record<string, string | null> = {};
-  for (const [userId, url] of avatarOf) avatars[userId] = url;
+      ]
+    : [];
 
   return (
-    <div className="mq-messages">
-    <div className="top" style={{ padding: "16px 16px 0" }}>
-      <a className="back" href={couple ? "/espace" : "/messages"}>
-        ← {active?.name || "Messages"}
-      </a>
-    </div>
-    <div className="overflow-hidden rounded-[28px] border border-line bg-paper md:grid md:h-[calc(100dvh-7rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className={`mq-messages${couple ? " coupleview" : ""}`}>
       <RealtimeRefresh
         channel={`messages-picker-${id}`}
         subscriptions={[
@@ -114,109 +77,98 @@ export default async function MessagesPage({
           { table: "message_reads", event: "INSERT" },
         ]}
       />
-      <aside className={`${mobileOpen ? "hidden md:flex" : "flex"} min-h-[70dvh] flex-col border-line md:min-h-0 md:border-r`}>
-        <div className="px-5 pb-3 pt-5">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink">Messages</h2>
-          <p className="mt-1 text-sm leading-6 text-ink">Échanges avec vos prestataires et partenaires</p>
-        </div>
-        {threads.length === 0 ? (
-          <div className="px-5 pb-5">
-            <p className="text-sm text-ink">Aucune conversation pour l&apos;instant.</p>
-          </div>
-        ) : (
-          <ul className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-            {threads.map((thread) => {
-              const selected = active?.userId === thread.userId;
-              return (
-                <li key={thread.userId}>
+      <div className={`screen${couple && !opened && !picking ? " is-home" : ""}`}>
+        {couple ? (
+          <InboxSidebar
+            threads={threads}
+            filtre="tous"
+            activeId={team ? "equipe" : vendorUserId}
+            queryBase={`/mariage/${id}/messages`}
+            backHref="/espace"
+            backLabel="Accueil"
+            showFilters={false}
+            newHref={`/mariage/${id}/messages?nouveau=1`}
+          />
+        ) : null}
+        <section className="conversation" style={couple ? undefined : { gridColumn: "1 / -1" }}>
+          {picking ? (
+            <div className="picker">
+              <header className="innerhead">
+                <Link className="back" href={`/mariage/${id}/messages`} aria-label="Retour aux messages">
+                  ← Messages
+                </Link>
+              </header>
+              <h1>Nouveau message</h1>
+              <p className="empty">Choisissez un prestataire.</p>
+              <nav className="list" aria-label="Prestataires">
+                {vendors.map((person) => (
                   <Link
-                    href={`/mariage/${id}/messages?avec=${thread.userId}`}
-                    className={`flex items-center gap-3 rounded-2xl px-3 py-3 ${selected ? "bg-accent-soft" : ""}`}
+                    key={person.user_id}
+                    className="convrow"
+                    href={`/mariage/${id}/messages?fil=${person.user_id}&avec=${person.user_id}`}
                   >
-                    <RoundAvatar name={thread.name} src={thread.avatar} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-base font-medium text-ink">{thread.name}</span>
-                        {thread.time ? <span className="shrink-0 text-xs text-ink/70">{thread.time}</span> : null}
-                      </span>
-                      <span className="mt-0.5 flex items-center gap-2">
-                        <span className="truncate text-sm text-ink/80">{thread.excerpt || thread.role}</span>
-                        {thread.unread ? <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-label="Non lu" /> : null}
-                      </span>
+                    <span className="avatar">{(person.business_name || person.full_name || "P").slice(0, 2).toUpperCase()}</span>
+                    <span className="content">
+                      <span className="name">{person.business_name || person.full_name || "Prestataire"}</span>
                     </span>
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </aside>
-      <section className={`${mobileOpen ? "flex" : "hidden md:flex"} relative min-h-[70dvh] flex-col overflow-hidden md:min-h-0`}>
-        {active ? (
-          <>
-            <div className="relative z-10 flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
-              <Link href={`/mariage/${id}/messages`} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden" aria-label="Retour">
-                <ChevronLeft className="h-5 w-5" aria-hidden />
-              </Link>
-              <RoundAvatar name={active.name} src={active.avatar} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-medium text-ink">{active.name}</p>
-                <p className="text-sm text-ink">{active.role}</p>
-              </div>
-              <span className="rounded-full border border-line px-3 py-1 font-serif text-lg text-ink">{figure}</span>
+                ))}
+              </nav>
             </div>
-            <MarkThreadRead
+          ) : (
+          <>
+          <header className="innerhead">
+            <Link className="back" href={couple ? `/mariage/${id}/messages` : "/messages"} aria-label="Retour aux messages">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>Messages</span>
+            </Link>
+            <div className="person">
+              {couple ? null : <span className="avatar">{space.title.slice(0, 1)}</span>}
+              <span className="grow">
+                <h1>{title}</h1>
+                {couple ? null : <span className="subtitle">{trade}</span>}
+              </span>
+            </div>
+            <Link className="icon" href={`/mariage/${id}`} aria-label="Options de la conversation">
+              <span className="dots">···</span>
+            </Link>
+          </header>
+          <nav className={`tabs${team ? " teamtab" : ""}`} aria-label="Conversations du mariage">
+            <Link
+              className={team ? "" : "on"}
+              href={couple ? `/mariage/${id}/messages?fil=${vendorUserId}&avec=${vendorUserId}` : `/mariage/${id}/messages`}
+            >
+              {couple ? vendorName : "Couple"}
+            </Link>
+            <Link
+              className={team ? "on" : ""}
+              href={couple ? `/mariage/${id}/messages?fil=equipe&vue=equipe&avec=${vendorUserId}` : `/mariage/${id}/messages?vue=equipe`}
+            >
+              Équipe
+            </Link>
+          </nav>
+          {vendorUserId ? (
+            <MarkThreadRead weddingId={id} vendorUserId={vendorUserId} cursor={messages.at(-1)?.id ?? ""} mobileOpen />
+          ) : null}
+          {vendorUserId ? (
+            <MessageThread
               weddingId={id}
-              vendorUserId={couple ? active.userId : space.session.userId}
-              cursor={messages.at(-1)?.id ?? ""}
-              mobileOpen={mobileOpen}
+              vendorUserId={vendorUserId}
+              messages={messages}
+              variant="mockup"
+              placeholder={placeholder}
+              showAuthors={team}
+              channel={team ? "team" : "couple"}
             />
-            <MessageThread weddingId={id} vendorUserId={couple ? active.userId : space.session.userId} messages={messages} avatars={avatars} />
+          ) : (
+            <p className="empty">Aucune conversation pour l&apos;instant.</p>
+          )}
           </>
-        ) : (
-          <p className="relative z-10 m-auto max-w-xs px-6 text-center text-base text-ink">Choisissez une conversation.</p>
-        )}
-      </section>
-    </div>
+          )}
+        </section>
+      </div>
     </div>
   );
-}
-
-function RoundAvatar({ name, src }: { name: string; src: string | null }) {
-  if (src) return <img src={src} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />;
-  return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-base font-medium text-ink">
-      {initials(name)}
-    </span>
-  );
-}
-
-function initials(name: string) {
-  const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "V";
-}
-
-function threadUnread(
-  messages: { id: string; authorId: string; vendorUserId: string | null }[],
-  vendorUserId: string,
-  viewerId: string,
-  readIds: Set<string> | null,
-  lastAuthorId: string | undefined,
-) {
-  if (!lastAuthorId) return false;
-  if (!readIds) return lastAuthorId !== viewerId;
-  return threadHasUnread(messages, vendorUserId, viewerId, readIds);
-}
-
-function excerptOf(body: string) {
-  const clean = body.replace(/\s+/g, " ").trim();
-  if (clean.length <= 22) return clean;
-  return `${clean.slice(0, 22).trimEnd()}…`;
-}
-
-function threadTime(iso: string) {
-  if (parisDayKey(iso) === todayIso()) return formatParisTime(iso);
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" }).format(date);
 }

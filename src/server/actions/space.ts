@@ -14,18 +14,32 @@ export async function sendMessage(
   formData: FormData,
 ): Promise<ActionState> {
   const session = await requireSession();
-  const parsed = validateMessage(String(formData.get("body") ?? ""));
+  const team = String(formData.get("channel") ?? "") === "team";
+  const filePath = String(formData.get("attachment_path") ?? "").trim();
+  const fileName = String(formData.get("attachment_name") ?? "").trim();
+  const fileMime = String(formData.get("attachment_mime") ?? "").trim();
+  const raw = String(formData.get("body") ?? "");
+  const parsed = validateMessage(raw.trim() || (filePath ? fileName || "Pièce jointe" : ""));
   if (!parsed.ok) return { error: parsed.error };
   if (!vendorUserId) return { error: "Choisissez un prestataire." };
+  if (filePath && !filePath.startsWith(`${weddingId}/`)) return { error: "Pièce jointe refusée." };
+  const { encodeMessageBody } = await import("@/lib/domain/message-codec");
+  const body = encodeMessageBody({
+    text: raw.trim(),
+    team,
+    file: filePath ? { path: filePath, name: fileName || "fichier", mime: fileMime || "application/octet-stream" } : null,
+  });
+  if (body.length > 2000) return { error: "Le message dépasse 2 000 caractères." };
   const supabase = await createClient();
   const { error } = await supabase.from("messages").insert({
     wedding_id: weddingId,
     author_id: session.userId,
     vendor_user_id: vendorUserId,
-    body: parsed.value,
+    body,
   });
   if (error) return { error: messageFromError(error) };
   revalidatePath(`/mariage/${weddingId}/messages`);
+  revalidatePath("/messages");
   return {};
 }
 

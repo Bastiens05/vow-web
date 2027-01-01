@@ -9,6 +9,7 @@ import type { ActionState } from "@/server/actions/auth";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { createInvitation } from "@/server/actions/weddings";
+import { DRAFT_MODEL } from "@/lib/domain/assistant";
 
 async function coupleClient(weddingId: string) {
   await requireSession();
@@ -26,7 +27,7 @@ async function tryExtract(fileName: string): Promise<QuoteDraft> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
+        model: DRAFT_MODEL,
         max_tokens: 300,
         messages: [
           {

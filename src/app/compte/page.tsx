@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/server/session";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Compte" };
 
@@ -15,6 +16,9 @@ export default async function AccountPage() {
       <PageHeader eyebrow="Compte" title={session.profile.full_name || "Votre compte"} description={session.profile.email} />
       <Card className="space-y-4">
         <p className="text-sm text-muted">{vendor ? "Compte prestataire" : "Compte couple"}</p>
+        <p className="text-sm text-muted">
+          Besoin d&apos;aide : <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+        </p>
         {vendor ? (
           <ButtonLink href="/espace/profil" variant="secondary">
             Modifier la vitrine

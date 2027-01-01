@@ -39,7 +39,7 @@ export function BillingIdentityForm({
       </Field>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="vat_exempt" defaultChecked={vatExempt} className="mt-1" />
-        <span>TVA non applicable, art. 293 B du CGI</span>
+        <span>TVA non applicable, art. L.233-3 du CIBS</span>
       </label>
       {state.error ? <Alert>{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}

@@ -66,7 +66,7 @@ h2,
 h3,
 h4 {
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: 300;
 }
 
 @keyframes vow-now {
@@ -1187,7 +1187,7 @@ body.rl-app h2,
 body.rl-app h3,
 body.rl-app h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 300;
   letter-spacing: -0.02em;
 }
 
@@ -1328,11 +1328,35 @@ body.rl-app h4 {
   text-align: left;
 }
 
-.rl-legal-copy h2 {
+.rl-legal-copy h2,
+.rl-legal-copy h3 {
   margin: 1.2rem 0 0.4rem;
   color: var(--vow-ink);
   font-size: 1.05rem;
   font-weight: 500;
+}
+
+.rl-legal-banner {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(31, 42, 34, 0.16);
+  color: var(--vow-ink);
+  font-size: 0.95rem;
+}
+
+.rl-legal-copy table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8rem 0;
+  font-size: 0.92rem;
+}
+
+.rl-legal-copy th,
+.rl-legal-copy td {
+  border-bottom: 1px solid rgba(31, 42, 34, 0.1);
+  padding: 0.4rem 0.3rem;
+  text-align: left;
+  vertical-align: top;
 }
 
 .rl-legal-copy ul {
@@ -1861,3 +1885,10 @@ body.rl-app .bg-white {
   .mk-page, .mk-home { padding-left: 1rem; padding-right: 1rem; }
   .mk-quick { margin-left: -0.4rem; margin-right: -0.4rem; }
 }
+.cookie-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:520px;margin:auto;background:#f5f1e8;color:#1f2a22;border:1px solid rgba(31,42,34,.12);border-radius:18px;padding:18px 18px 16px;font-family:Jost,system-ui,sans-serif;box-shadow:0 12px 40px rgba(31,42,34,.12)}
+.cookie-banner p{margin:0 0 8px;font-weight:300;line-height:1.5}
+.cookie-banner #cookie-title{font-size:18px;font-weight:400}
+.cookie-actions{display:flex;gap:10px;margin-top:12px}
+.cookie-actions button{flex:1;min-height:44px;border-radius:999px;border:1px solid #6b7f62;background:transparent;color:#1f2a22;font:inherit;cursor:pointer}
+.cookie-foot{position:fixed;left:16px;bottom:8px;z-index:40}
+.cookie-manage{border:0;background:transparent;color:#1f2a22;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

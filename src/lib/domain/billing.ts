@@ -1,6 +1,6 @@
 export const TRIAL_DAYS = 14;
 export const PLAN_CENTS = 3900;
-export const PLAN_LABEL = "39 € HT / mois";
+export const PLAN_LABEL = "39 € / mois";
 
 export type BillingStatus = "trialing" | "active" | "expired" | "tester";
 
@@ -54,8 +54,11 @@ const OPEN = [
   "/inscription",
   "/bienvenue",
   "/cgu",
+  "/cgv",
+  "/tarifs",
   "/confidentialite",
   "/mentions-legales",
+  "/contact",
 ];
 
 export function subscriptionGate(pathname: string): boolean {

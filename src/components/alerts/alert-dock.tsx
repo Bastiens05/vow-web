@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
+import { publicNoticeBody } from "@/lib/domain/message-codec";
 import { createClient } from "@/lib/supabase/client";
 
 export function AlertDock({
@@ -113,7 +114,7 @@ export function AlertDock({
           : latestNote && !latestSignup && !latestOffer && latestNote.kind === "message"
             ? `/mariage/${latestNote.wedding_id}/messages?avec=${latestNote.author_id}`
             : null;
-        showToast(latest.body, href);
+        showToast(publicNoticeBody(latest.body), href);
       }
     }
 
@@ -138,7 +139,7 @@ export function AlertDock({
             const row = payload.new as { body?: string; author_id?: string; wedding_id?: string; kind?: string };
             if (!inApp || !row.body || row.author_id === me.current) return;
             const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
-            showToast(row.body, href);
+            showToast(publicNoticeBody(row.body), href);
             setUnread((count) => count + 1);
           },
         )

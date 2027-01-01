@@ -21,8 +21,8 @@ export function Pricing() {
           Trois formules pour les prestataires.
         </h2>
         <p className="mt-4 max-w-xl text-base leading-7 text-muted">
-          Offre réservée aux professionnels. Prix HT. Gratuit : 1 mariage. Essentiel 29 € HT/mois ou 290 € HT/an.
-          Pro 39 € HT/mois ou 390 € HT/an. Studio 69 € HT/mois ou 690 € HT/an. Essai Pro de 14 jours, sans carte et sans prélèvement.
+          Offre réservée aux professionnels. 29 / 39 / 69 €. Gratuit : 1 mariage. Essentiel 29 €/mois ou 290 €/an.
+          Pro 39 €/mois ou 390 €/an. Studio 69 €/mois ou 690 €/an. Essai Pro de 14 jours, sans carte et sans prélèvement.
           Le second shooter est invité gratuitement. Les mariés ne paient jamais.
         </p>
         <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-stretch">
@@ -31,7 +31,10 @@ export function Pricing() {
           ))}
         </ul>
         <p className="mt-10 max-w-xl text-sm leading-6 text-muted">
-          Les couples restent gratuits, sans formule à choisir.{" "}
+          <Link href="/tarifs" className="text-ink underline underline-offset-4">
+            Voir les tarifs
+          </Link>
+          . Les couples restent gratuits, sans formule à choisir.{" "}
           <Link href="/inscription?role=couple" className="text-ink underline underline-offset-4">
             Créer un espace mariage
           </Link>

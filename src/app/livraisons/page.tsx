@@ -18,6 +18,19 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   const open = rows.filter((row) => !row.state.batApprovedAt);
   const done = rows.filter((row) => row.state.batApprovedAt);
   const shown = vue === "livrees" ? done : open;
+  const today = new Date().toISOString().slice(0, 10);
+  function stageOf(state: (typeof rows)[number]["state"], delivered: boolean) {
+    if (delivered) return "Livré";
+    if (state.proofs.length > 0) return "Retouche";
+    if (state.selections.some((selection) => selection.fileIds.length > 0)) return "Tri";
+    return "Sélection";
+  }
+  function countdown(weddingDate: string) {
+    const days = Math.round((Date.parse(`${weddingDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+    if (days > 0) return `J-${days}`;
+    if (days === 0) return "Jour J";
+    return `J+${Math.abs(days)}`;
+  }
 
   return (
     <div className="mq-livraisons">
@@ -47,6 +60,13 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
             Préparer la livraison
           </Link>
         </div>
+        {shown[0] ? (
+          <div className="under">
+            <Link href={`/mariage/${shown[0].wedding.id}/galerie`}>
+              Aperçu de {weddingTitle(shown[0].wedding.partner_one_name, shown[0].wedding.partner_two_name)} prêt
+            </Link>
+          </div>
+        ) : null}
         <div className="tabrow">
           <nav className="tabs" aria-label="Livraisons">
             <Link className={vue === "encours" ? "on" : ""} href="/livraisons">
@@ -62,16 +82,21 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
         </div>
         {vue === "boutique" ? <p>Boutique : aucune vente n&apos;est ouverte.</p> : null}
         {vue !== "boutique"
-          ? shown.map(({ wedding }) => (
+          ? shown.map(({ wedding, state }) => (
               <Link key={wedding.id} className="lrow" href={`/mariage/${wedding.id}/galerie`}>
                 <span>
                   {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
                   <span className="when">{formatLongDate(wedding.wedding_date)}</span>
                 </span>
-                <span className="stage">En cours</span>
+                <span className="stage">{stageOf(state, Boolean(state.batApprovedAt))}</span>
+                <span className="count">{countdown(wedding.wedding_date)}</span>
               </Link>
             ))
           : null}
+        <footer className="legal" style={{ marginTop: 36, textAlign: "center", color: "#5f6e65", fontSize: 13 }}>
+          <p>Droit à l&apos;image : accord du couple, des invités et des parents</p>
+          <p>Galerie conservée 12 mois · Ventes et rétractation 14 jours · RGPD</p>
+        </footer>
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/server/actions/auth";
+import { MorningBrief } from "@/components/studio/morning-brief";
+import type { BriefLine } from "@/lib/domain/morning-brief";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 
@@ -19,6 +21,7 @@ export function VendorHomeScreen({
   deliveryInfo,
   comptaInfo,
   marketingInfo,
+  brief = [],
 }: {
   name: string;
   upcomingCount: number;
@@ -34,6 +37,7 @@ export function VendorHomeScreen({
   deliveryInfo?: string;
   comptaInfo?: string;
   marketingInfo?: string;
+  brief?: BriefLine[];
 }) {
   const dayHref = weddingId ? `/mariage/${weddingId}/jour` : "/mariages";
   return (
@@ -59,7 +63,8 @@ export function VendorHomeScreen({
             <h1>Bonjour {name}</h1>
           </div>
         </section>
-        <div className="photo show-photo-change">
+        <MorningBrief lines={brief} compact />
+        <div className="photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mockup/couple.jpg" alt="Les mariés" />
           <Link className="photo-change" href="/reglages?v=photo">
