@@ -4,7 +4,8 @@ export type NextAction = {
   href: string;
 };
 
-export function daysUntil(weddingDate: string, today: string): number | null {
+export function daysUntil(weddingDate: string | null, today: string): number | null {
+  if (!weddingDate) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weddingDate) || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return null;
   const start = Date.parse(`${today}T00:00:00Z`);
   const end = Date.parse(`${weddingDate}T00:00:00Z`);
@@ -13,14 +14,14 @@ export function daysUntil(weddingDate: string, today: string): number | null {
 }
 
 export function heroCountdown(days: number | null): { figure: string; caption: string } {
-  if (days === null) return { figure: "—", caption: "Date à confirmer" };
+  if (days === null) return { figure: "—", caption: "Date à fixer" };
   if (days > 0) return { figure: `J-${days}`, caption: "avant le grand jour" };
   if (days === 0) return { figure: "C'est le jour J", caption: "aujourd'hui" };
   return { figure: "Mariage passé", caption: "" };
 }
 
 export function countdownLabel(days: number | null): string {
-  if (days === null) return "Date à confirmer";
+  if (days === null) return "Date à fixer";
   if (days > 1) return `J-${days}`;
   if (days === 1) return "C'est demain";
   if (days === 0) return "C'est aujourd'hui";

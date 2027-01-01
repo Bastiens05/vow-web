@@ -42,7 +42,7 @@ function isAvoir(invoice: { title: string; amount_cents: number }) {
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; mariage?: string; devis?: string; q?: string; nouveau?: string }>;
+  searchParams: Promise<{ vue?: string; mariage?: string; devis?: string; q?: string; nouveau?: string; fiche?: string }>;
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
@@ -101,10 +101,12 @@ export default async function DossiersPage({
         ),
       )
     : weddings;
-  const focus = weddings.find((wedding) => wedding.id === query.mariage) ?? null;
+  const selected = weddings.find((wedding) => wedding.id === query.mariage) ?? null;
+  const focus = query.devis || query.nouveau || query.fiche === "1" ? selected : null;
   const vue = query.vue === "archives" ? "archives" : query.vue === "couples" || query.mariage || query.nouveau || needle ? "couples" : "afaire";
-  const archives = visible.filter((wedding) => wedding.wedding_date < new Date().toISOString().slice(0, 10));
-  const current = visible.filter((wedding) => wedding.wedding_date >= new Date().toISOString().slice(0, 10));
+  const today = new Date().toISOString().slice(0, 10);
+  const archives = visible.filter((wedding) => Boolean(wedding.wedding_date) && wedding.wedding_date! < today);
+  const current = visible.filter((wedding) => !wedding.wedding_date || wedding.wedding_date >= today);
 
   return (
     <div className={`mq-dossiers${focus ? " sheet-open" : ""}`}>
@@ -251,7 +253,7 @@ export default async function DossiersPage({
           <div className="couples">
             {needle && visible.length === 0 ? <div className="empty">Aucun dossier ne correspond à cette recherche.</div> : null}
             {(vue === "archives" ? archives : current).map((wedding) => (
-              <Link key={wedding.id} className="cp" href={`/dossiers?mariage=${wedding.id}`}>
+              <Link key={wedding.id} className="cp" href={`/dossiers?mariage=${wedding.id}&fiche=1`}>
                 <div className="who">
                   <div>
                     <div className="n">{weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}</div>

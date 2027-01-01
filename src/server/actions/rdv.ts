@@ -33,7 +33,9 @@ export async function savePremierRdvStep(formData: FormData): Promise<void> {
   if (!Number.isInteger(questionIndex) || questionIndex < 1 || questionIndex > 40) redirect("/premier-rdv");
   const current = await loadRdvAnswer(session.vendor.id, questionIndex);
   const fields = formData.getAll("field").map((value) => String(value));
-  const choice = String(formData.get("choice") ?? "").trim();
+  const choices = formData.getAll("choice").map((value) => String(value).trim()).filter(Boolean);
+  const choice = choices.join(" · ") || String(formData.get("choice") ?? "").trim();
+  const direction = String(formData.get("direction") ?? "");
   const answer = choice || joinFieldAnswers(fields) || current.answer;
   await saveRdvAnswer(session.vendor.id, questionIndex, {
     fallback: current.fallback,
@@ -41,6 +43,10 @@ export async function savePremierRdvStep(formData: FormData): Promise<void> {
     answer,
   });
   revalidatePath("/premier-rdv");
+  if (direction === "back") {
+    const previous = Math.max(1, questionIndex - 1);
+    redirect(`/premier-rdv?q=${previous}`);
+  }
   if (Number.isInteger(next) && next >= 1) redirect(`/premier-rdv?q=${next}`);
   redirect("/premier-rdv?q=resume");
 }
@@ -49,21 +55,23 @@ export async function finishPremierRdv(): Promise<void> {
   const session = await requireSession();
   if (!session.vendor) redirect("/espace");
   const answers = await loadAllRdvAnswers(session.vendor.id);
-  const names = (answers["1"]?.answer ?? "").split("·").map((part) => part.trim()).filter(Boolean);
+  const names = (answers["1"]?.answer ?? "").split("·").map((part) => part.trim());
   const contact = (answers["2"]?.answer ?? "").split("·").map((part) => part.trim());
   const dateRaw = answers["4"]?.answer ?? "";
   const ceremony = answers["5"]?.answer ?? "";
   const reception = answers["6"]?.answer ?? "";
   const one = names[0] || "Couple";
   const two = names[1] || "À venir";
-  const date = frenchDateToIso(dateRaw) ?? new Date().toISOString().slice(0, 10);
+  const date = frenchDateToIso(dateRaw);
+  const venue = (reception || ceremony).trim();
+  const cityGuess = venue.includes(",") ? venue.split(",").at(-1)?.trim() ?? venue : venue;
   const supabase = await createClient();
   const { data: weddingId, error } = await supabase.rpc("create_wedding", {
     p_partner_one: one.slice(0, 80),
     p_partner_two: two.slice(0, 80),
     p_wedding_date: date,
-    p_venue_name: (reception || ceremony).slice(0, 160),
-    p_venue_city: "",
+    p_venue_name: venue.slice(0, 160),
+    p_venue_city: cityGuess.slice(0, 120),
     p_partner_one_last: "",
     p_partner_two_last: "",
   });

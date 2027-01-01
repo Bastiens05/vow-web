@@ -18,7 +18,7 @@ export function VendorWeddingHomeScreen({
   weddingId: string;
   partnerOne: string;
   partnerTwo: string;
-  weddingDate: string;
+  weddingDate: string | null;
   venueName: string;
   category: string | null;
   contacts?: TeamContact[];

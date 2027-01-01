@@ -25,7 +25,8 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
     if (state.selections.some((selection) => selection.fileIds.length > 0)) return "Tri";
     return "Sélection";
   }
-  function countdown(weddingDate: string) {
+  function countdown(weddingDate: string | null) {
+    if (!weddingDate) return "Date à fixer";
     const days = Math.round((Date.parse(`${weddingDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
     if (days > 0) return `J-${days}`;
     if (days === 0) return "Jour J";

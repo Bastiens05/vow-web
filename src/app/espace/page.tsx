@@ -26,10 +26,11 @@ export default async function DashboardPage() {
   );
   const isVendor = session.profile.role === "vendor";
   const coupleWedding = await resolveCoupleWedding(weddings, session.userId);
+  const datedUpcoming = upcoming.filter((wedding) => Boolean(wedding.weddingDate) && wedding.weddingDate! > todayIso());
   const primary = isVendor
-    ? (upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null)
+    ? (datedUpcoming.find((wedding) => !wedding.isDemo) ?? datedUpcoming[0] ?? upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null)
     : coupleWedding;
-  const countdown = primary ? daysUntil(primary.wedding_date, todayIso()) : null;
+  const countdown = primary?.wedding_date ? daysUntil(primary.wedding_date, todayIso()) : null;
   const supabase = await createClient();
 
   const pendingQuotes =
@@ -85,7 +86,7 @@ export default async function DashboardPage() {
         category={session.vendor?.category ?? null}
         nextLabel={primary ? `${primary.partner_one_name} & ${primary.partner_two_name}` : undefined}
         weekendLabel={weekend}
-        seasonInfo={countdown !== null && countdown >= 0 ? `J-${countdown} · prochain mariage` : "Calendrier"}
+        seasonInfo={countdown !== null && countdown > 0 ? `J-${countdown} · prochain mariage` : "Calendrier"}
         dossierInfo={todos > 0 ? `${todos} chose${todos > 1 ? "s" : ""} à faire` : "À jour"}
         deliveryInfo={`${upcoming.filter((wedding) => !wedding.isDemo).length} en cours`}
         comptaInfo={due > 0 ? `${formatEuros(due * 100)} à déclarer` : "Rien à déclarer"}

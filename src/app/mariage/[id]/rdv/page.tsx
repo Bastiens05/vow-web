@@ -22,7 +22,7 @@ export default async function WeddingBookingPage({
     : { data: [] };
   const published = (vendors ?? []).filter((vendor) => vendor.published);
   const slug = query.slug && published.some((vendor) => vendor.slug === query.slug) ? query.slug : published[0]?.slug;
-  const day = frenchDateToIso(query.jour ?? "") ?? space.wedding.wedding_date;
+  const day = frenchDateToIso(query.jour ?? "") ?? space.wedding.wedding_date ?? "";
   const { data: slots } = slug ? await supabase.rpc("open_slots", { p_slug: slug, p_day: day }) : { data: [] };
   return (
     <div className="grid gap-4">

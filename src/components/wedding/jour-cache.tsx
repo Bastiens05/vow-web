@@ -18,7 +18,7 @@ export function JourCache({
   slots,
 }: {
   weddingId: string;
-  weddingDate: string;
+  weddingDate: string | null;
   slots: CachedSlot[];
 }) {
   const [offline, setOffline] = useState(false);
@@ -34,8 +34,8 @@ export function JourCache({
     const stamp = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }).format(new Date());
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jour J</title></head><body style="font-family:system-ui;margin:0;padding:24px;background:#f5f1e8;color:#1f2a22"><p>Mis à jour à ${stamp}</p><p>Hors ligne. Le déroulé enregistré reste lisible.</p><ul>${items}</ul></body></html>`;
     localStorage.setItem(`vow-jour-${weddingId}`, JSON.stringify({ slots, savedAt: Date.now() }));
-    localStorage.setItem(`vow-jour-date-${weddingId}`, weddingDate);
-    if (Date.now() - Date.parse(`${weddingDate}T00:00:00`) > 7 * 24 * 60 * 60 * 1000) {
+    localStorage.setItem(`vow-jour-date-${weddingId}`, weddingDate ?? "");
+    if (weddingDate && Date.now() - Date.parse(`${weddingDate}T00:00:00`) > 7 * 24 * 60 * 60 * 1000) {
       localStorage.removeItem(`vow-jour-${weddingId}`);
       localStorage.removeItem(`vow-jour-date-${weddingId}`);
       if ("caches" in window) {

@@ -4,7 +4,7 @@ import { agentChatStatus, draftWasSentAutomatically } from "./agent-chat-access"
 import { morningBriefLines, quoteAwaitsCoupleSignature, quoteDossierHref } from "./morning-brief";
 
 describe("morning brief", () => {
-  it("builds linked lines from real counters and stays within five lines", () => {
+  it("builds linked lines from real counters and stays within three lines", () => {
     const lines = morningBriefLines({
       today: "2027-01-01",
       overdueInvoices: 1,
@@ -14,11 +14,10 @@ describe("morning brief", () => {
       nextWedding: { id: "w1", title: "Léa & Hugo", date: "2027-01-10", days: 9 },
       contentThisWeek: 1,
     });
-    expect(lines).toHaveLength(5);
+    expect(lines).toHaveLength(3);
     expect(lines[0]).toMatchObject({ text: "2 paiements à relancer", href: "/dossiers" });
     expect(lines[1]?.href).toBe("/messages");
-    expect(lines[3]?.href).toBe("/mariage/w1");
-    expect(lines[4]?.href).toBe("/marketing?vue=publications");
+    expect(lines[2]?.href).toBe("/dossiers");
   });
 
   it("omits empty lines and ignores a wedding beyond 14 days", () => {

@@ -33,10 +33,12 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   );
   const year = Number(todayIso().slice(0, 4)) + (todayIso().slice(5, 7) > "10" ? 1 : 0);
   const months = [4, 5, 6, 7, 8, 9, 10];
-  const signed = new Map(upcoming.map((wedding) => [wedding.wedding_date, wedding]));
+  const dated = weddings.filter((wedding) => Boolean(wedding.wedding_date));
+  const undated = weddings.filter((wedding) => !wedding.wedding_date);
+  const signed = new Map(dated.map((wedding) => [wedding.wedding_date as string, wedding]));
   const free = months.flatMap((month) => saturdays(year, month)).filter((day) => !signed.has(day));
   const supabase = await createClient();
-  const weddingIds = upcoming.map((wedding) => wedding.id);
+  const weddingIds = weddings.map((wedding) => wedding.id);
   const { data: quotes } = weddingIds.length
     ? await supabase.from("quotes").select("wedding_id, status").in("wedding_id", weddingIds)
     : { data: [] };
@@ -92,12 +94,12 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <Link href="/mariages?vue=reperages">Repérages</Link>
               </nav>
             </div>
-            {upcoming.map((wedding) => {
+            {[...dated, ...undated].map((wedding) => {
               const label = seasonWeddingLabel(statusesByWedding.get(wedding.id) ?? []);
               return (
               <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
                 <span className="time" style={{ width: 90 }}>
-                  {wedding.wedding_date.slice(8)} {SHORT[Number(wedding.wedding_date.slice(5, 7))]}
+                  {wedding.wedding_date ? `${wedding.wedding_date.slice(8)} ${SHORT[Number(wedding.wedding_date.slice(5, 7))]}` : "Date à fixer"}
                 </span>
                 <span className="grow">
                   {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
@@ -178,6 +180,31 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 </section>
               ))}
             </div>
+            {dated.filter((wedding) => !months.includes(Number(wedding.wedding_date?.slice(5, 7))) || new Date(`${wedding.wedding_date}T00:00:00Z`).getUTCDay() !== 6).length > 0 ? (
+              <div className="calendar-extra">
+                <h2>Autres dates</h2>
+                {dated
+                  .filter((wedding) => !months.includes(Number(wedding.wedding_date?.slice(5, 7))) || new Date(`${wedding.wedding_date}T00:00:00Z`).getUTCDay() !== 6)
+                  .map((wedding) => (
+                    <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
+                      <span className="grow">
+                        {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
+                        <small>{wedding.wedding_date}</small>
+                      </span>
+                    </Link>
+                  ))}
+              </div>
+            ) : null}
+            {undated.length > 0 ? (
+              <div className="calendar-extra">
+                <h2>Date à fixer</h2>
+                {undated.map((wedding) => (
+                  <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
+                    <span className="grow">{weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
             <div className="legend">
               <span>
                 <i className="l-signed" />

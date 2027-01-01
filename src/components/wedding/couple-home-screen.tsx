@@ -30,7 +30,7 @@ export function CoupleHomeScreen({
   weddingId: string;
   partnerOne: string;
   partnerTwo: string;
-  weddingDate: string;
+  weddingDate: string | null;
   venueName: string;
   pendingQuotes: number;
 }) {

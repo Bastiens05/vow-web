@@ -14,14 +14,14 @@ const QUESTIONS = [
   { theme: "Les mariés", title: "Comment s'appellent les mariés ?", fields: ["Prénom 1", "Prénom 2"] },
   { theme: "Les mariés", title: "Comment les contacter ?", fields: ["E-mail", "Téléphone"] },
   { theme: "Les mariés", title: "Comment vous ont-ils connu ?", choices: ["Recommandation", "Réseaux sociaux", "Site internet", "Salon du mariage"] },
-  { theme: "Date et lieux", title: "Quand se marient-ils ?", fields: ["Date ou période"] },
+  { theme: "Date et lieux", title: "Quand se marient-ils ?", fields: ["Date du mariage"], date: true },
   { theme: "Date et lieux", title: "Où aura lieu la cérémonie ?", fields: ["Commune ou lieu"] },
   { theme: "Date et lieux", title: "Où aura lieu la réception ?", fields: ["Commune ou lieu"] },
   { theme: "Invités", title: "Combien d'invités attendent-ils ?", choices: ["Moins de 50", "50 à 100", "100 à 150", "Plus de 150"] },
-  { theme: "Déroulé", title: "Quels moments sont prévus ?", choices: ["Préparatifs", "Cérémonie", "Vin d'honneur", "Dîner"] },
+  { theme: "Déroulé", title: "Quels moments sont prévus ?", choices: ["Préparatifs", "Cérémonie", "Vin d'honneur", "Dîner"], multiple: true },
   { theme: "Style et envies", title: "Quelle ambiance souhaitent-ils ?", choices: ["Naturelle et spontanée", "Élégante", "Intimiste", "Festive"] },
   { theme: "Budget", title: "Quel budget prévoient-ils pour les photos ?", choices: ["Moins de 1 500 €", "1 500 à 2 500 €", "2 500 à 3 500 €", "Plus de 3 500 €"] },
-  { theme: "Autres prestataires", title: "Quels prestataires ont-ils déjà choisis ?", choices: ["Vidéaste", "Wedding planner", "Traiteur", "Aucun pour le moment"] },
+  { theme: "Autres prestataires", title: "Quels prestataires ont-ils déjà choisis ?", choices: ["Vidéaste", "Wedding planner", "Traiteur", "Aucun pour le moment"], multiple: true },
   { theme: "Photographie", title: "Quelle durée de prise de vue souhaitez-vous ?", choices: ["4 heures", "8 heures", "10 heures", "12 heures ou plus"] },
   { theme: "Photographie", title: "Faut-il photographier les préparatifs ?", choices: ["Oui, les deux mariés", "Un seul des mariés", "Non"] },
   { theme: "Photographie", title: "Souhaitez-vous une séance couple avant le mariage ?", choices: ["Oui", "Non"] },
@@ -29,7 +29,7 @@ const QUESTIONS = [
   { theme: "Photographie", title: "Le lieu impose-t-il des contraintes pour les photos ?", choices: ["Pas de flash", "Déplacements limités", "Aucune contrainte"] },
   { theme: "Photographie", title: "Souhaitez-vous un album photo ?", choices: ["Oui, un album", "Plusieurs albums", "Des tirages seulement", "Non"] },
   { theme: "Photographie", title: "Souhaitez-vous un second photographe ?", choices: ["Oui, toute la journée", "Oui, quelques heures", "Non"] },
-  { theme: "Photographie", title: "Quel style de photos aimez-vous ?", choices: ["Reportage spontané", "Portraits posés", "Noir et blanc", "Couleurs douces"] },
+  { theme: "Photographie", title: "Quel style de photos aimez-vous ?", choices: ["Reportage spontané", "Portraits posés", "Noir et blanc", "Couleurs douces"], multiple: true },
   { theme: "Photographie", title: "Qu'aimeriez-vous éviter sur les photos ?", choices: ["Poses trop mises en scène", "Flash trop présent", "Rien en particulier"] },
   { theme: "Formule envisagée", title: "Quelle formule choisir ?", formula: true },
 ];
@@ -175,7 +175,9 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                     <div className="total-box">
                       <div className="opt-title">Formule retenue</div>
                       <div className="amount">{saved.answer || "À choisir"}</div>
-                      <div className="tax">TVA non applicable, art. L.233-3 du CIBS</div>
+                      <div className="tax" hidden>
+                        TVA
+                      </div>
                     </div>
                   </div>
                 </>
@@ -186,11 +188,32 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                   {question.fields.map((field, fieldIndex) => (
                     <label key={field} className="field">
                       {field}
-                      <input name="field" defaultValue={fieldValues[fieldIndex] ?? ""} />
+                      {"date" in question && question.date ? (
+                        <input
+                          name="field"
+                          type="date"
+                          defaultValue={/^\d{4}-\d{2}-\d{2}$/.test(fieldValues[fieldIndex] ?? "") ? fieldValues[fieldIndex] : ""}
+                          style={{ colorScheme: "light", background: "#f5f1e8", color: "#1f2a22", borderColor: "#6b7f62" }}
+                        />
+                      ) : (
+                        <input name="field" defaultValue={fieldValues[fieldIndex] ?? ""} />
+                      )}
                     </label>
                   ))}
+                  {"date" in question && question.date ? <p className="fine">Laissez vide si la date n&apos;est pas encore fixée.</p> : null}
                 </form>
-              ) : (
+              ) : "multiple" in question && question.multiple ? (
+                  <form id="rdv-fields" action={savePremierRdvStep} className="choices">
+                    <input type="hidden" name="question" value={String(index + 1)} />
+                    <input type="hidden" name="next" value={String(next)} />
+                    {(question.choices ?? []).map((choice) => (
+                      <label key={choice} className={`choice${saved.answer.split(" · ").includes(choice) ? " selected" : ""}`}>
+                        <input type="checkbox" name="choice" value={choice} defaultChecked={saved.answer.split(" · ").includes(choice)} />
+                        {choice}
+                      </label>
+                    ))}
+                  </form>
+                ) : (
                 <div className="choices">
                   {(question.choices ?? []).map((choice) => (
                     <form key={choice} action={savePremierRdvStep}>
@@ -209,14 +232,24 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
               <RdvNote key={`note-${index + 1}`} question={index + 1} initialNote={saved.note} fallback={saved.fallback} />
               <div className="nav">
                 <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-                  <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>
-                    Précédent
-                  </Link>
+                  {index === 0 ? (
+                    <Link className="link" href="/espace/mariages/nouveau">
+                      Précédent
+                    </Link>
+                  ) : question.fields || ("multiple" in question && question.multiple) ? (
+                    <button className="link" type="submit" form="rdv-fields" name="direction" value="back">
+                      Précédent
+                    </button>
+                  ) : (
+                    <Link className="link" href={`/premier-rdv?q=${index}`}>
+                      Précédent
+                    </Link>
+                  )}
                   <Link className="link" href="/premier-rdv?q=resume">
                     Résumé
                   </Link>
                 </div>
-                {question.fields ? (
+                {question.fields || ("multiple" in question && question.multiple) ? (
                   <button className="btn" type="submit" form="rdv-fields">
                     Suivant
                   </button>

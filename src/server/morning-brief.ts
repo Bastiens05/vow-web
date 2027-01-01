@@ -32,8 +32,8 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
   const quotesWaiting = waitingQuotes.length;
   const firstWaiting = waitingQuotes[0];
   const next = weddings
-    .filter((wedding) => wedding.wedding_date >= today)
-    .sort((a, b) => a.wedding_date.localeCompare(b.wedding_date))[0];
+    .filter((wedding) => wedding.wedding_date != null && wedding.wedding_date > today)
+    .sort((a, b) => (a.wedding_date ?? "").localeCompare(b.wedding_date ?? ""))[0];
   return morningBriefLines({
     today,
     overdueInvoices,
@@ -45,8 +45,8 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
       ? {
           id: next.id,
           title: weddingTitle(next.partner_one_name, next.partner_two_name),
-          date: next.wedding_date,
-          days: daysBetween(today, next.wedding_date),
+          date: next.wedding_date ?? "",
+          days: daysBetween(today, next.wedding_date ?? today),
         }
       : null,
     contentThisWeek: (deliveries ?? []).length,
