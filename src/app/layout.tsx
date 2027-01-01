@@ -24,7 +24,7 @@ import "@/styles/mockups.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
-const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost" });
+const jost = Jost({ subsets: ["latin"], weight: ["200", "300", "400", "500"], variable: "--font-jost" });
 
 export const metadata: Metadata = {
   title: { default: "RINGLINK", template: "%s · RINGLINK" },

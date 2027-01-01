@@ -48,7 +48,6 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
       <div className="wrap">
         <header className="top">
           <MqBack href={couple ? "/espace" : `/mariage/${id}`} label={couple ? "Accueil" : "Fiche jour J"} />
-          <span className="plain">Disponible hors connexion</span>
         </header>
         <div className="heading day-head">
           <div>
@@ -56,6 +55,14 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
             <p>
               {formatWeddingDay(space.wedding.wedding_date)} · {space.wedding.venue_name || "Lieu à préciser"}
             </p>
+          </div>
+          <div className="links">
+            <span className="plain">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12l4 4L19 6" />
+              </svg>
+              Disponible hors connexion
+            </span>
           </div>
         </div>
         <JourCache
@@ -85,6 +92,10 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
                 </div>
               ))}
               <Link className="row" href={`/mariage/${id}/planning`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
                 <span className="grow">Planning partagé</span>
                 <span className="end">›</span>
               </Link>

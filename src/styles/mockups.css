@@ -367,6 +367,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-saison .muted{color:var(--sub)}
 .mq-saison .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
 .mq-saison .row{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:16px;min-width:0;width:100%;text-align:left;background:none;border-top:0;border-left:0;border-right:0;line-height:1.35}
+.mq-saison .row>svg{width:22px;height:22px;color:var(--sub);flex:none}
 .mq-saison .row .grow{flex:1;min-width:0}
 .mq-saison .row small,.mq-saison .small{display:block;font-size:13px;color:var(--sub);margin-top:4px;line-height:1.45}
 .mq-saison .end{margin-left:auto;color:var(--sub);font-size:14px;text-align:right;display:flex;align-items:center;gap:10px}
@@ -431,7 +432,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-saison .wrap{padding:0 20px 28px}
  .mq-saison .top{padding-top:16px;min-height:54px}
  .mq-saison .back{font-size:15px;gap:11px}
- .mq-saison .back .circle{width:36px;height:36px}
+ .mq-saison .back .circle{width:42px;height:42px}
  .mq-saison .hero{padding-top:30px}
  .mq-saison .hero h1{font-size:60px}
  .mq-saison .hero h1 small{display:block;font-size:28px;margin:5px 0 0}
@@ -466,7 +467,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-saison .end{font-size:13px}
  .mq-saison .status{margin-bottom:26px;gap:6px}
  .mq-saison .status li{font-size:12px;padding-top:9px}
- .mq-saison .wedding-photo{height:200px}
+ .mq-saison .wedding-photo{height:auto;aspect-ratio:1}
  .mq-saison .day-head{margin-bottom:16px}
  .mq-saison .day-head .links{width:100%;justify-content:space-between}
  .mq-saison .weather{padding:16px 0;margin-bottom:24px;gap:16px}
@@ -1092,7 +1093,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-compta .head{justify-content:flex-start;gap:14px;margin-top:0}
 .mq-compta .head h1{font-size:24px;font-weight:300;flex:1;letter-spacing:0}
 .mq-compta .back{width:36px;height:36px;border:0;margin-left:-8px}
-.mq-compta .more{width:36px;height:36px;margin-right:-6px}
+.mq-compta .more{width:36px;height:36px;margin-right:-6px;position:relative;z-index:2;flex:none}
 .mq-compta .popover{top:44px}
 .mq-compta .hero{margin-top:104px;text-align:center}
 .mq-compta .hero .lbl{font-size:14px;color:var(--sub)}
@@ -1414,7 +1415,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 
 .mq-marketing .under{margin-top:40px;gap:22px}
 .mq-marketing .under span+span:before{content:none!important}
-.mq-marketing .under span:last-child{text-decoration:underline;text-decoration-color:rgba(31,42,34,.22);text-underline-offset:4px}
+.mq-marketing .under span:last-child,.mq-marketing .under a{text-decoration:underline;text-decoration-color:rgba(31,42,34,.22);text-underline-offset:4px}
 .mq-marketing .tabrow{margin-top:42px}
 .mq-marketing #v-encaissements .row,.mq-marketing #v-depenses .row,.mq-marketing #v-declarations .row{padding:26px 0}
 @media(max-width:600px){.mq-marketing .under{margin-top:32px}.mq-marketing .tabrow{margin-top:36px}}
@@ -1697,7 +1698,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-agent .wrap{padding:0 20px 40px}
  .mq-agent .top{padding-top:16px;min-height:54px}
  .mq-agent .back{font-size:15px;gap:11px}
- .mq-agent .back .circle{width:36px;height:36px}
+ .mq-agent .back .circle{width:42px;height:42px}
  .mq-agent .heading{margin:30px 0 6px}
  .mq-agent .heading h1{font-size:38px}
  .mq-agent .heading p{font-size:14.5px;margin-top:9px}
@@ -1949,7 +1950,7 @@ body.chatmode{overflow:hidden}
 .mq-reglages .sw[disabled]{opacity:.55;cursor:not-allowed}
 .mq-reglages .field{padding:14px 0;border-bottom:1px solid var(--line)}
 .mq-reglages .field label{display:block;font-size:13.5px;color:var(--sub);margin-bottom:6px}
-.mq-reglages .field input,.mq-reglages .field select{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent!important;box-shadow:none;font-size:17px;font-weight:300;outline:none;padding:2px 0}
+.mq-reglages .field input,.mq-reglages .field select{display:block;width:100%;border:0;border-radius:0;background:transparent!important;box-shadow:none;font-size:17px;font-weight:300;outline:none;padding:2px 0}
 .mq-reglages .field input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f5f1e8 inset}
 .mq-reglages .field select{appearance:none}
 .mq-reglages .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
@@ -1970,7 +1971,7 @@ body.chatmode{overflow:hidden}
  .mq-reglages .wrap{padding:0 20px 40px}
  .mq-reglages .top{padding-top:16px;min-height:54px}
  .mq-reglages .back{font-size:15px;gap:11px}
- .mq-reglages .back .circle{width:36px;height:36px}
+ .mq-reglages .back .circle{width:42px;height:42px}
  .mq-reglages .heading{margin:30px 0 6px}
  .mq-reglages .heading h1{font-size:38px}
  .mq-reglages .heading p{font-size:14.5px;margin-top:9px}
@@ -2873,7 +2874,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 
 .mq-livraisons .under{margin-top:40px;gap:22px}
 .mq-livraisons .under span+span:before{content:none!important}
-.mq-livraisons .under span:last-child{text-decoration:underline;text-decoration-color:rgba(31,42,34,.22);text-underline-offset:4px}
+.mq-livraisons .under span:last-child,.mq-livraisons .under a{text-decoration:underline;text-decoration-color:rgba(31,42,34,.22);text-underline-offset:4px}
 .mq-livraisons .tabrow{margin-top:42px}
 .mq-livraisons #v-encaissements .row,.mq-livraisons #v-depenses .row,.mq-livraisons #v-declarations .row{padding:26px 0}
 @media(max-width:600px){.mq-livraisons .under{margin-top:32px}.mq-livraisons .tabrow{margin-top:36px}}
@@ -4051,8 +4052,8 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-messages .mobileonly{display:inline-flex}
  .mq-messages .conversation{padding:12px 16px 16px;height:100%}
  .mq-messages .innerhead{gap:4px;min-height:48px}
- .mq-messages .innerhead>.back{margin-left:-8px;width:40px;justify-content:center;flex:none}
- .mq-messages .innerhead>.back span{display:none}
+ .mq-messages .innerhead>.back{margin-left:-8px;width:auto;justify-content:flex-start;flex:none;gap:8px}
+ .mq-messages .innerhead>.back span{display:inline}
  .mq-messages .person{gap:10px}
  .mq-messages .person .avatar{width:38px;height:38px}
  .mq-messages .person h1{font-size:20px}

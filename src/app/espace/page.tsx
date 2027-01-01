@@ -12,7 +12,6 @@ import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
-import { loadMorningBrief } from "@/server/morning-brief";
 
 export const metadata: Metadata = { title: "Accueil" };
 
@@ -75,7 +74,6 @@ export default async function DashboardPage() {
         : primary
           ? `${primary.partner_one_name} & ${primary.partner_two_name} · ${formatWeekday(primary.wedding_date)}`
           : undefined;
-    const brief = session.vendor ? await loadMorningBrief(session.userId, session.vendor.id) : [];
     return (
       <VendorHomeScreen
         name={vendorGreetingName(session.profile.full_name, session.vendor?.business_name)}
@@ -89,7 +87,6 @@ export default async function DashboardPage() {
         deliveryInfo={`${upcoming.filter((wedding) => !wedding.isDemo).length} en cours`}
         comptaInfo={due > 0 ? `${formatEuros(due * 100)} à déclarer` : "Rien à déclarer"}
         marketingInfo={pendingContent > 0 ? `${pendingContent} contenu${pendingContent > 1 ? "s" : ""} à valider` : "Publications et avis"}
-        brief={brief}
       />
     );
   }

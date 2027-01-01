@@ -13,12 +13,13 @@ export async function draftLeadReply(leadId: string): Promise<{ reply: string; q
   const { data: offers } = await supabase.from("vendor_offers").select("title, price_cents, description").eq("vendor_id", session.vendor.id);
   const formules = (offers ?? []).map((offer) => `${offer.title} · ${(offer.price_cents ?? 0) / 100} € · ${offer.description}`).join("\n");
   const { reserveAiBudget } = await import("@/server/ai-budget");
-  if ((await reserveAiBudget()) === "limited") {
+  const { DRAFT_MODEL } = await import("@/lib/domain/assistant");
+  if ((await reserveAiBudget(800, 500, DRAFT_MODEL)) === "limited") {
     return { error: "L'assistant a atteint le plafond du mois." };
   }
   try {
     const result = await generateText({
-      model: "google/gemini-2.5-flash-lite",
+      model: DRAFT_MODEL,
       prompt: `Tu prépares un brouillon pour un photographe. N'envoie rien. Réponds en français.\nDemande: ${lead.full_names} ${lead.message ?? ""}\nFormules:\n${formules}\nDonne une réponse puis un devis.`,
     });
     const text = result.text.trim();

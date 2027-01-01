@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
-import { changePassword } from "@/server/actions/account";
+import { changePassword, closeOtherSessions } from "@/server/actions/account";
 import { openBillingPortal } from "@/server/actions/billing";
 import { choosePlan } from "@/server/actions/settings";
 import {
@@ -135,9 +135,11 @@ export function CompanyForm(props: {
         </div>
         <div className="group">
           <h3>Coordonnées</h3>
-          <div className="field">
-            <label htmlFor="legal_address">Adresse professionnelle</label>
-            <input id="legal_address" name="legal_address" defaultValue={props.address} />
+          <div className="cols">
+            <div className="field">
+              <label htmlFor="legal_address">Adresse professionnelle</label>
+              <input id="legal_address" name="legal_address" defaultValue={props.address} />
+            </div>
           </div>
           <div className="cols">
             <div className="field">
@@ -236,9 +238,13 @@ export function DocumentsForm({
             <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="insurance">Assurance professionnelle</label>
-          <input id="insurance" name="insurance" defaultValue={settings.insurance} placeholder="À compléter" />
+        <div className="row">
+          <div className="grow">
+            Assurance professionnelle<small>Assureur et couverture géographique, si vous en avez une</small>
+          </div>
+          <span className="end">
+            <input id="insurance" name="insurance" defaultValue={settings.insurance} placeholder="À compléter" aria-label="Assurance professionnelle" />
+          </span>
         </div>
       </div>
       <div className="group">
@@ -267,12 +273,6 @@ export function DocumentsForm({
         </div>
         <div className="row">
           <div className="grow">
-            Garantie légale de conformité<small>Encadré en page 2 dès que la commande comprend un bien</small>
-          </div>
-          <Switch name="show_guarantee" checked={settings.showGuarantee} label="Garantie légale" />
-        </div>
-        <div className="row">
-          <div className="grow">
             Exclure l’album personnalisé du droit de rétractation
             <small>
               Désactivé par défaut. Si vous l’activez, l’exclusion doit être annoncée avant la signature, sur la ligne de l’album et dans le
@@ -286,6 +286,9 @@ export function DocumentsForm({
         <button className="btn primary" type="submit" disabled={pending}>
           Enregistrer
         </button>
+        <a className="lnk" href="/apercu/devis">
+          Voir un aperçu du devis
+        </a>
       </div>
       {state.error ? <p className="fine">{state.error}</p> : null}
       {state.success ? <p className="fine">{state.success}</p> : null}
@@ -343,6 +346,10 @@ export function SecurityForm() {
         <div className="group">
           <h3>Mot de passe</h3>
           <div className="field">
+            <label htmlFor="current">Mot de passe actuel</label>
+            <input id="current" name="current" type="password" autoComplete="current-password" />
+          </div>
+          <div className="field">
             <label htmlFor="password">Nouveau mot de passe</label>
             <input id="password" name="password" type="password" placeholder="8 caractères au minimum" />
           </div>
@@ -376,6 +383,13 @@ export function SecurityForm() {
           </div>
           <span className="end">Session actuelle</span>
         </div>
+        <div className="savebar" style={{ marginTop: 18 }}>
+          <form action={closeOtherSessions}>
+            <button className="btn" type="submit">
+              Fermer les autres sessions
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );
@@ -392,6 +406,9 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
         <div className="p">{price}</div>
       </div>
       <div className="savebar">
+        <a className="btn" href="/abonnement">
+          Changer de formule
+        </a>
         <form action={openBillingPortal}>
           <button className="btn" type="submit">
             Moyen de paiement
@@ -402,6 +419,10 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
             Résilier
           </button>
         </form>
+      </div>
+      <div className="group">
+        <h3>Factures Ringlink</h3>
+        <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
       </div>
       <div className="group">
         <h3>Formules</h3>

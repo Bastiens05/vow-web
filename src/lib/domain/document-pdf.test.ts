@@ -36,7 +36,7 @@ describe("document pdf", () => {
   it("builds a two-page quote with legal warranty", async () => {
     const bytes = await buildDocumentPdf({ ...sample, kind: "devis", docTitle: "Devis" });
     const pdf = await PDFDocument.load(bytes);
-    expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+    expect(pdf.getPageCount()).toBe(2);
     expect(WARRANTY_TITLE.length).toBeGreaterThan(10);
   });
 
@@ -49,7 +49,7 @@ describe("document pdf", () => {
         totalAmount: formatPdfEuros(kind === "avoir" ? -45000 : 240000),
       });
       const pdf = await PDFDocument.load(bytes);
-      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+      expect(pdf.getPageCount()).toBe(2);
     }
   });
 });

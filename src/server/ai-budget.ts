@@ -1,4 +1,4 @@
-import { aiMonthlyBudgetCents, estimateAiCostCents } from "@/lib/domain/ai-budget";
+import { aiMonthlyBudgetCents, aiPriceModel, estimateAiCostCents } from "@/lib/domain/ai-budget";
 import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/server/service";
 
@@ -8,8 +8,8 @@ function monthKey(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
 }
 
-export async function reserveAiBudget(inputTokens = 800, outputTokens = 500): Promise<"ok" | "limited"> {
-  const cents = estimateAiCostCents(inputTokens, outputTokens);
+export async function reserveAiBudget(inputTokens = 800, outputTokens = 500, model = "google/gemini-2.5-flash-lite"): Promise<"ok" | "limited"> {
+  const cents = estimateAiCostCents(inputTokens, outputTokens, aiPriceModel(model));
   const limit = aiMonthlyBudgetCents();
   const supabase = await createClient();
   const rpc = await supabase.rpc("consume_ai_budget" as never, { p_cents: cents, p_limit_cents: limit } as never);

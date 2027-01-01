@@ -26,7 +26,7 @@ export default async function InboxPage({
   return (
     <div className="mq-messages">
       <div className={`screen${opened ? "" : " is-home"}`}>
-        <InboxSidebar threads={threads} filtre={filtre} activeId={active?.weddingId ?? null} queryBase="/messages" />
+        <InboxSidebar threads={threads} filtre={filtre} activeId={opened ? (active?.weddingId ?? null) : null} queryBase="/messages" />
         <section className="conversation">
           {active ? (
             <>
@@ -67,6 +67,10 @@ export default async function InboxPage({
                   </Link>
                   {team ? (
                     <Link className="planning" href={`/mariage/${active.weddingId}/planning`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                      </svg>
                       Planning partagé
                     </Link>
                   ) : null}

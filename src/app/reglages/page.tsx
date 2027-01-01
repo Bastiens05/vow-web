@@ -31,7 +31,7 @@ const ROWS = [
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
   { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
-  { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures Ringlink", detail: "" },
+  { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures", detail: "Formule Ringlink et factures" },
   { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
   { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
   { group: "Compte", href: "/reglages?v=agent", label: "Agent", detail: "Prénoms des assistantes IA" },
@@ -255,18 +255,32 @@ export default async function SettingsPage({
               </div>
               <span className="end">États-Unis</span>
             </div>
+            <p className="fine" style={{ marginTop: 10 }}>
+              Certains sous-traitants sont établis hors de l’Union européenne. Les transferts sont encadrés par les garanties prévues par le RGPD, détaillées dans la politique de confidentialité.
+            </p>
           </div>
           <div className="group">
             <h3>Documents légaux</h3>
             <a className="row" href="/cgu">
               <div className="grow">Conditions générales d’utilisation</div>
+              <span className="end">›</span>
             </a>
             <a className="row" href="/mentions-legales">
               <div className="grow">Mentions légales</div>
+              <span className="end">›</span>
             </a>
             <a className="row" href="/confidentialite">
               <div className="grow">Politique de confidentialité</div>
+              <span className="end">›</span>
             </a>
+            <div className="row">
+              <div className="grow">
+                Registre des traitements<small>Traitements réalisés par Ringlink pour votre compte, exportable</small>
+              </div>
+              <a className="btn small" href="/api/compte/registre">
+                Télécharger
+              </a>
+            </div>
           </div>
         </div>
       );

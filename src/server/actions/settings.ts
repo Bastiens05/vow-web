@@ -88,7 +88,7 @@ export async function saveDocumentPrefs(_prev: ActionState, formData: FormData):
     autoSchedule: formData.get("auto_schedule") === "on",
     cgvAnnex: formData.get("cgv_annex") === "on",
     albumExclusion: formData.get("album_exclusion") === "on",
-    showGuarantee: formData.get("show_guarantee") === "on",
+    showGuarantee: true,
   };
   const error = await saveDocumentSettings(session.vendor.id, next);
   if (error) return { error };

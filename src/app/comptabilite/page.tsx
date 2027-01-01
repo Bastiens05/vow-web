@@ -74,7 +74,11 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
           </Link>
           <h1>Comptabilité</h1>
           <Link className="more" href="/comptabilite?vue=declarations" aria-label="Plus">
-            …
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.2" />
+              <circle cx="12" cy="12" r="1.2" />
+              <circle cx="19" cy="12" r="1.2" />
+            </svg>
           </Link>
         </header>
         <section className="hero">

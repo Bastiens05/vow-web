@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { ASSISTANT_MODEL, ASSISTANT_UNAVAILABLE, assistantEnabled } from "@/lib/domain/assistant";
+import { AGENT_MODEL, ASSISTANT_UNAVAILABLE, assistantEnabled } from "@/lib/domain/assistant";
 import { AI_BUDGET_REACHED } from "@/lib/domain/ai-budget";
 import { reserveAiBudget } from "@/server/ai-budget";
 import { assistantForQuestion, type AgentDomain } from "@/lib/domain/agent-assistants";
@@ -37,13 +37,13 @@ export async function POST(request: Request) {
   if (!assistantEnabled()) {
     return Response.json({ error: ASSISTANT_UNAVAILABLE, ia: true }, { status: 503 });
   }
-  if ((await reserveAiBudget()) === "limited") {
+  if ((await reserveAiBudget(800, 500, AGENT_MODEL)) === "limited") {
     return Response.json({ error: AI_BUDGET_REACHED, ia: true }, { status: 429 });
   }
 
   try {
     const result = await generateText({
-      model: ASSISTANT_MODEL,
+      model: AGENT_MODEL,
       system: [
         "Tu es l'assistante IA de Ringlink pour un prestataire de mariage.",
         `Tu réponds en français, uniquement à partir des données ci-dessous. Tu n'inventes aucun chiffre.`,

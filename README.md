@@ -69,6 +69,8 @@ Le fichier `supabase/seed.sql` est volontairement vide : le seed passe par l'API
 npm run seed
 ```
 
+L'Agent (`/api/agent/chat` et `/api/assistant`) utilise `google/gemini-2.5-flash`. Les brouillons courts (demandes, devis) utilisent `google/gemini-2.5-flash-lite`. Le compteur mensuel applique le tarif de chaque modèle. Le plafond par défaut est `AI_MONTHLY_BUDGET_EUR=5`.
+
 Comptes de démonstration (mot de passe `DemoVow2026!`) :
 
 - prestataire photographe : `camille@demo.vow.test`

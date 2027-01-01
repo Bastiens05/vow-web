@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
-import { issueQuoteDocument } from "@/server/actions/ledger";
+import { issueQuoteDocument, markInvoicePaid } from "@/server/actions/ledger";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { vatExemptMention } from "@/lib/domain/finance";
 
@@ -104,7 +104,7 @@ export default async function DossiersPage({
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="M20 20l-4.2-4.2" />
               </svg>
-              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher un couple, une facture…" aria-label="Rechercher" />
+              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher…" aria-label="Rechercher" />
             </form>
             <Link className="btn plus" href="/dossiers?nouveau=1">
               <svg viewBox="0 0 24 24">
@@ -127,6 +127,9 @@ export default async function DossiersPage({
         </div>
         <Link className="drawer" href="/dossiers?vue=couples">
           Autres chiffres
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </Link>
         {siretMissing ? (
           <div className="miss">
@@ -168,6 +171,21 @@ export default async function DossiersPage({
             {todos.length === 0 ? <div className="empty">Tout est à jour</div> : null}
             {todos.map((todo) => (
               <div className="td" key={todo.label}>
+                <span className="ic">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {todo.label.startsWith("Relancer la facture") ? (
+                      <>
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <path d="M8 9h8M8 13h8M8 17h4" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M6 3h9l4 4v14H6z" />
+                        <path d="M9 12h6M9 16h6" />
+                      </>
+                    )}
+                  </svg>
+                </span>
                 <div className="t">{todo.label}</div>
                 <Link className="go primary responsive" href={todo.href}>
                   <span className="md">Préparer une relance</span>
@@ -210,59 +228,230 @@ export default async function DossiersPage({
                   <div className="d">{formatLongDate(focus.wedding_date)}</div>
                 </div>
               </div>
-              <div className="docs">
-                {(quotes ?? [])
-                  .filter((quote) => quote.wedding_id === focus.id)
-                  .map((quote) => (
-                    <div className="doc" key={quote.id}>
-                      <span className="nm">
-                        Devis {quote.title}
-                        <small>{formatEuros(quote.amount_cents)}</small>
-                      </span>
-                      <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
-                        PDF
-                      </a>
-                      <form action={issueQuoteDocument}>
-                        <input type="hidden" name="id" value={quote.id} />
-                        <input type="hidden" name="wedding_id" value={focus.id} />
-                        <button className="s" name="kind" value="acompte" type="submit">
-                          Acompte
-                        </button>
-                        <button className="s" name="kind" value="facture" type="submit">
-                          Facture
-                        </button>
-                        <button className="s" name="kind" value="avoir" type="submit">
-                          Avoir
-                        </button>
-                      </form>
+              {(() => {
+                const focusQuotes = (quotes ?? []).filter((quote) => quote.wedding_id === focus.id);
+                const focusInvoices = (invoices ?? []).filter((invoice) => invoice.wedding_id === focus.id);
+                const accepted = focusQuotes.find((quote) => quote.status === "accepted" || quote.status === "signed");
+                const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid");
+                const paid = focusInvoices.length > 0 && focusInvoices.every((invoice) => invoice.status === "paid");
+                const steps = [
+                  { label: "Devis", on: focusQuotes.length > 0 },
+                  { label: "Contrat", on: Boolean(accepted) },
+                  { label: "Acompte", on: focusInvoices.some((invoice) => /acompte/i.test(invoice.title)) },
+                  { label: "Facture", on: focusInvoices.length > 0 },
+                  { label: "Payé", on: paid },
+                ];
+                const preview = unpaidInvoice ?? focusInvoices[0] ?? null;
+                return (
+                  <>
+                    <div className="p-bar">
+                      <div className="bar">
+                        {steps.map((step) => (
+                          <span key={step.label} className={step.on ? "on" : ""} />
+                        ))}
+                      </div>
+                      <div className="lab">
+                        {steps.map((step) => (
+                          <span key={step.label}>{step.label}</span>
+                        ))}
+                      </div>
                     </div>
-                  ))}
-                {(invoices ?? [])
-                  .filter((invoice) => invoice.wedding_id === focus.id)
-                  .map((invoice) => (
-                    <div className="doc" key={invoice.id}>
-                      <span className="nm">
-                        Facture {invoice.title}
-                        <small>
-                          {formatEuros(invoice.amount_cents)}
-                          {invoice.vat_exempt === false ? "" : ` · ${vatLine}`}
-                        </small>
-                      </span>
-                      <a className="s" href={`/api/invoices/${invoice.id}/pdf`}>
-                        PDF
-                      </a>
+                    <div className="summary">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+                      </svg>
+                      <div>
+                        {accepted ? "Devis accepté." : focusQuotes.length ? "Devis en cours." : "Aucun devis pour l'instant."}
+                        <br />
+                        {unpaidInvoice ? "Facture en attente de paiement." : paid ? "Facture payée." : "Aucun paiement reçu pour l'instant."}
+                      </div>
                     </div>
-                  ))}
-              </div>
-              <div className="p-acts">
-                <Link className="go primary" href={`/mariage/${focus.id}/messages`}>
-                  Préparer une relance
-                </Link>
-                <Link className="go" href={`/dossiers?mariage=${focus.id}&nouveau=1`}>
-                  Nouveau devis
-                </Link>
-              </div>
-              {query.nouveau ? <QuoteForm weddingId={focus.id} category={session.vendor?.category ?? null} /> : null}
+                    <div className="docs">
+                      {focusQuotes.map((quote) => (
+                        <div className="doc" key={quote.id}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 3h9l4 4v14H6z" />
+                            <path d="M9 12h6M9 16h6" />
+                          </svg>
+                          <span className="nm">
+                            Devis {quote.title}
+                            <small>{formatEuros(quote.amount_cents)}</small>
+                          </span>
+                          <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
+                            PDF
+                          </a>
+                          <form action={issueQuoteDocument}>
+                            <input type="hidden" name="id" value={quote.id} />
+                            <input type="hidden" name="wedding_id" value={focus.id} />
+                            <button className="s" name="kind" value="acompte" type="submit">
+                              Acompte
+                            </button>
+                            <button className="s" name="kind" value="facture" type="submit">
+                              Facture
+                            </button>
+                            <button className="s" name="kind" value="avoir" type="submit">
+                              Avoir
+                            </button>
+                          </form>
+                        </div>
+                      ))}
+                      <Link className="doc" href={`/mariage/${focus.id}/documents`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M6 3h9l4 4v14H6z" />
+                          <path d="M9 15c1.5-2 3-2 4.5 0s2 .5 2.5-.5" />
+                        </svg>
+                        <div className="nm">Contrat</div>
+                        <span className="s">{accepted ? "À suivre" : "—"}</span>
+                      </Link>
+                      {focusInvoices.map((invoice) => (
+                        <div className="doc" key={invoice.id}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="4" y="4" width="16" height="16" rx="2" />
+                            <path d="M8 9h8M8 13h8M8 17h4" />
+                          </svg>
+                          <span className="nm">
+                            Facture {invoice.title}
+                            <small>
+                              {formatEuros(invoice.amount_cents)}
+                              {invoice.vat_exempt === false ? "" : ` · ${vatLine}`}
+                            </small>
+                          </span>
+                          <span className="s">{invoice.status === "paid" ? "Payée" : "Impayée"}</span>
+                        </div>
+                      ))}
+                      <Link className="doc" href={`/mariage/${focus.id}/messages`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <path d="M3 7l9 6 9-6" />
+                        </svg>
+                        <div className="nm">Mails</div>
+                        <span className="s">Ouvrir</span>
+                      </Link>
+                      <Link className="doc" href={`/mariage/${focus.id}/documents`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <circle cx="9" cy="11" r="2" />
+                          <path d="M6 16c.8-2 5.2-2 6 0M15 10h3M15 14h3" />
+                        </svg>
+                        <div className="nm">Documents reçus du couple</div>
+                        <span className="s">Voir</span>
+                      </Link>
+                    </div>
+                    {preview ? (
+                      <>
+                        <div className="sec">
+                          <span>Aperçu · Facture</span>
+                        </div>
+                        <div className="paper">
+                          <div className="from">
+                            <div>
+                              <b>{session.vendor?.business_name || "Prestataire"}</b>
+                            </div>
+                            <div style={{ textAlign: "right" }}>
+                              <b>Facture</b>
+                              <br />
+                              <span className="muted">{preview.title}</span>
+                            </div>
+                          </div>
+                          <div className="kv" style={{ marginTop: 16 }}>
+                            <span>Client</span>
+                            <span>{weddingTitle(focus.partner_one_name, focus.partner_two_name)}</span>
+                            <span>Prestation</span>
+                            <span>
+                              Mariage du {formatLongDate(focus.wedding_date)}
+                              {focus.venue_name ? ` · ${focus.venue_name}` : ""}
+                            </span>
+                          </div>
+                          <table>
+                            <tbody>
+                              <tr>
+                                <td>{preview.title}</td>
+                                <td>{formatEuros(preview.amount_cents)}</td>
+                              </tr>
+                              <tr className="tot">
+                                <td>Total à payer</td>
+                                <td>{formatEuros(preview.amount_cents)}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <div className="legal">{preview.vat_exempt === false ? "TVA 20 % incluse" : vatLine}</div>
+                        </div>
+                      </>
+                    ) : null}
+                    <div className="p-acts">
+                      <Link className="go primary" href={`/mariage/${focus.id}/messages`}>
+                        Préparer une relance
+                      </Link>
+                      {unpaidInvoice ? (
+                        <form action={markInvoicePaid}>
+                          <input type="hidden" name="id" value={unpaidInvoice.id} />
+                          <input type="hidden" name="wedding_id" value={focus.id} />
+                          <button className="go" type="submit">
+                            Marquer payée
+                          </button>
+                        </form>
+                      ) : null}
+                      {preview ? (
+                        <a className="go text" href={`/api/invoices/${preview.id}/pdf`}>
+                          PDF
+                        </a>
+                      ) : null}
+                    </div>
+                    <div className="note">La relance reste un brouillon : rien n&apos;est envoyé sans votre clic. Dès réception du paiement, la facture est marquée payée.</div>
+                    <div className="folds">
+                      <details className="fold">
+                        <summary className="fh">
+                          <span>Échéancier de paiement</span>
+                        </summary>
+                        <div className="fb">
+                          {focusInvoices.length === 0 ? <div className="ln"><span>Aucune échéance facturée</span></div> : null}
+                          {focusInvoices.map((invoice) => (
+                            <div className="ln" key={invoice.id}>
+                              <span>{invoice.title}</span>
+                              <span>
+                                {formatEuros(invoice.amount_cents)} · {invoice.status === "paid" ? "payée" : "à encaisser"}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                      <details className="fold">
+                        <summary className="fh">
+                          <span>Suivi des envois</span>
+                        </summary>
+                        <div className="fb">
+                          {focusQuotes.map((quote) => (
+                            <div className="ln" key={quote.id}>
+                              <span>Devis {quote.title}</span>
+                              <span>{quote.status}</span>
+                            </div>
+                          ))}
+                          {focusInvoices.map((invoice) => (
+                            <div className="ln" key={invoice.id}>
+                              <span>Facture {invoice.title}</span>
+                              <span>{invoice.status === "paid" ? "Payée" : "Envoyée"}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                      <details className="fold">
+                        <summary className="fh">
+                          <span>Historique des versions</span>
+                        </summary>
+                        <div className="fb">
+                          {focusQuotes.map((quote) => (
+                            <div className="ln" key={quote.id}>
+                              <span>Devis {quote.number ? `n° ${quote.number}` : quote.title}</span>
+                              <span>{quote.status}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    </div>
+                    {query.nouveau ? <QuoteForm weddingId={focus.id} category={session.vendor?.category ?? null} /> : null}
+                  </>
+                );
+              })()}
             </aside>
           </>
         ) : null}

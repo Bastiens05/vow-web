@@ -52,6 +52,9 @@ export function VendorWeddingHomeScreen({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="wedding-photo" src="/mockup/couple.jpg" alt={name} />
             <Link className="row" href={`/dossiers?mariage=${weddingId}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h7l2 3h9v11H3z" />
+              </svg>
               <span className="grow">
                 Dossiers
                 <small>Devis, contrat et signature</small>
@@ -59,6 +62,11 @@ export function VendorWeddingHomeScreen({
               <span className="end">›</span>
             </Link>
             <Link className="row" href={`/mariage/${weddingId}/galerie`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
               <span className="grow">
                 Livraisons
                 <small>Galerie, retouches et album</small>
@@ -70,14 +78,27 @@ export function VendorWeddingHomeScreen({
             <section>
               <h2>Préparation</h2>
               <Link className="row" href={`/mariage/${weddingId}/planning`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
                 <span className="grow">Planning partagé</span>
                 <span className="end">›</span>
               </Link>
               <Link className="row" href={`/mariage/${weddingId}/reperage`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
                 <span className="grow">Repérage du lieu</span>
                 <span className="end">{venueName || "Lieu"} ›</span>
               </Link>
               <Link className="row" href={`/mariage/${weddingId}/second-shooter`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
                 <span className="grow">
                   Second shooter
                   <small>Contrat de sous-traitance et facture</small>
@@ -85,6 +106,10 @@ export function VendorWeddingHomeScreen({
                 <span className="end">›</span>
               </Link>
               <a className="row" href={calendarHref}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M7 3v4M17 3v4M3 11h18" />
+                </svg>
                 <span className="grow">Ajouter à mon agenda</span>
                 <span className="end">›</span>
               </a>

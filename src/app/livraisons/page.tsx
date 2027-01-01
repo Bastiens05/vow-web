@@ -18,6 +18,19 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   const open = rows.filter((row) => !row.state.batApprovedAt);
   const done = rows.filter((row) => row.state.batApprovedAt);
   const shown = vue === "livrees" ? done : open;
+  const today = new Date().toISOString().slice(0, 10);
+  function stageOf(state: (typeof rows)[number]["state"], delivered: boolean) {
+    if (delivered) return "Livré";
+    if (state.proofs.length > 0) return "Retouche";
+    if (state.selections.some((selection) => selection.fileIds.length > 0)) return "Tri";
+    return "Sélection";
+  }
+  function countdown(weddingDate: string) {
+    const days = Math.round((Date.parse(`${weddingDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+    if (days > 0) return `J-${days}`;
+    if (days === 0) return "Jour J";
+    return `J+${Math.abs(days)}`;
+  }
 
   return (
     <div className="mq-livraisons">
@@ -69,13 +82,14 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
         </div>
         {vue === "boutique" ? <p>Boutique : aucune vente n&apos;est ouverte.</p> : null}
         {vue !== "boutique"
-          ? shown.map(({ wedding }) => (
+          ? shown.map(({ wedding, state }) => (
               <Link key={wedding.id} className="lrow" href={`/mariage/${wedding.id}/galerie`}>
                 <span>
                   {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
                   <span className="when">{formatLongDate(wedding.wedding_date)}</span>
                 </span>
-                <span className="stage">En cours</span>
+                <span className="stage">{stageOf(state, Boolean(state.batApprovedAt))}</span>
+                <span className="count">{countdown(wedding.wedding_date)}</span>
               </Link>
             ))
           : null}

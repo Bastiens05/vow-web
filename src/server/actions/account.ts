@@ -70,15 +70,28 @@ export async function clearMarketingOptout(prev: ActionState, formData: FormData
 }
 
 export async function changePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireSession();
+  const session = await requireSession();
+  const current = String(formData.get("current") ?? "");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
+  if (!current) return { error: "Indiquez le mot de passe actuel." };
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
   const supabase = await createClient();
+  const email = session.email || session.profile.email;
+  if (!email) return { error: "E-mail du compte introuvable." };
+  const checked = await supabase.auth.signInWithPassword({ email, password: current });
+  if (checked.error) return { error: "Le mot de passe actuel est incorrect." };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: messageFromError(error) };
   return { success: "Mot de passe mis à jour." };
+}
+
+export async function closeOtherSessions() {
+  await requireSession();
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "others" });
+  revalidatePath("/reglages");
 }
 
 export async function saveBusinessBasics(_prev: ActionState, formData: FormData): Promise<ActionState> {
