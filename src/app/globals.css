@@ -1329,12 +1329,28 @@ body.rl-app h4 {
   text-align: left;
 }
 
+.rl-legal-copy a {
+  color: #6b7f62;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .rl-legal-copy h2,
 .rl-legal-copy h3 {
-  margin: 1.2rem 0 0.4rem;
+  margin: 1.8rem 0 0.7rem;
   color: var(--vow-ink);
-  font-size: 1.05rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.rl-legal-copy h2 {
+  font-size: 1.45rem;
+}
+
+.rl-legal-copy h3 {
+  font-size: 1.2rem;
 }
 
 .rl-legal-banner {
@@ -1368,8 +1384,27 @@ body.rl-app h4 {
   vertical-align: top;
 }
 
+.rl-legal-copy ul,
+.rl-legal-copy ol {
+  margin: 0.7rem 0 0.9rem;
+  padding-left: 1.35rem;
+}
+
 .rl-legal-copy ul {
-  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.rl-legal-copy ol {
+  list-style: decimal;
+}
+
+.rl-legal-copy li {
+  margin: 0.28rem 0;
+  padding-left: 0.2rem;
+}
+
+.rl-legal-copy li::marker {
+  color: var(--vow-ink);
 }
 
 .rl-legal .rl-login-submit {

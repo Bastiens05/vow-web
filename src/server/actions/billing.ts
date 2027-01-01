@@ -7,7 +7,7 @@ import { effectiveVendorPlan, isVendorPlan, planLabel } from "@/lib/domain/plans
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
-import { checkoutDecision } from "@/lib/domain/stripe-billing";
+import { checkoutDecision, checkoutInterval } from "@/lib/domain/stripe-billing";
 import { createBillingPortal, createVendorCheckout, stripeEnabled } from "@/server/stripe";
 import { liveCheckoutBlocked } from "@/server/legal-address";
 
@@ -72,7 +72,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
   const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
   const requested = String(formData.get("plan") ?? intended ?? session.billing?.plan ?? "pro");
-  const interval = String(formData.get("interval") ?? "month") === "year" ? "year" : "month";
+  const interval = checkoutInterval(String(formData.get("interval") ?? "month"));
   const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(typeof intended === "string" ? intended : session.billing?.plan);
   const forfeited = Boolean(session.billing && "founder_forfeited" in session.billing && session.billing.founder_forfeited);
   const { loadFoundersOffer } = await import("@/server/founders");

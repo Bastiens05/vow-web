@@ -5,6 +5,7 @@ import {
   billingPatchFromEvent,
   checkoutDecision,
   checkoutFields,
+  checkoutInterval,
   isStripeTestKey,
   planFromLookup,
 } from "./stripe-billing";
@@ -12,6 +13,12 @@ import {
 const now = new Date("2026-11-12T12:00:00.000Z");
 
 describe("Stripe billing", () => {
+  it("keeps checkout monthly unless yearly billing is switched on", () => {
+    expect(checkoutInterval("year")).toBe("month");
+    expect(checkoutInterval("year", true)).toBe("year");
+    expect(checkoutInterval("month", true)).toBe("month");
+  });
+
   it("recognises a test key without treating a live key as a test", () => {
     expect(isStripeTestKey("sk_test_example")).toBe(true);
     expect(isStripeTestKey("sk_live_example")).toBe(false);
@@ -67,7 +74,7 @@ describe("Stripe billing", () => {
       cancelUrl: "https://vow.test/cancel",
     });
     expect(fields["payment_method_types[0]"]).toBe("card");
-    expect(fields["payment_method_types[1]"]).toBe("sepa_debit");
+    expect(fields["payment_method_types[1]"]).toBeUndefined();
     expect(fields["line_items[0][price]"]).toBe("price_123");
     expect(fields["discounts[0][coupon]"]).toBe("vow_tester_40");
     expect(fields["metadata[trial]"]).toBe("1");

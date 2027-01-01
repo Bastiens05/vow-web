@@ -7,6 +7,7 @@ import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/billing";
+import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Tarifs" };
 
@@ -18,7 +19,7 @@ export default async function TarifsPage({
   searchParams: Promise<{ periode?: string; parrain?: string; paiement?: string; cgv?: string; regle?: string }>;
 }) {
   const query = await searchParams;
-  const yearly = query.periode === "an";
+  const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const referral = normalizeReferralCode(query.parrain);
   const founders = await loadFoundersOffer();
   const session = await getSession().catch(() => null);
@@ -37,17 +38,19 @@ export default async function TarifsPage({
       {stripeTestMode() && stripeReady ? (
         <p className="mt-4 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-sm">Mode test</p>
       ) : null}
-      <div className="mt-6 flex gap-3 text-sm">
-        <Link href={referral ? `/tarifs?parrain=${referral}` : "/tarifs"} className={!yearly ? "underline underline-offset-4" : "text-muted"}>
-          Mensuel
-        </Link>
-        <Link
-          href={referral ? `/tarifs?periode=an&parrain=${referral}` : "/tarifs?periode=an"}
-          className={yearly ? "underline underline-offset-4" : "text-muted"}
-        >
-          Annuel
-        </Link>
-      </div>
+      {BILLING_YEARLY_ENABLED ? (
+        <div className="mt-6 flex gap-3 text-sm">
+          <Link href={referral ? `/tarifs?parrain=${referral}` : "/tarifs"} className={!yearly ? "underline underline-offset-4" : "text-muted"}>
+            Mensuel
+          </Link>
+          <Link
+            href={referral ? `/tarifs?periode=an&parrain=${referral}` : "/tarifs?periode=an"}
+            className={yearly ? "underline underline-offset-4" : "text-muted"}
+          >
+            Annuel
+          </Link>
+        </div>
+      ) : null}
       {!stripeReady ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
       ) : founders ? (
