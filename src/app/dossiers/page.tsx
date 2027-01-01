@@ -247,7 +247,7 @@ export default async function DossiersPage({
             ))}
           </div>
         ) : null}
-        {vue !== "afaire" || focus ? (
+        {vue !== "afaire" || focus || todos.length === 0 ? (
           <div className="couples">
             {needle && visible.length === 0 ? <div className="empty">Aucun dossier ne correspond à cette recherche.</div> : null}
             {(vue === "archives" ? archives : current).map((wedding) => (

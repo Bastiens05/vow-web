@@ -65,8 +65,19 @@ export function VendorWeddingHomeScreen({
                 <path d="M3 6h7l2 3h9v11H3z" />
               </svg>
               <span className="grow">
-                Dossiers
+                Devis et factures
                 <small>Devis, contrat et signature</small>
+              </span>
+              <span className="end">›</span>
+            </Link>
+            <Link className="row" href={`/mariage/${weddingId}/documents`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z" />
+                <path d="M9 15c1.5-2 3-2 4.5 0s2 .5 2.5-.5" />
+              </svg>
+              <span className="grow">
+                Documents
+                <small>Contrats et pièces du mariage</small>
               </span>
               <span className="end">›</span>
             </Link>
