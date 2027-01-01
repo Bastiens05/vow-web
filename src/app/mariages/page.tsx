@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
 import { partitionWeddings } from "@/lib/domain/access";
+import { seasonWeddingLabel, seasonWeddingTone } from "@/lib/domain/season-status";
+import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
@@ -33,6 +35,18 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const months = [4, 5, 6, 7, 8, 9, 10];
   const signed = new Map(upcoming.map((wedding) => [wedding.wedding_date, wedding]));
   const free = months.flatMap((month) => saturdays(year, month)).filter((day) => !signed.has(day));
+  const supabase = await createClient();
+  const weddingIds = upcoming.map((wedding) => wedding.id);
+  const { data: quotes } = weddingIds.length
+    ? await supabase.from("quotes").select("wedding_id, status").in("wedding_id", weddingIds)
+    : { data: [] };
+  const statusesByWedding = new Map<string, string[]>();
+  for (const quote of quotes ?? []) {
+    const list = statusesByWedding.get(quote.wedding_id) ?? [];
+    list.push(quote.status);
+    statusesByWedding.set(quote.wedding_id, list);
+  }
+  const signedCount = upcoming.filter((wedding) => seasonWeddingLabel(statusesByWedding.get(wedding.id) ?? []) === "Signé").length;
 
   return (
     <div className="mq-saison">
@@ -78,7 +92,9 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <Link href="/mariages?vue=reperages">Repérages</Link>
               </nav>
             </div>
-            {upcoming.map((wedding) => (
+            {upcoming.map((wedding) => {
+              const label = seasonWeddingLabel(statusesByWedding.get(wedding.id) ?? []);
+              return (
               <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
                 <span className="time" style={{ width: 90 }}>
                   {wedding.wedding_date.slice(8)} {SHORT[Number(wedding.wedding_date.slice(5, 7))]}
@@ -87,9 +103,10 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                   {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
                   <small>{wedding.venue_name || "Lieu à préciser"}</small>
                 </span>
-                <span className="end">Signé ›</span>
+                <span className="end">{label} ›</span>
               </Link>
-            ))}
+              );
+            })}
           </main>
         ) : (
           <main>
@@ -101,7 +118,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 </small>
               </h1>
               <div className="counts">
-                {upcoming.length} signés · {free.length} samedis libres d&apos;avril à octobre
+                {signedCount} {signedCount > 1 ? "signés" : "signé"} · {free.length} samedis libres d&apos;avril à octobre
               </div>
               {session.profile.role === "vendor" ? (
                 <Link className="btn primary" href="/espace/mariages/nouveau">
@@ -143,8 +160,11 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                   {saturdays(year, month).map((day) => {
                     const wedding = signed.get(day);
                     const label = wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : "Libre";
+                    const statuses = wedding ? (statusesByWedding.get(wedding.id) ?? []) : [];
+                    const statusLabel = wedding ? seasonWeddingLabel(statuses) : "Libre";
+                    const tone = wedding ? seasonWeddingTone(statuses) : "prospect";
                     return wedding ? (
-                      <Link key={day} className="daycell signed" href={`/mariage/${wedding.id}`} title={`${label} · Signé`}>
+                      <Link key={day} className={`daycell ${tone}`} href={`/mariage/${wedding.id}`} title={`${label} · ${statusLabel}`}>
                         <span className="num">{Number(day.slice(8))}</span>
                         <span className="who">{label}</span>
                       </Link>

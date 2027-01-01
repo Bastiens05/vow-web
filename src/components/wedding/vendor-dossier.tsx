@@ -7,6 +7,7 @@ import { canSeeSheet } from "@/lib/domain/trades";
 import { stripeEnabled } from "@/server/stripe";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
 import { SharedVault } from "@/components/wedding/shared-vault";
+import { invoiceLooksPaid, isAcompteInvoice, ledgerRowsForVendor } from "@/lib/domain/couple-ledger";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet } from "@/server/data";
 
@@ -39,8 +40,18 @@ export async function VendorDossier({
   const sheet = await getPracticalSheet(weddingId, { photos: showPhotos, guests: showGuests });
   const supabase = await createClient();
   const { data: profile } = await supabase.from("vendor_profiles").select("id").eq("user_id", vendorId).maybeSingle();
-  const { data: deposits } = profile
-    ? await supabase.from("deposits").select("id, amount_cents, status").eq("wedding_id", weddingId).eq("vendor_id", profile.id)
+  const [{ data: depositRows }, { data: invoiceRows }, { data: directory }] = await Promise.all([
+    supabase.from("deposits").select("id, vendor_id, amount_cents, status").eq("wedding_id", weddingId),
+    supabase.from("invoices").select("id, vendor_id, title, amount_cents, status, seller_name").eq("wedding_id", weddingId),
+    supabase.rpc("wedding_directory", { p_wedding_id: weddingId }),
+  ]);
+  const vendorCount = (directory ?? []).filter((person) => person.member_role === "vendor").length;
+  const ledgerFilter = { vendorProfileId: profile?.id ?? null, businessName, vendorCount };
+  const deposits = ledgerRowsForVendor(depositRows ?? [], ledgerFilter);
+  const ledgerAcomptes = ledgerRowsForVendor(invoiceRows ?? [], ledgerFilter).filter(isAcompteInvoice);
+  const invoiceIds = ledgerAcomptes.map((invoice) => invoice.id);
+  const { data: payments } = invoiceIds.length
+    ? await supabase.from("invoice_payments").select("invoice_id, amount_cents").in("invoice_id", invoiceIds)
     : { data: [] };
   const { data: signatures } = await supabase.from("signature_requests").select("*").eq("wedding_id", weddingId).eq("requested_by", vendorId);
   return (
@@ -68,9 +79,14 @@ export async function VendorDossier({
       </Card>
       <Card>
         <h3 className="text-lg font-semibold tracking-tight">Paiement</h3>
-        {(deposits ?? []).length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
+        {deposits.length === 0 && ledgerAcomptes.length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
         <ul className="mt-3 space-y-2 text-sm">
-          {(deposits ?? []).map((deposit) => (
+          {ledgerAcomptes.map((invoice) => (
+            <li key={invoice.id}>
+              {(invoice.amount_cents / 100).toLocaleString("fr-FR")} € · {invoiceLooksPaid(invoice, payments ?? []) ? "Payé" : "À régler"}
+            </li>
+          ))}
+          {deposits.map((deposit) => (
             <li key={deposit.id}>
               {(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status === "paid" ? "Payé" : deposit.status === "pending" ? "En attente" : "À régler"}
             </li>

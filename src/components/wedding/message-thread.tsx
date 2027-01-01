@@ -34,6 +34,7 @@ export function MessageThread({
   menuHref?: string;
 }) {
   const [pendingFile, setPendingFile] = useState<{ path: string; name: string; mime: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -82,6 +83,7 @@ export function MessageThread({
 
   async function submit(formData: FormData) {
     const body = String(formData.get("body") ?? "").trim();
+    if (uploading) return;
     if (!acceptMessageSubmit({ body: body || pendingFile?.name || "", pending, locked: sending.current })) return;
     if (pendingFile) {
       formData.set("attachment_path", pendingFile.path);
@@ -119,13 +121,21 @@ export function MessageThread({
       return;
     }
     setFileError(null);
-    const supabase = createClient();
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return;
-    const path = `${weddingId}/${data.user.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-    const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, { contentType: file.type, upsert: false });
-    if (uploaded.error) return;
-    setPendingFile({ path, name: file.name.slice(0, 180), mime: file.type });
+    setUploading(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return;
+      const path = `${weddingId}/${data.user.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+      const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, { contentType: file.type, upsert: false });
+      if (uploaded.error) {
+        setFileError("Le fichier n'a pas pu être téléversé. Réessayez.");
+        return;
+      }
+      setPendingFile({ path, name: file.name.slice(0, 180), mime: file.type });
+    } finally {
+      setUploading(false);
+    }
   }
 
   function onComposerKey(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -144,6 +154,7 @@ export function MessageThread({
       return;
     }
     event.preventDefault();
+    if (uploading) return;
     if (!acceptMessageSubmit({ body: event.currentTarget.value, pending, locked: sending.current })) return;
     event.currentTarget.form?.requestSubmit();
   }
@@ -184,6 +195,7 @@ export function MessageThread({
           <div ref={bottom} />
         </section>
         <div className="bottom">
+          {uploading ? <div className="pendingdoc">Téléversement en cours…</div> : null}
           {pendingFile ? (
             <div className="pendingdoc">
               <span>{pendingFile.name}</span>
@@ -233,7 +245,7 @@ export function MessageThread({
                   <path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" />
                 </svg>
               </button>
-              <button type="submit" className="icon send" aria-label="Envoyer" disabled={pending}>
+              <button type="submit" className="icon send" aria-label="Envoyer" disabled={pending || uploading}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 19V5M6 11l6-6 6 6" />
                 </svg>
@@ -304,12 +316,13 @@ export function MessageThread({
         <button
           type="submit"
           aria-label="Envoyer"
-          disabled={pending}
+          disabled={pending || uploading}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-ink disabled:opacity-50"
         >
           <Send className="h-5 w-5" aria-hidden />
         </button>
       </form>
+      {uploading ? <p className="px-4 pb-2 text-sm text-muted">Téléversement en cours…</p> : null}
       {fileError || state.error ? <div className="px-4 pb-3"><Alert>{fileError || state.error}</Alert></div> : null}
     </div>
   );

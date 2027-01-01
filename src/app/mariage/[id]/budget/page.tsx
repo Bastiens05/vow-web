@@ -1,6 +1,7 @@
 import { BudgetBoard, type BudgetRow } from "@/components/wedding/budget-board";
 import { Card } from "@/components/ui/card";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { invoicePaidCents, vendorUserIdForLedger } from "@/lib/domain/couple-ledger";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 
@@ -23,14 +24,46 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     supabase.rpc("wedding_directory", { p_wedding_id: id }),
     supabase.from("quotes").select("vendor_id, amount_cents, status").eq("wedding_id", id).in("status", ["accepted", "invoiced"]),
   ]);
+  const { data: invoiceRows } = await supabase.from("invoices").select("id, vendor_id, amount_cents, status, title, seller_name").eq("wedding_id", id);
+  const invoiceIds = (invoiceRows ?? []).map((invoice) => invoice.id);
+  const { data: paymentRows } = invoiceIds.length
+    ? await supabase.from("invoice_payments").select("invoice_id, amount_cents").in("invoice_id", invoiceIds)
+    : { data: [] };
+  const { data: depositRows } = await supabase.from("deposits").select("vendor_id, amount_cents, status").eq("wedding_id", id);
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
   const { data: profiles } = vendors.length
     ? await supabase.from("vendor_profiles").select("id, user_id").in("user_id", vendors.map((person) => person.user_id))
     : { data: [] as { id: string; user_id: string }[] };
-  const userByProfile = new Map((profiles ?? []).map((profile) => [profile.id, profile.user_id]));
+  const paidByVendor = new Map<string, number>();
+  for (const invoice of invoiceRows ?? []) {
+    const userId = vendorUserIdForLedger({
+      vendorProfileId: invoice.vendor_id,
+      sellerName: invoice.seller_name,
+      profiles: profiles ?? [],
+      vendors,
+    });
+    if (!userId) continue;
+    paidByVendor.set(userId, (paidByVendor.get(userId) ?? 0) + invoicePaidCents(invoice, paymentRows ?? []));
+  }
+  for (const deposit of depositRows ?? []) {
+    if (deposit.status !== "paid") continue;
+    const userId = vendorUserIdForLedger({
+      vendorProfileId: deposit.vendor_id,
+      profiles: profiles ?? [],
+      vendors,
+    });
+    if (!userId) continue;
+    const already = paidByVendor.get(userId) ?? 0;
+    if (already >= deposit.amount_cents) continue;
+    paidByVendor.set(userId, already + deposit.amount_cents);
+  }
   const quoted = new Map<string, number>();
   for (const quote of quotes ?? []) {
-    const userId = userByProfile.get(quote.vendor_id);
+    const userId = vendorUserIdForLedger({
+      vendorProfileId: quote.vendor_id,
+      profiles: profiles ?? [],
+      vendors,
+    });
     if (!userId) continue;
     quoted.set(userId, (quoted.get(userId) ?? 0) + quote.amount_cents);
   }
@@ -39,6 +72,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
   for (const person of vendors) {
     const line = (lines ?? []).find((item) => item.vendor_user_id === person.user_id);
     const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
+    const paidCents = paidByVendor.get(person.user_id) ?? (line?.paid ? line.amount_cents : 0);
     usedVendors.add(person.user_id);
     rows.push({
       key: person.user_id,
@@ -46,7 +80,8 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       label: person.business_name || person.full_name || trade,
       trade,
       euros: (line?.amount_cents ?? quoted.get(person.user_id) ?? 0) / 100,
-      paid: line?.paid ?? false,
+      paid: Boolean(line?.paid) || paidCents > 0,
+      paidCents,
       vendorUserId: person.user_id,
     });
   }

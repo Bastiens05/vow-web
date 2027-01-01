@@ -1467,6 +1467,10 @@ export type Database = {
         Args: { p_token: string };
         Returns: string;
       };
+      notify_couple_quote: {
+        Args: { p_wedding_id: string; p_quote_id: string };
+        Returns: undefined;
+      };
       shift_timeline_slot: {
         Args: { p_slot_id: string; p_new_time: string; p_cascade: boolean };
         Returns: Json;
@@ -1498,6 +1502,17 @@ export type Database = {
           p_guest_count: number | null;
           p_message: string;
           p_ip: string;
+        };
+        Returns: string;
+      };
+      create_manual_lead: {
+        Args: {
+          p_names: string;
+          p_email: string;
+          p_phone?: string;
+          p_wedding_date?: string | null;
+          p_place?: string;
+          p_message?: string;
         };
         Returns: string;
       };

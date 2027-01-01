@@ -65,11 +65,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     issuedLong: longFr(quote.created_at),
     sellerLines: [
       sellerIdentityLine(legalName, brand, settings.showEi),
-      address || "Adresse à compléter",
+      address,
       documentRegistrationLine(siret),
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
-    ],
-    clientLines: [names, "Facturation à l’adresse du couple", "Coordonnées dans l’espace Ringlink"],
+    ].filter((line) => line.trim().length > 0),
+    clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
     datesLine: `Lieu : ${venue} · ${quote.title}`,
     items: [
@@ -125,7 +125,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Médiation de la consommation",
-        paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir au médiateur de la consommation indiqué dans les réglages du prestataire."],
+        paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
       },
       {
         title: "Droit de rétractation",

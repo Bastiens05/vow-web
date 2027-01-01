@@ -19,7 +19,6 @@ import type { ActionState } from "@/server/actions/auth";
 import { sendCoupleMail } from "@/server/product-mail";
 import { requireSession } from "@/server/session";
 import { quoteAcceptedForBilling, quoteCanBeSent } from "@/lib/domain/quotes";
-import { encodeMessageBody } from "@/lib/domain/message-codec";
 
 async function nextNumber(table: "quotes" | "invoices", vendorId: string) {
   const supabase = await createClient();
@@ -78,6 +77,13 @@ export async function setQuoteStatus(formData: FormData) {
     .maybeSingle();
   if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId) return;
   if (!quoteCanBeSent(quote.status)) return;
+  const [{ data: coupleMembers }, { data: pendingInvites }] = await Promise.all([
+    supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple").limit(1),
+    supabase.from("invitations").select("id").eq("wedding_id", weddingId).eq("invited_role", "couple").is("accepted_at", null).limit(1),
+  ]);
+  if ((coupleMembers ?? []).length === 0 && (pendingInvites ?? []).length === 0) {
+    redirect(`/dossiers?mariage=${weddingId}&devis=couple-manquant`);
+  }
   const { error } = await supabase.from("quotes").update({ status: "sent" }).eq("id", id).eq("status", "draft");
   if (error) return;
   const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
@@ -88,15 +94,7 @@ export async function setQuoteStatus(formData: FormData) {
     buttonLabel: "Voir le devis",
     path: `/mariage/${weddingId}/documents`,
   });
-  const notice = encodeMessageBody({
-    text: `Votre devis « ${quote.title} » (${euros} €) est disponible dans Documents. Vous pouvez l'accepter ou le refuser.`,
-  });
-  await supabase.from("messages").insert({
-    wedding_id: weddingId,
-    author_id: session.userId,
-    vendor_user_id: session.userId,
-    body: notice,
-  });
+  await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
   revalidateQuotePaths(weddingId);
 }
 
