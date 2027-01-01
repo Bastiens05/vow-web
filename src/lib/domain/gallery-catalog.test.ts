@@ -81,6 +81,14 @@ describe("gallery catalog", () => {
       guestZip: false,
       guestFavorites: false,
     });
+    expect(asCatalog({ guestDownload: false, guestZip: true })).toMatchObject({
+      guestDownload: false,
+      guestZip: true,
+    });
+    expect(asCatalog({ guestDownload: false })).toMatchObject({
+      guestDownload: false,
+      guestZip: true,
+    });
     expect(asPresentation({ cover: "left", grid: "rangees", font: "jost", theme: "sombre" })).toEqual({
       cover: "left",
       grid: "rangees",
@@ -121,6 +129,10 @@ describe("gallery access", () => {
     expect(canDownloadFromGallery({ photographer: false, couple: false, guest: true, guestDownload: false })).toBe(false);
     expect(canDownloadFromGallery({ photographer: false, couple: true, guest: false, guestDownload: false })).toBe(false);
     expect(canDownloadFromGallery({ photographer: true, couple: false, guest: false, guestDownload: false })).toBe(true);
+    expect(canZipFromGallery({ photographer: false, couple: true, guest: false, guestZip: false })).toBe(false);
+    expect(canZipFromGallery({ photographer: false, couple: true, guest: false, guestZip: true })).toBe(true);
+    expect(canZipFromGallery({ photographer: false, couple: false, guest: true, guestZip: true })).toBe(true);
+    expect(canDownloadFromGallery({ photographer: false, couple: true, guest: false, guestDownload: true })).toBe(true);
     expect(canZipFromGallery({ photographer: false, couple: true, guest: false, guestZip: false })).toBe(false);
     expect(galleryUploadRejectReason({ name: "photo.heic", size: 1200, type: "image/heic" })).toBe(
       "photo.heic : format non accepté. Formats acceptés : JPG, PNG. Taille max : 40 Mo",

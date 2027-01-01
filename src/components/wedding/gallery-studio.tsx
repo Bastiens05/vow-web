@@ -796,14 +796,14 @@ export function GalleryStudio({
             {favorites.size} favori{favorites.size > 1 ? "s" : ""}
           </p>
         ) : null}
-        {canDownload && (!photographer || tab === "photos") ? (
+        {(canDownload || canZip) && (!photographer || tab === "photos") ? (
           <div className="galerie-actions">
             {canZip ? (
             <a className="galerie-btn" href={zipHref}>
               Télécharger {sectionFilter ?? "la galerie"}
             </a>
             ) : null}
-            {!guest ? (
+            {!guest && canDownload ? (
               <a
                 className="galerie-btn"
                 href={`data:text/plain;charset=utf-8,${encodeURIComponent(lightroomList(photos.map((photo) => ({ ...photo, favorite: favorites.has(photo.id) }))))}`}

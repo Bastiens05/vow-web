@@ -254,7 +254,7 @@ export function asCatalog(raw: unknown): GalleryCatalog {
     ...data,
     guestPasswordHash: data.guestPasswordHash ?? null,
     guestDownload: data.guestDownload ?? base.guestDownload,
-    guestZip: data.guestZip ?? data.guestDownload ?? base.guestZip,
+    guestZip: data.guestZip ?? base.guestZip,
     guestFavorites: data.guestFavorites ?? base.guestFavorites,
     photos: Array.isArray(data.photos)
       ? data.photos.map((photo, index) => ({ ...photo, position: Number.isFinite(photo.position) ? photo.position : index }))
