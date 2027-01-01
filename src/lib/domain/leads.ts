@@ -24,7 +24,8 @@ export function splitCoupleNames(input: string): { one: string; oneLast: string;
 
 export function leadStatusLabel(status: string): string {
   if (status === "en_discussion") return "En discussion";
+  if (status === "devis_envoye") return "Devis envoyé";
   if (status === "gagnee") return "Gagnée";
   if (status === "perdue") return "Perdue";
-  return "Nouvelle";
+  return "Nouvelle demande";
 }

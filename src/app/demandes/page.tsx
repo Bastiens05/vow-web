@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ContactFormLink } from "@/components/account/contact-form-link";
+import { ManualLeadForm } from "@/components/account/manual-lead-form";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
-import { leadStatusLabel } from "@/lib/domain/leads";
+import { leadPipelineLabel, leadPipelineStatus, LEAD_PIPELINE_STATUSES } from "@/lib/domain/pipeline";
 import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { formatLongDate } from "@/lib/domain/format";
 import { requestSiteUrl } from "@/lib/site-origin";
@@ -16,8 +18,6 @@ import { requireSession } from "@/server/session";
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "Demandes de contact" };
-
-const STATUSES = ["nouvelle", "en_discussion", "gagnee", "perdue"] as const;
 
 const STEPS = [
   { title: "Le lien", text: "Vous le copiez dans une bio ou sur votre site." },
@@ -35,16 +35,39 @@ export default async function LeadsPage() {
     .eq("vendor_id", session.vendor.id)
     .order("created_at", { ascending: false });
   const rows = leads ?? [];
+  const weddingIds = rows.flatMap((lead) => (lead.wedding_id ? [lead.wedding_id] : []));
+  const { data: quotes } = weddingIds.length
+    ? await supabase.from("quotes").select("wedding_id, status").in("wedding_id", weddingIds)
+    : { data: [] };
   const formUrl = `${await requestSiteUrl()}/demande/${session.vendor.slug}`;
+  const published = Boolean(session.vendor.published);
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-10">
+      <p className="mb-4 text-sm">
+        <Link href="/marketing" className="underline">
+          Retour au marketing
+        </Link>
+      </p>
       <PageHeader
         eyebrow={vendorSpaceTitle(session.vendor.category)}
         title="Demandes de contact"
-        description="Les futurs mariés qui remplissent votre formulaire public arrivent ici. Mettez ce lien dans votre bio Instagram ou sur votre site."
+        description="Ajoutez un prospect à la main, ou partagez le formulaire public. Suivi : nouvelle demande, en discussion, devis envoyé, puis gagnée ou perdue."
       />
       <Card className="mb-8">
-        <ContactFormLink url={formUrl} />
+        {published ? (
+          <ContactFormLink url={formUrl} />
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm leading-6">
+              Le lien public n&apos;est pas encore actif. Publiez votre vitrine et ajoutez une présentation d&apos;au moins 40 caractères pour que les couples puissent envoyer une demande.
+            </p>
+            <p className="break-all rounded-2xl bg-ivory px-3 py-3 text-sm text-muted">{formUrl}</p>
+            <ButtonLink href="/espace/profil">Publier la vitrine</ButtonLink>
+          </div>
+        )}
+      </Card>
+      <Card className="mb-8">
+        <ManualLeadForm />
       </Card>
       {rows.length === 0 ? (
         <Card>
@@ -61,60 +84,67 @@ export default async function LeadsPage() {
         </Card>
       ) : null}
       <ul className="space-y-3">
-        {rows.map((lead) => (
-          <li key={lead.id}>
-            <Card className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-semibold tracking-tight">{lead.full_names}</h2>
-                <Badge>{leadStatusLabel(lead.status)}</Badge>
-              </div>
-              <p className="text-sm text-muted">
-                {lead.email}
-                {lead.phone ? ` · ${lead.phone}` : ""}
-                {lead.wedding_date ? ` · ${formatLongDate(lead.wedding_date)}` : ""}
-                {lead.place ? ` · ${lead.place}` : ""}
-                {lead.guest_count !== null ? ` · ${lead.guest_count} invités` : ""}
-              </p>
-              {lead.message ? <p className="text-sm leading-6">{lead.message}</p> : null}
-              <form
-                action={async () => {
-                  "use server";
-                  await draftLeadReply(lead.id);
-                }}
-              >
-                <button type="submit">Rédiger une réponse · IA</button>
-              </form>
-              <div className="flex flex-wrap items-center gap-2">
-                {lead.wedding_id ? (
-                  <ButtonLink href={`/mariage/${lead.wedding_id}`} variant="secondary">
-                    Ouvrir le mariage
-                  </ButtonLink>
-                ) : (
-                  <form action={createWeddingFromLead}>
-                    <input type="hidden" name="id" value={lead.id} />
-                    <Button type="submit">Créer le mariage</Button>
-                  </form>
-                )}
-                <a className={buttonClass("secondary")} href={`mailto:${lead.email}?subject=${encodeURIComponent("Votre demande de contact")}`}>
-                  Répondre
-                </a>
-                <form action={setLeadStatus} className="flex items-center gap-2">
-                  <input type="hidden" name="id" value={lead.id} />
-                  <SelectInput name="status" defaultValue={lead.status} aria-label="Statut">
-                    {STATUSES.map((status) => (
-                      <option key={status} value={status}>
-                        {leadStatusLabel(status)}
-                      </option>
-                    ))}
-                  </SelectInput>
-                  <Button type="submit" variant="ghost">
-                    Mettre à jour
-                  </Button>
+        {rows.map((lead) => {
+          const pipeline = leadPipelineStatus({
+            status: lead.status,
+            weddingId: lead.wedding_id,
+            quoteStatuses: (quotes ?? []).filter((quote) => quote.wedding_id === lead.wedding_id).map((quote) => quote.status),
+          });
+          return (
+            <li key={lead.id}>
+              <Card className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-xl font-semibold tracking-tight">{lead.full_names}</h2>
+                  <Badge>{leadPipelineLabel(pipeline)}</Badge>
+                </div>
+                <p className="text-sm text-muted">
+                  {lead.email}
+                  {lead.phone ? ` · ${lead.phone}` : ""}
+                  {lead.wedding_date ? ` · ${formatLongDate(lead.wedding_date)}` : ""}
+                  {lead.place ? ` · ${lead.place}` : ""}
+                  {lead.guest_count !== null ? ` · ${lead.guest_count} invités` : ""}
+                </p>
+                {lead.message ? <p className="text-sm leading-6">{lead.message}</p> : null}
+                <form
+                  action={async () => {
+                    "use server";
+                    await draftLeadReply(lead.id);
+                  }}
+                >
+                  <button type="submit">Rédiger une réponse · IA</button>
                 </form>
-              </div>
-            </Card>
-          </li>
-        ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  {lead.wedding_id ? (
+                    <ButtonLink href={`/mariage/${lead.wedding_id}`} variant="secondary">
+                      Ouvrir le mariage
+                    </ButtonLink>
+                  ) : (
+                    <form action={createWeddingFromLead}>
+                      <input type="hidden" name="id" value={lead.id} />
+                      <Button type="submit">Créer le mariage</Button>
+                    </form>
+                  )}
+                  <a className={buttonClass("secondary")} href={`mailto:${lead.email}?subject=${encodeURIComponent("Votre demande de contact")}`}>
+                    Répondre
+                  </a>
+                  <form action={setLeadStatus} className="flex items-center gap-2">
+                    <input type="hidden" name="id" value={lead.id} />
+                    <SelectInput name="status" defaultValue={pipeline === "devis_envoye" ? "en_discussion" : pipeline} aria-label="Statut">
+                      {LEAD_PIPELINE_STATUSES.filter((status) => status !== "devis_envoye").map((status) => (
+                        <option key={status} value={status}>
+                          {leadPipelineLabel(status)}
+                        </option>
+                      ))}
+                    </SelectInput>
+                    <Button type="submit" variant="ghost">
+                      Mettre à jour
+                    </Button>
+                  </form>
+                </div>
+              </Card>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

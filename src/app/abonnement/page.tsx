@@ -22,7 +22,7 @@ export default async function SubscriptionPage({
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  const plan = effectiveVendorPlan(session.billing?.plan);
+  const storedPlan = effectiveVendorPlan(session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
     role: "vendor",
@@ -31,6 +31,7 @@ export default async function SubscriptionPage({
     trialEndsAt: session.billing?.trial_ends_at ?? null,
     testerUntil: session.billing?.tester_until ?? null,
   });
+  const plan = access.reason === "trial" ? "pro" : storedPlan;
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
 
@@ -60,7 +61,9 @@ export default async function SubscriptionPage({
           {session.vendor?.business_name ?? "Votre activité"}
           {trade ? ` · ${trade}` : ""}
         </p>
-        <p className="mt-3 text-lg font-semibold">Votre formule : {planLabel(plan, comped && !session.billing?.tester_until)}</p>
+        <p className="mt-3 text-lg font-semibold">
+          Votre formule : {access.reason === "trial" ? "Pro (essai 14 jours)" : planLabel(plan, comped && !session.billing?.tester_until)}
+        </p>
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>
         ) : session.billing?.free_until && session.billing.discount_percent != null && !comped ? (

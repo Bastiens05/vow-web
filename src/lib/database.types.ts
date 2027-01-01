@@ -1501,6 +1501,17 @@ export type Database = {
         };
         Returns: string;
       };
+      create_manual_lead: {
+        Args: {
+          p_names: string;
+          p_email: string;
+          p_phone?: string;
+          p_wedding_date?: string | null;
+          p_place?: string;
+          p_message?: string;
+        };
+        Returns: string;
+      };
       run_due_reminders: {
         Args: Record<string, never>;
         Returns: number;

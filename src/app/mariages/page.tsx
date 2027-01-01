@@ -101,7 +101,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 </small>
               </h1>
               <div className="counts">
-                {upcoming.length} signés · {free.length} samedis libres d&apos;avril à octobre
+                {upcoming.length} {upcoming.length > 1 ? "signés" : "signé"} · {free.length} samedis libres d&apos;avril à octobre
               </div>
               {session.profile.role === "vendor" ? (
                 <Link className="btn primary" href="/espace/mariages/nouveau">

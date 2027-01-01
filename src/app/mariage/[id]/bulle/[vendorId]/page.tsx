@@ -31,6 +31,10 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
   const { data: deposits } = profile
     ? await supabase.from("deposits").select("id, amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", profile.id)
     : { data: [] };
+  const { data: ledgerInvoices } = profile
+    ? await supabase.from("invoices").select("id, title, amount_cents, status").eq("wedding_id", id).eq("vendor_id", profile.id)
+    : { data: [] };
+  const ledgerAcomptes = (ledgerInvoices ?? []).filter((invoice) => /acompte/i.test(invoice.title) && invoice.amount_cents > 0);
   const { data: signatures } = await supabase.from("signature_requests").select("*").eq("wedding_id", id).eq("requested_by", vendorId);
 
   return (
@@ -62,10 +66,15 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
       </Card>
       <Card>
         <h3 className="text-lg font-semibold tracking-tight">Paiement</h3>
-        {(deposits ?? []).length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
+        {(deposits ?? []).length === 0 && ledgerAcomptes.length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
         <ul className="mt-3 space-y-2 text-sm">
+          {ledgerAcomptes.map((invoice) => (
+            <li key={invoice.id}>
+              {(invoice.amount_cents / 100).toLocaleString("fr-FR")} € · {invoice.status === "paid" ? "Payé" : "À régler"}
+            </li>
+          ))}
           {(deposits ?? []).map((deposit) => (
-            <li key={deposit.id}>{(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status}</li>
+            <li key={deposit.id}>{(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status === "paid" ? "Payé" : "À régler"}</li>
           ))}
         </ul>
         <p className="mt-3 text-sm text-muted">{stripeEnabled() ? "Le paiement en ligne est ouvert." : "Paiement bientôt disponible."}</p>

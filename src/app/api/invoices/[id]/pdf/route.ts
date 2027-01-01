@@ -155,7 +155,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       documentRegistrationLine(siret),
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
     ],
-    clientLines: [names, "Facturation à la même adresse", "Coordonnées dans l’espace Ringlink"],
+    clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
     datesLine:
       kind === "avoir"
@@ -174,7 +174,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           ]
         : [
             `${invoice.payment_terms || identity?.payment_terms || "Virement ou carte bancaire"} · Escompte : néant · Retard : intérêt légal dès le lendemain de l’échéance.`,
-            "Médiateur de la consommation : voir les réglages Documents.",
+            settings.mediator ? `Médiateur de la consommation : ${settings.mediator}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
           ],
     legalSections: [
       { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${/album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
@@ -193,7 +193,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         title: "Pénalités de retard",
         paragraphs: [
           "À compter du lendemain de l’échéance, intérêts au taux d’intérêt légal en vigueur, de plein droit. Le client particulier n’est pas redevable de l’indemnité forfaitaire de recouvrement réservée aux professionnels.",
-          `En cas de client professionnel : dès le lendemain de l’échéance et sans rappel, pénalités au taux de refinancement de la BCE majoré de 10 points, et indemnité forfaitaire de ${formatPdfEuros(4000)} pour frais de recouvrement, ainsi que les frais supplémentaires justifiés.`,
+          `En cas de client professionnel : dès le lendemain de l’échéance et sans rappel, pénalités au taux de refinancement de la BCE majoré de 10 points, indemnité forfaitaire de ${formatPdfEuros(4000)} pour frais de recouvrement, et frais supplémentaires justifiés.`,
         ],
       },
       {
@@ -206,7 +206,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
         ],
       },
-      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir au médiateur de la consommation indiqué dans les réglages du prestataire."] },
+      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
       {
         title: "Rétractation",
         paragraphs: [

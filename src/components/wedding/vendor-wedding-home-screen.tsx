@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { WeddingTeamContacts, type TeamContact } from "@/components/wedding/wedding-team-contacts";
@@ -36,7 +37,16 @@ export function VendorWeddingHomeScreen({
             </p>
           </div>
           <div className="links">
-            <Link className="btn primary" href={`/mariage/${weddingId}/jour`}>
+            <Link className="btn primary" href={`/mariage/${weddingId}/inviter`}>
+              Inviter le couple
+            </Link>
+            <Link className="btn" href={`/dossiers?mariage=${weddingId}`}>
+              Devis et factures
+            </Link>
+            <Link className="btn" href={`/mariage/${weddingId}/documents`}>
+              Documents
+            </Link>
+            <Link className="btn" href={`/mariage/${weddingId}/jour`}>
               Fiche jour J
             </Link>
           </div>
@@ -49,8 +59,7 @@ export function VendorWeddingHomeScreen({
         </ol>
         <div className="two">
           <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="wedding-photo" src="/mockup/couple.jpg" alt={name} />
+            <Image className="wedding-photo" src="/mockup/couple.jpg" alt={name} width={1200} height={800} sizes="(max-width: 899px) 100vw, 52vw" />
             <Link className="row" href={`/dossiers?mariage=${weddingId}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 6h7l2 3h9v11H3z" />

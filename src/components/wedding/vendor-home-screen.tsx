@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "@/server/actions/auth";
 import { MorningBrief } from "@/components/studio/morning-brief";
@@ -65,8 +66,7 @@ export function VendorHomeScreen({
         </section>
         <MorningBrief lines={brief} compact />
         <div className="photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mockup/couple.jpg" alt="Les mariés" />
+          <Image src="/mockup/couple.jpg" alt="Les mariés" fill sizes="(max-width: 899px) 100vw, 1180px" quality={60} preload />
           <Link className="photo-change" href="/reglages?v=photo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />

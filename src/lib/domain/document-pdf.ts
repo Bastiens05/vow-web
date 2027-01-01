@@ -247,7 +247,22 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
   }
   const capacity = Math.max(1, Math.floor((columnsTop - columnsBottom) / leading));
   const visible = lines.slice(0, capacity * 2);
-  const split = Math.ceil(visible.length / 2);
+  const mid = Math.ceil(visible.length / 2);
+  let split = mid;
+  for (let index = mid; index < visible.length; index += 1) {
+    if (!visible[index]?.text) {
+      split = index + 1;
+      break;
+    }
+  }
+  if (split >= visible.length) {
+    for (let index = mid; index > 0; index -= 1) {
+      if (!visible[index]?.text) {
+        split = index + 1;
+        break;
+      }
+    }
+  }
   visible.forEach((line, index) => {
     if (!line.text) return;
     const col = index < split ? 0 : 1;

@@ -37,7 +37,7 @@ const pairs = [
   ["sous-titre sur blanc", "--vow-muted", "--vow-paper", 4.5],
   ["accent sur ivoire", "--vow-accent", "--vow-bg", 4.5],
   ["accent sur blanc", "--vow-accent", "--vow-paper", 4.5],
-  ["icône blanche sur sauge", "--vow-sage-icon", "--vow-sage", 3],
+  ["icône blanche sur sauge", "--vow-sage-icon", "--vow-sage", 4.5],
   ["succès sur blanc", "--vow-ok", "--vow-paper", 4.5],
   ["succès sur ivoire", "--vow-ok", "--vow-bg", 4.5],
   ["erreur sur blanc", "--vow-danger", "--vow-paper", 4.5],

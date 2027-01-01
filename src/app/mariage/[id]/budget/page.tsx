@@ -23,6 +23,17 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     supabase.rpc("wedding_directory", { p_wedding_id: id }),
     supabase.from("quotes").select("vendor_id, amount_cents, status").eq("wedding_id", id).in("status", ["accepted", "invoiced"]),
   ]);
+  const { data: invoiceRows } = await supabase.from("invoices").select("id, vendor_id, amount_cents, status, title").eq("wedding_id", id);
+  const invoiceIds = (invoiceRows ?? []).map((invoice) => invoice.id);
+  const { data: paymentRows } = invoiceIds.length
+    ? await supabase.from("invoice_payments").select("invoice_id, amount_cents").in("invoice_id", invoiceIds)
+    : { data: [] };
+  const paidByVendor = new Map<string, number>();
+  for (const invoice of invoiceRows ?? []) {
+    const paid = (paymentRows ?? []).filter((payment) => payment.invoice_id === invoice.id).reduce((sum, payment) => sum + payment.amount_cents, 0);
+    const settled = invoice.status === "paid" ? invoice.amount_cents : paid;
+    paidByVendor.set(invoice.vendor_id, (paidByVendor.get(invoice.vendor_id) ?? 0) + Math.max(0, settled));
+  }
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
   const { data: profiles } = vendors.length
     ? await supabase.from("vendor_profiles").select("id, user_id").in("user_id", vendors.map((person) => person.user_id))
@@ -46,7 +57,8 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       label: person.business_name || person.full_name || trade,
       trade,
       euros: (line?.amount_cents ?? quoted.get(person.user_id) ?? 0) / 100,
-      paid: line?.paid ?? false,
+      paid: Boolean(line?.paid) || (paidByVendor.get(profiles?.find((profile) => profile.user_id === person.user_id)?.id ?? "") ?? 0) > 0,
+      paidCents: paidByVendor.get(profiles?.find((profile) => profile.user_id === person.user_id)?.id ?? "") ?? (line?.paid ? line.amount_cents : 0),
       vendorUserId: person.user_id,
     });
   }

@@ -73,6 +73,7 @@ export function RdvNote({
     const liveFallback = (document.querySelector('#rdv-extras input[name="fallback"]') as HTMLInputElement | null)?.value ?? fallback;
     data.set("fallback", liveFallback);
     data.set("note", next);
+    data.set("answer", "");
     void savePremierRdvAnswer(data);
   }
 

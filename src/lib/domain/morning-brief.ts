@@ -28,7 +28,7 @@ export function morningBriefLines(input: MorningBriefInput): BriefLine[] {
   if (input.waitingRequests > 0) {
     lines.push({
       id: "demandes",
-      text: plural(input.waitingRequests, "demande attend une réponse", "demandes attendent une réponse"),
+      text: plural(input.waitingRequests, "message attend une réponse", "messages attendent une réponse"),
       href: "/messages",
     });
   }

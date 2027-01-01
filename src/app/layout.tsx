@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { CookieConsent, CookieManageButton } from "@/components/consent/cookie-consent";
+import { LegalFoot } from "@/components/layout/legal-foot";
 import { gaMeasurementId } from "@/lib/analytics";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
@@ -102,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               {children}
             </ChromeFrame>
+            <LegalFoot />
             {measurementId ? (
               <>
                 <CookieConsent measurementId={measurementId} />

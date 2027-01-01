@@ -239,6 +239,11 @@ describe("migration", () => {
     expect(extras).toContain("__ringlink_option__");
     expect(extras).not.toContain("delete from public.vendor_offers");
     expect(extras).not.toContain("like '__ringlink_option__%'");
+    const journey = readFileSync("supabase/migrations/20270101180000_parcours_photographe.sql", "utf8");
+    expect(journey).toContain("create_manual_lead");
+    expect(journey).toContain("interval '14 days'");
+    expect(journey).toContain("'pro'");
+    expect(journey).toContain("security definer");
   });
 
   it("does not embed a shared access code", () => {

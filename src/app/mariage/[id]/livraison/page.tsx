@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { MqBack } from "@/components/studio/mq-back";
 import { weddingTitle } from "@/lib/domain/format";
@@ -19,8 +20,7 @@ export default async function DeliveryConsentPage({ params }: { params: Promise<
         <header className="top">
           <MqBack href={`/mariage/${id}`} label="Mariage" />
         </header>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mockup/couple.jpg" alt="" style={{ width: "100%", height: 220, objectFit: "cover", borderRadius: 16 }} />
+        <Image src="/mockup/couple.jpg" alt="" width={1200} height={440} sizes="100vw" quality={60} style={{ width: "100%", height: 220, objectFit: "cover", borderRadius: 16 }} />
         <h1 style={{ fontWeight: 300, fontSize: 40, marginTop: 18 }}>Vos photos sont livrées</h1>
         <p style={{ color: "#5f6e65" }}>{weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}</p>
         <form style={{ marginTop: 18 }}

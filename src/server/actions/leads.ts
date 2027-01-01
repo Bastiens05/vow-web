@@ -57,13 +57,53 @@ export async function submitQuote(_prev: ActionState, formData: FormData): Promi
   return { success: "Demande envoyée. Le prestataire la retrouve dans RINGLINK." };
 }
 
+export async function createManualLead(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  if (session.profile.role !== "vendor" || !session.vendor) return { error: "Réservé au prestataire." };
+  const names = String(formData.get("full_names") ?? "").trim();
+  const email = normalizeEmail(String(formData.get("email") ?? ""));
+  const phone = String(formData.get("phone") ?? "").trim();
+  const dateRaw = String(formData.get("wedding_date") ?? "").trim();
+  const date = dateRaw ? frenchDateToIso(dateRaw) ?? "" : "";
+  const place = String(formData.get("place") ?? "").trim();
+  const message = String(formData.get("message") ?? "").trim();
+  if (names.length < 2) return { error: "Indiquez les noms du couple." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Indiquez un e-mail valide." };
+  if (dateRaw && !date) return { error: "Indiquez la date au format jj/mm/aaaa." };
+  const supabase = await createClient();
+  const created = await supabase.rpc("create_manual_lead", {
+    p_names: names,
+    p_email: email,
+    p_phone: phone,
+    p_wedding_date: date || null,
+    p_place: place,
+    p_message: message,
+  });
+  if (created.error) {
+    const inserted = await supabase.from("leads").insert({
+      vendor_id: session.vendor.id,
+      full_names: names,
+      email,
+      phone,
+      wedding_date: date || null,
+      place,
+      message,
+      status: "nouvelle",
+    });
+    if (inserted.error) return { error: messageFromError(inserted.error) };
+  }
+  revalidatePath("/demandes");
+  return { success: "Prospect ajouté." };
+}
+
 export async function setLeadStatus(formData: FormData) {
   await requireSession();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
-  if (!["nouvelle", "en_discussion", "gagnee", "perdue"].includes(status)) return;
+  const stored = status === "devis_envoye" ? "en_discussion" : status;
+  if (!["nouvelle", "en_discussion", "gagnee", "perdue"].includes(stored)) return;
   const supabase = await createClient();
-  await supabase.from("leads").update({ status }).eq("id", id);
+  await supabase.from("leads").update({ status: stored }).eq("id", id);
   revalidatePath("/demandes");
 }
 
@@ -95,7 +135,7 @@ export async function createWeddingFromLead(formData: FormData) {
     p_role: "couple",
     p_token: generateInvitationToken(),
   });
-  await supabase.from("leads").update({ status: "gagnee", wedding_id: weddingId }).eq("id", lead.id);
+  await supabase.from("leads").update({ status: "en_discussion", wedding_id: weddingId }).eq("id", lead.id);
   revalidatePath("/demandes");
   redirect(`/mariage/${weddingId}/inviter`);
 }

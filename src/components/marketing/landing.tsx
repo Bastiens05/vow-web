@@ -338,7 +338,7 @@ export function Landing() {
         <div className="rl-open-stage">
           <div className="rl-open-halo" />
           <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
-            <img src={object.src} srcSet={object.srcSet} sizes="(max-width: 899px) 62vw, 42vw" alt="" />
+            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 62vw, 42vw" quality={60} preload />
           </div>
         </div>
         <div className="rl-open-foot">
@@ -386,11 +386,13 @@ export function Landing() {
               >
                 <picture>
                   {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                  <img
+                  <Image
                     src={item.src}
-                    srcSet={item.srcSet}
-                    sizes="(max-width: 899px) 58vw, 70vw"
                     alt={item.alt}
+                    width={1440}
+                    height={900}
+                    sizes="(max-width: 899px) 58vw, 70vw"
+                    quality={60}
                     loading={index === 0 ? "eager" : "lazy"}
                   />
                 </picture>
@@ -411,7 +413,7 @@ export function Landing() {
               <p>{item.text}</p>
               <picture>
                 {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                <img src={item.src} srcSet={item.srcSet} sizes="100vw" alt={item.alt} loading="lazy" />
+                <Image src={item.src} alt={item.alt} width={780} height={520} sizes="100vw" quality={60} loading="lazy" />
               </picture>
             </article>
           ))}
