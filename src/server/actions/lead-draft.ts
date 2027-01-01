@@ -12,6 +12,10 @@ export async function draftLeadReply(leadId: string): Promise<{ reply: string; q
   if (!lead) return { error: "Demande introuvable." };
   const { data: offers } = await supabase.from("vendor_offers").select("title, price_cents, description").eq("vendor_id", session.vendor.id);
   const formules = (offers ?? []).map((offer) => `${offer.title} · ${(offer.price_cents ?? 0) / 100} € · ${offer.description}`).join("\n");
+  const { reserveAiBudget } = await import("@/server/ai-budget");
+  if ((await reserveAiBudget()) === "limited") {
+    return { error: "L'assistant a atteint le plafond du mois." };
+  }
   try {
     const result = await generateText({
       model: "google/gemini-2.5-flash-lite",

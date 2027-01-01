@@ -36,7 +36,9 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
       .order("paid_on", { ascending: false }),
   ]);
   const payments = paymentsResult.data;
-  const pennylane = await loadPennylaneArchive(session.vendor.id);
+  const { laterFeatureEnabled } = await import("@/lib/domain/release-flags");
+  const pennylane = laterFeatureEnabled("pennylane") ? await loadPennylaneArchive(session.vendor.id) : [];
+  const showPennylane = laterFeatureEnabled("pennylane");
   const weddingIds = [...new Set((payments ?? []).map((row) => row.wedding_id))];
   const { data: weddings } = weddingIds.length
     ? await supabase.from("weddings").select("id, partner_one_name, partner_two_name").in("id", weddingIds)
@@ -107,8 +109,8 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
             </Link>
           </nav>
         </div>
-        <PennylaneImportForm />
-        {pennylane.length > 0 ? (
+        {showPennylane ? <PennylaneImportForm /> : null}
+        {showPennylane && pennylane.length > 0 ? (
           <ul>
             {pennylane.slice(0, 30).map((row) => (
               <li key={`${row.kind}-${row.numberLabel}`} className="row">

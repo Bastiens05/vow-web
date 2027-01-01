@@ -1,5 +1,7 @@
 import { generateText } from "ai";
 import { ASSISTANT_MODEL, ASSISTANT_UNAVAILABLE, assistantEnabled } from "@/lib/domain/assistant";
+import { AI_BUDGET_REACHED } from "@/lib/domain/ai-budget";
+import { reserveAiBudget } from "@/server/ai-budget";
 import { assistantForQuestion, type AgentDomain } from "@/lib/domain/agent-assistants";
 import { loadAgentNames } from "@/server/agent-names";
 import { agentChatStatus } from "@/lib/domain/agent-chat-access";
@@ -34,6 +36,9 @@ export async function POST(request: Request) {
   const context = await vendorAgentContext(session);
   if (!assistantEnabled()) {
     return Response.json({ error: ASSISTANT_UNAVAILABLE, ia: true }, { status: 503 });
+  }
+  if ((await reserveAiBudget()) === "limited") {
+    return Response.json({ error: AI_BUDGET_REACHED, ia: true }, { status: 429 });
   }
 
   try {

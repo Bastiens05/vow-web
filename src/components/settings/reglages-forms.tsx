@@ -199,7 +199,7 @@ export function DocumentsForm({
           <div className="grow">Prochaine facture</div>
           <span className="end">{nextInvoice}</span>
         </div>
-        <NextInvoiceForm suggested={Number(nextInvoice.replace(/\D/g, "").slice(-3)) || 1} />
+        {process.env.FEATURE_PENNYLANE === "true" ? <NextInvoiceForm suggested={Number(nextInvoice.replace(/\D/g, "").slice(-3)) || 1} /> : null}
         <div className="row">
           <div className="grow">Prochain devis</div>
           <span className="end">{nextQuote}</span>

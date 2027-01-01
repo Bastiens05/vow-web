@@ -121,6 +121,7 @@ describe("migration", () => {
       "wedding_shared_facts",
       "privacy_requests",
       "vendor_agent_names",
+      "ai_monthly_budget",
       "gallery_photos",
       "gallery_downloads",
       "pennylane_archives",
@@ -222,6 +223,9 @@ describe("migration", () => {
     const founders = readFileSync("supabase/migrations/20270101150000_founder_paying_count.sql", "utf8");
     expect(founders).toContain("founder_paying_count");
     expect(founders).toContain("status = 'active'");
+    const budget = readFileSync("supabase/migrations/20270101130000_ai_monthly_budget.sql", "utf8");
+    expect(budget).toContain("consume_ai_budget");
+    expect(budget).toContain("enable row level security");
   });
 
   it("does not embed a shared access code", () => {

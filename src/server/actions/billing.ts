@@ -71,7 +71,8 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   const interval = String(formData.get("interval") ?? "month") === "year" ? "year" : "month";
   const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(session.billing?.plan);
   const { loadFoundersOffer } = await import("@/server/founders");
-  const founders = await loadFoundersOffer();
+  const { laterFeatureEnabled } = await import("@/lib/domain/release-flags");
+  const founders = laterFeatureEnabled("founders") ? await loadFoundersOffer() : null;
   const decision = checkoutDecision({
     plan,
     comped: Boolean(session.billing?.comped),

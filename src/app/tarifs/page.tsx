@@ -3,10 +3,13 @@ import Link from "next/link";
 import { PLAN_OFFERS, PLAN_SUMMARIES, vendorSignupHref } from "@/lib/domain/plans";
 import { formatHtEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { loadFoundersOffer } from "@/server/founders";
+import { laterFeatureEnabled } from "@/lib/domain/release-flags";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "Tarifs" };
 
 export default async function TarifsPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
+  if (!laterFeatureEnabled("tarifs")) notFound();
   const yearly = (await searchParams).periode === "an";
   const founders = await loadFoundersOffer();
   const open = Boolean(founders?.open);
