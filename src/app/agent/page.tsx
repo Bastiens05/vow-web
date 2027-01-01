@@ -106,12 +106,7 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
             </p>
           </>
         ) : null}
-        {view === "chat" ? (
-          <>
-            <h1 className="chat-title">Discussion</h1>
-            <AgentChat names={assistants.names} ready={assistants.ready} />
-          </>
-        ) : null}
+        {view === "chat" ? <AgentChat names={assistants.names} ready={assistants.ready} /> : null}
         {view === "historique" ? <p>Journal conservé 12 mois.</p> : null}
         {view === "autonomie" ? <p>L&apos;agent ne publie rien et n&apos;envoie rien sans votre accord.</p> : null}
       </div>

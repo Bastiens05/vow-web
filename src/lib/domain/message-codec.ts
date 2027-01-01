@@ -41,17 +41,43 @@ export function decodeMessageBody(body: string): { text: string; team: boolean; 
   return { text: rest.trim(), team, file };
 }
 
+function decodeLoose(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function fileLabel(raw: string): string {
+  const decoded = decodeLoose(raw.replace(/\u2063/g, ""));
+  const parts = decoded.split("|").map((part) => decodeLoose(part.trim())).filter(Boolean);
+  const named = parts.find((part) => /\.[a-z0-9]{2,5}$/i.test(part) && !part.includes("/"));
+  if (named) return named;
+  const path = parts[0] ?? "";
+  const base = path.split("/").filter(Boolean).pop() ?? "";
+  if (base && !/^[0-9a-f-]{20,}$/i.test(base) && /\.[a-z0-9]{2,5}$/i.test(base)) return base;
+  return "Pièce jointe";
+}
+
 /** Texte montrable dans une notification : sans marqueur d'équipe ni chemin de stockage. */
 export function publicNoticeBody(body: string): string {
   const decoded = decodeMessageBody(body);
-  const cleaned = decoded.text
-    .replace(/\u2063[\s\S]*?\u2063/g, " ")
-    .replace(/\u2063/g, "")
+  let text = decoded.text || body;
+  text = text.replace(/\u2063equipe\u2063/g, " ").replace(/\u2063/g, " ");
+  const marker = text.search(/fichier:/i);
+  let label = decoded.file?.name ?? "";
+  if (marker >= 0) {
+    label = label || fileLabel(text.slice(marker + "fichier:".length));
+    text = text.slice(0, marker);
+  }
+  const cleaned = text
     .replace(/\bequipe\b/gi, " ")
-    .replace(/(?:^|\s)(?:[\w.-]+\/)+[\w./-]+/g, " ")
+    .replace(/(?:^|\s)(?:[\w.-]+\/)+[\w./%-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+  if (cleaned && label && !cleaned.includes(label)) return `${cleaned} · ${label}`;
   if (cleaned) return cleaned;
-  if (decoded.file?.name) return decoded.file.name;
+  if (label) return label;
   return "Nouveau message";
 }

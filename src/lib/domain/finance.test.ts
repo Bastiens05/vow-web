@@ -188,6 +188,22 @@ describe("invoice balance and pdf", () => {
         recordedOnDocumentCents: 0,
       }),
     ).toBe(72000);
+    expect(
+      paidDepositCents({
+        depositAmountCents: 72000,
+        depositStatus: "sent",
+        depositPaymentsCents: 0,
+        recordedOnDocumentCents: 72000,
+      }),
+    ).toBe(0);
+    expect(
+      paidDepositCents({
+        depositAmountCents: 72000,
+        depositStatus: "paid",
+        depositPaymentsCents: 0,
+        recordedOnDocumentCents: 72000,
+      }),
+    ).toBe(72000);
     expect(nextDocumentSequence([1, 3, 2])).toBe(4);
     expect(nextDocumentSequence([])).toBe(1);
   });

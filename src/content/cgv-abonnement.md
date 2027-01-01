@@ -12,7 +12,7 @@ L'utilisation du service reste soumise aux [conditions générales d'utilisation
 
 ## 2. Offres et essai gratuit
 
-Les prix sont hors taxes (HT) :
+Les prix affichés sont 29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS :
 
 - **Gratuit** : 1 mariage au total.
 - **Essentiel** : 29 € par mois ou 290 € par an ; 15 mariages par an, 150 Go, 1 utilisateur.
@@ -49,7 +49,7 @@ Les 20 premiers prestataires qui souscrivent une offre payante bénéficient d'u
 
 Les places sont attribuées dans l'ordre des souscriptions payantes effectives, à raison d'une place par prestataire. L'essai gratuit ne réserve pas de place. L'offre prend fin dès que les 20 places sont attribuées ; les places ne sont pas réattribuées lorsqu'un bénéficiaire met fin à son abonnement.
 
-La réduction est acquise à vie tant que l'abonnement reste actif sans interruption. Elle est conservée en cas de renouvellement ou de changement d'offre sans interruption, et s'applique alors au prix de la nouvelle offre. Elle est définitivement perdue lorsque l'abonnement prend fin, notamment après une résiliation ou un impayé conduisant au retour à l'offre Gratuite.
+La réduction de 30 % à vie est perdue si l'abonné résilie. Elle reste acquise tant que l'abonnement reste actif sans interruption. Elle est conservée en cas de renouvellement ou de changement d'offre sans interruption, et s'applique alors au prix de la nouvelle offre. Elle est définitivement perdue lorsque l'abonnement prend fin, notamment après une résiliation ou un impayé conduisant au retour à l'offre Gratuite.
 
 Ringlink présente cette offre de manière fidèle : nombre réel de places restantes, prix réellement appliqué et conditions de maintien. Le prix réduit est calculé sur le tarif effectivement pratiqué, sans prix barré fictif.
 

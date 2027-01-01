@@ -52,7 +52,13 @@ export default async function DossiersPage({
   ];
   const needle = (query.q ?? "").trim().toLowerCase();
   const visible = needle
-    ? weddings.filter((wedding) => weddingTitle(wedding.partner_one_name, wedding.partner_two_name).toLowerCase().includes(needle))
+    ? weddings.filter((wedding) => {
+        const title = weddingTitle(wedding.partner_one_name, wedding.partner_two_name).toLowerCase();
+        const invoiceHit = (invoices ?? []).some(
+          (invoice) => invoice.wedding_id === wedding.id && `${invoice.title} ${invoice.number}`.toLowerCase().includes(needle),
+        );
+        return title.includes(needle) || invoiceHit;
+      })
     : weddings;
   const focus = weddings.find((wedding) => wedding.id === query.mariage) ?? null;
   const vue = query.vue === "archives" ? "archives" : query.vue === "couples" || query.mariage || query.nouveau ? "couples" : "afaire";
@@ -108,7 +114,7 @@ export default async function DossiersPage({
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="M20 20l-4.2-4.2" />
               </svg>
-              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher un couple" aria-label="Rechercher un couple" />
+              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher un couple, une facture…" aria-label="Rechercher un couple, une facture" />
             </form>
             <Link className="btn plus" href="/dossiers?nouveau=1">
               <svg viewBox="0 0 24 24">

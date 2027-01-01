@@ -130,7 +130,7 @@ export function CompanyForm(props: {
               </button>
             </div>
             <p className="fine" style={{ marginTop: 8 }}>
-              En franchise : « TVA non applicable, art. L.233-3 du CIBS ». La mention « art. 293 B du CGI » reste disponible dans Documents.
+              En franchise : « TVA non applicable, art. L.233-3 du CIBS ».
             </p>
           </div>
         </div>
@@ -240,9 +240,8 @@ export function DocumentsForm({
         </div>
         <div className="field">
           <label htmlFor="vat_mention">Mention de TVA</label>
-          <select id="vat_mention" name="vat_mention" defaultValue={settings.vatMention}>
+          <select id="vat_mention" name="vat_mention" defaultValue="cibs">
             <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
-            <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
         </div>
         <div className="field">

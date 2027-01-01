@@ -5,6 +5,15 @@ import { formatEuros } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
 
+function frenchStatus(status: string): string {
+  if (status === "paid") return "Payée";
+  if (status === "invoiced") return "Facturé";
+  if (status === "pending" || status === "sent") return "En attente";
+  if (status === "accepted" || status === "signed") return "Accepté";
+  if (status === "draft") return "Brouillon";
+  return "En cours";
+}
+
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
   const [{ data: quotes }, { data: invoices }] = await Promise.all([
@@ -23,7 +32,7 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
       {(quotes ?? []).map((quote) => (
         <article key={quote.id} className="mk-line" style={{ display: "grid", gap: "0.6rem" }}>
           <p>
-            {quote.title} · {formatEuros(quote.amount_cents)} · {quote.status}
+            {quote.title} · {formatEuros(quote.amount_cents)} · {frenchStatus(quote.status)}
           </p>
           <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
             Télécharger le devis
@@ -34,7 +43,7 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
       {(invoices ?? []).map((invoice) => (
         <p key={invoice.id} className="mk-line">
           <span style={{ flex: 1 }}>
-            Facture {invoice.title} · {formatEuros(invoice.amount_cents)} · {invoice.status}
+            Facture {invoice.title} · {formatEuros(invoice.amount_cents)} · {frenchStatus(invoice.status)}
             {invoice.vat_exempt === false ? "" : ` · ${mentions[invoice.vendor_id] ?? vatExemptMention()}`}
           </span>
           <a className="mk-btn-outline" href={`/api/invoices/${invoice.id}/pdf`}>

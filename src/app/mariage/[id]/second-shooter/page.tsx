@@ -74,7 +74,7 @@ export default async function SecondShooterPage({ params }: { params: Promise<{ 
           <div className="row">
             <span className="grow">
               Attestation URSSAF
-              <small>Obligatoire dès 5 000 € HT. Rappel à 6 mois. Rien n&apos;est transmis automatiquement.</small>
+              <small>Obligatoire dès 5 000 €. TVA non applicable, art. L.233-3 du CIBS. Rappel à 6 mois. Rien n&apos;est transmis automatiquement.</small>
             </span>
           </div>
           <div className="row">

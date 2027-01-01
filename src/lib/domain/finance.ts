@@ -149,10 +149,11 @@ export function paidDepositCents(input: {
   depositPaymentsCents: number;
   recordedOnDocumentCents: number;
 }): number {
-  if (input.recordedOnDocumentCents > 0) return input.recordedOnDocumentCents;
-  if (input.depositAmountCents <= 0) return 0;
-  const paid = input.depositStatus === "paid" || input.depositPaymentsCents >= input.depositAmountCents;
-  return paid ? input.depositAmountCents : 0;
+  if (input.depositAmountCents <= 0 && input.recordedOnDocumentCents <= 0) return 0;
+  const expected = input.depositAmountCents > 0 ? input.depositAmountCents : input.recordedOnDocumentCents;
+  const paid = input.depositStatus === "paid" || input.depositPaymentsCents >= expected;
+  if (!paid) return 0;
+  return input.recordedOnDocumentCents > 0 ? input.recordedOnDocumentCents : input.depositAmountCents;
 }
 
 export function nextDocumentSequence(numbers: readonly number[]): number {

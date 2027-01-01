@@ -83,7 +83,7 @@ export async function saveDocumentPrefs(_prev: ActionState, formData: FormData):
   const next: DocumentSettings = {
     ...current,
     vatFranchise: formData.get("vat_franchise") === "on",
-    vatMention: formData.get("vat_mention") === "cgi" ? "cgi" : "cibs",
+    vatMention: "cibs",
     insurance: String(formData.get("insurance") ?? "").trim().slice(0, 180),
     eSign: formData.get("e_sign") === "on",
     openTracking: formData.get("open_tracking") === "on",
@@ -177,7 +177,7 @@ export async function saveOfferVat(formData: FormData): Promise<void> {
   if (!session.vendor) return;
   const current = await loadDocumentSettings(session.vendor.id);
   const vatFranchise = String(formData.get("vat") ?? "franchise") !== "assujetti";
-  const vatMention = formData.get("vat_mention") === "cgi" ? "cgi" : "cibs";
+  const vatMention = "cibs";
   await saveDocumentSettings(session.vendor.id, { ...current, vatFranchise, vatMention });
   const supabase = await createClient();
   await supabase.from("vendor_billing_identity").upsert(

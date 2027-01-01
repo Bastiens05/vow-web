@@ -71,7 +71,9 @@ export async function VendorDossier({
         {(deposits ?? []).length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
         <ul className="mt-3 space-y-2 text-sm">
           {(deposits ?? []).map((deposit) => (
-            <li key={deposit.id}>{(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status}</li>
+            <li key={deposit.id}>
+              {(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status === "paid" ? "Payé" : deposit.status === "pending" ? "En attente" : "À régler"}
+            </li>
           ))}
         </ul>
         <p className="mt-3 text-sm text-muted">{stripeEnabled() ? "Le paiement en ligne est ouvert." : "Paiement bientôt disponible."}</p>

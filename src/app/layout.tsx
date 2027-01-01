@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import { CookieConsent, CookieManageButton } from "@/components/consent/cookie-consent";
+import { gaMeasurementId } from "@/lib/analytics";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
 import { preferredCoupleWedding } from "@/lib/domain/access";
@@ -52,9 +54,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const mockupChrome = Boolean(session) && path !== "/" && !path.startsWith("/admin");
   const showAppHeader = Boolean(session) && !mockupChrome;
   const ringlinkApp = path !== "/";
+  const measurementId = gaMeasurementId();
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
+        {measurementId ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});",
+            }}
+          />
+        ) : null}
         <FrenchValidity />
         <RinglinkAppClass />
         <UnsavedChangesProvider>
@@ -91,6 +102,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               {children}
             </ChromeFrame>
+            {measurementId ? (
+              <>
+                <CookieConsent measurementId={measurementId} />
+                <footer className="cookie-foot">
+                  <CookieManageButton />
+                </footer>
+              </>
+            ) : null}
           </BillingGate>
           </BackNavProvider>
         </UnsavedChangesProvider>
