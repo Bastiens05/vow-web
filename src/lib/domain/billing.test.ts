@@ -44,7 +44,7 @@ describe("vendorAccess", () => {
     expect(decision).toMatchObject({ allowed: true, reason: "trial", daysLeft: 7 });
   });
 
-  it("gates a vendor once the trial is over", () => {
+  it("passe en lecture seule une fois l'essai terminé", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
@@ -53,7 +53,7 @@ describe("vendorAccess", () => {
       testerUntil: null,
       now,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: true, reason: "readonly" });
   });
 
   it("keeps a tester with no end date", () => {

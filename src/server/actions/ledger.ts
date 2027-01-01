@@ -72,7 +72,7 @@ export async function setQuoteStatus(formData: FormData) {
   const supabase = await createClient();
   const { data: quote } = await supabase
     .from("quotes")
-    .select("id, title, amount_cents, status, vendor_id, wedding_id")
+    .select("id, title, amount_cents, status, vendor_id, wedding_id, number")
     .eq("id", id)
     .maybeSingle();
   if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId) return;
@@ -95,6 +95,27 @@ export async function setQuoteStatus(formData: FormData) {
     path: `/mariage/${weddingId}/documents`,
   });
   await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
+  const { notifyUser } = await import("@/server/notify");
+  const { notificationEmails } = await import("@/lib/domain/notification-emails");
+  const { documentNumber } = await import("@/lib/domain/money");
+  const { data: coupleRecipients } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple");
+  for (const member of coupleRecipients ?? []) {
+    const { data: profile } = await supabase.from("profiles").select("full_name, email").eq("id", member.user_id).maybeSingle();
+    const mail = notificationEmails.quoteSent({
+      firstName: (profile?.full_name || "Bonjour").split(" ")[0] || "Bonjour",
+      vendor: session.vendor.business_name || "Votre prestataire",
+      number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
+    });
+    await notifyUser({
+      userId: member.user_id,
+      weddingId,
+      eventType: "quote_sent",
+      eventKey: `${id}:sent`,
+      body: mail.heading,
+      href: `/mariage/${weddingId}/documents`,
+      email: { to: profile?.email ?? "", ...mail },
+    });
+  }
   revalidateQuotePaths(weddingId);
 }
 
@@ -133,6 +154,38 @@ export async function respondToQuote(formData: FormData) {
   const { data: couple } = await supabase.rpc("is_wedding_couple", { wid: weddingId });
   if (!couple) return;
   await supabase.rpc("respond_to_quote", { p_id: id, p_accept: accept, p_reason: reason });
+  const { data: quote } = await supabase.from("quotes").select("vendor_id, number, wedding_id").eq("id", id).maybeSingle();
+  if (quote) {
+    const { data: vendor } = await supabase.from("vendor_profiles").select("user_id, business_name").eq("id", quote.vendor_id).maybeSingle();
+    const { data: wedding } = await supabase.from("weddings").select("partner_one_name, partner_two_name").eq("id", weddingId).maybeSingle();
+    if (vendor) {
+      const { notifyUser } = await import("@/server/notify");
+      const { notificationEmails } = await import("@/lib/domain/notification-emails");
+      const { documentNumber } = await import("@/lib/domain/money");
+      const couple = `${wedding?.partner_one_name ?? ""} & ${wedding?.partner_two_name ?? ""}`.trim();
+      const mail = accept
+        ? notificationEmails.quoteAccepted({
+            firstName: "Bonjour",
+            couple,
+            number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
+            date: new Date().toLocaleDateString("fr-FR"),
+          })
+        : notificationEmails.quoteRefused({
+            firstName: "Bonjour",
+            couple,
+            number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
+          });
+      await notifyUser({
+        userId: vendor.user_id,
+        weddingId,
+        eventType: accept ? "quote_accepted" : "quote_refused",
+        eventKey: `${id}:${accept ? "accepted" : "refused"}`,
+        body: mail.heading,
+        href: `/dossiers?mariage=${weddingId}&devis=${id}&fiche=1`,
+        email: { to: "", ...mail },
+      });
+    }
+  }
   revalidateQuotePaths(weddingId);
 }
 

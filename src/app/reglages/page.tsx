@@ -125,6 +125,7 @@ export default async function SettingsPage({
             email={session.vendor.contact_email ?? session.profile.email}
             phone={session.vendor.contact_phone ?? ""}
             mediator={settings.mediator}
+            mediatorWebsite={settings.mediatorWebsite}
             focusSiret={query.focus === "siret"}
           />
         );
@@ -173,17 +174,55 @@ export default async function SettingsPage({
         body = <PaymentsForm stripe={stripeConnected} depositPercent={settings.depositPercent} terms={identity?.payment_terms ?? ""} />;
       }
     } else if (view === "notifications") {
+      const { NOTIFICATION_EVENTS } = await import("@/lib/domain/notifications");
+      const { data: prefRows } = await supabase
+        .from("notification_preferences" as never)
+        .select("event_type, in_app, email")
+        .eq("user_id", session.userId);
+      const prefs = new Map(
+        ((prefRows ?? []) as { event_type: string; in_app: boolean; email: boolean }[]).map((row) => [row.event_type, row]),
+      );
       body = (
         <NotifyForm
           inApp={session.profile.notify_in_app}
           email={session.profile.notify_email}
-          push={session.profile.notify_push}
           reminders={session.profile.notify_reminders}
+          events={NOTIFICATION_EVENTS.filter((event) => event.audience === "both" || session.profile.role === "vendor").map((event) => ({
+            id: event.id,
+            label: event.label,
+            inApp: prefs.get(event.id)?.in_app ?? true,
+            email: prefs.get(event.id)?.email ?? true,
+            lockedEmail: "lockedEmail" in event ? event.lockedEmail : false,
+          }))}
         />
       );
     } else if (view === "agent" && session.vendor) {
       const assistants = await loadAgentNames(session.vendor.id);
-      body = <AgentRename names={assistants.names} ready={assistants.ready} />;
+      const { data: ai } = await supabase.from("vendor_ai_settings" as never).select("enabled").eq("vendor_id", session.vendor.id).maybeSingle();
+      const { saveAiSettings } = await import("@/server/actions/ai-settings");
+      body = (
+        <>
+          <form action={saveAiSettings} className="form">
+            <h2>Agent IA</h2>
+            <p>Décidez si vous souhaitez utiliser l&apos;assistant d&apos;intelligence artificielle de Ringlink.</p>
+            <label className="row">
+              <span className="grow">Activer l&apos;agent IA</span>
+              <input type="checkbox" name="enabled" defaultChecked={Boolean((ai as { enabled?: boolean } | null)?.enabled)} />
+            </label>
+            <p>Vos données ne servent pas à entraîner l&apos;IA</p>
+            <p className="fine">Ringlink demande la non-conservation des données. Aucune promesse plus large n&apos;est faite ici.</p>
+            <p>
+              <a href="/confidentialite">Politique de confidentialité</a>
+              {" · "}
+              <a href="/sous-traitance">Contrat de sous-traitance</a>
+            </p>
+            <button className="btn primary" type="submit">
+              Enregistrer
+            </button>
+          </form>
+          <AgentRename names={assistants.names} ready={assistants.ready} />
+        </>
+      );
     } else if (view === "securite") {
       body = <SecurityForm />;
     } else if (view === "abonnement") {
@@ -191,7 +230,11 @@ export default async function SettingsPage({
       const offer = PLAN_OFFERS.find((item) => item.id === plan);
       body = (
         <>
-          <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />
+          <SubscriptionPanel
+            plan={plan}
+            price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
+            portalReady={Boolean(process.env.STRIPE_SECRET_KEY && session.billing?.stripe_customer_id)}
+          />
           {session.vendor ? <ReferralPanel /> : null}
         </>
       );

@@ -28,16 +28,22 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const composedName = [firstName, lastName].filter(Boolean).join(" ");
   const fullName = composedName || String(formData.get("full_name") ?? "").trim();
   const legalForm = String(formData.get("legal_form") ?? "micro");
-  const siret = String(formData.get("siret") ?? "").replace(/\s/g, "");
+  const siretRaw = String(formData.get("siret") ?? "").replace(/\s/g, "");
+  const sirenRaw = String(formData.get("siren") ?? "").replace(/\s/g, "");
+  const { companyNumberError, sirenFromCompanyNumber } = await import("@/lib/domain/siren");
+  const numberError = companyNumberError(siretRaw || sirenRaw);
+  if (numberError) return { error: numberError };
+  const siret = siretRaw.length === 14 ? siretRaw : sirenRaw.length === 14 ? sirenRaw : siretRaw;
+  void sirenFromCompanyNumber;
   const address = String(formData.get("legal_address") ?? "").trim();
   const email = String(formData.get("contact_email") ?? "").trim();
   const phone = String(formData.get("contact_phone") ?? "").trim();
   const mediator = String(formData.get("mediator") ?? "").trim().slice(0, 240);
+  const mediatorWebsite = String(formData.get("mediator_website") ?? "").trim().slice(0, 240);
   const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
   if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
-  if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET comporte 14 chiffres." };
   const supabase = await createClient();
   const [{ data: savedProfile, error: profileError }, { error: vendorError }] = await Promise.all([
     supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId).select("full_name").maybeSingle(),
@@ -61,7 +67,14 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   );
   if (identityError) return { error: messageFromError(identityError) };
   const current = await loadDocumentSettings(session.vendor.id);
-  const legalStatus = legalForm === "societe" ? "societe" : "auto_entreprise";
+  const legalStatus =
+    legalForm === "micro"
+      ? "auto_entreprise"
+      : legalForm === "ei"
+        ? "ei_reel"
+        : legalForm === "societe"
+          ? "autre"
+          : legalForm;
   const { data: activity } = await supabase.from("vendor_activity").select("urssaf_nature, has_accountant").eq("vendor_id", session.vendor.id).maybeSingle();
   await supabase.from("vendor_activity").upsert({
     vendor_id: session.vendor.id,
@@ -72,10 +85,14 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   });
   await saveDocumentSettings(session.vendor.id, {
     ...current,
-    legalForm: legalForm === "ei" || legalForm === "societe" ? legalForm : "micro",
+    legalForm:
+      legalForm === "ei" || legalForm === "societe" || legalForm === "eurl" || legalForm === "sasu" || legalForm === "sarl" || legalForm === "sas"
+        ? legalForm
+        : "micro",
     vatFranchise: vatExempt,
     showEi: legalForm !== "societe",
-    mediator,
+    mediator: mediatorWebsite ? `${mediator} · ${mediatorWebsite}` : mediator,
+    mediatorWebsite,
   });
   refresh();
   revalidatePath("/espace");
@@ -115,18 +132,37 @@ export async function saveDocumentPrefs(_prev: ActionState, formData: FormData):
 }
 
 export async function saveNotifyPrefs(formData: FormData): Promise<void> {
+  await saveNotifyPrefsState({}, formData);
+}
+
+export async function saveNotifyPrefsState(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireSession();
   const supabase = await createClient();
-  await supabase
+  const { error } = await supabase
     .from("profiles")
     .update({
       notify_in_app: formData.get("notify_in_app") === "on",
       notify_email: formData.get("notify_email") === "on",
-      notify_push: formData.get("notify_push") === "on",
+      notify_push: false,
       notify_reminders: formData.get("notify_reminders") === "on",
     })
     .eq("id", session.userId);
+  if (error) return { error: "Les notifications n'ont pas pu être enregistrées." };
+  const { NOTIFICATION_EVENTS } = await import("@/lib/domain/notifications");
+  for (const event of NOTIFICATION_EVENTS) {
+    await supabase.from("notification_preferences" as never).upsert(
+      {
+        user_id: session.userId,
+        event_type: event.id,
+        in_app: formData.get(`in_app_${event.id}`) === "on",
+        email: "lockedEmail" in event && event.lockedEmail ? true : formData.get(`email_${event.id}`) === "on",
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "user_id,event_type" },
+    );
+  }
   refresh();
+  return { success: "Enregistré" };
 }
 
 export async function saveOffer(formData: FormData): Promise<void> {

@@ -149,6 +149,16 @@ export async function acceptInvitation(formData: FormData) {
   if (error || !data) {
     redirect(`/invitation/${token}?error=${encodeURIComponent(messageFromError(error))}`);
   }
+  const { notifyUser } = await import("@/server/notify");
+  const session = await requireSession();
+  await notifyUser({
+    userId: session.userId,
+    weddingId: String(data),
+    eventType: "invitation_accepted",
+    eventKey: `${token}:accepted`,
+    body: "Invitation acceptée",
+    href: `/mariage/${data}`,
+  });
   revalidatePath("/nouveautes");
   redirect(`/mariage/${data}`);
 }

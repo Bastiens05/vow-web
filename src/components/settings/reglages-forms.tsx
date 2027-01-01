@@ -10,7 +10,7 @@ import { openBillingPortal } from "@/server/actions/billing";
 import {
   saveCompanyProfile,
   saveDocumentPrefs,
-  saveNotifyPrefs,
+  saveNotifyPrefsState,
   saveOffer,
   saveFormules,
   savePaymentPrefs,
@@ -34,6 +34,7 @@ export function CompanyForm(props: {
   email: string;
   phone: string;
   mediator: string;
+  mediatorWebsite?: string;
   focusSiret: boolean;
 }) {
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
@@ -122,9 +123,13 @@ export function CompanyForm(props: {
             <div className="choice">
               {(
                 [
-                  ["ei", "Entrepreneur individuel"],
-                  ["micro", "Micro-entreprise"],
-                  ["societe", "Société"],
+                  ["micro", "EI micro-entrepreneur"],
+                  ["ei", "EI au réel"],
+                  ["eurl", "EURL"],
+                  ["sasu", "SASU"],
+                  ["sarl", "SARL"],
+                  ["sas", "SAS"],
+                  ["societe", "Autre"],
                 ] as const
               ).map(([id, label]) => (
                 <button key={id} type="button" className={legalForm === id ? "on" : ""} onClick={() => setLegalForm(id)}>
@@ -136,11 +141,13 @@ export function CompanyForm(props: {
           <div className="cols">
             <div className="field">
               <label htmlFor="siren">SIREN</label>
-              <input id="siren" defaultValue={props.siren} readOnly />
+              <input id="siren" name="siren" defaultValue={props.siren} inputMode="numeric" />
+              <p className="fine">Le SIREN identifie votre entreprise : il compte 9 chiffres.</p>
             </div>
             <div className="field">
               <label htmlFor="siret">SIRET</label>
               <input id="siret" name="siret" defaultValue={props.siret} inputMode="numeric" autoFocus={props.focusSiret} />
+              <p className="fine">Le SIRET identifie l&apos;établissement : 14 chiffres, soit le SIREN suivi de 5 chiffres.</p>
             </div>
           </div>
           <div className="field">
@@ -179,7 +186,11 @@ export function CompanyForm(props: {
           </div>
           <div className="field">
             <label htmlFor="mediator">Médiateur de la consommation</label>
-            <input id="mediator" name="mediator" defaultValue={props.mediator} placeholder="Nom, adresse de saisine" />
+            <input id="mediator" name="mediator" defaultValue={props.mediator} placeholder="Nom du médiateur" />
+          </div>
+          <div className="field">
+            <label htmlFor="mediator_website">Site internet du médiateur</label>
+            <input id="mediator_website" name="mediator_website" defaultValue={props.mediatorWebsite ?? ""} placeholder="https://" />
           </div>
         </div>
         <div className="savebar">
@@ -334,16 +345,17 @@ export function DocumentsForm({
 export function NotifyForm({
   inApp,
   email,
-  push,
   reminders,
+  events = [],
 }: {
   inApp: boolean;
   email: boolean;
-  push: boolean;
   reminders: boolean;
+  events?: { id: string; label: string; inApp: boolean; email: boolean; lockedEmail?: boolean }[];
 }) {
+  const [state, action, pending] = useActionState(saveNotifyPrefsState, {});
   return (
-    <form className="form" action={saveNotifyPrefs}>
+    <form className="form" action={action}>
       <div className="row">
         <div className="grow">Dans l’application</div>
         <Switch name="notify_in_app" checked={inApp} label="Dans l’application" />
@@ -355,8 +367,10 @@ export function NotifyForm({
         <Switch name="notify_email" checked={email} label="Par e-mail" />
       </div>
       <div className="row">
-        <div className="grow">Sur le téléphone</div>
-        <Switch name="notify_push" checked={push} label="Sur le téléphone" />
+        <div className="grow">
+          Sur le téléphone — bientôt<small>Les notifications du téléphone ne sont pas encore disponibles.</small>
+        </div>
+        <button className="sw" type="button" role="switch" aria-checked={false} aria-label="Sur le téléphone — bientôt" disabled />
       </div>
       <div className="row">
         <div className="grow">
@@ -364,11 +378,27 @@ export function NotifyForm({
         </div>
         <Switch name="notify_reminders" checked={reminders} label="Rappels" />
       </div>
+      {events.map((event) => (
+        <div className="row" key={event.id}>
+          <div className="grow">
+            {event.label}
+            {event.lockedEmail ? <small>Ces e-mails sont nécessaires au suivi de votre abonnement et restent activés.</small> : null}
+          </div>
+          <Switch name={`in_app_${event.id}`} checked={event.inApp} label={`${event.label} dans l’application`} />
+          {event.lockedEmail ? (
+            <input type="hidden" name={`email_${event.id}`} value="on" />
+          ) : (
+            <Switch name={`email_${event.id}`} checked={event.email} label={`${event.label} par e-mail`} />
+          )}
+        </div>
+      ))}
       <div className="savebar">
-        <button className="btn primary" type="submit">
+        <button className="btn primary" type="submit" disabled={pending}>
           Enregistrer
         </button>
       </div>
+      {state.success ? <p role="status">{state.success}</p> : null}
+      {state.error ? <p role="alert">{state.error}</p> : null}
     </form>
   );
 }
@@ -430,7 +460,15 @@ export function SecurityForm() {
   );
 }
 
-export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: string }) {
+export function SubscriptionPanel({
+  plan,
+  price,
+  portalReady,
+}: {
+  plan: VendorPlan;
+  price: string;
+  portalReady: boolean;
+}) {
   return (
     <div className="form">
       <div className="plan">
@@ -441,19 +479,36 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
         <div className="p">{price}</div>
       </div>
       <div className="savebar">
-        <a className="btn" href="/abonnement">
-          Changer de formule
-        </a>
-        <form action={openBillingPortal}>
-          <button className="btn" type="submit">
-            Moyen de paiement
-          </button>
-        </form>
-        <form action={openBillingPortal}>
-          <button className="btn ghost" type="submit">
-            Résilier
-          </button>
-        </form>
+        {portalReady ? (
+          <>
+            <a className="btn" href="/abonnement">
+              Changer de formule
+            </a>
+            <form action={openBillingPortal}>
+              <button className="btn" type="submit">
+                Moyen de paiement
+              </button>
+            </form>
+            <form action={openBillingPortal}>
+              <button className="btn ghost" type="submit">
+                Résilier
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <button className="btn" type="button" disabled>
+              Changer de formule
+            </button>
+            <button className="btn" type="button" disabled>
+              Moyen de paiement
+            </button>
+            <button className="btn ghost" type="button" disabled>
+              Résilier
+            </button>
+            <p className="fine">Disponible à l&apos;ouverture du paiement</p>
+          </>
+        )}
       </div>
       <div className="group">
         <h3>Factures Ringlink</h3>
@@ -465,19 +520,9 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
       </p>
       <p className="fine" style={{ marginTop: 12 }}>
         <a href="/tarifs">Voir les tarifs</a>
-        {" · "}
-        TVA non applicable, art. L.233-3 du CIBS.
       </p>
     </div>
   );
-}
-
-function formulaFacts(description: string): string[] {
-  const text = description.trim();
-  if (!text) return ["Durée à préciser", "Nombre de photos à préciser", "Délai de livraison à préciser"];
-  const parts = text.split(/\s*[·•|]\s*|\n/).map((part) => part.trim()).filter(Boolean);
-  if (parts.length >= 2) return parts.slice(0, 3);
-  return [text];
 }
 
 export function OffersPanel({
@@ -570,11 +615,7 @@ export function OffersPanel({
                   <div className="grow">
                     {offer.title}
                     {offer.description ? <small>{offer.description}</small> : null}
-                    <span className="facts">
-                      {formulaFacts(offer.description).map((fact) => (
-                        <span key={fact}>{fact}</span>
-                      ))}
-                    </span>
+                    {offer.description ? null : null}
                   </div>
                   <span className="price">{offer.price}</span>
                   <button className="edit" type="button" aria-label={`Modifier ${offer.title}`} onClick={() => setEditingFormula(offer.id)}>
