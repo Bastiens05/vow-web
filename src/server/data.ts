@@ -248,7 +248,7 @@ export async function listInbox(userId: string): Promise<InboxThread[]> {
       unread: threadMessages.some((message) => message.authorId !== userId && (readIds === null || !readIds.has(message.id))),
       photo: photoByWedding.get(wedding.id) ?? null,
       initials: coupleInitials(title),
-      dateLabel: wedding.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer",
+      dateLabel: wedding.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer",
       place: wedding.venue_city || wedding.venue_name || "",
       prospect: !wedding.coupleJoined,
       hasTeam: teamWeddings.has(wedding.id),

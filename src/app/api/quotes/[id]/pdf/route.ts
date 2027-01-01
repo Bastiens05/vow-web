@@ -54,7 +54,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const deposit = depositCents(amount);
   const rest = amount - deposit;
   const validUntil = shortFr(addDaysIso(quote.created_at, 31));
-  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer";
+  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const vat = identity?.vat_exempt === false ? "TVA 20 % incluse dans le total TTC." : VAT_CIBS;
   const pdf = await buildDocumentPdf({

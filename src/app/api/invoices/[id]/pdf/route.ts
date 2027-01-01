@@ -71,7 +71,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const settled = invoice.status === "paid" || invoiceSettled(invoice.amount_cents, paid);
   const orderTotal = quote?.amount_cents ?? (kind === "acompte" ? Math.round(invoice.amount_cents / 0.3) : Math.abs(invoice.amount_cents));
   const deposit = kind === "acompte" ? invoice.amount_cents : depositCents(orderTotal);
-  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer";
+  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const due = invoice.due_on ? shortFr(`${invoice.due_on}T00:00:00Z`) : shortFr(invoice.created_at);
   const quoteLabel = quote ? documentNumber("D", new Date(quote.created_at).getFullYear(), quote.number) : "";
