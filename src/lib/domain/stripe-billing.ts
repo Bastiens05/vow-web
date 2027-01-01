@@ -8,8 +8,8 @@ export const STRIPE_LOOKUP: Record<VendorPlan, string> = {
 
 export const STRIPE_PRICE_CENTS: Record<VendorPlan, number> = {
   essentiel: 2900,
-  pro: 4900,
-  studio: 8900,
+  pro: 3900,
+  studio: 6900,
 };
 
 export const TESTER_COUPON_ID = "vow_tester_40";

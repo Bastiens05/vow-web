@@ -396,3 +396,14 @@
     border-radius: 1rem;
   }
 }
+
+.rl-landing-legal {
+  padding: 1.4rem 1.2rem 2rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--land-muted);
+}
+
+.rl-landing-legal a {
+  color: var(--land-ink);
+}

@@ -17,9 +17,11 @@ export async function saveWeddingProfile(weddingId: string, _prev: ActionState, 
     facts[field.key] = String(formData.get(field.key) ?? "").trim().slice(0, 2000);
   }
   const supabase = await createClient();
+  const { data: current } = await supabase.from("wedding_profile").select("facts").eq("wedding_id", weddingId).maybeSingle();
+  const previous = current?.facts && typeof current.facts === "object" && !Array.isArray(current.facts) ? current.facts : {};
   const { error } = await supabase.from("wedding_profile").upsert({
     wedding_id: weddingId,
-    facts,
+    facts: { ...previous, ...facts },
     updated_at: new Date().toISOString(),
   });
   if (error) return { error: messageFromError(error) };

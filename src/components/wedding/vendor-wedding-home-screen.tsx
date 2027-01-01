@@ -1,39 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  CalendarDays,
-  ChevronRight,
-  Clock,
-  FileText,
-  Flower2,
-  Folder,
-  Image as ImageIcon,
-  MapPin,
-  MessageCircle,
-  Music,
-  Settings,
-  Shield,
-  Users,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
-import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
-import { PhotographerAgentEntry } from "@/components/wedding/photographer-agent-entry";
-import type { VendorCategory } from "@/lib/domain/categories";
+import { MqBack } from "@/components/studio/mq-back";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
-import { vendorSpaceTitle, vendorWeddingTradeRow, type VendorHomeIcon } from "@/lib/domain/vendor-space";
-
-type Shortcut = { href: string; label: string; icon: LucideIcon };
-type Row = { href: string; label: string; detail: string; icon: LucideIcon };
-
-const TRADE_ICONS: Partial<Record<VendorHomeIcon, LucideIcon>> = {
-  gallery: ImageIcon,
-  music: Music,
-  guests: Utensils,
-  flowers: Flower2,
-  info: FileText,
-  groups: Users,
-};
 
 export function VendorWeddingHomeScreen({
   weddingId,
@@ -41,92 +8,87 @@ export function VendorWeddingHomeScreen({
   partnerTwo,
   weddingDate,
   venueName,
-  category,
 }: {
   weddingId: string;
   partnerOne: string;
   partnerTwo: string;
   weddingDate: string;
   venueName: string;
-  category: VendorCategory | null;
+  category: string | null;
 }) {
-  const names = weddingTitle(partnerOne, partnerTwo);
-  const dateLabel = formatLongDate(weddingDate);
-  const base = `/mariage/${weddingId}`;
-  const trade = vendorWeddingTradeRow(category, weddingId);
-  const shortcuts: Shortcut[] = [
-    { href: `${base}/messages`, label: "Messages", icon: MessageCircle },
-    { href: `${base}/devis`, label: "Devis", icon: FileText },
-    { href: `${base}/documents`, label: "Documents", icon: Folder },
-    { href: `${base}/jour`, label: "Jour J", icon: Clock },
-  ];
-  const rows: Row[] = [
-    { href: `${base}/deroulement`, label: "Déroulé", detail: dateLabel, icon: CalendarDays },
-    { href: `${base}/devis`, label: "Devis & factures", detail: "Devis, factures et acomptes", icon: FileText },
-    { href: `${base}/documents`, label: "Documents", detail: "Contrats et pièces", icon: Folder },
-    { href: `${base}/equipe`, label: "Équipe prestataires", detail: "Contacts du mariage", icon: Users },
-    { href: `${base}/pratique`, label: "Lieux & accès", detail: venueName || "Lieu à préciser", icon: MapPin },
-    { href: `${base}/coffre`, label: "Coffre-fort", detail: "Pièces utiles", icon: Shield },
-    ...(trade
-      ? [{ href: trade.href, label: trade.label, detail: trade.detail ?? "Fiche métier", icon: TRADE_ICONS[trade.icon] ?? FileText }]
-      : []),
-    { href: `${base}/questions`, label: "Questions", detail: "Fiche métier", icon: FileText },
-    { href: "/reglages", label: "Administratif", detail: "Compte et préférences", icon: Settings },
-  ];
-
+  const name = weddingTitle(partnerOne, partnerTwo);
   return (
-    <div className="rl-couple rl-vendor-wedding">
-      <header className="rl-couple-header">
-        <Link href="/espace" aria-label="RINGLINK">
-          <RinglinkWordmark />
-        </Link>
-      </header>
-      <p className="rl-vendor-space">{vendorSpaceTitle(category)}</p>
-      <p className="rl-vendor-back">
-        <Link href="/mariages">Mariages</Link>
-      </p>
-      <div className="rl-couple-main">
-        <section className="rl-couple-hero">
-          <div className="rl-couple-photo">
-            <Image
-              src="/hero/couple-card.jpg"
-              alt=""
-              fill
-              preload
-              quality={85}
-              sizes="(max-width: 899px) 100vw, 52vw"
-              className="rl-couple-photo-img"
-            />
-            <div className="rl-couple-photo-veil" />
-            <div className="rl-couple-photo-caption">
-              <h1>{names}</h1>
-              <p>{dateLabel}</p>
-            </div>
+    <div className="mq-saison">
+      <div className="wrap">
+        <header className="top">
+          <MqBack href="/mariages" label="Ma saison" />
+        </header>
+        <div className="heading">
+          <div>
+            <h1>{name}</h1>
+            <p>
+              {formatLongDate(weddingDate)} · {venueName || "Lieu à préciser"}
+            </p>
           </div>
-          <nav className="rl-couple-shortcuts" aria-label="Raccourcis">
-            {shortcuts.map((item) => (
-              <Link key={item.label} href={item.href} className="rl-couple-shortcut">
-                <span className="rl-couple-shortcut-icon">
-                  <item.icon strokeWidth={1.5} aria-hidden />
-                </span>
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </nav>
-        </section>
-        <nav className="rl-couple-list" aria-label="Mariage">
-          <PhotographerAgentEntry />
-          {rows.map((item) => (
-            <Link key={item.label} href={item.href} className="rl-couple-row">
-              <item.icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />
-              <span className="rl-couple-row-copy">
-                <span className="rl-couple-row-title">{item.label}</span>
-                <span className="rl-couple-row-detail">{item.detail}</span>
-              </span>
-              <ChevronRight className="rl-couple-row-chevron" strokeWidth={1.5} aria-hidden />
+          <div className="links">
+            <Link className="btn primary" href={`/mariage/${weddingId}/jour`}>
+              Fiche jour J
             </Link>
-          ))}
-        </nav>
+          </div>
+        </div>
+        <ol className="status" aria-label="Statut du mariage">
+          <li className="done">Prospect</li>
+          <li className="done current">Signé</li>
+          <li>Jour J</li>
+          <li>Livraison</li>
+        </ol>
+        <div className="two">
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="wedding-photo" src="/mockup/couple.jpg" alt={name} />
+            <Link className="row" href={`/dossiers?mariage=${weddingId}`}>
+              <span className="grow">
+                Dossiers
+                <small>Devis, contrat et signature</small>
+              </span>
+              <span className="end">›</span>
+            </Link>
+            <Link className="row" href={`/mariage/${weddingId}/galerie`}>
+              <span className="grow">
+                Livraisons
+                <small>Galerie, retouches et album</small>
+              </span>
+              <span className="end">›</span>
+            </Link>
+          </div>
+          <div>
+            <section>
+              <h2>Préparation</h2>
+              <Link className="row" href={`/mariage/${weddingId}/planning`}>
+                <span className="grow">Planning partagé</span>
+                <span className="end">›</span>
+              </Link>
+              <Link className="row" href={`/mariage/${weddingId}/reperage`}>
+                <span className="grow">Repérage du lieu</span>
+                <span className="end">{venueName || "Lieu"} ›</span>
+              </Link>
+              <Link className="row" href={`/mariage/${weddingId}/second-shooter`}>
+                <span className="grow">
+                  Second shooter
+                  <small>Contrat de sous-traitance et facture</small>
+                </span>
+                <span className="end">›</span>
+              </Link>
+            </section>
+            <section style={{ marginTop: 34 }}>
+              <h2>Équipe du mariage</h2>
+              <Link className="row" href={`/mariage/${weddingId}/equipe`}>
+                <span className="grow">Voir l&apos;équipe</span>
+                <span className="end">›</span>
+              </Link>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   );

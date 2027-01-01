@@ -8,6 +8,7 @@ import { validateGuest, validatePhotoGroup, validatePractical } from "@/lib/doma
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { getWeddingSpace } from "@/server/data";
+import { coupleHealthConsent, saveCoupleHealthConsent } from "@/server/health-consent";
 import { requireSession } from "@/server/session";
 
 function path(weddingId: string) {
@@ -89,6 +90,15 @@ export async function deletePhotoGroup(formData: FormData) {
   revalidatePath(path(weddingId));
 }
 
+export async function setHealthConsent(weddingId: string, formData: FormData) {
+  const session = await requireSession();
+  const space = await getWeddingSpace(weddingId);
+  if (!space.actingAsCouple && space.role !== "couple") return;
+  await saveCoupleHealthConsent(weddingId, formData.get("health_consent") === "on", session.userId);
+  revalidatePath(path(weddingId));
+  revalidatePath(`/mariage/${weddingId}/rsvp`);
+}
+
 export async function addGuest(weddingId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSession();
   const parsed = validateGuest({
@@ -98,6 +108,9 @@ export async function addGuest(weddingId: string, _prev: ActionState, formData: 
     notes: String(formData.get("notes") ?? ""),
   });
   if (!parsed.ok) return { error: parsed.error };
+  if (parsed.value.dietary && !(await coupleHealthConsent(weddingId))) {
+    return { error: "Le régime ou les allergènes demandent le consentement explicite du couple, uniquement pour la restauration." };
+  }
   const supabase = await createClient();
   const { error } = await supabase.from("guests").insert({
     wedding_id: weddingId,

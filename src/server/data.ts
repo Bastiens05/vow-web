@@ -409,10 +409,14 @@ export const latestUnreadAlert = cache(async (userId: string) => {
   if (offer) return { id: offer.id, body: offer.body, author_id: "", href: "/nouveautes" };
   const { data: notes } = await supabase
     .from("wedding_notifications")
-    .select("id, body, author_id")
+    .select("id, body, author_id, recipient_user_id, kind")
     .order("created_at", { ascending: false })
     .limit(20);
-  const others = (notes ?? []).filter((note) => note.author_id !== userId);
+  const others = (notes ?? []).filter(
+    (note) =>
+      note.author_id !== userId &&
+      (note.recipient_user_id === userId || (note.recipient_user_id == null && note.kind !== "message")),
+  );
   if (others.length === 0) return null;
   const ids = others.map((note) => note.id);
   const { data: reads } = await supabase.from("notification_reads").select("notification_id").in("notification_id", ids);

@@ -1,51 +1,61 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RealtimeRefresh } from "@/components/live/realtime-refresh";
-import { Card } from "@/components/ui/card";
-import { ButtonLink } from "@/components/ui/button";
-import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { listInbox } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default async function InboxPage() {
+export default async function InboxPage({ searchParams }: { searchParams: Promise<{ filtre?: string; fil?: string }> }) {
   const session = await requireSession();
+  const query = await searchParams;
   const threads = await listInbox(session.userId);
+  const filtre = query.filtre ?? "tous";
+  const active = threads.find((thread) => thread.weddingId === query.fil) ?? threads[0] ?? null;
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8">
-      <RealtimeRefresh
-        channel="inbox-messages"
-        subscriptions={[
-          { table: "messages", event: "INSERT" },
-          { table: "message_reads", event: "INSERT" },
-        ]}
-      />
-      <PageHeader
-        eyebrow="Tous les mariages"
-        title="Messages"
-        description="Le dernier message de chaque mariage."
-      />
-      {threads.length === 0 ? (
-        <EmptyState title="Aucune conversation">
-          <ButtonLink href="/mariages">Ouvrir un mariage</ButtonLink>
-        </EmptyState>
-      ) : null}
-      <ul className="space-y-3">
-        {threads.map((thread) => (
-          <li key={thread.weddingId}>
-            <Link href={`/mariage/${thread.weddingId}/messages`}>
-              <Card className="transition active:scale-[0.99]">
-                <p className="flex items-center gap-2 font-semibold tracking-tight">
-                  {thread.title}
-                  {thread.unread ? <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-label="Non lu" /> : null}
-                </p>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{thread.body}</p>
-              </Card>
+    <div className="mq-messages">
+      <div className={`screen${active ? "" : " is-home"}`}>
+        <aside className="sidebar">
+          <div className="top">
+            <Link className="back" href="/espace">
+              ← Accueil
             </Link>
-          </li>
-        ))}
-      </ul>
+          </div>
+          <div className="title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18 }}>
+            <h1>Messages</h1>
+          </div>
+          <nav className="filters" style={{ display: "flex", gap: 8, margin: "16px 0" }}>
+            {[
+              ["tous", "Tous", "/messages"],
+              ["couples", "Couples", "/messages?filtre=couples"],
+              ["equipes", "Équipes", "/messages?filtre=equipes"],
+              ["prospects", "Prospects", "/messages?filtre=prospects"],
+            ].map(([id, label, href]) => (
+              <Link key={id} href={href} className={filtre === id ? "on" : ""} style={{ padding: "8px 12px", borderRadius: 999, background: filtre === id ? "#fff" : "transparent" }}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {threads.length === 0 ? <p>Aucune conversation</p> : null}
+          {threads.map((thread) => (
+            <Link key={thread.weddingId} href={`/messages?fil=${thread.weddingId}`} style={{ display: "block", padding: "12px 0", borderBottom: "1px solid rgba(31,42,34,.08)" }}>
+              <strong>{thread.title}</strong>
+              <div style={{ color: "#5f6e65", fontSize: 14 }}>{thread.body}</div>
+            </Link>
+          ))}
+        </aside>
+        <section className="conversation" style={{ padding: 28 }}>
+          {active ? (
+            <>
+              <h2>{active.title}</h2>
+              <p style={{ marginTop: 12 }}>
+                <Link href={`/mariage/${active.weddingId}/messages`}>Ouvrir le fil</Link>
+              </p>
+            </>
+          ) : (
+            <p>Choisissez une conversation.</p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -101,18 +101,18 @@ export function vendorHomeModel(input: {
           { href: "/agent", label: "Agent", icon: "agent" },
           { href: "/messages", label: "Messages", icon: "messages" },
           { href: "/galerie", label: "Galerie", icon: "gallery" },
-          { href: "/mariages", label: "Devis", icon: "quotes" },
+          { href: "/dossiers", label: "Dossiers", icon: "quotes" },
         ]
       : [
           { href: "/agent", label: "Agent", icon: "agent" },
           { href: "/messages", label: "Messages", icon: "messages" },
           { href: trade.href, label: trade.label, icon: trade.icon },
-          { href: "/mariages", label: "Devis", icon: "quotes" },
+          { href: "/dossiers", label: "Dossiers", icon: "quotes" },
         ],
     rows: [
       {
         href: "/mariages",
-        label: "Mes mariages",
+        label: "Ma saison",
         detail:
           input.upcomingCount <= 0
             ? "Aucun mariage à venir"
@@ -122,10 +122,10 @@ export function vendorHomeModel(input: {
         icon: "weddings",
       },
       { href: "/dossiers", label: "Dossiers", detail: "Mails, contrats, devis et factures", icon: "documents" },
+      { href: "/livraisons", label: "Livraisons", detail: "Galeries et sélections", icon: "gallery" },
       { href: "/comptabilite", label: "Comptabilité", detail: "Pièces, cotisations et déclaration URSSAF", icon: "compta" },
       { href: "/marketing", label: "Marketing", detail: "Contenus réseaux à valider", icon: "marketing" },
-      { href: "/tresorerie", label: "Paiements", detail: "Encaissements et factures", icon: "payments" },
-      { href: "/reglages", label: "Administratif", detail: "Compte et préférences", icon: "settings" },
+      { href: "/reglages", label: "Réglages", detail: "Compte et préférences", icon: "settings" },
     ],
   };
 }

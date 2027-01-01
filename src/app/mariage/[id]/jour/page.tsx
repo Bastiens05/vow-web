@@ -1,99 +1,121 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DayBoard } from "@/components/wedding/day-board";
-import { PhotoQueue } from "@/components/wedding/photo-queue";
+import { MqBack } from "@/components/studio/mq-back";
 import { JourCache } from "@/components/wedding/jour-cache";
-import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-import { parisClockMinutes } from "@/lib/domain/day";
-import { featureEnabled } from "@/lib/domain/plans";
-import { todayIso } from "@/lib/domain/format";
-import { parseTemplateSlots } from "@/lib/domain/timeline-templates";
-import { createClient } from "@/lib/supabase/server";
-import { getWeddingSpace, listTimeline, type SlotView } from "@/server/data";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { getWeddingSpace, listTimeline } from "@/server/data";
 
 export const metadata: Metadata = { title: "Jour J" };
+
+const SHOTS = ["Famille de la mariée", "Famille du marié", "Les témoins", "Les grands-parents", "Tous les invités"];
 
 export default async function WeddingDayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
   const slots = await listTimeline(id, space.session.userId);
-  const supabase = await createClient();
-  const [{ data: rain }, { data: directory }, { data: suggestions }] = await Promise.all([
-    supabase.from("rain_plans").select("active").eq("wedding_id", id).maybeSingle(),
-    supabase.rpc("wedding_directory", { p_wedding_id: id }),
-    supabase.from("timeline_suggestions").select("id, label, slots").eq("wedding_id", id).order("created_at", { ascending: false }).limit(1),
-  ]);
-  const [{ data: rainRows }, { data: groups }] = await Promise.all([
-    supabase.from("rain_slots").select("id, title, starts_at, place, sort_order").eq("wedding_id", id).order("sort_order"),
-    supabase.from("photo_groups").select("id, title, place, called_at, sort_order").eq("wedding_id", id).order("sort_order"),
-  ]);
-  const rainSlots: SlotView[] = (rainRows ?? []).map((slot) => ({
-    id: slot.id,
-    title: slot.title,
-    startsAt: slot.starts_at,
-    place: slot.place,
-    notes: "",
-    sortOrder: slot.sort_order,
-    createdAt: "",
-    comments: [],
-    assigneeIds: [],
-    ready: false,
-  }));
   const couple = space.role === "couple" || space.actingAsCouple;
-  const vendorSlots = rain?.active && rainSlots.length > 0 ? rainSlots : slots;
-  const suggestion = suggestions?.[0];
-  const vendors = (directory ?? [])
-    .filter((person) => person.member_role === "vendor")
-    .map((person) => ({
-      userId: person.user_id,
-      fullName:
-        person.business_name ||
-        person.full_name ||
-        (person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire"),
-    }));
+  const name = weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name);
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-6 lg:max-w-none">
-      <p className="text-sm leading-6 text-muted">
-        {couple
-          ? "Le programme de votre journée, partagé en direct avec vos prestataires."
-          : "Le programme du jour, tenu par les mariés. Vous suivez la version active."}
-      </p>
-      {featureEnabled("vocal_briefing") ? (
-        <Link href={`/mariage/${id}/briefing`} className="mt-4 inline-flex rounded-2xl bg-ink px-4 py-3 text-sm text-paper">
-          Écouter le briefing
-        </Link>
-      ) : null}
-      <JourCache
-        weddingId={id}
-        slots={slots.map((slot) => ({ startsAt: slot.startsAt, title: slot.title, place: slot.place }))}
-      />
-      <div className="mt-6">
-        <DayBoard
+    <div className="mq-saison">
+      <div className="wrap">
+        <header className="top">
+          <MqBack href={couple ? "/espace" : `/mariage/${id}`} label={couple ? "Accueil" : "Fiche jour J"} />
+          <span className="plain">Disponible hors connexion</span>
+        </header>
+        <div className="heading day-head">
+          <div>
+            <h1>{name}</h1>
+            <p>
+              {formatLongDate(space.wedding.wedding_date)} · {space.wedding.venue_name || "Lieu à préciser"}
+            </p>
+          </div>
+        </div>
+        <JourCache
           weddingId={id}
-          slots={couple ? slots : vendorSlots}
-          canControl={space.actingAsCouple}
-          userId={space.session.userId}
-          vendors={vendors}
-          weddingDay={space.wedding.wedding_date === todayIso()}
-          nowMinutes={parisClockMinutes()}
-          rainSlots={couple ? rainSlots : []}
-          rainActive={Boolean(rain?.active)}
-          suggestion={
-            suggestion
-              ? { id: suggestion.id, label: suggestion.label, slots: parseTemplateSlots(suggestion.slots) }
-              : null
-          }
+          weddingDate={space.wedding.wedding_date}
+          slots={slots.map((slot) => ({ startsAt: slot.startsAt, title: slot.title, place: slot.place }))}
         />
-        <PhotoQueue
-          weddingId={id}
-          canCall={couple || ["photographer", "videographer", "planner"].includes(space.session.vendor?.category && isVendorCategory(space.session.vendor.category) ? space.session.vendor.category : "")}
-          groups={(groups ?? []).map((group) => ({
-            id: group.id,
-            title: group.title,
-            place: group.place ?? "",
-            called: Boolean(group.called_at),
-          }))}
-        />
+        <div className="weather">
+          <div>
+            <span>Heure dorée</span>
+            <b>À confirmer sur place</b>
+          </div>
+          <div>
+            <span>Météo · enregistrée le jour J</span>
+            <b>À relever</b>
+          </div>
+        </div>
+        <div className="day-grid">
+          <div className="day-col">
+            <section className="day-plan">
+              <h2>Déroulé</h2>
+              {slots.length === 0 ? <p className="muted">Le déroulé apparaîtra ici.</p> : null}
+              {slots.map((slot) => (
+                <div className="row" key={slot.id}>
+                  <span className="time">{slot.startsAt.slice(0, 5)}</span>
+                  <span className="grow">{slot.title}</span>
+                </div>
+              ))}
+              <Link className="row" href={`/mariage/${id}/planning`}>
+                <span className="grow">Planning partagé</span>
+                <span className="end">›</span>
+              </Link>
+            </section>
+            {couple ? (
+              <section>
+                <h2>Photos de groupe</h2>
+                <p className="muted">La liste est tenue avec le photographe.</p>
+              </section>
+            ) : (
+              <>
+                <section className="day-shots">
+                  <h2>
+                    Photos à prendre <span className="muted">0 / {SHOTS.length}</span>
+                  </h2>
+                  {SHOTS.map((shot) => (
+                    <label className="check" key={shot}>
+                      <input type="checkbox" />
+                      <span>{shot}</span>
+                    </label>
+                  ))}
+                </section>
+                <section className="day-notes">
+                  <h2>Notes privées</h2>
+                  <textarea className="notes" aria-label="Notes privées" placeholder="Notes visibles par vous seul." />
+                </section>
+              </>
+            )}
+          </div>
+          <div className="day-col">
+            <section className="day-team">
+              <h2>{couple ? "Contacts" : "Équipe du mariage"}</h2>
+              <p className="muted">Les coordonnées servent uniquement à organiser ce mariage.</p>
+            </section>
+            <section className="day-addresses">
+              <h2>Adresses</h2>
+              <div className="row">
+                <span className="grow">
+                  Réception
+                  <small>{[space.wedding.venue_name, space.wedding.venue_city].filter(Boolean).join(", ") || "Lieu à préciser"}</small>
+                </span>
+              </div>
+              <Link className="row" href={`/mariage/${id}/reperage`}>
+                <span className="grow">Repérage du lieu</span>
+                <span className="end">{space.wedding.venue_name || "Lieu"} ›</span>
+              </Link>
+            </section>
+            {!couple ? (
+              <section className="day-second">
+                <h2>Second shooter</h2>
+                <Link className="row" href={`/mariage/${id}/second-shooter`}>
+                  <span className="grow">Contrat de sous-traitance et facture</span>
+                  <span className="end">›</span>
+                </Link>
+              </section>
+            ) : null}
+          </div>
+        </div>
+        <p className="day-retention">Cette fiche s&apos;effacera de votre téléphone 7 jours après le mariage.</p>
       </div>
     </div>
   );

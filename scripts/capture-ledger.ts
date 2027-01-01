@@ -24,8 +24,10 @@ async function main() {
   await page.getByText("Encaissé cette année").waitFor();
   await quiet(page);
   await page.screenshot({ path: `${outDir}/mobile-tableau-chiffres.png` });
-  await page.getByText("Avis à publier").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `${outDir}/mobile-avis-a-publier.png` });
+  await page.goto("/avis");
+  await page.getByRole("heading", { name: "Avis" }).waitFor();
+  await quiet(page);
+  await page.screenshot({ path: `${outDir}/mobile-avis-prestataire.png` });
 
   await page.goto(`/mariage/${demo.weddingId}/devis`);
   await page.getByRole("heading", { name: "Devis et factures" }).waitFor();

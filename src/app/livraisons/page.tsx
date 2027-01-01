@@ -1,45 +1,78 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { PlanLock } from "@/components/billing/plan-lock";
-import { atRisk, deliverySteps } from "@/lib/domain/delivery";
-import { isVendorCategory } from "@/lib/domain/categories";
-import { featureEnabled } from "@/lib/domain/plans";
-import { todayIso } from "@/lib/domain/format";
-import { createClient } from "@/lib/supabase/server";
-import { hasFeature } from "@/server/features";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { loadGalleryState } from "@/server/gallery-state";
+import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Livraisons" };
 
-export default async function DeliveriesPage() {
-  if (!featureEnabled("delivery")) notFound();
+export default async function DeliveriesPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const session = await requireSession();
-  if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
-  if (!hasFeature({ role: "vendor", plan: session.billing?.plan ?? "essentiel" }, "delivery")) return <PlanLock feature="delivery" />;
-  const category = isVendorCategory(session.vendor.category) ? session.vendor.category : null;
-  const steps = deliverySteps(category);
-  const supabase = await createClient();
-  const { data } = await supabase.from("delivery_tracks").select("wedding_id, promised_on, step_index, note, file_url").eq("vendor_id", session.vendor.id).order("promised_on");
-  const today = todayIso();
+  if (session.profile.role !== "vendor") redirect("/espace");
+  const vueParam = (await searchParams).vue;
+  const vue = vueParam === "livrees" || vueParam === "boutique" ? vueParam : "encours";
+  const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
+  const rows = await Promise.all(weddings.map(async (wedding) => ({ wedding, state: await loadGalleryState(wedding.id) })));
+  const open = rows.filter((row) => !row.state.batApprovedAt);
+  const done = rows.filter((row) => row.state.batApprovedAt);
+  const shown = vue === "livrees" ? done : open;
+
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8">
-      <h1 className="text-4xl font-semibold tracking-tight">Livraisons en cours</h1>
-      <p className="mt-2 text-sm text-muted">Un retard n&apos;est jamais annoncé aux mariés tout seul. Vous avancez l&apos;étape d&apos;un geste.</p>
-      <ol className="mt-4 flex flex-wrap gap-2 text-sm">
-        {steps.map((step) => <li key={step} className="rounded-full border border-line px-3 py-1">{step}</li>)}
-      </ol>
-      <ul className="mt-6 grid gap-2">
-        {(data ?? []).map((row) => {
-          const delivered = row.step_index >= steps.length - 1;
-          return (
-            <li key={row.wedding_id} className="rounded-2xl border border-line px-4 py-3 text-sm">
-              <p>Promis le {row.promised_on}</p>
-              <p className="text-muted">{steps[row.step_index] ?? steps[0]}{atRisk(row.promised_on, delivered, today) ? " · à risque" : ""}</p>
-              {row.file_url ? <p>{row.file_url}</p> : null}
-            </li>
-          );
-        })}
-      </ul>
+    <div className="mq-livraisons">
+      <div className="wrap" id="vendor">
+        <div className="head">
+          <Link className="back" href="/espace" aria-label="Retour à l'accueil">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+          </Link>
+          <h1>Livraisons</h1>
+          <Link className="more" href="/reglages?v=produits" aria-label="Plus">
+            <svg viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="1.2" />
+              <circle cx="12" cy="12" r="1.2" />
+              <circle cx="19" cy="12" r="1.2" />
+            </svg>
+          </Link>
+        </div>
+        <section className="hero">
+          <div className="lbl">{vue === "livrees" ? "Livraisons terminées" : "Livraisons en cours"}</div>
+          <b>{vue === "boutique" ? 0 : shown.length}</b>
+        </section>
+        <div className="actions">
+          <Link className="go primary" href={shown[0] ? `/mariage/${shown[0].wedding.id}/galerie` : "/livraisons"}>
+            Préparer la livraison
+          </Link>
+        </div>
+        <div className="tabrow">
+          <nav className="tabs" aria-label="Livraisons">
+            <Link className={vue === "encours" ? "on" : ""} href="/livraisons">
+              En cours
+            </Link>
+            <Link className={vue === "livrees" ? "on" : ""} href="/livraisons?vue=livrees">
+              Livrées
+            </Link>
+            <Link className={vue === "boutique" ? "on" : ""} href="/livraisons?vue=boutique">
+              Boutique
+            </Link>
+          </nav>
+        </div>
+        {vue === "boutique" ? <p>Boutique : aucune vente n&apos;est ouverte.</p> : null}
+        {vue !== "boutique"
+          ? shown.map(({ wedding }) => (
+              <Link key={wedding.id} className="lrow" href={`/mariage/${wedding.id}/galerie`}>
+                <span>
+                  {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
+                  <span className="when">{formatLongDate(wedding.wedding_date)}</span>
+                </span>
+                <span className="stage">En cours</span>
+              </Link>
+            ))
+          : null}
+      </div>
     </div>
   );
 }

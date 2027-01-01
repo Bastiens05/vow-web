@@ -1,38 +1,181 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ui/button";
-import { EmptyState, PageHeader } from "@/components/ui/page-header";
-import { WeddingDirectory } from "@/components/wedding/wedding-directory";
-import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
+import Link from "next/link";
+import { MqBack } from "@/components/studio/mq-back";
+import { formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
+import { partitionWeddings } from "@/lib/domain/access";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 
-export const metadata: Metadata = { title: "Mariages" };
+export const metadata: Metadata = { title: "Ma saison" };
 
-export default async function WeddingsPage() {
+const MONTHS = ["", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre"];
+const SHORT = ["", "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct."];
+
+function saturdays(year: number, month: number) {
+  const days: string[] = [];
+  const date = new Date(Date.UTC(year, month - 1, 1));
+  while (date.getUTCMonth() === month - 1) {
+    if (date.getUTCDay() === 6) days.push(date.toISOString().slice(0, 10));
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return days;
+}
+
+export default async function SeasonPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const session = await requireSession();
-  const weddings = await listMyWeddings(session.userId);
-  const vendor = session.profile.role === "vendor";
-  const real = weddings.filter((wedding) => !wedding.is_demo);
+  const vue = (await searchParams).vue;
+  const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
+  const { upcoming } = partitionWeddings(
+    weddings.map((wedding) => ({ ...wedding, weddingDate: wedding.wedding_date, isDemo: wedding.is_demo })),
+    todayIso(),
+  );
+  const year = Number(todayIso().slice(0, 4)) + (todayIso().slice(5, 7) > "10" ? 1 : 0);
+  const months = [4, 5, 6, 7, 8, 9, 10];
+  const signed = new Map(upcoming.map((wedding) => [wedding.wedding_date, wedding]));
+  const free = months.flatMap((month) => saturdays(year, month)).filter((day) => !signed.has(day));
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8">
-      <PageHeader
-        eyebrow={vendor ? vendorSpaceTitle(session.vendor?.category ?? null) : "Mariage"}
-        title="Mariages"
-        description={vendor ? "Tous vos mariages, les plus proches d'abord. La démo reste à part." : "Votre mariage."}
-        actions={
-          vendor && real.length > 0 ? (
-            <ButtonLink href="/espace/mariages/nouveau">Nouveau mariage</ButtonLink>
-          ) : null
-        }
-      />
-      {real.length === 0 ? (
-        <div className="mb-8">
-          <EmptyState title="Aucun mariage pour l'instant">
-            {vendor ? <ButtonLink href="/espace/mariages/nouveau">Créez votre premier mariage</ButtonLink> : <p>Une invitation vous ouvrira l&apos;espace.</p>}
-          </EmptyState>
-        </div>
-      ) : null}
-      <WeddingDirectory weddings={weddings} />
+    <div className="mq-saison">
+      <div className="wrap">
+        <header className="top">
+          <MqBack href="/espace" label="Ma saison" />
+        </header>
+        {vue === "reperages" ? (
+          <main>
+            <div className="heading">
+              <div>
+                <h1>Repérages</h1>
+                <p>Lieux déjà visités, réutilisables pour la saison.</p>
+              </div>
+            </div>
+            {upcoming.map((wedding) => (
+              <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}/reperage`}>
+                <span className="grow">
+                  {wedding.venue_name || "Lieu à préciser"}
+                  <small>{weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}</small>
+                </span>
+                <span className="end">›</span>
+              </Link>
+            ))}
+          </main>
+        ) : vue === "liste" ? (
+          <main>
+            <div className="heading">
+              <div>
+                <h1>Mariages</h1>
+                <p>Saison {year}</p>
+              </div>
+              <Link className="btn primary" href="/espace/mariages/nouveau">
+                Nouveau mariage
+              </Link>
+            </div>
+            <div className="tabrow">
+              <nav className="tabs">
+                <Link href="/mariages">Calendrier</Link>
+                <Link className="on" href="/mariages?vue=liste">
+                  Mariages
+                </Link>
+                <Link href="/mariages?vue=reperages">Repérages</Link>
+              </nav>
+            </div>
+            {upcoming.map((wedding) => (
+              <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
+                <span className="time" style={{ width: 90 }}>
+                  {wedding.wedding_date.slice(8)} {SHORT[Number(wedding.wedding_date.slice(5, 7))]}
+                </span>
+                <span className="grow">
+                  {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
+                  <small>{wedding.venue_name || "Lieu à préciser"}</small>
+                </span>
+                <span className="end">Signé ›</span>
+              </Link>
+            ))}
+          </main>
+        ) : (
+          <main>
+            <section className="hero">
+              <h1>
+                {upcoming.length}
+                <small>mariages en {year}</small>
+              </h1>
+              <div className="counts">
+                {upcoming.length} signés · {free.length} samedis libres d&apos;avril à octobre
+              </div>
+              {session.profile.role === "vendor" ? (
+                <Link className="btn primary" href="/espace/mariages/nouveau">
+                  Nouveau mariage
+                </Link>
+              ) : null}
+            </section>
+            <div className="free">
+              <span>{free.length} samedis libres d&apos;avril à octobre</span>
+              {free.slice(0, 3).map((day) => (
+                <Link key={day} href="/espace/mariages/nouveau">
+                  {Number(day.slice(8))} {SHORT[Number(day.slice(5, 7))]}
+                </Link>
+              ))}
+            </div>
+            <div className="tabrow">
+              <nav className="tabs" aria-label="Ma saison">
+                <Link className="on" href="/mariages">
+                  Calendrier
+                </Link>
+                <Link href="/mariages?vue=liste">Mariages</Link>
+                <Link href="/mariages?vue=reperages">Repérages</Link>
+              </nav>
+              <Link className="plain" href="/reglages?v=agenda">
+                Synchroniser mon agenda
+              </Link>
+            </div>
+            <div className="calendar">
+              {months.map((month) => (
+                <section className="month" key={month}>
+                  <h2>
+                    <span className="long">{MONTHS[month]}</span>
+                    <span className="short">{SHORT[month]}</span>
+                  </h2>
+                  {saturdays(year, month).map((day) => {
+                    const wedding = signed.get(day);
+                    const label = wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : "Libre";
+                    return wedding ? (
+                      <Link key={day} className="daycell signed" href={`/mariage/${wedding.id}`} title={`${label} · Signé`}>
+                        <span className="num">{Number(day.slice(8))}</span>
+                        <span className="who">{label}</span>
+                      </Link>
+                    ) : (
+                      <Link key={day} className="daycell free-day" href="/espace/mariages/nouveau">
+                        <span className="num">{Number(day.slice(8))}</span>
+                        <span className="who">Libre</span>
+                      </Link>
+                    );
+                  })}
+                </section>
+              ))}
+            </div>
+            <div className="legend">
+              <span>
+                <i className="l-signed" />
+                Signé
+              </span>
+              <span>
+                <i className="l-option" />
+                Option posée
+              </span>
+              <span>
+                <i className="l-prospect" />
+                Prospect
+              </span>
+              <span>
+                <i className="l-free" />
+                Date libre
+              </span>
+            </div>
+            <p className="muted" style={{ marginTop: 16 }}>
+              {upcoming[0] ? formatLongDate(upcoming[0].wedding_date) : "Aucun mariage à venir."}
+            </p>
+          </main>
+        )}
+      </div>
     </div>
   );
 }

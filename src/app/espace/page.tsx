@@ -52,6 +52,13 @@ export default async function DashboardPage() {
         upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
         weddingId={primary?.id ?? null}
         category={session.vendor?.category ?? null}
+        nextLabel={primary ? `${primary.partner_one_name} & ${primary.partner_two_name}` : undefined}
+        weekendLabel={
+          primary
+            ? `Ce week-end · ${primary.partner_one_name} & ${primary.partner_two_name} · ${formatLongDate(primary.wedding_date)}`
+            : undefined
+        }
+        seasonInfo={countdown !== null && countdown >= 0 ? `J-${countdown} · prochain mariage` : "Calendrier"}
       />
     );
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CoupleDocumentsPanel } from "@/components/wedding/couple-documents-panel";
 import { DocumentManager } from "@/components/wedding/document-manager";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
 import { VaultPicker } from "@/components/wedding/vault-picker";
@@ -11,6 +12,7 @@ import { HashScroll } from "@/components/ui/hash-scroll";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace, listDocuments } from "@/server/data";
+import { coupleHealthConsent } from "@/server/health-consent";
 
 export const metadata: Metadata = { title: "Documents" };
 
@@ -35,6 +37,7 @@ export default async function DocumentsPage({ params }: { params: Promise<{ id: 
           <FullNames wedding={space.wedding} />
           <p className="mt-2 max-w-prose text-sm leading-6 text-pretty text-muted">Un espace par prestataire.</p>
         </header>
+        <CoupleDocumentsPanel weddingId={id} />
         <Card>
           {vendors.length === 0 ? <p className="text-sm text-muted">Aucun prestataire pour l&apos;instant.</p> : null}
           <AddVendorInvite weddingId={id} />
@@ -154,6 +157,7 @@ function FullNames({ wedding }: { wedding: { partner_one_name: string; partner_o
 
 async function OrphanSheet({ weddingId, kind }: { weddingId: string; kind: "photos" | "guests" }) {
   const sheet = await getPracticalSheet(weddingId, { photos: kind === "photos", guests: kind === "guests" });
+  const healthConsent = kind === "guests" ? await coupleHealthConsent(weddingId) : false;
   return (
     <Card>
       <PracticalBoard
@@ -167,6 +171,7 @@ async function OrphanSheet({ weddingId, kind }: { weddingId: string; kind: "phot
         showGuests={kind === "guests"}
         canEditPhotos={kind === "photos"}
         canEditGuests={kind === "guests"}
+        healthConsent={healthConsent}
       />
     </Card>
   );

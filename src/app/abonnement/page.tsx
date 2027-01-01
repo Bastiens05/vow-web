@@ -35,7 +35,7 @@ export default async function SubscriptionPage({
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        Studio comprend Pro, qui comprend Essentiel. Les mariés ne paient jamais. Aucune commission.{" "}
+        Prix HT. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
         {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}
       </p>
       <div className="mt-8">

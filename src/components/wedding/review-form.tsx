@@ -19,7 +19,7 @@ export function ReviewForm({
   return (
     <Card>
       <h2 className="text-lg font-semibold tracking-tight">Laisser un avis</h2>
-      <p className="mt-1 text-sm text-muted">Il reste invisible tant que le prestataire ne le publie pas.</p>
+      <p className="mt-1 text-sm text-muted">Il est publié sur la vitrine. Le prestataire peut le signaler, sans le masquer.</p>
       <form action={action} className="mt-3 grid gap-3">
         <Field label="Prestataire">
           <SelectInput name="vendor_id" defaultValue={vendors[0]?.id}>

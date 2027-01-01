@@ -11,6 +11,7 @@ import { formatLongDate } from "@/lib/domain/format";
 import { requestSiteUrl } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { createWeddingFromLead, setLeadStatus } from "@/server/actions/leads";
+import { draftLeadReply } from "@/server/actions/lead-draft";
 import { requireSession } from "@/server/session";
 import { notFound } from "next/navigation";
 
@@ -75,6 +76,14 @@ export default async function LeadsPage() {
                 {lead.guest_count !== null ? ` · ${lead.guest_count} invités` : ""}
               </p>
               {lead.message ? <p className="text-sm leading-6">{lead.message}</p> : null}
+              <form
+                action={async () => {
+                  "use server";
+                  await draftLeadReply(lead.id);
+                }}
+              >
+                <button type="submit">Rédiger une réponse · IA</button>
+              </form>
               <div className="flex flex-wrap items-center gap-2">
                 {lead.wedding_id ? (
                   <ButtonLink href={`/mariage/${lead.wedding_id}`} variant="secondary">

@@ -1,115 +1,177 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  Calculator,
-  CalendarDays,
-  ChevronRight,
-  Clock,
-  FileText,
-  Flower2,
-  Folder,
-  Image as ImageIcon,
-  Landmark,
-  Lock,
-  Megaphone,
-  MessageCircle,
-  Music,
-  Settings,
-  Sparkles,
-  Users,
-  Utensils,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
-import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { signOut } from "@/server/actions/auth";
 import type { VendorCategory } from "@/lib/domain/categories";
-import { vendorHomeModel, type VendorHomeIcon } from "@/lib/domain/vendor-space";
+import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 
-const ICONS: Record<VendorHomeIcon, LucideIcon> = {
-  messages: MessageCircle,
-  quotes: FileText,
-  documents: Folder,
-  day: Clock,
-  gallery: ImageIcon,
-  music: Music,
-  guests: Utensils,
-  flowers: Flower2,
-  weddings: CalendarDays,
-  payments: Wallet,
-  settings: Settings,
-  groups: Users,
-  info: FileText,
-  agent: Sparkles,
-  urssaf: Landmark,
-  compta: Calculator,
-  marketing: Megaphone,
-  accounts: Lock,
-};
+const CHEVRON = (
+  <svg className="chevron" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+);
 
 export function VendorHomeScreen({
   name,
-  upcomingCount,
   weddingId,
   category,
+  weekendLabel,
+  seasonInfo,
+  dossierInfo,
+  deliveryInfo,
+  comptaInfo,
+  marketingInfo,
 }: {
   name: string;
   upcomingCount: number;
   weddingId: string | null;
   category: VendorCategory | null;
+  nextLabel?: string;
+  todoCount?: number;
+  deliveryLabel?: string;
+  urssafLabel?: string;
+  weekendLabel?: string;
+  seasonInfo?: string;
+  dossierInfo?: string;
+  deliveryInfo?: string;
+  comptaInfo?: string;
+  marketingInfo?: string;
 }) {
-  const model = vendorHomeModel({ category, weddingId, upcomingCount });
-
+  const dayHref = weddingId ? `/mariage/${weddingId}/jour` : "/mariages";
   return (
-    <div className="rl-couple rl-vendor-home">
-      <header className="rl-couple-header">
-        <Link href="/espace" aria-label="RINGLINK">
-          <RinglinkWordmark />
-        </Link>
-      </header>
-      <p className="rl-vendor-space">{model.spaceTitle}</p>
-      <p className="rl-couple-hello">Bonjour {name}</p>
-      <div className="rl-couple-main">
-        <section className="rl-couple-hero">
-          <div className="rl-couple-photo">
-            <Image
-              src="/hero/couple-card.jpg"
-              alt=""
-              fill
-              preload
-              quality={85}
-              sizes="(max-width: 899px) 100vw, 52vw"
-              className="rl-couple-photo-img"
-            />
+    <div className="mq-home">
+      <div className="wrap">
+        <header>
+          <Link className="logo" href="/espace">
+            RINGLINK
+          </Link>
+          <form action={signOut}>
+            <button className="logout" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              Se déconnecter
+            </button>
+          </form>
+        </header>
+        <section className="intro">
+          <div>
+            <p className="eyebrow">{vendorSpaceTitle(category)}</p>
+            <h1>Bonjour {name}</h1>
           </div>
-          <nav className="rl-couple-shortcuts" aria-label="Raccourcis">
-            {model.shortcuts.map((item) => {
-              const Icon = ICONS[item.icon];
-              return (
-                <Link key={item.label} href={item.href} className="rl-couple-shortcut">
-                  <span className="rl-couple-shortcut-icon">
-                    <Icon strokeWidth={1.5} aria-hidden />
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
         </section>
-        <nav className="rl-couple-list" aria-label={model.spaceTitle}>
-          {model.rows.map((item) => {
-            const Icon = ICONS[item.icon];
-            return (
-              <Link key={item.label} href={item.href} className="rl-couple-row">
-                <Icon className="rl-couple-row-icon" strokeWidth={1.5} aria-hidden />
-                <span className="rl-couple-row-copy">
-                  <span className="rl-couple-row-title">{item.label}</span>
-                  <span className="rl-couple-row-detail">{item.detail}</span>
-                </span>
-                <ChevronRight className="rl-couple-row-chevron" strokeWidth={1.5} aria-hidden />
-              </Link>
-            );
-          })}
+        <div className="photo show-photo-change">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mockup/couple.jpg" alt="Les mariés" />
+          <Link className="photo-change" href="/reglages?v=photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />
+            </svg>
+            Changer la photo
+          </Link>
+        </div>
+        {weekendLabel ? (
+          <div className="upcoming">
+            <span>
+              {weekendLabel} · <Link href={dayHref}>Ouvrir la fiche jour J</Link>
+            </span>
+          </div>
+        ) : null}
+        <nav className="quick" aria-label="Actions rapides">
+          <Link className="quick-action quick-primary" href="/espace/mariages/nouveau">
+            <span className="quick-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+            <span>Nouveau mariage</span>
+          </Link>
+          <Link className="quick-action" href={dayHref}>
+            <span className="quick-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <span>Fiche jour J</span>
+          </Link>
+          <Link className="quick-action" href="/messages">
+            <span className="quick-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.4A8.5 8.5 0 1 1 21 11.5z" />
+              </svg>
+            </span>
+            <span>Messages</span>
+          </Link>
+          <Link className="quick-action" href="/agent">
+            <span className="quick-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+                <path d="M19 16v4M17 18h4" />
+              </svg>
+            </span>
+            <span>Agent</span>
+          </Link>
         </nav>
+        <main className="sections" aria-label="Rubriques">
+          <div className="sections-col">
+            <Link className="section-row" href="/mariages">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 11h18" />
+              </svg>
+              <span className="section-name">Ma saison</span>
+              <span className="section-info">{seasonInfo || "J- · prochain mariage"}</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href="/dossiers">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>
+              <span className="section-name">Dossiers</span>
+              <span className="section-info">{dossierInfo || "À jour"}</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href="/livraisons">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+              <span className="section-name">Livraisons</span>
+              <span className="section-info">{deliveryInfo || "Galeries"}</span>
+              {CHEVRON}
+            </Link>
+          </div>
+          <div className="sections-col">
+            <Link className="section-row" href="/comptabilite">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="3" width="14" height="18" rx="2" />
+                <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" />
+              </svg>
+              <span className="section-name">Comptabilité</span>
+              <span className="section-info">{comptaInfo || "Encaissements"}</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href="/marketing">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 11v3h4l10 5V6L7 11z" />
+                <path d="M7 14l2 6h3l-2-5M20 10v5" />
+              </svg>
+              <span className="section-name">Marketing</span>
+              <span className="section-info">{marketingInfo || "Publications et avis"}</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href="/reglages">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+              </svg>
+              <span className="section-name">Réglages</span>
+              <span className="section-info">Compte à jour</span>
+              {CHEVRON}
+            </Link>
+          </div>
+        </main>
       </div>
     </div>
   );

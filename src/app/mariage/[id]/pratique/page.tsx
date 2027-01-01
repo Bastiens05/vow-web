@@ -9,6 +9,7 @@ import { isVendorCategory } from "@/lib/domain/categories";
 import { canSeeSheet } from "@/lib/domain/trades";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace } from "@/server/data";
+import { coupleHealthConsent } from "@/server/health-consent";
 
 export const metadata: Metadata = { title: "Infos pratiques" };
 
@@ -21,6 +22,7 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
   const showPhotos = canSeeSheet(viewRole, category, "photos");
   const showGuests = canSeeSheet(viewRole, category, "guests");
   const sheet = await getPracticalSheet(id, { photos: showPhotos, guests: showGuests });
+  const healthConsent = showGuests ? await coupleHealthConsent(id) : false;
   const showMusic = canSeeSheet(viewRole, category, "music");
   const supabase = await createClient();
   const { data: music } = showMusic
@@ -71,6 +73,7 @@ export default async function PracticalPage({ params }: { params: Promise<{ id: 
           showMusic
           musicNotes={music?.notes ?? ""}
           canEditMusic
+          healthConsent={healthConsent}
         />
       </div>
     );

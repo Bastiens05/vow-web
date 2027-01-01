@@ -133,13 +133,20 @@ export async function ensureRsvp(formData: FormData) {
 
 export async function submitRsvp(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
+  const diet = String(formData.get("diet") ?? "").trim();
+  const ready = await supabase.rpc("rsvp_health_ready" as never);
+  const migrationApplied = !ready.error && ready.data === true;
+  const storedDiet = migrationApplied ? diet : "";
   const { error } = await supabase.rpc("submit_rsvp", {
     p_token: String(formData.get("token") ?? ""),
     p_name: String(formData.get("full_name") ?? ""),
     p_attending: formData.get("attending") === "yes",
-    p_diet: String(formData.get("diet") ?? ""),
+    p_diet: storedDiet,
   });
   if (error) return { error: messageFromError(error) };
+  if (diet && !migrationApplied) {
+    return { success: "Réponse enregistrée. Le régime n'a pas été conservé : le consentement santé n'est pas encore actif." };
+  }
   return { success: "Réponse enregistrée. Merci." };
 }
 

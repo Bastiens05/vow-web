@@ -113,6 +113,13 @@ describe("migration", () => {
       "vendor_invoice_counters",
       "invoice_payments",
       "vendor_activity",
+      "gallery_settings",
+      "gallery_locks",
+      "gallery_selections",
+      "gallery_selection_items",
+      "gallery_proofs",
+      "wedding_shared_facts",
+      "privacy_requests",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -165,6 +172,41 @@ describe("migration", () => {
     expect(sql).toContain("function public.wedding_vendor_id(p_wedding uuid, p_user uuid)");
     expect(sql).toContain("public.is_wedding_couple(p_wedding)");
     expect(sql).toContain("security definer");
+  });
+
+  it("restreint marketing_optouts et empêche le prestataire de rejeter un avis", () => {
+    expect(sql).toContain("drop policy if exists marketing_optouts_owner");
+    expect(sql).toContain("policy marketing_optouts_select_own");
+    expect(sql).toContain("policy marketing_optouts_delete_own");
+    expect(sql).toContain("function public.record_marketing_optout(p_vendor_id uuid default null)");
+    expect(sql).toContain("function public.unsubscribe_marketing(p_token text, p_vendor_id uuid default null)");
+    expect(sql).toContain("function public.marketing_is_opted_out(p_email text, p_vendor_id uuid default null)");
+    expect(sql).toContain("grant execute on function public.marketing_is_opted_out(text, uuid) to service_role");
+    expect(sql).toContain("drop policy if exists reviews_vendor_update");
+    expect(sql).toContain("function public.flag_review(p_id uuid, p_reason text, p_comment text)");
+    expect(sql).toContain("function public.decide_review(p_id uuid, p_decision text, p_note text default '')");
+    expect(sql).toContain("status in ('published', 'flagged')");
+    expect(sql).toContain("revoke all on public.reviews from public, anon, authenticated");
+    const latest = readFileSync("supabase/migrations/20261231220000_optouts_reviews_moderation.sql", "utf8");
+    expect(latest).toContain("drop policy if exists reviews_vendor_update");
+    expect(latest).not.toContain("create policy reviews_vendor_update");
+    expect(latest).toContain("set search_path = public");
+    expect(latest).toContain("security definer");
+  });
+
+  it("ferme la lecture des notifications sans destinataire et retire les extraits de message", () => {
+    const latest = readFileSync("supabase/migrations/20261231230000_notifications_private.sql", "utf8");
+    expect(latest).toContain("Nouveau message");
+    expect(latest).toContain("recipient_user_id = auth.uid()");
+    expect(latest).toContain("delete from public.wedding_notifications");
+    expect(sql).toContain("create table if not exists public.gallery_settings");
+    const health = readFileSync("supabase/migrations/20270101090000_rsvp_health_consent.sql", "utf8");
+    expect(health).toContain("healthConsent");
+    expect(health).toContain("create or replace function public.submit_rsvp");
+    expect(health).toContain("rsvp_health_ready");
+    const gallery = readFileSync("supabase/migrations/20270101100000_gallery_photographer_only.sql", "utf8");
+    expect(gallery).toContain("v.category = 'photographer'");
+    expect(gallery).toContain("can_read_gallery");
   });
 
   it("does not embed a shared access code", () => {

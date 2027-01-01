@@ -498,6 +498,13 @@ export function Landing() {
           </div>
         </div>
       </section>
+      <footer className="rl-landing-legal">
+        <Link href="/cgu">CGU</Link>
+        {" · "}
+        <Link href="/confidentialite">Confidentialité</Link>
+        {" · "}
+        <Link href="/mentions-legales">Mentions légales</Link>
+      </footer>
     </div>
   );
 }

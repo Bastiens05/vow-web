@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { canDeliver } from "@/lib/domain/trades";
+import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
 import { uniqueZipName, zipStore } from "@/lib/domain/zip-store";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/server/session";
@@ -23,7 +23,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     .maybeSingle();
   const couple = membership?.member_role === "couple";
   const photoVendor =
-    session.profile.role === "vendor" && canDeliver("vendor", session.vendor?.category ?? null) && Boolean(membership);
+    session.profile.role === "vendor" &&
+    canAccessPrivateGallery({ couple: false, vendorCategory: session.vendor?.category }) &&
+    Boolean(membership);
   if (!couple && !photoVendor) return new NextResponse("Galerie indisponible", { status: 403 });
 
   const { data: deliveries } = await supabase.from("deliveries").select("id, expires_at").eq("wedding_id", id);

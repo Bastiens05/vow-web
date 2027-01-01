@@ -93,7 +93,7 @@ describe("vendorAccess", () => {
   });
 
   it("prices the single plan at 29 €", () => {
-    expect(PLAN_CENTS).toBe(2900);
+    expect(PLAN_CENTS).toBe(3900);
   });
 });
 

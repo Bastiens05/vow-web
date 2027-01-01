@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import type { Json } from "@/lib/database.types";
 import { messageFromError } from "@/lib/errors";
 import { generateInvitationToken } from "@/lib/domain/token";
@@ -38,6 +38,22 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
   }
 
   const supabase = await createClient();
+  const plan = session.billing?.plan;
+  const paid = plan === "essentiel" || plan === "pro" || plan === "studio";
+  if (!paid && session.billing?.status !== "trialing") {
+    const { count } = await supabase.from("weddings").select("id", { count: "exact", head: true }).eq("created_by", session.userId);
+    if ((count ?? 0) >= 1) return { error: "L'offre Gratuite comprend 1 mariage au total." };
+  }
+  if (plan === "essentiel") {
+    const year = new Date().getFullYear();
+    const { count } = await supabase
+      .from("weddings")
+      .select("id", { count: "exact", head: true })
+      .eq("created_by", session.userId)
+      .gte("wedding_date", `${year}-01-01`)
+      .lte("wedding_date", `${year}-12-31`);
+    if ((count ?? 0) >= 15) return { error: "L'offre Essentiel comprend 15 mariages par an." };
+  }
   const { data, error } = await supabase.rpc("create_wedding", {
     p_partner_one: parsed.value.partnerOne,
     p_partner_two: parsed.value.partnerTwo,
@@ -66,7 +82,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
     await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
   }
-  redirect(`/mariage/${data}`);
+  redirect(`/mariage/${data}`, RedirectType.replace);
 }
 
 export async function createInvitation(_prev: ActionState, formData: FormData): Promise<ActionState> {

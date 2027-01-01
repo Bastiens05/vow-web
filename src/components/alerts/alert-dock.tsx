@@ -65,7 +65,7 @@ export function AlertDock({
       const [{ data: notes }, { data: offers }, { data: signups }, { data: pendingInvites }] = await Promise.all([
         supabase
           .from("wedding_notifications")
-          .select("id, body, created_at, author_id, wedding_id, kind")
+          .select("id, body, created_at, author_id, wedding_id, kind, recipient_user_id")
           .order("created_at", { ascending: false })
           .limit(30),
         supabase.from("grant_notices").select("id, body, seen_at, activated_at").is("activated_at", null),
@@ -79,7 +79,11 @@ export function AlertDock({
         : { data: [] };
       const seenSignupIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
       const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id));
-      const others = (notes ?? []).filter((note) => note.author_id !== currentUserId);
+      const others = (notes ?? []).filter(
+        (note) =>
+          note.author_id !== currentUserId &&
+          (note.recipient_user_id === currentUserId || (note.recipient_user_id == null && note.kind !== "message")),
+      );
       const ids = others.map((note) => note.id);
       const { data: reads } = ids.length
         ? await supabase.from("notification_reads").select("notification_id").in("notification_id", ids)
@@ -241,7 +245,7 @@ export function AlertDock({
       {toast ? (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-24 z-40 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:bottom-auto md:left-auto md:right-6 md:top-16 md:max-w-sm"
+          className="fixed inset-x-4 bottom-6 z-40 rounded-3xl bg-ink px-4 py-4 text-sm leading-6 text-ivory shadow-lg md:bottom-auto md:left-6 md:right-auto md:top-24 md:max-w-sm"
         >
           {toastHref ? (
             <Link href={toastHref} className="block text-ivory">

@@ -38,6 +38,9 @@ const TOP_LEVEL = new Set([
   "/marketing",
   "/tresorerie",
   "/galerie",
+  "/livraisons",
+  "/avis",
+  "/premier-rdv",
   "/musique",
   "/invites",
   "/fleurs",
@@ -56,23 +59,23 @@ export function backTarget(
   role: "vendor" | "couple" | null,
   actingAsCouple: boolean,
 ): { label: string; href: string } | null {
-  if (!pathname || isPublicPath(pathname) || isTopLevelPath(pathname)) return null;
-  const wedding = /^\/mariage\/([^/]+)(\/[^?]*)?$/.exec(pathname);
+  if (!pathname || isPublicPath(pathname) || pathname === "/espace") return null;
+  const wedding = /^\/mariage\/([^/]+)(?:\/([^/?#]+))?(?:\/([^/?#]+))?/.exec(pathname);
   if (wedding && wedding[1] !== "s") {
     const id = wedding[1];
-    const section = (wedding[2] ?? "").replace(/^\//, "").split("/")[0] ?? "";
+    const section = wedding[2] ?? "";
     const couple = actingAsCouple || role === "couple";
-    if (couple) {
-      if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
-      if (["jour", "pratique", "equipe", "documents", "budget", "messages", "bulles", "coffre"].includes(section)) return null;
-      if (!section) return { label: "Accueil", href: "/espace" };
-      return { label: "Mariage", href: `/mariage/${id}` };
+    if (!section) {
+      return couple ? { label: "Accueil", href: "/espace" } : { label: "Mariages", href: "/mariages" };
     }
+    if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
+    return { label: "Mariage", href: `/mariage/${id}` };
+  }
+  if (pathname.startsWith("/agent/")) return { label: "Agent", href: "/agent" };
+  if (pathname === "/espace/mariages/nouveau" || pathname.startsWith("/espace/mariages/")) {
     return { label: "Mariages", href: "/mariages" };
   }
-  if (pathname.startsWith("/espace/mariages")) return { label: "Mariages", href: "/mariages" };
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };
-  if (pathname.startsWith("/agent/")) return { label: "Agent", href: "/agent" };
   if (pathname === "/compte") return { label: "Réglages", href: "/reglages" };
   return { label: "Accueil", href: "/espace" };
 }

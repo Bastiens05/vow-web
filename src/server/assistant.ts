@@ -124,8 +124,9 @@ export async function prepareAssistant(weddingId: string | null): Promise<
     return { ok: false, status: 404, message: "Assistant indisponible pour le moment." };
   }
   const audience = audienceOf(space);
+  if (audience === "couple") return { ok: false, status: 403, message: "Assistant indisponible pour le moment." };
   const context = await snapshot(space);
-  const tools = audience === "couple" ? coupleTools(space) : vendorTools(space);
+  const tools = vendorTools(space);
   return {
     ok: true,
     system: `${instructions(audience)}\n\nContexte :\n${context}`,

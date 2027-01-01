@@ -4,15 +4,14 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
-import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { preferredCoupleWedding } from "@/lib/domain/access";
-import { assistantEnabled } from "@/lib/domain/assistant";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { AppHeader } from "@/components/layout/app-header";
+import { BackNavProvider } from "@/components/layout/back-nav";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
-import { isPublicPath } from "@/lib/domain/chrome";
+import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -21,10 +20,11 @@ import { createClient } from "@/lib/supabase/server";
 import { latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 import "./globals.css";
+import "@/styles/mockups.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
-const jost = Jost({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jost" });
+const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost" });
 
 export const metadata: Metadata = {
   title: { default: "RINGLINK", template: "%s · RINGLINK" },
@@ -45,46 +45,51 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const vendorHome = path === "/espace" && session?.profile.role === "vendor";
   const vendorWeddingHome = /^\/mariage\/[^/]+$/.test(path) && session?.profile.role === "vendor";
   const bareHome = coupleHome || vendorHome || vendorWeddingHome;
-  const showAppHeader = Boolean(session) && !isPublicPath(path);
+  const mockupChrome = Boolean(session) && path !== "/" && !path.startsWith("/admin");
+  const showAppHeader = Boolean(session) && !mockupChrome;
   const ringlinkApp = path !== "/";
   return (
     <html lang="fr" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         <FrenchValidity />
         <RinglinkAppClass />
-        <BillingGate>
-          {showAppHeader ? (
-            <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
-              <AppHeader
-                alerts={
-                  bareHome ? null : (
-                    <Suspense fallback={null}>
-                      <AlertSlot />
-                    </Suspense>
-                  )
-                }
-              />
-            </Suspense>
-          ) : null}
-          <ChromeFrame
-            coupleHome={bareHome}
-            role={session?.profile.role ?? null}
-            publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
-            mobile={
-              <Suspense fallback={<MobileBarFallback />}>
-                <MobileChrome />
+        <UnsavedChangesProvider>
+          <BackNavProvider role={session?.profile.role ?? null}>
+          <BillingGate>
+            {showAppHeader ? (
+              <Suspense fallback={<div className="rl-app-header" aria-hidden />}>
+                <AppHeader
+                  alerts={
+                    bareHome ? null : (
+                      <Suspense fallback={null}>
+                        <AlertSlot />
+                      </Suspense>
+                    )
+                  }
+                />
               </Suspense>
-            }
-            desktop={
-              <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
-                <DesktopNav />
-              </Suspense>
-            }
-            alerts={null}
-          >
-            {children}
-          </ChromeFrame>
-        </BillingGate>
+            ) : null}
+            <ChromeFrame
+              coupleHome={bareHome}
+              role={session?.profile.role ?? null}
+              publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+              mobile={
+                <Suspense fallback={<MobileBarFallback />}>
+                  <MobileChrome />
+                </Suspense>
+              }
+              desktop={
+                <Suspense fallback={<div className="hidden border-r border-line md:block" />}>
+                  <DesktopNav />
+                </Suspense>
+              }
+              alerts={null}
+            >
+              {children}
+            </ChromeFrame>
+          </BillingGate>
+          </BackNavProvider>
+        </UnsavedChangesProvider>
       </body>
     </html>
   );
@@ -92,12 +97,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 function MobileBarFallback() {
   return <div className="h-14 border-b border-line bg-ivory md:hidden" aria-hidden />;
-}
-
-async function defaultAssistantWedding(userId: string, role: "couple" | "vendor") {
-  const weddings = await listMyWeddings(userId);
-  if (role === "couple") return preferredCoupleWedding(weddings, userId)?.id ?? null;
-  return weddings.find((wedding) => !wedding.is_demo)?.id ?? weddings[0]?.id ?? null;
 }
 
 async function AlertSlot() {
@@ -116,9 +115,6 @@ async function AlertSlot() {
           </VaultButton>
         ) : null}
         {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
-        {assistantEnabled() && session.profile.role !== "couple" ? (
-          <AssistantDock role={session.profile.role} defaultWeddingId={await defaultAssistantWedding(session.userId, session.profile.role)} />
-        ) : null}
         <RealtimeRefresh
           channel="message-badges"
           subscriptions={[

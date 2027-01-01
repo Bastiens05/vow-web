@@ -9,7 +9,8 @@ import { featureEnabled } from "@/lib/domain/plans";
 import { publicCoupleName } from "@/lib/domain/references";
 import { formatPriceCents } from "@/lib/domain/price";
 import { visiblePrice } from "@/lib/domain/promo";
-import { todayIso } from "@/lib/domain/format";
+import { REVIEW_VERIFICATION, reviewIsPublic } from "@/lib/domain/reviews";
+import { formatLongDate, todayIso } from "@/lib/domain/format";
 import { publicObjectUrl } from "@/lib/storage";
 import { getPublicVendor } from "@/server/data";
 import { createClient } from "@/lib/supabase/server";
@@ -35,11 +36,12 @@ export default async function PublicVendorPage({ params }: PageProps) {
 
   const { vendor, offers, photos } = data;
   const supabase = await createClient();
-  const { data: reviews } = await supabase
+  const { data: reviewRows } = await supabase
     .from("reviews")
-    .select("id, rating, body")
+    .select("id, rating, body, status, created_at")
     .eq("vendor_id", vendor.id)
-    .eq("status", "published");
+    .in("status", ["published", "flagged"]);
+  const reviews = (reviewRows ?? []).filter((review) => reviewIsPublic(review.status));
   const proven = featureEnabled("references")
     ? (await supabase.from("proven_references").select("id, month, venue_name, town, review, couple_public_name").eq("vendor_id", vendor.id).eq("published", true)).data ?? []
     : [];
@@ -108,14 +110,17 @@ export default async function PublicVendorPage({ params }: PageProps) {
         </section>
       ) : null}
 
-      {(reviews ?? []).length > 0 ? (
+      {reviews.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-semibold tracking-tight text-4xl">Avis</h2>
+          <p className="mt-2 text-sm text-muted">{REVIEW_VERIFICATION}</p>
           <div className="mt-4 grid gap-3">
-            {(reviews ?? []).map((review) => (
+            {reviews.map((review) => (
               <Card key={review.id}>
                 <p className="text-sm text-gold-deep">{review.rating}/5</p>
+                <p className="mt-1 text-xs text-muted">{formatLongDate(review.created_at)}</p>
                 {review.body ? <p className="mt-2 text-sm leading-6">{review.body}</p> : null}
+                <p className="mt-2 text-xs text-muted">{REVIEW_VERIFICATION}</p>
               </Card>
             ))}
           </div>
