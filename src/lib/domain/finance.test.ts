@@ -10,6 +10,7 @@ import {
   invoiceSettled,
   nextDocumentSequence,
   invoiceDueCents,
+  invoiceScheduleDueCents,
   paidDepositCents,
   remainingCents,
 } from "@/lib/domain/finance";
@@ -229,5 +230,28 @@ describe("invoice balance and pdf", () => {
     ).toBe(240000);
     expect(nextDocumentSequence([1, 3, 2])).toBe(4);
     expect(nextDocumentSequence([])).toBe(1);
+  });
+
+  it("shows 1 680 € still due on the final invoice after a 720 € deposit", () => {
+    const invoices = [
+      {
+        id: "acompte",
+        wedding_id: "w1",
+        quote_id: "q1",
+        amount_cents: 72000,
+        title: "Acompte · Reportage",
+        status: "paid",
+      },
+      {
+        id: "facture",
+        wedding_id: "w1",
+        quote_id: "q1",
+        amount_cents: 240000,
+        title: "Reportage",
+        status: "pending",
+      },
+    ];
+    expect(invoiceScheduleDueCents(invoices[1]!, invoices, [{ invoice_id: "acompte", amount_cents: 72000 }])).toBe(168000);
+    expect(invoiceScheduleDueCents(invoices[0]!, invoices, [{ invoice_id: "acompte", amount_cents: 72000 }])).toBe(0);
   });
 });
