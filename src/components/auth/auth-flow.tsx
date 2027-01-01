@@ -72,6 +72,8 @@ export function AuthFlow({
   const [hasAccountant, setHasAccountant] = useState<"oui" | "non" | "">("");
   const [fullName, setFullName] = useState(initialFullName ?? "");
   const [vendorStep, setVendorStep] = useState(0);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
@@ -134,7 +136,16 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "vendor" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError("Acceptez les CGV et le contrat de sous-traitance des données.");
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
@@ -243,6 +254,17 @@ export function AuthFlow({
                 <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               ) : null}
               {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
+              {vendorStep === 13 ? (
+                <SignupConsent
+                  role="vendor"
+                  checked={termsAccepted}
+                  onChange={(value) => {
+                    setTermsAccepted(value);
+                    if (value) setTermsError(null);
+                  }}
+                />
+              ) : null}
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               {vendorStep < 13 ? (
                 <button type="button" className="auth-primary" disabled={!vendorStepReady()} onClick={() => setVendorStep((value) => value + 1)}>
@@ -278,7 +300,16 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "couple" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError("Acceptez les conditions générales d'utilisation.");
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected="couple" />
               <p className="text-sm font-medium">Partenaire 1</p>
@@ -310,6 +341,15 @@ export function AuthFlow({
               </label>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              <SignupConsent
+                role="couple"
+                checked={termsAccepted}
+                onChange={(value) => {
+                  setTermsAccepted(value);
+                  if (value) setTermsError(null);
+                }}
+              />
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               <button
                 type="submit"
@@ -332,12 +372,34 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "invite" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError(
+                    (lockedRole ?? "couple") === "vendor"
+                      ? "Acceptez les CGV et le contrat de sous-traitance des données."
+                      : "Acceptez les conditions générales d'utilisation.",
+                  );
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected={lockedRole ?? "couple"} locked={Boolean(lockedRole)} />
               <NameField defaultValue={initialFullName ?? ""} />
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              <SignupConsent
+                role={lockedRole ?? "couple"}
+                checked={termsAccepted}
+                onChange={(value) => {
+                  setTermsAccepted(value);
+                  if (value) setTermsError(null);
+                }}
+              />
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               <button type="submit" className="auth-primary" disabled={pending || !isValidEmail(email) || password.length < 8}>
                 {pending ? "Création…" : "Créer mon compte"}
@@ -488,6 +550,46 @@ function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function SignupConsent({
+  role,
+  checked,
+  onChange,
+}: {
+  role: "vendor" | "couple";
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="rl-signup-consent grid gap-2">
+      <label className="flex items-start gap-2 text-sm leading-5">
+        <input
+          type="checkbox"
+          name="terms"
+          value="1"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          className="mt-0.5"
+        />
+        <span>
+          {role === "vendor" ? (
+            <>
+              J&apos;accepte les <Link href="/cgv" onClick={(event) => event.stopPropagation()}>CGV</Link> et le <Link href="/sous-traitance" onClick={(event) => event.stopPropagation()}>contrat de sous-traitance des données</Link>
+            </>
+          ) : (
+            <>
+              J&apos;accepte les <Link href="/cgu" onClick={(event) => event.stopPropagation()}>conditions générales d&apos;utilisation</Link>
+            </>
+          )}
+        </span>
+      </label>
+      <p className="text-xs leading-5 text-muted">
+        Vos données sont traitées pour gérer votre compte, voir notre{" "}
+        <Link href="/confidentialite" onClick={(event) => event.stopPropagation()}>politique de confidentialité</Link>
+      </p>
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
-import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
+import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
 import { loadDocumentSettings } from "@/server/document-settings";
@@ -187,7 +187,7 @@ export default async function SettingsPage({
     } else if (view === "securite") {
       body = <SecurityForm />;
     } else if (view === "abonnement") {
-      const plan = effectiveVendorPlan(session.billing?.plan);
+      const plan = displayedVendorPlan(session.billing);
       const offer = PLAN_OFFERS.find((item) => item.id === plan);
       body = (
         <>
@@ -394,7 +394,7 @@ export default async function SettingsPage({
                       {row.detail ? <small>{row.detail}</small> : null}
                     </div>
                     <span className="end">
-                      {row.href === "/reglages?v=abonnement" ? planLabel(effectiveVendorPlan(session.billing?.plan)) : null}
+                      {row.href === "/reglages?v=abonnement" ? planLabel(displayedVendorPlan(session.billing)) : null}
                       {row.href === "/reglages?v=paiements" ? (stripeConnected ? "Stripe connecté" : "Stripe non connecté") : null}
                       {row.href === "/reglages?v=agenda" ? (agendaActive ? "Activée" : "Inactive") : null}
                       <svg viewBox="0 0 24 24" aria-hidden="true">
