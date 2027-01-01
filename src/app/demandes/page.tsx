@@ -7,7 +7,7 @@ import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectInput } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
-import { leadPipelineLabel, leadPipelineStatus, LEAD_PIPELINE_STATUSES } from "@/lib/domain/pipeline";
+import { leadPipelineLabel, leadPipelineStatus, LEAD_PIPELINE_STORED_STATUSES } from "@/lib/domain/pipeline";
 import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
 import { formatLongDate } from "@/lib/domain/format";
 import { requestSiteUrl } from "@/lib/site-origin";
@@ -51,7 +51,7 @@ export default async function LeadsPage() {
       <PageHeader
         eyebrow={vendorSpaceTitle(session.vendor.category)}
         title="Demandes de contact"
-        description="Ajoutez un prospect à la main, ou partagez le formulaire public. Suivi : nouvelle demande, en discussion, devis envoyé, puis gagnée ou perdue."
+        description="Ajoutez un prospect à la main, ou partagez le formulaire public. Suivi : nouvelle demande, en discussion, premier RDV, devis envoyé, puis gagnée ou perdue."
       />
       <Card className="mb-8">
         {published ? (
@@ -129,8 +129,12 @@ export default async function LeadsPage() {
                   </a>
                   <form action={setLeadStatus} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={lead.id} />
-                    <SelectInput name="status" defaultValue={pipeline === "devis_envoye" ? "en_discussion" : pipeline} aria-label="Statut">
-                      {LEAD_PIPELINE_STATUSES.filter((status) => status !== "devis_envoye").map((status) => (
+                    <SelectInput
+                      name="status"
+                      defaultValue={pipeline === "devis_envoye" || pipeline === "premier_rdv" ? "en_discussion" : pipeline}
+                      aria-label="Statut"
+                    >
+                      {LEAD_PIPELINE_STORED_STATUSES.map((status) => (
                         <option key={status} value={status}>
                           {leadPipelineLabel(status)}
                         </option>

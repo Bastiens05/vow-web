@@ -100,7 +100,7 @@ export async function setLeadStatus(formData: FormData) {
   await requireSession();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
-  const stored = status === "devis_envoye" ? "en_discussion" : status;
+  const stored = status === "devis_envoye" || status === "premier_rdv" ? "en_discussion" : status;
   if (!["nouvelle", "en_discussion", "gagnee", "perdue"].includes(stored)) return;
   const supabase = await createClient();
   await supabase.from("leads").update({ status: stored }).eq("id", id);

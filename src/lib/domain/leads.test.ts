@@ -21,6 +21,7 @@ describe("splitCoupleNames", () => {
 describe("leadStatusLabel", () => {
   it("labels the pipeline in french", () => {
     expect(leadStatusLabel("nouvelle")).toBe("Nouvelle demande");
+    expect(leadStatusLabel("premier_rdv")).toBe("Premier RDV");
     expect(leadStatusLabel("devis_envoye")).toBe("Devis envoyé");
     expect(leadStatusLabel("gagnee")).toBe("Gagnée");
   });
