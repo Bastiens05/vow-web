@@ -12,6 +12,7 @@ export function VendorWeddingHomeScreen({
   venueName,
   contacts = [],
   calendarHref = "/reglages?v=agenda",
+  signed = false,
 }: {
   weddingId: string;
   partnerOne: string;
@@ -21,6 +22,7 @@ export function VendorWeddingHomeScreen({
   category: string | null;
   contacts?: TeamContact[];
   calendarHref?: string;
+  signed?: boolean;
 }) {
   const name = weddingTitle(partnerOne, partnerTwo);
   return (
@@ -53,7 +55,7 @@ export function VendorWeddingHomeScreen({
         </div>
         <ol className="status" aria-label="Statut du mariage">
           <li className="done">Prospect</li>
-          <li className="done current">Signé</li>
+          <li className={signed ? "done current" : "current"}>{signed ? "Signé" : "En cours"}</li>
           <li>Jour J</li>
           <li>Livraison</li>
         </ol>
