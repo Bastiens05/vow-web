@@ -2,6 +2,7 @@ import { readActivityProfile, type ActivityProfile } from "@/lib/domain/activity
 import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
+import { normalizeReferralCode } from "@/lib/domain/referral";
 import { isWeddingVolume, type WeddingVolume } from "@/lib/domain/volume";
 
 export type SignupIntent = {
@@ -20,6 +21,7 @@ export type SignupIntent = {
   partnerTwoLast: string;
   weddingDate: string;
   plan: VendorPlan | null;
+  referralCode: string | null;
   activity: ActivityProfile | null;
 };
 
@@ -49,7 +51,8 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     partnerTwo: text(form, "partner_two", 80),
     partnerTwoLast: text(form, "partner_two_last", 80),
     weddingDate: frenchDateToIso(text(form, "wedding_date", 10)) ?? "",
-    plan: planFrom(text(form, "plan", 20)),
+    plan: planFrom(text(form, "plan", 20) || text(form, "formule", 20)),
+    referralCode: normalizeReferralCode(text(form, "parrain", 12)),
     activity: readActivityProfile({
       legalStatus: text(form, "legal_status", 40),
       urssafNature: text(form, "urssaf_nature", 40),
@@ -107,6 +110,7 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
     if (!data.full_name) data.full_name = coupleProfileName(intent);
   }
   if (intent.plan) data.plan = intent.plan;
+  if (intent.referralCode) data.parrain = intent.referralCode;
   return data;
 }
 
@@ -128,6 +132,8 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "partner_two_last",
     "wedding_date",
     "plan",
+    "formule",
+    "parrain",
     "legal_status",
     "urssaf_nature",
     "vat_franchise",

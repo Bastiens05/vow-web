@@ -22,7 +22,8 @@ export default async function SubscriptionPage({
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  const storedPlan = effectiveVendorPlan(session.billing?.plan);
+  const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
+  const storedPlan = effectiveVendorPlan(typeof intended === "string" && intended ? intended : session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
     role: "vendor",
@@ -42,12 +43,10 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}{" "}
-        {founders?.open
+        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Paiement bientôt disponible."}{" "}
+        {stripeEnabled() && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
-          : founders
-            ? "L'offre fondateurs est close."
-            : ""}
+          : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
       <div className="mt-8">
         <PlanPicker

@@ -3,14 +3,14 @@ import { forbidden } from "next/navigation";
 import { CoupleGallery } from "@/components/wedding/couple-gallery";
 import { GalleryStudio } from "@/components/wedding/gallery-studio";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
-import { galleryQuotaLabel, sortPhotos } from "@/lib/domain/gallery-catalog";
+import { galleryQuotaLabel, galleryQuotaState, sortPhotos } from "@/lib/domain/gallery-catalog";
 import { faceBubblesEnabled } from "@/lib/domain/gallery-state";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { GALLERY_MOMENTS } from "@/lib/domain/gallery-state";
-import { effectiveVendorPlan } from "@/lib/domain/plans";
+import { galleryQuotaPlan } from "@/lib/domain/plans";
 import { laterFeatureEnabled } from "@/lib/domain/release-flags";
 import { createClient } from "@/lib/supabase/server";
-import { loadGalleryCatalog } from "@/server/gallery-catalog";
+import { loadGalleryCatalog, vendorGalleryUsedBytes } from "@/server/gallery-catalog";
 import { loadGalleryState } from "@/server/gallery-state";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
 
@@ -59,11 +59,10 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
 
   const catalog = await loadGalleryCatalog(id);
   const photos = sortPhotos(catalog.photos, "position");
-  const billing = space.session.billing;
-  const paid = billing?.plan === "essentiel" || billing?.plan === "pro" || billing?.plan === "studio";
-  const quotaPlan = photographer ? (paid ? effectiveVendorPlan(billing?.plan) : "gratuit") : null;
-  const usedBytes = catalog.photos.reduce((sum, photo) => sum + photo.size, 0);
+  const quotaPlan = photographer ? galleryQuotaPlan(space.session.billing) : null;
+  const usedBytes = photographer ? await vendorGalleryUsedBytes(space.session.userId) : 0;
   const weddings = photographer ? (await listMyWeddings(space.session.userId)).filter((wedding) => !wedding.is_demo) : [];
+  const quota = quotaPlan ? galleryQuotaState(quotaPlan, usedBytes) : null;
   return (
     <GalleryStudio
       weddingId={id}
@@ -77,6 +76,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       shareActive={Boolean(catalog.guestToken)}
       guestFavorites={catalog.guestFavorites}
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
+      quotaWarn={Boolean(quota?.warn)}
+      quotaBlocked={Boolean(quota?.blocked)}
+      quotaPlan={quotaPlan}
       downloads={catalog.downloads}
       coverId={catalog.coverId}
       presentation={catalog.presentation}

@@ -73,6 +73,33 @@ describe("Stripe billing", () => {
     expect(fields["metadata[trial]"]).toBe("1");
   });
 
+  it("ouvre un abonnement d'essai sans carte tant que l'essai court", () => {
+    const decision = checkoutDecision({
+      plan: "pro",
+      comped: false,
+      status: "trialing",
+      freeUntil: null,
+      testerUntil: null,
+      discountPercent: null,
+      trialEndsAt: "2026-11-26T12:00:00.000Z",
+      subscribe: true,
+      now,
+    });
+    expect(decision.mode).toBe("subscription");
+    expect(decision.trialEnd).toBe(Math.floor(new Date("2026-11-26T12:00:00.000Z").getTime() / 1000));
+    expect(decision.collectPaymentMethod).toBe(false);
+    const fields = checkoutFields({
+      decision,
+      priceId: "price_123",
+      email: "a@vow.test",
+      customerId: null,
+      vendorId: "vendor-1",
+      successUrl: "https://vow.test/ok",
+      cancelUrl: "https://vow.test/cancel",
+    });
+    expect(fields.payment_method_collection).toBe("if_required");
+  });
+
   it("does not let a webhook remove a gifted plan", () => {
     const patch = billingPatchFromEvent(
       "customer.subscription.updated",

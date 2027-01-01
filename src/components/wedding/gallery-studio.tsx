@@ -50,6 +50,9 @@ export function GalleryStudio({
   guestFavorites = true,
   shareActive = false,
   quotaLabel,
+  quotaWarn = false,
+  quotaBlocked = false,
+  quotaPlan = null,
   downloads,
   coverId,
   guestToken,
@@ -69,6 +72,9 @@ export function GalleryStudio({
   guestFavorites?: boolean;
   shareActive?: boolean;
   quotaLabel: string;
+  quotaWarn?: boolean;
+  quotaBlocked?: boolean;
+  quotaPlan?: string | null;
   downloads: { at: string; who: string; what: string }[];
   coverId?: string | null;
   guestToken?: string | null;
@@ -217,6 +223,7 @@ export function GalleryStudio({
   }
 
   function takeFiles(list: FileList | null, fromFolder = false) {
+    if (quotaBlocked) return;
     const files = list ? Array.from(list) : [];
     const rejected = files.map((file) => galleryUploadRejectReason(file)).filter((reason): reason is string => Boolean(reason));
     setError(rejected.length > 0 ? rejected.join(" ") : null);
@@ -236,7 +243,7 @@ export function GalleryStudio({
   }
 
   async function takeZip(file: File | undefined) {
-    if (!file) return;
+    if (!file || quotaBlocked) return;
     setError(null);
     const entries = await listZipJpegs(file);
     setZipFile(file);
@@ -453,6 +460,19 @@ export function GalleryStudio({
               <p className="fine">{shareActive ? "Accessible par lien" : "Galerie privée · connexion obligatoire"}</p>
               <h1>{title}</h1>
               {quotaLabel ? <p className="fine">{quotaLabel}</p> : null}
+              {quotaWarn && !quotaBlocked ? (
+                <p className="fine">Vous avez utilisé au moins 80 % du stockage galerie de votre offre.</p>
+              ) : null}
+              {quotaBlocked ? (
+                <p>
+                  Les nouveaux envois sont bloqués. Aucune photo n&apos;est supprimée automatiquement.{" "}
+                  {quotaPlan === "studio" ? (
+                    "Vous pouvez supprimer des photos de votre choix."
+                  ) : (
+                    <Link href="/tarifs">Passer à une offre supérieure</Link>
+                  )}
+                </p>
+              ) : null}
             </div>
           </div>
         ) : null}
@@ -755,15 +775,15 @@ export function GalleryStudio({
                 <p>Glissez-les ici ou choisissez des fichiers. JPG, PNG. Taille max : 40 Mo.</p>
                 <label className="galerie-btn">
                   Choisir des photos
-                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden onChange={(event) => takeFiles(event.target.files)} />
+                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden disabled={quotaBlocked} onChange={(event) => takeFiles(event.target.files)} />
                 </label>
                 <label className="galerie-btn">
                   Dossier local
-                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
+                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden disabled={quotaBlocked} {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
                 </label>
                 <label className="galerie-btn">
                   Export Pixieset
-                  <input type="file" accept=".zip,application/zip" hidden onChange={(event) => void takeZip(event.target.files?.[0])} />
+                  <input type="file" accept=".zip,application/zip" hidden disabled={quotaBlocked} onChange={(event) => void takeZip(event.target.files?.[0])} />
                 </label>
               </div>
               <p className="fine">L’ordre se règle par glisser-déposer.</p>

@@ -15,6 +15,7 @@ import {
   galleryObjectKeys,
   galleryQuotaGb,
   galleryQuotaLabel,
+  galleryQuotaState,
   isDuplicate,
   lightroomList,
   sectionFromPath,
@@ -88,9 +89,16 @@ describe("gallery catalog", () => {
     });
     expect(galleryQuotaGb("pro")).toBe(400);
     expect(galleryQuotaGb("studio")).toBe(1000);
-    expect(galleryQuotaGb("gratuit")).toBeNull();
+    expect(galleryQuotaGb("gratuit")).toBe(3);
+    expect(galleryQuotaGb("essentiel")).toBe(150);
     expect(galleryQuotaLabel("gratuit", 0, 1)).toContain("1 mariage");
     expect(galleryQuotaLabel("essentiel", 0, 1)).toContain("150 Go");
+    const essentielQuota = 150 * 1024 ** 3;
+    expect(galleryQuotaState("essentiel", essentielQuota * 0.8).warn).toBe(true);
+    expect(galleryQuotaState("essentiel", essentielQuota * 0.8).blocked).toBe(false);
+    expect(galleryQuotaState("essentiel", essentielQuota).blocked).toBe(true);
+    expect(galleryQuotaLabel("essentiel", essentielQuota, 1)).toContain("bloqués");
+    expect(galleryQuotaLabel("essentiel", essentielQuota, 1)).toContain("Aucune photo n'est supprimée");
     expect(galleryObjectKeys({ backend: "r2", vendorId: "v1", weddingId: "w1", userId: "u1", photoId: "p1" })).toEqual({
       hdKey: "vendor/v1/wedding/w1/original/p1.jpg",
       webKey: "vendor/v1/wedding/w1/web/p1.jpg",

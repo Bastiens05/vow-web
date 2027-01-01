@@ -5,12 +5,17 @@ import {
   emptyCatalog,
   nextSectionPosition,
   sortSectionPhotos,
+  galleryQuotaBlockMessage,
+  galleryQuotaState,
   type GalleryCatalog,
   type GalleryPhoto,
 } from "@/lib/domain/gallery-catalog";
+import { galleryQuotaPlan } from "@/lib/domain/plans";
 
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { listMyWeddings } from "@/server/data";
+import type { SessionProfile } from "@/server/session";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const FAVORITES_KEY = "gallery_favorites";
@@ -268,6 +273,39 @@ export async function removeGalleryPhoto(
   await supabase.from("delivery_files").delete().eq("storage_path", photo.webKey);
   await saveGalleryCatalog(weddingId, catalog, { vendorId: options?.vendorId });
   return photo;
+}
+
+export async function vendorGalleryUsedBytes(userId: string, client?: SupabaseClient): Promise<number> {
+  const weddings = (await listMyWeddings(userId)).filter((wedding) => !wedding.is_demo);
+  const ids = weddings.map((wedding) => wedding.id);
+  if (ids.length === 0) return 0;
+  const supabase = client ?? (await createClient());
+  const dedicated = await supabase.from("gallery_photos" as never).select("size_bytes").in("wedding_id", ids);
+  if (!dedicated.error && Array.isArray(dedicated.data)) {
+    return (dedicated.data as { size_bytes?: number }[]).reduce((sum, row) => sum + Number(row.size_bytes ?? 0), 0);
+  }
+  let total = 0;
+  for (const weddingId of ids) {
+    const catalog = await loadGalleryCatalog(weddingId, supabase);
+    total += catalog.photos.reduce((sum, photo) => sum + photo.size, 0);
+  }
+  return total;
+}
+
+export async function galleryUploadBlocked(
+  session: SessionProfile,
+  incomingBytes: number,
+): Promise<{ blocked: boolean; warn: boolean; plan: ReturnType<typeof galleryQuotaPlan>; usedBytes: number; message: string | null }> {
+  const plan = galleryQuotaPlan(session.billing);
+  const usedBytes = await vendorGalleryUsedBytes(session.userId);
+  const state = galleryQuotaState(plan, usedBytes, incomingBytes);
+  return {
+    blocked: state.blocked,
+    warn: state.warn,
+    plan,
+    usedBytes,
+    message: state.blocked ? galleryQuotaBlockMessage(plan) : null,
+  };
 }
 
 export async function recordGalleryDownload(weddingId: string, catalog: GalleryCatalog, who: string, what: string, vendorId?: string | null): Promise<void> {

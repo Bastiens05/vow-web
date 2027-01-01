@@ -20,4 +20,10 @@ describe("couple profile name", () => {
     form.set("last_name", "Galerie");
     expect(readSignupIntent(form, "vendor").fullName).toBe("Camille Galerie");
   });
+
+  it("lit formule comme alias de plan", () => {
+    const form = new FormData();
+    form.set("formule", "studio");
+    expect(readSignupIntent(form, "vendor").plan).toBe("studio");
+  });
 });

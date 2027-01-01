@@ -461,6 +461,12 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
       </div>
       <p className="fine" style={{ marginTop: 18 }}>
         En cas de résiliation, vos mariages et documents restent consultables et exportables jusqu’à la fin de la période payée.
+        La remise fondateurs, si elle vous a été accordée, est perdue à la résiliation.
+      </p>
+      <p className="fine" style={{ marginTop: 12 }}>
+        <a href="/tarifs">Voir les tarifs</a>
+        {" · "}
+        TVA non applicable, art. L.233-3 du CIBS.
       </p>
     </div>
   );

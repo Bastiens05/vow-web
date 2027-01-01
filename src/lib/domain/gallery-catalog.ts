@@ -1,3 +1,5 @@
+import { PLAN_LIMITS, storageQuotaLabel } from "./plans";
+
 export type GalleryPhoto = {
   id: string;
   name: string;
@@ -159,24 +161,52 @@ export const ZIP_BATCH_BYTES = 2 * 1024 * 1024 * 1024;
 export const MULTIPART_THRESHOLD = 8 * 1024 * 1024;
 export const MULTIPART_PART_SIZE = 8 * 1024 * 1024;
 export const CATALOG_TRACK_PREFIX = "RLPHOTOS:";
+export const GALLERY_QUOTA_WARN_RATIO = 0.8;
 
-export function galleryQuotaGb(plan: string | null | undefined): number | null {
-  if (plan === "studio") return 1000;
-  if (plan === "pro") return 400;
-  if (plan === "essentiel") return 150;
-  return null;
+export function galleryQuotaGb(plan: string | null | undefined): number {
+  if (plan === "studio" || plan === "pro" || plan === "essentiel" || plan === "gratuit") {
+    return PLAN_LIMITS[plan].storageGb;
+  }
+  return PLAN_LIMITS.gratuit.storageGb;
+}
+
+export function galleryQuotaBytes(plan: string | null | undefined): number {
+  return galleryQuotaGb(plan) * 1024 ** 3;
+}
+
+export function galleryQuotaState(plan: string | null | undefined, usedBytes: number, incomingBytes = 0) {
+  const quotaBytes = galleryQuotaBytes(plan);
+  const next = usedBytes + Math.max(0, incomingBytes);
+  return {
+    quotaGb: galleryQuotaGb(plan),
+    quotaBytes,
+    usedBytes,
+    warn: usedBytes >= quotaBytes * GALLERY_QUOTA_WARN_RATIO,
+    blocked: usedBytes >= quotaBytes || next > quotaBytes,
+  };
 }
 
 export function galleryQuotaLabel(plan: string | null | undefined, usedBytes: number, weddingCount: number): string {
   const used = usedBytes / 1024 ** 3;
   const usedLabel = used < 0.01 && usedBytes > 0 ? `${(usedBytes / 1024 ** 2).toFixed(1)} Mo utilisés` : `${used.toFixed(2)} Go utilisés`;
-  if (!plan || plan === "gratuit") {
-    return `${usedLabel} · formule Gratuit, ${weddingCount} mariage${weddingCount > 1 ? "s" : ""} sur 1`;
-  }
   const quota = galleryQuotaGb(plan);
-  const quotaLabel = quota === 1000 ? "1 To" : `${quota} Go`;
-  const over = quota !== null && used > quota;
-  return `${usedLabel} · quota ${quotaLabel}${over ? " · quota dépassé, l'envoi reste ouvert" : ""}`;
+  const quotaLabel = storageQuotaLabel(quota);
+  const state = galleryQuotaState(plan, usedBytes);
+  const free = !plan || plan === "gratuit" ? ` · formule Gratuit, ${weddingCount} mariage${weddingCount > 1 ? "s" : ""} sur 1` : "";
+  if (state.blocked) {
+    return `${usedLabel} · quota ${quotaLabel}${free} · quota atteint, les nouveaux envois sont bloqués. Aucune photo n'est supprimée.`;
+  }
+  if (state.warn) {
+    return `${usedLabel} · quota ${quotaLabel}${free} · 80 % du stockage galerie est utilisé.`;
+  }
+  return `${usedLabel} · quota ${quotaLabel}${free}`;
+}
+
+export function galleryQuotaBlockMessage(plan: string | null | undefined): string {
+  if (plan === "studio") {
+    return "Le quota galerie de 1 To est atteint. Les nouveaux envois sont bloqués. Vous pouvez supprimer des photos de votre choix. Aucune photo n'est supprimée automatiquement.";
+  }
+  return "Le quota galerie de votre offre est atteint. Les nouveaux envois sont bloqués. Passez à une offre supérieure pour continuer. Aucune photo n'est supprimée automatiquement.";
 }
 
 export function zipBatches<T extends { size: number }>(items: T[], limit = ZIP_BATCH_BYTES): T[][] {

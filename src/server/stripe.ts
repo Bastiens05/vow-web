@@ -1,21 +1,45 @@
-import { checkoutFields, FOUNDERS_COUPON_ID, isStripeTestKey, type CheckoutDecision } from "@/lib/domain/stripe-billing";
+import { checkoutFields, FOUNDERS_COUPON_ID, isStripeTestKey, REFERRAL_COUPON_ID, type CheckoutDecision } from "@/lib/domain/stripe-billing";
+
+export function stripeMode(env: Record<string, string | undefined> = process.env): "test" | "live" | null {
+  if (env.STRIPE_MODE === "live" || env.STRIPE_MODE === "test") return env.STRIPE_MODE;
+  return null;
+}
+
+/** Hors production, seuls STRIPE_MODE=test et une clé sk_test_ ouvrent Stripe. */
+export function stripeCallsAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  const key = env.STRIPE_SECRET_KEY ?? "";
+  if (!key) return false;
+  if (env.VERCEL_ENV !== "production") {
+    return env.STRIPE_MODE === "test" && isStripeTestKey(key);
+  }
+  const mode = stripeMode(env);
+  if (mode === "test") return isStripeTestKey(key);
+  if (mode === "live") return key.startsWith("sk_live");
+  return env.NEXT_PUBLIC_STRIPE_ENABLED === "true" && (isStripeTestKey(key) || key.startsWith("sk_live"));
+}
 
 export function stripeEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_STRIPE_ENABLED === "true" && Boolean(process.env.STRIPE_SECRET_KEY);
+  return stripeCallsAllowed();
 }
 
 export function stripeTestMode(): boolean {
-  return isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? "");
+  return stripeCallsAllowed() && (stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? ""));
 }
 
-async function stripeRequest(path: string, body?: URLSearchParams): Promise<unknown | null> {
+export function liveWebhookBlocked(livemode: unknown, env: Record<string, string | undefined> = process.env): boolean {
+  return livemode === true && env.VERCEL_ENV !== "production";
+}
+
+async function stripeRequest(path: string, body?: URLSearchParams, extraHeaders?: Record<string, string>): Promise<unknown | null> {
   if (!stripeEnabled()) return null;
   const secret = process.env.STRIPE_SECRET_KEY ?? "";
+  if (process.env.VERCEL_ENV !== "production" && !isStripeTestKey(secret)) return null;
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: body ? "POST" : "GET",
     headers: {
       Authorization: `Bearer ${secret}`,
       ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      ...extraHeaders,
     },
     body,
   });
@@ -63,7 +87,7 @@ export async function createSubscriptionCheckout(input: {
 }): Promise<{ url: string | null }> {
   return createVendorCheckout({
     ...input,
-    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null, interval: "month" },
+    decision: { mode: "subscription", lookupKey: "vow_essentiel", trialEnd: null, coupon: null, interval: "month", collectPaymentMethod: true },
     customerId: null,
     vendorId: "",
   });
@@ -96,7 +120,51 @@ export async function createVendorCheckout(input: {
     cancelUrl: input.cancelUrl,
   });
   const payload = (await stripeRequest("checkout/sessions", new URLSearchParams(fields))) as { url?: string } | null;
-  return { url: payload?.url ?? null };
+  if (payload?.url) return { url: payload.url };
+  if (input.decision.mode === "subscription" && input.decision.trialEnd && !input.decision.collectPaymentMethod) {
+    const retry = checkoutFields({
+      decision: { ...input.decision, collectPaymentMethod: true },
+      priceId,
+      email: input.email,
+      customerId: input.customerId,
+      vendorId: input.vendorId,
+      successUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
+    });
+    const second = (await stripeRequest("checkout/sessions", new URLSearchParams(retry))) as { url?: string } | null;
+    return { url: second?.url ?? null };
+  }
+  return { url: null };
+}
+
+export async function creditStripeCustomer(customerId: string, amountCents: number, idempotency: string): Promise<string | null> {
+  if (!stripeEnabled() || amountCents <= 0) return null;
+  const payload = (await stripeRequest(
+    `customers/${encodeURIComponent(customerId)}/balance_transactions`,
+    new URLSearchParams({
+      amount: String(-amountCents),
+      currency: "eur",
+      description: "Mois offert, parrainage Ringlink",
+    }),
+    { "Idempotency-Key": idempotency },
+  )) as { id?: string } | null;
+  return payload?.id ?? null;
+}
+
+export async function ensureReferralCoupon(): Promise<string | null> {
+  if (!stripeEnabled()) return null;
+  const existing = (await stripeRequest(`coupons/${REFERRAL_COUPON_ID}`)) as { id?: string } | null;
+  if (existing?.id) return existing.id;
+  const created = (await stripeRequest(
+    "coupons",
+    new URLSearchParams({
+      id: REFERRAL_COUPON_ID,
+      percent_off: "100",
+      duration: "once",
+      name: "Parrainage : un mois offert",
+    }),
+  )) as { id?: string } | null;
+  return created?.id ?? REFERRAL_COUPON_ID;
 }
 
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {
@@ -116,7 +184,6 @@ export async function createDepositCheckout(input: {
   vendorAccount: string | null;
 }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
-  const secret = process.env.STRIPE_SECRET_KEY ?? "";
   const body = new URLSearchParams({
     mode: "payment",
     success_url: input.successUrl,
@@ -126,17 +193,7 @@ export async function createDepositCheckout(input: {
     "line_items[0][price_data][unit_amount]": String(input.amountCents),
     "line_items[0][price_data][product_data][name]": input.title,
   });
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${secret}`,
-    "Content-Type": "application/x-www-form-urlencoded",
-  };
-  if (input.vendorAccount) headers["Stripe-Account"] = input.vendorAccount;
-  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers,
-    body,
-  });
-  if (!response.ok) return { url: null };
-  const payload = (await response.json()) as { url?: string };
-  return { url: payload.url ?? null };
+  const extra = input.vendorAccount ? { "Stripe-Account": input.vendorAccount } : undefined;
+  const payload = (await stripeRequest("checkout/sessions", body, extra)) as { url?: string } | null;
+  return { url: payload?.url ?? null };
 }
