@@ -7,7 +7,7 @@ import {
   shortFr,
   type DocumentKind,
 } from "@/lib/domain/document-pdf";
-import { invoiceSettled, remainingCents, vatExemptMention } from "@/lib/domain/finance";
+import { invoiceSettled, paidDepositCents, remainingCents } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
@@ -41,7 +41,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       : Promise.resolve({ data: null }),
   ]);
   const { data: siblings } = invoice.quote_id
-    ? await supabase.from("invoices").select("id, title, amount_cents, number, created_at").eq("quote_id", invoice.quote_id)
+    ? await supabase.from("invoices").select("id, title, amount_cents, number, created_at, status").eq("quote_id", invoice.quote_id)
     : { data: [] };
   const acompteInvoice = (siblings ?? []).find((row) => row.id !== invoice.id && /acompte/i.test(row.title));
   const linkedFacture = (siblings ?? []).find((row) => row.id !== invoice.id && !/avoir|acompte/i.test(row.title));
@@ -63,7 +63,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(invoice.seller_address || identity?.legal_address || vendor?.city || "");
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
-  const vat = vatExempt ? vatExemptMention(settings.vatMention) : "TVA 20 % incluse dans le total TTC.";
+  const vat = vatExempt ? "TVA non applicable, art. L.233-3 du CIBS" : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);
   const numberLabel = documentNumber(kind === "avoir" ? "A" : "F", year, invoice.number);
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
@@ -78,7 +78,15 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const quoteLabel = quote ? documentNumber("D", new Date(quote.created_at).getFullYear(), quote.number) : "";
   const docTitle = kind === "avoir" ? "Avoir" : kind === "acompte" ? "Facture d’acompte" : "Facture";
   const acomptePayment = (payments ?? []).find((payment) => payment.kind === "acompte");
-  const acompteDeduction = acomptePayment?.amount_cents ?? acompteInvoice?.amount_cents ?? 0;
+  const { data: acomptePayments } = acompteInvoice
+    ? await supabase.from("invoice_payments").select("amount_cents").eq("invoice_id", acompteInvoice.id)
+    : { data: [] };
+  const acompteDeduction = paidDepositCents({
+    depositAmountCents: acompteInvoice?.amount_cents ?? 0,
+    depositStatus: acompteInvoice?.status ?? "",
+    depositPaymentsCents: (acomptePayments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0),
+    recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
+  });
 
   const items =
     kind === "avoir"
@@ -109,8 +117,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     kind === "avoir"
       ? [
           { label: "Nouveau total de la prestation", amount: formatPdfEuros(Math.max(0, orderTotal + signedAmount)) },
-          { label: "Acompte déjà versé", amount: formatPdfEuros(-deposit) },
-          { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, orderTotal + signedAmount - deposit)) },
+          ...(acompteDeduction > 0 ? [{ label: "Acompte déjà versé", amount: formatPdfEuros(-acompteDeduction) }] : []),
+          { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, orderTotal + signedAmount - acompteDeduction)) },
         ]
       : kind === "acompte"
         ? [
@@ -119,10 +127,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
             { label: "Solde", amount: formatPdfEuros(orderTotal - invoice.amount_cents) },
           ]
         : [
-            {
-              label: acompteDeduction > 0 ? "Acompte déjà versé" : "Acompte",
-              amount: formatPdfEuros(-acompteDeduction),
-            },
+            ...(acompteDeduction > 0 ? [{ label: "Acompte déjà versé", amount: formatPdfEuros(-acompteDeduction) }] : []),
             { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, remaining - (acomptePayment ? 0 : acompteDeduction))) },
           ];
 
@@ -189,7 +194,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
         ],
       },
-      { title: "Médiation de la consommation", paragraphs: ["Le client peut recourir au médiateur de la consommation indiqué dans les réglages Documents."] },
+      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir au médiateur de la consommation indiqué dans les réglages du prestataire."] },
       {
         title: "Rétractation",
         paragraphs: [

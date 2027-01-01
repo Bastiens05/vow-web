@@ -34,6 +34,7 @@ export function MessageThread({
   menuHref?: string;
 }) {
   const [pendingFile, setPendingFile] = useState<{ path: string; name: string; mime: string } | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const action = sendMessage.bind(null, weddingId, vendorUserId);
@@ -113,7 +114,11 @@ export function MessageThread({
   async function attach(file: File) {
     const { validateUpload, safeFileName } = await import("@/lib/domain/uploads");
     const check = validateUpload(file, "document");
-    if (!check.ok) return;
+    if (!check.ok) {
+      setFileError(check.error);
+      return;
+    }
+    setFileError(null);
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
@@ -235,7 +240,7 @@ export function MessageThread({
               </button>
             </div>
           </form>
-          {state.error ? <p className="small">{state.error}</p> : null}
+          {fileError || state.error ? <p className="small">{fileError || state.error}</p> : null}
         </div>
       </>
     );
@@ -305,7 +310,7 @@ export function MessageThread({
           <Send className="h-5 w-5" aria-hidden />
         </button>
       </form>
-      {state.error ? <div className="px-4 pb-3"><Alert>{state.error}</Alert></div> : null}
+      {fileError || state.error ? <div className="px-4 pb-3"><Alert>{fileError || state.error}</Alert></div> : null}
     </div>
   );
 }

@@ -32,12 +32,12 @@ const MINIMUM: Record<FeatureKey, VendorPlan | "couple"> = {
 };
 
 export const PLAN_OFFERS = [
-  { id: "essentiel" as const, cents: 2900, yearlyCents: 29000, weddings: 15, storageGb: 150, users: 1, label: "Essentiel", price: "29 € HT/mois" },
-  { id: "pro" as const, cents: 3900, yearlyCents: 39000, weddings: null, storageGb: 400, users: 2, label: "Pro", price: "39 € HT/mois" },
-  { id: "studio" as const, cents: 6900, yearlyCents: 69000, weddings: null, storageGb: 1000, users: 5, label: "Studio", price: "69 € HT/mois" },
+  { id: "essentiel" as const, cents: 2900, yearlyCents: 29000, weddings: 15, storageGb: 150, users: 1, label: "Essentiel", price: "29 €/mois" },
+  { id: "pro" as const, cents: 3900, yearlyCents: 39000, weddings: null, storageGb: 400, users: 2, label: "Pro", price: "39 €/mois" },
+  { id: "studio" as const, cents: 6900, yearlyCents: 69000, weddings: null, storageGb: 1000, users: 5, label: "Studio", price: "69 €/mois" },
 ];
 
-export const FREE_PLAN = { id: "gratuit" as const, label: "Gratuit", price: "0 € HT", weddings: 1 };
+export const FREE_PLAN = { id: "gratuit" as const, label: "Gratuit", price: "0 €", weddings: 1 };
 
 export const PLAN_LIMITS = {
   gratuit: { weddingsTotal: 1, weddingsPerYear: null, storageGb: 3, users: 1 },

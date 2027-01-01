@@ -13,6 +13,7 @@ export type DocumentSettings = {
   albumExclusion: boolean;
   showGuarantee: boolean;
   depositPercent: number;
+  mediator: string;
 };
 
 export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = {
@@ -28,6 +29,7 @@ export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = {
   albumExclusion: false,
   showGuarantee: true,
   depositPercent: 30,
+  mediator: "",
 };
 
 export function parseDocumentSettings(raw: string | null | undefined): DocumentSettings {
@@ -40,6 +42,7 @@ export function parseDocumentSettings(raw: string | null | undefined): DocumentS
       albumExclusion: parsed.albumExclusion === true,
       showGuarantee: parsed.showGuarantee !== false,
       depositPercent: [20, 30, 40].includes(Number(parsed.depositPercent)) ? Number(parsed.depositPercent) : 30,
+      mediator: typeof parsed.mediator === "string" ? parsed.mediator.slice(0, 240) : "",
       legalForm: parsed.legalForm === "ei" || parsed.legalForm === "societe" ? parsed.legalForm : "micro",
       vatMention: parsed.vatMention === "cgi" ? "cgi" : "cibs",
     };

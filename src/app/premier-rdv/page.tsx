@@ -128,7 +128,7 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                 <div className="total-box">
                   <div className="opt-title">Total estimatif</div>
                   <div className="amount">2 650 €</div>
-                  <div className="tax">TVA non applicable, art. 293 B du CGI</div>
+                  <div className="tax">TVA non applicable, art. L.233-3 du CIBS</div>
                 </div>
               </div>
             </>

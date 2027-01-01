@@ -18,7 +18,7 @@ export default async function TarifsPage({ searchParams }: { searchParams: Promi
       <p className="text-xs font-medium tracking-[0.22em] text-muted">RINGLINK</p>
       <h1 className="mt-3 text-4xl font-light tracking-tight">Tarifs</h1>
       <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-        Prix HT. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Les mariés ne paient jamais.
+        29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Les mariés ne paient jamais.
       </p>
       <div className="mt-6 flex gap-3 text-sm">
         <Link href="/tarifs" className={!yearly ? "underline underline-offset-4" : "text-muted"}>

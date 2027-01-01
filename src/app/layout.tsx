@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
@@ -25,6 +25,10 @@ import "@/styles/mockups.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
 const jost = Jost({ subsets: ["latin"], weight: ["200", "300", "400", "500"], variable: "--font-jost" });
+
+export const viewport: Viewport = {
+  themeColor: "#0B0B0C",
+};
 
 export const metadata: Metadata = {
   title: { default: "RINGLINK", template: "%s · RINGLINK" },

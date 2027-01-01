@@ -15,9 +15,9 @@ L'utilisation du service reste soumise aux [conditions générales d'utilisation
 Les prix sont hors taxes (HT) :
 
 - **Gratuit** : 1 mariage au total.
-- **Essentiel** : 29 € HT par mois ou 290 € HT par an ; 15 mariages par an, 150 Go, 1 utilisateur.
-- **Pro** : 39 € HT par mois ou 390 € HT par an ; mariages illimités, 400 Go, 2 utilisateurs.
-- **Studio** : 69 € HT par mois ou 690 € HT par an ; 1 To, 5 utilisateurs.
+- **Essentiel** : 29 € par mois ou 290 € par an ; 15 mariages par an, 150 Go, 1 utilisateur.
+- **Pro** : 39 € par mois ou 390 € par an ; mariages illimités, 400 Go, 2 utilisateurs.
+- **Studio** : 69 € par mois ou 690 € par an ; 1 To, 5 utilisateurs.
 
 Le prix annuel correspond à 10 mois d'abonnement mensuel. Le second photographe invité sur un mariage est gratuit sur toutes les formules et n'occupe pas une place d'utilisateur interne. Les offres en vigueur sont présentées sur la page Abonnement et sur la page [Tarifs](https://ringlink.fr/tarifs).
 
@@ -33,9 +33,9 @@ L'abonnement se renouvelle automatiquement, pour une durée identique, à la fin
 
 ## 4. TVA
 
-Les prix sont indiqués hors taxes (HT). Tant que Ringlink bénéficie de la franchise en base de TVA, aucune TVA n'est facturée : **« TVA non applicable, art. 293 B du CGI »**. La somme à payer est alors égale au montant HT.
+Les prix affichés sont 29 / 39 / 69 €. Tant que Ringlink bénéficie de la franchise en base de TVA, aucune TVA n'est facturée : **« TVA non applicable, art. L.233-3 du CIBS »**. La somme à payer est alors égale au prix affiché.
 
-Si la franchise prend fin, la TVA au taux en vigueur sera ajoutée aux prix HT des paiements dus à compter de cette date. Ringlink vous en informera préalablement par e-mail. Vous pourrez résilier votre abonnement dans les conditions de l'article 6. Lorsqu'un prix doit légalement être affiché toutes taxes comprises, le prix TTC est également indiqué.
+Si la franchise prend fin, la TVA au taux en vigueur sera ajoutée aux prix des paiements dus à compter de cette date. Ringlink vous en informera préalablement par e-mail. Vous pourrez résilier votre abonnement dans les conditions de l'article 6. Lorsqu'un prix doit légalement être affiché toutes taxes comprises, le prix TTC est également indiqué.
 
 ## 5. Offre fondateurs
 
@@ -43,9 +43,9 @@ Les 20 premiers prestataires qui souscrivent une offre payante bénéficient d'u
 
 | Offre | Prix fondateur mensuel | Prix fondateur annuel |
 |---|---|---|
-| Essentiel | 20,30 € HT | 203 € HT |
-| Pro | 27,30 € HT | 273 € HT |
-| Studio | 48,30 € HT | 483 € HT |
+| Essentiel | 20,30 € | 203 € |
+| Pro | 27,30 € | 273 € |
+| Studio | 48,30 € | 483 € |
 
 Les places sont attribuées dans l'ordre des souscriptions payantes effectives, à raison d'une place par prestataire. L'essai gratuit ne réserve pas de place. L'offre prend fin dès que les 20 places sont attribuées ; les places ne sont pas réattribuées lorsqu'un bénéficiaire met fin à son abonnement.
 

@@ -446,7 +446,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-saison .tabs{gap:24px;width:100%}
  .mq-saison .tabs a{font-size:16px;padding-bottom:12px}
  .mq-saison .tabrow>.plain{order:3;margin-top:0;display:none}
- .mq-saison .mobile-sync{display:flex!important;justify-content:flex-end;margin-top:16px}
+ .mq-saison .mobile-sync{display:flex!important;justify-content:flex-start;margin-top:16px}
  .mq-saison .calendar{display:flex;flex-direction:column;gap:0}
  .mq-saison .month{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr));gap:5px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
  .mq-saison .month h2{font-size:13px;margin:0}
@@ -1744,6 +1744,7 @@ body.chatmode{overflow:hidden}
 .mq-agent .chathead h1{font-size:44px;font-weight:300;letter-spacing:-.025em;line-height:1;padding-bottom:16px}
 .mq-agent .chathead .tabs a{padding-bottom:12px}
 .mq-agent .chatgrid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:56px;flex:1;min-height:0;padding-top:22px}
+.mq-agent .chat-title{font-size:32px;font-weight:300;letter-spacing:-.02em;margin:22px 0 4px}
 .mq-agent .chatmain{display:flex;flex-direction:column;min-width:0;min-height:0}
 .mq-agent .chatscroll{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px 0;scrollbar-width:thin}
 .mq-agent .me{display:flex;justify-content:flex-end;margin:0 0 16px}
@@ -2030,6 +2031,19 @@ body.chatmode{overflow:hidden}
 .mq-reglages .offer-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
 .mq-reglages .offer-edit input{min-width:0;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 0;font-size:16px}
 .mq-reglages .legal-foot{margin-top:28px}
+.mq-reglages .formula-grid .facts{display:none}
+@media(min-width:900px){
+ .mq-reglages .formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+ .mq-reglages .formula-grid .offer-card{flex-direction:column;align-items:flex-start;border:1px solid var(--line);border-radius:18px;padding:18px;min-height:168px}
+ .mq-reglages .formula-grid .offer-card .price{margin-top:auto}
+ .mq-reglages .formula-grid .facts{display:flex;flex-direction:column;gap:4px;margin-top:10px;color:var(--sub);font-size:13.5px}
+ .mq-reglages .formula-grid .grow small{display:none}
+ .mq-reglages .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+}
+@media(max-width:420px){
+ .mq-reglages .formules-save{display:flex}
+ .mq-reglages .formules-save .btn.primary{width:100%}
+}
 @media(max-width:800px){
  .mq-reglages .sub-head,.mq-reglages .form{max-width:100%}
 }

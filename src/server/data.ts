@@ -2,7 +2,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
 import { formatLongDate, sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
-import { decodeMessageBody } from "@/lib/domain/message-codec";
+import { decodeMessageBody, publicNoticeBody } from "@/lib/domain/message-codec";
 import { isOfferOption } from "@/lib/domain/offer-options";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession, type SessionProfile } from "@/server/session";
@@ -540,7 +540,7 @@ export const latestUnreadAlert = cache(async (userId: string) => {
     openRequests = count ?? 0;
   }
   const note = unread.find((item) => openRequests > 0 || !item.body.includes("vous demande"));
-  return note ? { ...note, href: null } : null;
+  return note ? { ...note, body: publicNoticeBody(note.body), href: null } : null;
 });
 
 export async function getPublicVendor(slug: string) {

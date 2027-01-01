@@ -35,8 +35,11 @@ describe("legal config", () => {
     expect(legalAddressLine({ LEGAL_ADDRESS: "45 route de Cagnac, 33460 Arcins" })).not.toContain("Arcins");
     expect(fillLegalPlaceholders("[immatriculation], [adresse], [médiateur]", hidden, { VERCEL_ENV: "preview" })).toContain("SIREN 934 683 624");
     expect(fillLegalPlaceholders("[immatriculation]", hidden, { LEGAL_SIRET: "934 683 624 00099" })).toContain("SIRET 934 683 624 00099");
-    expect(legalMediatorConfirmed({})).toBe(false);
-    expect(withoutUnconfirmedMediator("médiation auprès de [médiateur].")).toBe("");
+    expect(legalMediatorConfirmed({})).toBe(true);
+    expect(LEGAL_MEDIATOR).toContain("saisine@mediateur-consommation-smp.fr");
+    expect(LEGAL_MEDIATOR).toContain("30/11/2026");
+    expect(withoutUnconfirmedMediator("médiation auprès de [médiateur].", { LEGAL_MEDIATOR_CONFIRMED: "false" })).toBe("");
+    expect(fillLegalPlaceholders("médiation auprès de [médiateur].", hidden, {})).toContain("Société Médiation Professionnelle");
   });
 
   it("blocks live Stripe checkout when the address is hidden or empty", () => {

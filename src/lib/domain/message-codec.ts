@@ -40,3 +40,18 @@ export function decodeMessageBody(body: string): { text: string; team: boolean; 
   }
   return { text: rest.trim(), team, file };
 }
+
+/** Texte montrable dans une notification : sans marqueur d'équipe ni chemin de stockage. */
+export function publicNoticeBody(body: string): string {
+  const decoded = decodeMessageBody(body);
+  const cleaned = decoded.text
+    .replace(/\u2063[\s\S]*?\u2063/g, " ")
+    .replace(/\u2063/g, "")
+    .replace(/\bequipe\b/gi, " ")
+    .replace(/(?:^|\s)(?:[\w.-]+\/)+[\w./-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (cleaned) return cleaned;
+  if (decoded.file?.name) return decoded.file.name;
+  return "Nouveau message";
+}

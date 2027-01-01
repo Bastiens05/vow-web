@@ -30,6 +30,6 @@ export function foundersPriceCents(cents: number, open: boolean): number {
 export function formatHtEuros(cents: number): string {
   const euros = Math.floor(cents / 100);
   const rest = cents % 100;
-  if (rest === 0) return `${euros} € HT`;
-  return `${euros},${String(rest).padStart(2, "0")} € HT`;
+  if (rest === 0) return `${euros} €`;
+  return `${euros},${String(rest).padStart(2, "0")} €`;
 }

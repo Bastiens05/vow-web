@@ -8,6 +8,8 @@ import {
   invoiceDocumentLines,
   invoiceSequenceHasGap,
   invoiceSettled,
+  nextDocumentSequence,
+  paidDepositCents,
   remainingCents,
 } from "@/lib/domain/finance";
 
@@ -159,5 +161,34 @@ describe("invoice balance and pdf", () => {
     expect(lines).toContain("TVA 20 % incluse");
     expect(lines).toContain("En attente");
     expect(lines).not.toContain("ACQUITTÉE");
+  });
+
+  it("deducts a deposit only after it is paid", () => {
+    const unpaid = paidDepositCents({
+      depositAmountCents: 72000,
+      depositStatus: "sent",
+      depositPaymentsCents: 0,
+      recordedOnDocumentCents: 0,
+    });
+    expect(unpaid).toBe(0);
+    expect(remainingCents(240000, unpaid)).toBe(240000);
+    expect(
+      paidDepositCents({
+        depositAmountCents: 72000,
+        depositStatus: "paid",
+        depositPaymentsCents: 0,
+        recordedOnDocumentCents: 0,
+      }),
+    ).toBe(72000);
+    expect(
+      paidDepositCents({
+        depositAmountCents: 72000,
+        depositStatus: "sent",
+        depositPaymentsCents: 72000,
+        recordedOnDocumentCents: 0,
+      }),
+    ).toBe(72000);
+    expect(nextDocumentSequence([1, 3, 2])).toBe(4);
+    expect(nextDocumentSequence([])).toBe(1);
   });
 });

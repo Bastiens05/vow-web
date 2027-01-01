@@ -5,7 +5,7 @@ describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
     expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 3900, 6900]);
-    expect(PLAN_OFFERS[0]?.price).toBe("29 € HT/mois");
+    expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {

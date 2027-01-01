@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/page-header";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { markAlertsRead } from "@/server/actions/day";
 import { formatDateTime } from "@/lib/domain/format";
+import { publicNoticeBody } from "@/lib/domain/message-codec";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
 
@@ -89,7 +90,7 @@ export default async function AlertsPage() {
         ) : null}
         {notes.map((note) => (
           <li key={note.id} className="rounded-3xl border border-line bg-paper px-4 py-4">
-            <p className="text-sm leading-6">{couple ? coupleNote(note.kind, note.body, note.author_id === session.userId) : note.body}</p>
+            <p className="text-sm leading-6">{couple ? coupleNote(note.kind, publicNoticeBody(note.body), note.author_id === session.userId) : publicNoticeBody(note.body)}</p>
             <p className="mt-2 text-xs text-muted">
               {formatDateTime(note.created_at)}
               {note.author_id === session.userId ? " · vous" : ""}

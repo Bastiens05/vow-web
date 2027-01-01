@@ -29,6 +29,7 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const address = String(formData.get("legal_address") ?? "").trim();
   const email = String(formData.get("contact_email") ?? "").trim();
   const phone = String(formData.get("contact_phone") ?? "").trim();
+  const mediator = String(formData.get("mediator") ?? "").trim().slice(0, 240);
   const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
@@ -69,6 +70,7 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
     legalForm: legalForm === "ei" || legalForm === "societe" ? legalForm : "micro",
     vatFranchise: vatExempt,
     showEi: legalForm !== "societe",
+    mediator,
   });
   refresh();
   return { success: "Profil enregistré." };
@@ -89,6 +91,7 @@ export async function saveDocumentPrefs(_prev: ActionState, formData: FormData):
     cgvAnnex: formData.get("cgv_annex") === "on",
     albumExclusion: formData.get("album_exclusion") === "on",
     showGuarantee: true,
+    mediator: String(formData.get("mediator") ?? current.mediator).trim().slice(0, 240),
   };
   const error = await saveDocumentSettings(session.vendor.id, next);
   if (error) return { error };

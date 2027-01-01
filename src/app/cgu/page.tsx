@@ -74,14 +74,13 @@ export default function TermsPage() {
         L&apos;application est gratuite pour les couples. Aucune commission n&apos;est prélevée sur les prestations.
       </p>
       <p>
-        Le prestataire peut souscrire une offre payante. Les prix sont indiqués hors taxes, avec la mention HT, sur la
-        page Abonnement :
+        Le prestataire peut souscrire une offre payante. Les prix affichés sont 29 / 39 / 69 €, TVA non applicable, art. L.233-3 du CIBS :
       </p>
       <ul>
         <li>Gratuit : 1 mariage au total.</li>
-        <li>Essentiel : 29 € HT par mois ou 290 € HT par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
-        <li>Pro : 39 € HT par mois ou 390 € HT par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
-        <li>Studio : 69 € HT par mois ou 690 € HT par an, 1 To, 5 utilisateurs.</li>
+        <li>Essentiel : 29 € par mois ou 290 € par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
+        <li>Pro : 39 € par mois ou 390 € par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
+        <li>Studio : 69 € par mois ou 690 € par an, 1 To, 5 utilisateurs.</li>
       </ul>
       <p>
         Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de

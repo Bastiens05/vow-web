@@ -6,6 +6,7 @@ import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
+import { nextDocumentSequence } from "@/lib/domain/finance";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { loadVendorCatalog } from "@/server/offer-catalog";
 import { isOfferOption } from "@/lib/domain/offer-options";
@@ -42,6 +43,11 @@ const ROWS = [
 function euros(cents: number | null) {
   if (cents == null) return "—";
   return `${(cents / 100).toLocaleString("fr-FR")} €`;
+}
+
+function priceInput(cents: number | null) {
+  if (cents == null) return "";
+  return (cents / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 }
 
 export default async function SettingsPage({
@@ -96,7 +102,7 @@ export default async function SettingsPage({
         loadDocumentSettings(session.vendor.id),
         supabase.from("vendor_offers").select("id, title, description, price_cents").eq("vendor_id", session.vendor.id).order("sort_order"),
         supabase.from("quotes").select("number").eq("vendor_id", session.vendor.id).order("number", { ascending: false }).limit(1),
-        supabase.from("invoices").select("number").eq("vendor_id", session.vendor.id).order("number", { ascending: false }).limit(1),
+        supabase.from("invoices").select("number, title, amount_cents").eq("vendor_id", session.vendor.id),
       ]);
       const siret = identity?.siret ?? "";
       const year = new Date().getFullYear();
@@ -114,6 +120,7 @@ export default async function SettingsPage({
             address={identity?.legal_address ?? ""}
             email={session.vendor.contact_email ?? session.profile.email}
             phone={session.vendor.contact_phone ?? ""}
+            mediator={settings.mediator}
             focusSiret={query.focus === "siret"}
           />
         );
@@ -121,8 +128,9 @@ export default async function SettingsPage({
         body = (
           <DocumentsForm
             settings={settings}
-            nextInvoice={`F-${year}-${String((invoices?.[0]?.number ?? 0) + 1).padStart(3, "0")}`}
+            nextInvoice={`F-${year}-${String(nextDocumentSequence((invoices ?? []).map((row) => row.number))).padStart(3, "0")}`}
             nextQuote={`D-${year}-${String((quotes?.[0]?.number ?? 0) + 1).padStart(3, "0")}`}
+            nextAvoir={`A-${year}-${String(nextDocumentSequence((invoices ?? []).map((row) => row.number))).padStart(3, "0")}`}
             statusLabel={settings.legalForm === "societe" ? "Société" : settings.legalForm === "ei" ? "EI · entrepreneur individuel" : "EI · micro-entreprise"}
           />
         );
@@ -138,13 +146,13 @@ export default async function SettingsPage({
               title: offer.title,
               description: offer.description,
               price: "priceCents" in offer ? euros(offer.priceCents) : euros(offer.price_cents),
-              priceValue: "priceCents" in offer ? String((offer.priceCents ?? 0) / 100) : String((offer.price_cents ?? 0) / 100),
+              priceValue: "priceCents" in offer ? priceInput(offer.priceCents) : priceInput(offer.price_cents),
             }))}
             options={(catalog?.options ?? []).map((option) => ({
               id: option.id,
               title: option.title,
               description: option.description,
-              priceValue: String((option.priceCents ?? 0) / 100),
+              priceValue: priceInput(option.priceCents),
             }))}
           />
         );

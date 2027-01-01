@@ -108,7 +108,7 @@ export default async function DossiersPage({
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="M20 20l-4.2-4.2" />
               </svg>
-              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher…" aria-label="Rechercher" />
+              <input name="q" defaultValue={query.q ?? ""} placeholder="Rechercher un couple" aria-label="Rechercher un couple" />
             </form>
             <Link className="btn plus" href="/dossiers?nouveau=1">
               <svg viewBox="0 0 24 24">

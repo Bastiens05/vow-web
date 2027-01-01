@@ -3,8 +3,7 @@ import { join } from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
-export const VAT_CIBS =
-  "TVA non applicable, art. L. 223 et s. du CIBS (anciennement art. 293 B du CGI).";
+export const VAT_CIBS = "TVA non applicable, art. L.233-3 du CIBS";
 
 export const WARRANTY_TITLE = "Garantie légale de conformité et vices cachés";
 

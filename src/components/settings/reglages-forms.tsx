@@ -30,6 +30,7 @@ export function CompanyForm(props: {
   address: string;
   email: string;
   phone: string;
+  mediator: string;
   focusSiret: boolean;
 }) {
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
@@ -151,6 +152,10 @@ export function CompanyForm(props: {
               <input id="contact_phone" name="contact_phone" defaultValue={props.phone} />
             </div>
           </div>
+          <div className="field">
+            <label htmlFor="mediator">Médiateur de la consommation</label>
+            <input id="mediator" name="mediator" defaultValue={props.mediator} placeholder="Nom, adresse de saisine" />
+          </div>
         </div>
         <div className="savebar">
           <button className="btn primary" type="submit" disabled={pending}>
@@ -179,11 +184,13 @@ export function DocumentsForm({
   settings,
   nextInvoice,
   nextQuote,
+  nextAvoir,
   statusLabel,
 }: {
   settings: DocumentSettings;
   nextInvoice: string;
   nextQuote: string;
+  nextAvoir: string;
   statusLabel: string;
 }) {
   const [state, action, pending] = useActionState(saveDocumentPrefs, {});
@@ -208,7 +215,7 @@ export function DocumentsForm({
         </div>
         <div className="row">
           <div className="grow">Prochain avoir</div>
-          <span className="end">A-2027-001</span>
+          <span className="end">{nextAvoir}</span>
         </div>
       </div>
       <div className="group">
@@ -237,6 +244,10 @@ export function DocumentsForm({
             <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
             <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
+        </div>
+        <div className="field">
+          <label htmlFor="mediator">Médiateur de la consommation</label>
+          <input id="mediator" name="mediator" defaultValue={settings.mediator} placeholder="Nom, adresse de saisine" />
         </div>
         <div className="row insurance">
           <div className="grow">
@@ -431,6 +442,14 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
   );
 }
 
+function formulaFacts(description: string): string[] {
+  const text = description.trim();
+  if (!text) return ["Durée à préciser", "Nombre de photos à préciser", "Délai de livraison à préciser"];
+  const parts = text.split(/\s*[·•|]\s*|\n/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length >= 2) return parts.slice(0, 3);
+  return [text];
+}
+
 export function OffersPanel({
   offers,
   options = [],
@@ -478,6 +497,7 @@ export function OffersPanel({
               </div>
             </div>
           ) : null}
+          <div className="formula-grid">
           {formulas.map((offer) => (
             <div key={offer.id}>
               <input type="hidden" name="formula_id" value={offer.id} />
@@ -520,6 +540,11 @@ export function OffersPanel({
                   <div className="grow">
                     {offer.title}
                     {offer.description ? <small>{offer.description}</small> : null}
+                    <span className="facts">
+                      {formulaFacts(offer.description).map((fact) => (
+                        <span key={fact}>{fact}</span>
+                      ))}
+                    </span>
                   </div>
                   <span className="price">{offer.price}</span>
                   <button className="edit" type="button" aria-label={`Modifier ${offer.title}`} onClick={() => setEditingFormula(offer.id)}>
@@ -531,6 +556,7 @@ export function OffersPanel({
               )}
             </div>
           ))}
+          </div>
           {adding ? null : (
             <div className="savebar">
               <button className="btn primary" type="button" onClick={() => setAdding(true)}>
@@ -540,6 +566,7 @@ export function OffersPanel({
           )}
           <div className="group">
             <h3>Options</h3>
+            <div className="option-grid">
             {rows.map((option, index) =>
               editingOption === index ? (
                 <div className="offer-edit" key={`${option.id}-${index}`}>
@@ -588,7 +615,7 @@ export function OffersPanel({
                     {option.title || "Nouvelle option"}
                     {option.description ? <small>{option.description}</small> : null}
                   </div>
-                  <span className="price">{option.priceValue ? `${option.priceValue} €` : ""}</span>
+                  <span className="price">{option.priceValue ? `${option.priceValue.replace(".", ",")} €` : ""}</span>
                   <button className="edit" type="button" aria-label={`Modifier ${option.title || "l’option"}`} onClick={() => setEditingOption(index)}>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />
@@ -597,6 +624,7 @@ export function OffersPanel({
                 </div>
               ),
             )}
+            </div>
             <div className="savebar">
               <button
                 className="btn"
@@ -612,7 +640,7 @@ export function OffersPanel({
               </button>
             </div>
           </div>
-          <div className="savebar">
+          <div className="savebar formules-save">
             <button className="btn primary" type="submit">
               Enregistrer
             </button>

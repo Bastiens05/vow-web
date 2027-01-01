@@ -142,6 +142,23 @@ export function remainingCents(invoiceCents: number, paidCents: number): number 
   return Math.max(0, invoiceCents - paidCents);
 }
 
+/** Un acompte n'est déduit que s'il est réellement payé. */
+export function paidDepositCents(input: {
+  depositAmountCents: number;
+  depositStatus: string;
+  depositPaymentsCents: number;
+  recordedOnDocumentCents: number;
+}): number {
+  if (input.recordedOnDocumentCents > 0) return input.recordedOnDocumentCents;
+  if (input.depositAmountCents <= 0) return 0;
+  const paid = input.depositStatus === "paid" || input.depositPaymentsCents >= input.depositAmountCents;
+  return paid ? input.depositAmountCents : 0;
+}
+
+export function nextDocumentSequence(numbers: readonly number[]): number {
+  return numbers.reduce((max, value) => Math.max(max, value), 0) + 1;
+}
+
 export function invoiceSettled(invoiceCents: number, paidCents: number): boolean {
   return invoiceCents > 0 && paidCents >= invoiceCents;
 }

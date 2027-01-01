@@ -10,7 +10,9 @@ import { loadAgentNames } from "@/server/agent-names";
 import { loadMorningBrief } from "@/server/morning-brief";
 import { decideAgentDraft } from "@/server/actions/agent-drafts";
 
-export const metadata: Metadata = { title: "Agent" };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ v?: string }> }): Promise<Metadata> {
+  return { title: (await searchParams).v === "chat" ? "Discussion" : "Agent" };
+}
 
 export default async function AgentPage({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const session = await requireSession();
@@ -104,7 +106,12 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
             </p>
           </>
         ) : null}
-        {view === "chat" ? <AgentChat names={assistants.names} ready={assistants.ready} /> : null}
+        {view === "chat" ? (
+          <>
+            <h1 className="chat-title">Discussion</h1>
+            <AgentChat names={assistants.names} ready={assistants.ready} />
+          </>
+        ) : null}
         {view === "historique" ? <p>Journal conservé 12 mois.</p> : null}
         {view === "autonomie" ? <p>L&apos;agent ne publie rien et n&apos;envoie rien sans votre accord.</p> : null}
       </div>
