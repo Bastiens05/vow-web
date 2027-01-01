@@ -36,7 +36,7 @@ describe("document pdf", () => {
   it("builds a quote with legal warranty without dropping the last conditions", async () => {
     const bytes = await buildDocumentPdf({ ...sample, kind: "devis", docTitle: "Devis" });
     const pdf = await PDFDocument.load(bytes);
-    expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+    expect(pdf.getPageCount()).toBeGreaterThanOrEqual(3);
     expect(WARRANTY_TITLE.length).toBeGreaterThan(10);
   });
 

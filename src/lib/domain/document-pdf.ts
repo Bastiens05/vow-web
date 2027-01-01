@@ -149,13 +149,6 @@ function drawHeader(
 export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const fonts = await embed(pdf);
-  const warrantyInner = (PAGE_W - MARGIN * 2 - 28) / 2;
-  const warrantyLineCount = input.showWarranty
-    ? WARRANTY_PARAS.reduce((sum, paragraph) => sum + wrap(fonts.light, paragraph, 8, warrantyInner).length + 1, 0)
-    : 0;
-  const warrantyCap = Math.max(1, Math.floor((348 - 28) / 9.4));
-  void warrantyCap;
-  void warrantyLineCount;
   const page1 = pdf.addPage([PAGE_W, PAGE_H]);
   drawHeader(page1, fonts, input, input.docTitle, [input.numberLabel, input.issuedLong]);
 
@@ -263,25 +256,8 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
   }
 
   if (input.showWarranty) {
-    const warrantyPage = pdf.addPage([PAGE_W, PAGE_H]);
-    drawHeader(warrantyPage, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
     const boxY = 46;
-    const boxH = 348;
-    warrantyPage.drawRectangle({
-      x: MARGIN,
-      y: boxY,
-      width: PAGE_W - MARGIN * 2,
-      height: boxH,
-      borderColor: SAGE,
-      borderWidth: 0.8,
-    });
-    warrantyPage.drawText(WARRANTY_TITLE, {
-      x: MARGIN + 10,
-      y: boxY + boxH - 14,
-      size: 9,
-      font: fonts.regular,
-      color: INK,
-    });
+    const boxH = PAGE_H - 108 - boxY;
     const innerW = (PAGE_W - MARGIN * 2 - 28) / 2;
     const wSize = 8;
     const wLead = 9.4;
@@ -291,20 +267,41 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
       warrantyLines.push("");
     }
     const wCap = Math.max(1, Math.floor((boxH - 28) / wLead));
-    warrantyLines.forEach((line, index) => {
-      if (!line) return;
-      const col = index < wCap ? 0 : 1;
-      const row = index < wCap ? index : index - wCap;
-      if (col > 1 || row >= wCap) return;
-      warrantyPage.drawText(line, {
-        x: MARGIN + 10 + col * (innerW + 8),
-        y: boxY + boxH - 26 - row * wLead,
-        size: wSize,
-        font: fonts.light,
-        color: MUTED,
+    const perWarrantyPage = wCap * 2;
+    for (let offset = 0; offset < Math.max(warrantyLines.length, 1); offset += perWarrantyPage) {
+      const warrantyPage = pdf.addPage([PAGE_W, PAGE_H]);
+      drawHeader(warrantyPage, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
+      warrantyPage.drawRectangle({
+        x: MARGIN,
+        y: boxY,
+        width: PAGE_W - MARGIN * 2,
+        height: boxH,
+        borderColor: SAGE,
+        borderWidth: 0.8,
       });
-    });
-    warrantyPage.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
+      warrantyPage.drawText(offset === 0 ? WARRANTY_TITLE : `${WARRANTY_TITLE} (suite)`, {
+        x: MARGIN + 10,
+        y: boxY + boxH - 14,
+        size: 9,
+        font: fonts.regular,
+        color: INK,
+      });
+      const chunk = warrantyLines.slice(offset, offset + perWarrantyPage);
+      chunk.forEach((line, index) => {
+        if (!line) return;
+        const col = index < wCap ? 0 : 1;
+        const row = index < wCap ? index : index - wCap;
+        if (row >= wCap) return;
+        warrantyPage.drawText(line, {
+          x: MARGIN + 10 + col * (innerW + 8),
+          y: boxY + boxH - 26 - row * wLead,
+          size: wSize,
+          font: fonts.light,
+          color: MUTED,
+        });
+      });
+      warrantyPage.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
+    }
   }
 
   const totalPages = pdf.getPageCount();
