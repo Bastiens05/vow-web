@@ -154,7 +154,6 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     ? WARRANTY_PARAS.reduce((sum, paragraph) => sum + wrap(fonts.light, paragraph, 8, warrantyInner).length + 1, 0)
     : 0;
   const warrantyCap = Math.max(1, Math.floor((348 - 28) / 9.4));
-  const totalPages = 2;
   void warrantyCap;
   void warrantyLineCount;
   const page1 = pdf.addPage([PAGE_W, PAGE_H]);
@@ -217,15 +216,10 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     page1.drawText(line, { x: MARGIN, y: fy, size: 8.5, font: fonts.light, color: MUTED });
     fy -= 12;
   }
-  page1.drawText("Conditions en page 2", { x: MARGIN, y: 36, size: 8.5, font: fonts.light, color: MUTED });
-  drawRight(page1, fonts.light, `1 / ${totalPages}`, 8.5, PAGE_W - MARGIN, 36, MUTED);
+  page1.drawText("Conditions en pages suivantes", { x: MARGIN, y: 36, size: 8.5, font: fonts.light, color: MUTED });
 
-  const page2 = pdf.addPage([PAGE_W, PAGE_H]);
-  drawHeader(page2, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
-
-  const warrantyH = input.showWarranty ? 348 : 0;
   const columnsTop = PAGE_H - 108;
-  const columnsBottom = 46 + warrantyH + (input.showWarranty ? 14 : 0);
+  const columnsBottom = 52;
   const gap = 22;
   const width = (PAGE_W - MARGIN * 2 - gap) / 2;
   const size = 7.2;
@@ -246,40 +240,34 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     for (const line of wrap(piece.font, piece.text, size, width)) lines.push({ text: line, font: piece.font, color: piece.color });
   }
   const capacity = Math.max(1, Math.floor((columnsTop - columnsBottom) / leading));
-  const visible = lines.slice(0, capacity * 2);
-  const mid = Math.ceil(visible.length / 2);
-  let split = mid;
-  for (let index = mid; index < visible.length; index += 1) {
-    if (!visible[index]?.text) {
-      split = index + 1;
-      break;
-    }
-  }
-  if (split >= visible.length) {
-    for (let index = mid; index > 0; index -= 1) {
-      if (!visible[index]?.text) {
-        split = index + 1;
-        break;
-      }
-    }
-  }
-  visible.forEach((line, index) => {
-    if (!line.text) return;
-    const col = index < split ? 0 : 1;
-    const row = index < split ? index : index - split;
-    page2.drawText(line.text, {
-      x: MARGIN + col * (width + gap),
-      y: columnsTop - row * leading,
-      size,
-      font: line.font,
-      color: line.color,
+  const perPage = capacity * 2;
+  for (let offset = 0; offset < Math.max(lines.length, 1); offset += perPage) {
+    const page = pdf.addPage([PAGE_W, PAGE_H]);
+    drawHeader(page, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
+    const chunk = lines.slice(offset, offset + perPage);
+    const split = Math.min(capacity, chunk.length);
+    chunk.forEach((line, index) => {
+      if (!line.text) return;
+      const col = index < split ? 0 : 1;
+      const row = index < split ? index : index - split;
+      if (row >= capacity) return;
+      page.drawText(line.text, {
+        x: MARGIN + col * (width + gap),
+        y: columnsTop - row * leading,
+        size,
+        font: line.font,
+        color: line.color,
+      });
     });
-  });
+    page.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
+  }
 
   if (input.showWarranty) {
+    const warrantyPage = pdf.addPage([PAGE_W, PAGE_H]);
+    drawHeader(warrantyPage, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
     const boxY = 46;
-    const boxH = warrantyH;
-    page2.drawRectangle({
+    const boxH = 348;
+    warrantyPage.drawRectangle({
       x: MARGIN,
       y: boxY,
       width: PAGE_W - MARGIN * 2,
@@ -287,7 +275,7 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
       borderColor: SAGE,
       borderWidth: 0.8,
     });
-    page2.drawText(WARRANTY_TITLE, {
+    warrantyPage.drawText(WARRANTY_TITLE, {
       x: MARGIN + 10,
       y: boxY + boxH - 14,
       size: 9,
@@ -302,26 +290,27 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
       warrantyLines.push(...wrap(fonts.light, paragraph, wSize, innerW));
       warrantyLines.push("");
     }
-    const wCap = Math.max(1, Math.ceil(warrantyLines.filter(Boolean).length / 2), Math.floor((boxH - 28) / wLead));
-    const drawWarranty = (page: PDFPage, lines: string[], top: number) => {
-      lines.forEach((line, index) => {
-        if (!line) return;
-        const col = index < wCap ? 0 : 1;
-        const row = index < wCap ? index : index - wCap;
-        page.drawText(line, {
-          x: MARGIN + 10 + col * (innerW + 8),
-          y: top - row * wLead,
-          size: wSize,
-          font: fonts.light,
-          color: MUTED,
-        });
+    const wCap = Math.max(1, Math.floor((boxH - 28) / wLead));
+    warrantyLines.forEach((line, index) => {
+      if (!line) return;
+      const col = index < wCap ? 0 : 1;
+      const row = index < wCap ? index : index - wCap;
+      if (col > 1 || row >= wCap) return;
+      warrantyPage.drawText(line, {
+        x: MARGIN + 10 + col * (innerW + 8),
+        y: boxY + boxH - 26 - row * wLead,
+        size: wSize,
+        font: fonts.light,
+        color: MUTED,
       });
-    };
-    drawWarranty(page2, warrantyLines.slice(0, wCap * 2), boxY + boxH - 26);
+    });
+    warrantyPage.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
   }
 
-  page2.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
-  drawRight(page2, fonts.light, "2 / 2", 8, PAGE_W - MARGIN, 32, MUTED);
+  const totalPages = pdf.getPageCount();
+  pdf.getPages().forEach((page, index) => {
+    drawRight(page, fonts.light, `${index + 1} / ${totalPages}`, 8, PAGE_W - MARGIN, index === 0 ? 36 : 32, MUTED);
+  });
 
   return pdf.save();
 }

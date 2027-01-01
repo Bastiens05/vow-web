@@ -33,14 +33,31 @@ describe("document pdf", () => {
     expect(formatPdfEuros(240000)).not.toContain("?");
   });
 
-  it("builds a two-page quote with legal warranty", async () => {
+  it("builds a quote with legal warranty without dropping the last conditions", async () => {
     const bytes = await buildDocumentPdf({ ...sample, kind: "devis", docTitle: "Devis" });
     const pdf = await PDFDocument.load(bytes);
-    expect(pdf.getPageCount()).toBe(2);
+    expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
     expect(WARRANTY_TITLE.length).toBeGreaterThan(10);
   });
 
-  it("builds facture, acompte and avoir on two pages", async () => {
+  it("paginates a long legal section instead of cutting the last paragraph", async () => {
+    const bytes = await buildDocumentPdf({
+      ...sample,
+      kind: "devis",
+      docTitle: "Devis",
+      showWarranty: true,
+      legalSections: [
+        {
+          title: "Conditions",
+          paragraphs: Array.from({ length: 24 }, (_, index) => `Paragraphe ${index + 1}. ${"Texte juridique complet. ".repeat(16)} Dernière phrase ${index + 1}.`),
+        },
+      ],
+    });
+    const pdf = await PDFDocument.load(bytes);
+    expect(pdf.getPageCount()).toBeGreaterThan(2);
+  });
+
+  it("builds facture, acompte and avoir on at least two pages", async () => {
     for (const kind of ["facture", "acompte", "avoir"] as const) {
       const bytes = await buildDocumentPdf({
         ...sample,
@@ -49,7 +66,7 @@ describe("document pdf", () => {
         totalAmount: formatPdfEuros(kind === "avoir" ? -45000 : 240000),
       });
       const pdf = await PDFDocument.load(bytes);
-      expect(pdf.getPageCount()).toBe(2);
+      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
     }
   });
 });
