@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { LogoField } from "@/components/account/settings-forms";
+import { prepareLogoFile } from "@/lib/images/prepare-logo";
+import { safeFileName, validateUpload } from "@/lib/domain/uploads";
+import { createClient } from "@/lib/supabase/client";
 import { changePassword } from "@/server/actions/account";
 import { openBillingPortal } from "@/server/actions/billing";
 import { choosePlan } from "@/server/actions/settings";
@@ -16,8 +18,8 @@ import { PLAN_OFFERS, planLabel, type VendorPlan } from "@/lib/domain/plans";
 import type { DocumentSettings } from "@/lib/domain/document-settings";
 
 export function CompanyForm(props: {
-  userId: string;
-  logoPath: string | null;
+  userId?: string;
+  logoPath?: string | null;
   businessName: string;
   fullName: string;
   legalForm: DocumentSettings["legalForm"];
@@ -32,14 +34,45 @@ export function CompanyForm(props: {
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
   const [legalForm, setLegalForm] = useState(props.legalForm);
   const [vat, setVat] = useState(props.vatFranchise ? "franchise" : "assujetti");
+  const [logoNote, setLogoNote] = useState("");
+  async function onLogo(file: File | undefined) {
+    if (!file || !props.userId) return;
+    try {
+      const prepared = await prepareLogoFile(file);
+      const check = validateUpload(prepared, "photo");
+      if (!check.ok) {
+        setLogoNote(check.error);
+        return;
+      }
+      const supabase = createClient();
+      const path = `${props.userId}/logo-${crypto.randomUUID()}-${safeFileName(prepared.name)}`;
+      const uploaded = await supabase.storage.from("vendor-media").upload(path, prepared, { contentType: prepared.type, upsert: false });
+      if (uploaded.error) {
+        setLogoNote(uploaded.error.message);
+        return;
+      }
+      const { data: profile } = await supabase.from("vendor_profiles").select("id").eq("user_id", props.userId).maybeSingle();
+      if (!profile) {
+        setLogoNote("Enregistrez d'abord le nom commercial.");
+        return;
+      }
+      const saved = await supabase.from("vendor_profiles").update({ logo_path: path }).eq("id", profile.id);
+      setLogoNote(saved.error ? saved.error.message : "Logo enregistré.");
+    } catch {
+      setLogoNote("Cette image n'a pas pu être préparée.");
+    }
+  }
   return (
     <div className="form">
       <div className="group" style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <span className="logo">{props.fullName.slice(0, 2).toUpperCase() || "RL"}</span>
         <div>
-          <LogoField userId={props.userId} logoPath={props.logoPath} />
+          <label className="btn small">
+            Changer le logo
+            <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => onLogo(event.target.files?.[0])} />
+          </label>
           <p className="fine" style={{ marginTop: 6 }}>
-            PNG ou SVG, fond transparent de préférence.
+            {logoNote || "PNG ou SVG, fond transparent de préférence."}
           </p>
         </div>
       </div>

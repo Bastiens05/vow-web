@@ -27,7 +27,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { data: invoice } = await supabase.from("invoices").select("*").eq("id", id).maybeSingle();
   if (!invoice) return new NextResponse("Introuvable", { status: 404 });
   const year = new Date(invoice.created_at).getFullYear();
-  const numberLabel = documentNumber("F", year, invoice.number);
   const [{ data: wedding }, { data: payments }, { data: vendor }, { data: identity }, { data: quote }] = await Promise.all([
     supabase
       .from("weddings")
@@ -61,6 +60,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
   const vat = vatExempt ? VAT_CIBS : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);
+  const numberLabel = documentNumber(kind === "avoir" ? "A" : "F", year, invoice.number);
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
   const paid = (payments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0);
   const remaining = remainingCents(invoice.amount_cents, paid);

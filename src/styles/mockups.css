@@ -1949,7 +1949,8 @@ body.chatmode{overflow:hidden}
 .mq-reglages .sw[disabled]{opacity:.55;cursor:not-allowed}
 .mq-reglages .field{padding:14px 0;border-bottom:1px solid var(--line)}
 .mq-reglages .field label{display:block;font-size:13.5px;color:var(--sub);margin-bottom:6px}
-.mq-reglages .field input,.mq-reglages .field select{display:block;width:100%;border:0;background:transparent;font-size:17px;font-weight:300;outline:none;padding:2px 0}
+.mq-reglages .field input,.mq-reglages .field select{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent!important;box-shadow:none;font-size:17px;font-weight:300;outline:none;padding:2px 0}
+.mq-reglages .field input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f5f1e8 inset}
 .mq-reglages .field select{appearance:none}
 .mq-reglages .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 .mq-reglages .choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}

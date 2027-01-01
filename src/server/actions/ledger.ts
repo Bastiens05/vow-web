@@ -169,7 +169,21 @@ export async function issueQuoteDocument(formData: FormData) {
   const { data: quote } = await supabase.from("quotes").select("*").eq("id", quoteId).maybeSingle();
   if (!quote || quote.vendor_id !== session.vendor.id) return;
   if (kind === "facture") {
-    await invoiceQuote(formData);
+    const due = new Date();
+    due.setUTCDate(due.getUTCDate() + 14);
+    const { error } = await supabase.from("invoices").insert({
+      wedding_id: quote.wedding_id,
+      vendor_id: quote.vendor_id,
+      quote_id: quote.id,
+      number: await nextNumber("invoices", session.vendor.id),
+      title: quote.title,
+      amount_cents: quote.amount_cents,
+      due_on: due.toISOString().slice(0, 10),
+    });
+    if (error) redirect(`/dossiers?mariage=${weddingId}`);
+    await supabase.from("quotes").update({ status: "invoiced" }).eq("id", quote.id);
+    revalidatePath("/dossiers");
+    revalidatePath("/tresorerie");
     return;
   }
   const deposit = Math.round(quote.amount_cents * 0.3);

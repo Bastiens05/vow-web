@@ -1,4 +1,4 @@
-export function documentNumber(kind: "D" | "F", year: number, sequence: number): string {
+export function documentNumber(kind: "D" | "F" | "A", year: number, sequence: number): string {
   return `${kind}-${year}-${String(sequence).padStart(3, "0")}`;
 }
 
