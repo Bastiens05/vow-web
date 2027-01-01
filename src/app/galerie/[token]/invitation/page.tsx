@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { GuestInviteFlow } from "@/components/wedding/guest-invite-flow";
 
 export default async function GuestInvitePage({
@@ -9,5 +10,9 @@ export default async function GuestInvitePage({
 }) {
   const { token } = await params;
   const step = (await searchParams).etape ?? "qui";
-  return <GuestInviteFlow token={token} step={step} />;
+  return (
+    <Suspense fallback={<p>Invitation</p>}>
+      <GuestInviteFlow token={token} step={step} />
+    </Suspense>
+  );
 }

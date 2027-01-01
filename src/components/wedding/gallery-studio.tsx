@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { lightroomList, movePhotos, photosInSavedOrder, sectionFromPath, sortSectionPhotos, type GalleryPhoto } from "@/lib/domain/gallery-catalog";
+import {
+  DEFAULT_PRESENTATION,
+  lightroomList,
+  movePhotos,
+  photosInSavedOrder,
+  sectionFromPath,
+  sortSectionPhotos,
+  type GalleryPhoto,
+  type GalleryPresentation,
+} from "@/lib/domain/gallery-catalog";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -41,6 +50,7 @@ export function GalleryStudio({
   guestToken,
   invitePath,
   share,
+  presentation,
 }: {
   weddingId: string;
   title: string;
@@ -55,6 +65,7 @@ export function GalleryStudio({
   guestToken?: string | null;
   invitePath?: string | null;
   share?: { token: string | null; download: boolean; expiresAt: string | null; hasPassword: boolean };
+  presentation?: GalleryPresentation;
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -70,7 +81,9 @@ export function GalleryStudio({
   const holdTimer = useRef<number | null>(null);
   const [sectionFilter, setSectionFilter] = useState<string | null>(null);
   const [favorites, setFavorites] = useState(() => new Set(photos.filter((photo) => photo.favorite).map((photo) => photo.id)));
-  const [cover, setCover] = useState(coverId ?? photos[0]?.id ?? null);
+  const [cover, setCover] = useState<string | null>(coverId ?? photos[0]?.id ?? null);
+  const [look, setLook] = useState<GalleryPresentation>(presentation ?? DEFAULT_PRESENTATION);
+  const [newSection, setNewSection] = useState("");
   const [shareState, setShareState] = useState(share);
   const ordered = useMemo(() => {
     const list = photosInSavedOrder(items);
@@ -233,7 +246,7 @@ export function GalleryStudio({
       body: JSON.stringify({ weddingId, ...patch }),
     });
     if (!response.ok) return;
-    const payload = (await response.json()) as { guestToken: string; guestDownload: boolean; expiresAt: string | null; hasPassword: boolean };
+    const payload = (await response.json()) as { guestToken: string | null; guestDownload: boolean; expiresAt: string | null; hasPassword: boolean };
     setShareState({ token: payload.guestToken, download: payload.guestDownload, expiresAt: payload.expiresAt, hasPassword: payload.hasPassword });
   }
 
@@ -253,26 +266,40 @@ export function GalleryStudio({
   }
 
   return (
-    <div className="mq-livraisons">
+    <div className={`mq-livraisons galerie-theme-${look.theme} galerie-font-${look.font}`}>
       <div className="wrap galerie-wrap">
         <header className="top">
           <Link className="logo" href={guest ? invitePath || "/" : photographer ? "/livraisons" : `/mariage/${weddingId}`}>
             RINGLINK
           </Link>
         </header>
-        <div className="head">
-          <div>
-            <p className="fine">{guest ? "Galerie invitée · lecture" : "Galerie privée · connexion obligatoire"}</p>
-            <h1>{title}</h1>
-            {quotaLabel ? <p className="fine">{quotaLabel}</p> : null}
+        {photographer ? (
+          <div className="head">
+            <div>
+              <p className="fine">Galerie privée · connexion obligatoire</p>
+              <h1>{title}</h1>
+              {quotaLabel ? <p className="fine">{quotaLabel}</p> : null}
+            </div>
           </div>
-        </div>
-        {coverPhoto ? (
-          <div className="galerie-cover">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={media(coverPhoto.id, "web")} alt="" />
-            {couple || guest ? <h1 className="galerie-cover-title">{title}</h1> : null}
+        ) : null}
+        {!photographer && (coverPhoto || look.cover === "minimal") ? (
+          <div className={`galerie-cover cover-${look.cover}`}>
+            {look.cover !== "minimal" && coverPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={media(coverPhoto.id, "web")} alt="" />
+            ) : null}
+            <h1 className="galerie-cover-title">{title}</h1>
           </div>
+        ) : null}
+        {guest ? (
+          <p className="fine">
+            <Link href={`/galerie/${encodeURIComponent(guestToken ?? "")}/invitation`}>Retrouver mes photos</Link>
+          </p>
+        ) : null}
+        {couple && invitePath ? (
+          <p className="fine">
+            <Link href={invitePath}>Inviter les invités à trouver leurs photos</Link>
+          </p>
         ) : null}
         {photographer ? (
           <div className="galerie-toolbar">
@@ -342,56 +369,94 @@ export function GalleryStudio({
           </div>
         ) : null}
         {photographer && tab === "partage" ? (
-          <section className="galerie-share">
-            <h2>Lien privé</h2>
-            <p className="fine">Les invités lisent la galerie. Le téléchargement se règle ici.</p>
-            <div className="galerie-actions">
-              <button type="button" className="galerie-btn" onClick={() => void saveShare({ rotateToken: !shareState?.token })}>
-                {shareState?.token ? "Renouveler le lien" : "Créer le lien"}
-              </button>
+          <section className="galerie-share share-layout">
+            <div>
+              <h2>Lien privé du couple</h2>
+              <p className="fine">Accessible uniquement aux personnes qui disposent de ce lien.</p>
+              <div className="galerie-actions">
+                <button type="button" className="galerie-btn" onClick={() => void saveShare({ rotateToken: true })}>
+                  {shareState?.token ? "Renouveler le lien" : "Créer le lien"}
+                </button>
+                {shareState?.token ? (
+                  <button
+                    type="button"
+                    className="galerie-btn"
+                    onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/galerie/${shareState.token}`)}
+                  >
+                    Copier
+                  </button>
+                ) : null}
+                {shareState?.token ? (
+                  <a className="galerie-btn" href={`/galerie/${shareState.token}`}>
+                    Ouvrir le lien
+                  </a>
+                ) : null}
+              </div>
+              {shareState?.token ? <p className="fine">{`${typeof window === "undefined" ? "" : window.location.origin}/galerie/${shareState.token}`}</p> : null}
               {shareState?.token ? (
-                <a className="galerie-btn" href={`/galerie/${shareState.token}`}>
-                  Ouvrir le lien
-                </a>
+                <p className="fine">
+                  <a href={`/galerie/${shareState.token}/invitation`}>Lien d’invitation des invités</a>
+                </p>
               ) : null}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={Boolean(shareState?.download)}
+                  onChange={(event) => void saveShare({ guestDownload: event.target.checked })}
+                />{" "}
+                Téléchargement en HD
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={Boolean(shareState?.download)}
+                  onChange={(event) => void saveShare({ guestDownload: event.target.checked })}
+                />{" "}
+                Téléchargement en ZIP
+              </label>
+              <label>
+                Expiration
+                <input
+                  inputMode="numeric"
+                  placeholder="jj/mm/aaaa"
+                  defaultValue={shareState?.expiresAt ? shareState.expiresAt.slice(8, 10) + "/" + shareState.expiresAt.slice(5, 7) + "/" + shareState.expiresAt.slice(0, 4) : ""}
+                  onBlur={(event) => {
+                    const raw = event.target.value.trim();
+                    if (!raw) {
+                      void saveShare({ expiresAt: null });
+                      return;
+                    }
+                    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
+                    if (match) void saveShare({ expiresAt: `${match[3]}-${match[2]}-${match[1]}T23:59:59.000Z` });
+                  }}
+                />
+              </label>
+              <label>
+                Mot de passe
+                <input
+                  type="password"
+                  placeholder={shareState?.hasPassword ? "Mot de passe enregistré" : "Facultatif"}
+                  onBlur={(event) => {
+                    if (event.target.value) void saveShare({ password: event.target.value });
+                  }}
+                />
+              </label>
             </div>
-            {shareState?.token ? <p className="fine">{`/galerie/${shareState.token}`}</p> : null}
-            <label>
-              <input
-                type="checkbox"
-                checked={Boolean(shareState?.download)}
-                onChange={(event) => void saveShare({ guestDownload: event.target.checked, rotateToken: false })}
-              />{" "}
-              Autoriser le téléchargement invités
-            </label>
-            <label>
-              Expiration
-              <input
-                inputMode="numeric"
-                placeholder="jj/mm/aaaa"
-                defaultValue={shareState?.expiresAt ? shareState.expiresAt.slice(8, 10) + "/" + shareState.expiresAt.slice(5, 7) + "/" + shareState.expiresAt.slice(0, 4) : ""}
-                onBlur={(event) => {
-                  const raw = event.target.value.trim();
-                  if (!raw) {
-                    void saveShare({ expiresAt: null });
-                    return;
-                  }
-                  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
-                  if (match) void saveShare({ expiresAt: `${match[3]}-${match[2]}-${match[1]}T23:59:59.000Z` });
-                }}
-              />
-            </label>
-            <label>
-              Mot de passe
-              <input
-                type="password"
-                placeholder={shareState?.hasPassword ? "Mot de passe enregistré" : "Facultatif"}
-                onBlur={(event) => {
-                  if (event.target.value) void saveShare({ password: event.target.value });
-                }}
-              />
-            </label>
+            {coverPhoto ? (
+              <aside className="galerie-share-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={media(coverPhoto.id, "web")} alt="" />
+                <h3>{title}</h3>
+              </aside>
+            ) : null}
           </section>
+        ) : null}
+        {photographer && tab === "photos" && coverPhoto ? (
+          <aside className="galerie-cover-panel">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={media(coverPhoto.id, "thumb")} alt="" />
+            <p>Photo de couverture</p>
+          </aside>
         ) : null}
         <div className="galerie-toolbar">
           <button type="button" className={!sectionFilter ? "on" : ""} onClick={() => setSectionFilter(null)}>
@@ -402,6 +467,21 @@ export function GalleryStudio({
               {section}
             </button>
           ))}
+          {photographer ? (
+            <form
+              className="galerie-section-add"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const name = newSection.trim();
+                if (!name) return;
+                setSectionFilter(name);
+                setNewSection("");
+              }}
+            >
+              <input value={newSection} onChange={(event) => setNewSection(event.target.value)} placeholder="Nouvelle section" aria-label="Nouvelle section" />
+              <button type="submit">+ Section</button>
+            </form>
+          ) : null}
           {photographer && sectionFilter ? (
             <>
               <button type="button" onClick={() => void persistOrder(sortSectionPhotos(items, sectionFilter, "exif"), sectionFilter, [], null, "exif")}>
@@ -437,7 +517,7 @@ export function GalleryStudio({
           return (
             <section key={section}>
               <h2>{section}</h2>
-              <div className="grid">
+              <div className={`grid grid-${look.grid}`}>
                 {group.map((photo) => {
                   const index = ordered.findIndex((item) => item.id === photo.id);
                   return (
@@ -487,6 +567,23 @@ export function GalleryStudio({
                           }}
                         >
                           {cover === photo.id ? "Couverture" : "Définir en couverture"}
+                        </span>
+                      ) : null}
+                      {photographer ? (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            if (!window.confirm("Supprimer cette photo ? L’original, la version web et la miniature seront effacés.")) return;
+                            void fetch(`/api/galerie/photo/${photo.id}?mariage=${encodeURIComponent(weddingId)}`, { method: "DELETE" }).then((response) => {
+                              if (!response.ok) return;
+                              setItems((currentItems) => currentItems.filter((item) => item.id !== photo.id));
+                              if (cover === photo.id) setCover(items.find((item) => item.id !== photo.id)?.id ?? null);
+                            });
+                          }}
+                        >
+                          Supprimer
                         </span>
                       ) : null}
                       {!guest ? (
@@ -546,36 +643,115 @@ export function GalleryStudio({
             <h2>Présentation</h2>
             <fieldset>
               <legend>Couverture</legend>
-              <label><input type="radio" name="cover-style" defaultChecked /> Plein écran centré</label>
-              <label><input type="radio" name="cover-style" /> Titre en bas à gauche</label>
-              <label><input type="radio" name="cover-style" /> Image et texte côte à côte</label>
-              <label><input type="radio" name="cover-style" /> Minimal sans photo</label>
+              {(
+                [
+                  ["center", "Plein écran centré"],
+                  ["left", "Titre en bas à gauche"],
+                  ["split", "Image et texte côte à côte"],
+                  ["minimal", "Minimal sans photo"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="cover-style"
+                    checked={look.cover === value}
+                    onChange={() => {
+                      const next = { ...look, cover: value };
+                      setLook(next);
+                      void saveShare({ presentation: next });
+                    }}
+                  />{" "}
+                  {label}
+                </label>
+              ))}
             </fieldset>
             <fieldset>
               <legend>Disposition des photos</legend>
-              <label><input type="radio" name="grid" defaultChecked /> Mosaïque</label>
-              <label><input type="radio" name="grid" /> Colonnes</label>
-              <label><input type="radio" name="grid" /> Rangées</label>
+              {(
+                [
+                  ["mosaique", "Mosaïque"],
+                  ["colonnes", "Colonnes"],
+                  ["rangees", "Rangées"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="grid"
+                    checked={look.grid === value}
+                    onChange={() => {
+                      const next = { ...look, grid: value };
+                      setLook(next);
+                      void saveShare({ presentation: next });
+                    }}
+                  />{" "}
+                  {label}
+                </label>
+              ))}
             </fieldset>
             <fieldset>
               <legend>Police du titre</legend>
-              <label><input type="radio" name="font" defaultChecked /> Cormorant Garamond</label>
-              <label><input type="radio" name="font" /> Playfair Display</label>
-              <label><input type="radio" name="font" /> Jost</label>
+              {(
+                [
+                  ["cormorant", "Cormorant Garamond"],
+                  ["playfair", "Playfair Display"],
+                  ["jost", "Jost"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="font"
+                    checked={look.font === value}
+                    onChange={() => {
+                      const next = { ...look, font: value };
+                      setLook(next);
+                      void saveShare({ presentation: next });
+                    }}
+                  />{" "}
+                  {label}
+                </label>
+              ))}
             </fieldset>
             <fieldset>
               <legend>Thème</legend>
-              <label><input type="radio" name="theme" defaultChecked /> Clair</label>
-              <label><input type="radio" name="theme" /> Sombre</label>
+              {(
+                [
+                  ["clair", "Clair"],
+                  ["sombre", "Sombre"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="theme"
+                    checked={look.theme === value}
+                    onChange={() => {
+                      const next = { ...look, theme: value };
+                      setLook(next);
+                      void saveShare({ presentation: next });
+                    }}
+                  />{" "}
+                  {label}
+                </label>
+              ))}
             </fieldset>
-            <div className="galerie-cover">
-              {coverPhoto ? (
+            <div className={`galerie-cover cover-${look.cover} pres-preview`}>
+              {look.cover !== "minimal" && coverPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={media(coverPhoto.id, "web")} alt="" />
               ) : null}
               <h1 className="galerie-cover-title">{title}</h1>
             </div>
             <p className="fine">Aperçu en direct</p>
+            <button
+              type="button"
+              className="galerie-btn"
+              onClick={() => void saveShare({ presentation: look })}
+            >
+              Enregistrer la présentation
+            </button>
           </section>
         ) : null}
         {photographer && tab === "bulles" ? (

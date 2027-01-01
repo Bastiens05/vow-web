@@ -7,6 +7,7 @@ import {
   parseGuestToken,
 } from "./gallery-access";
 import {
+  asPresentation,
   emptyCatalog,
   galleryObjectKeys,
   galleryQuotaGb,
@@ -67,6 +68,13 @@ describe("gallery catalog", () => {
       "c",
     );
     expect(photosInSavedOrder(moved.filter((photo) => photo.section === "Soirée")).map((photo) => photo.id)).toEqual(["a", "c"]);
+    expect(emptyCatalog().presentation).toEqual({ cover: "center", grid: "mosaique", font: "cormorant", theme: "clair" });
+    expect(asPresentation({ cover: "left", grid: "rangees", font: "jost", theme: "sombre" })).toEqual({
+      cover: "left",
+      grid: "rangees",
+      font: "jost",
+      theme: "sombre",
+    });
     expect(galleryQuotaGb("pro")).toBe(400);
     expect(galleryQuotaGb("studio")).toBe(1000);
     expect(galleryQuotaGb("gratuit")).toBeNull();

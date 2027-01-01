@@ -33,6 +33,7 @@ export default async function GuestGalleryPage({
       weddingId={opened.weddingId}
       title="Galerie"
       photos={sortPhotos(opened.catalog.photos, "position")}
+      presentation={opened.catalog.presentation}
       photographer={false}
       couple={false}
       guest

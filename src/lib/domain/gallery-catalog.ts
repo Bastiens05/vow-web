@@ -17,6 +17,30 @@ export type GalleryDownload = {
   what: string;
 };
 
+export type GalleryPresentation = {
+  cover: "center" | "left" | "split" | "minimal";
+  grid: "mosaique" | "colonnes" | "rangees";
+  font: "cormorant" | "playfair" | "jost";
+  theme: "clair" | "sombre";
+};
+
+export const DEFAULT_PRESENTATION: GalleryPresentation = {
+  cover: "center",
+  grid: "mosaique",
+  font: "cormorant",
+  theme: "clair",
+};
+
+export function asPresentation(raw: unknown): GalleryPresentation {
+  const data = raw && typeof raw === "object" ? (raw as Partial<GalleryPresentation>) : {};
+  return {
+    cover: data.cover === "left" || data.cover === "split" || data.cover === "minimal" ? data.cover : "center",
+    grid: data.grid === "colonnes" || data.grid === "rangees" ? data.grid : "mosaique",
+    font: data.font === "playfair" || data.font === "jost" ? data.font : "cormorant",
+    theme: data.theme === "sombre" ? "sombre" : "clair",
+  };
+}
+
 export type GalleryCatalog = {
   coverId: string | null;
   guestToken: string | null;
@@ -25,6 +49,7 @@ export type GalleryCatalog = {
   expiresAt: string | null;
   photos: GalleryPhoto[];
   downloads: GalleryDownload[];
+  presentation: GalleryPresentation;
   faces: {
     jointAcceptedAt: string | null;
     consents: { id: string; name: string; underFifteen: boolean; personAt: string | null; parentAt: string | null }[];
@@ -41,6 +66,7 @@ export function emptyCatalog(): GalleryCatalog {
     expiresAt: null,
     photos: [],
     downloads: [],
+    presentation: { ...DEFAULT_PRESENTATION },
     faces: { jointAcceptedAt: null, consents: [], designations: [] },
   };
 }
@@ -197,6 +223,7 @@ export function asCatalog(raw: unknown): GalleryCatalog {
       ? data.photos.map((photo, index) => ({ ...photo, position: Number.isFinite(photo.position) ? photo.position : index }))
       : [],
     downloads: Array.isArray(data.downloads) ? data.downloads : [],
+    presentation: asPresentation(data.presentation),
     faces: data.faces ?? { jointAcceptedAt: null, consents: [], designations: [] },
   };
 }

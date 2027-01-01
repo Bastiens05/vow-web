@@ -72,6 +72,8 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
       downloads={catalog.downloads}
       coverId={catalog.coverId}
+      presentation={catalog.presentation}
+      invitePath={couple && catalog.guestToken ? `/galerie/${catalog.guestToken}/invitation` : null}
       share={
         photographer
           ? {

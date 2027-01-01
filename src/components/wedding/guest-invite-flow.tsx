@@ -1,13 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 const STEPS = ["qui", "prenom", "accord", "enfant", "selfie", "photos", "refus"] as const;
 
 export function GuestInviteFlow({ token, step }: { token: string; step: string }) {
-  const [role, setRole] = useState("self");
+  const params = useSearchParams();
+  const router = useRouter();
+  const [role, setRole] = useState(params.get("role") || "self");
+  const [name, setName] = useState(params.get("prenom") || "");
+  const [childOk, setChildOk] = useState(false);
+  const [parentOk, setParentOk] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const base = `/galerie/${encodeURIComponent(token)}/invitation`;
+  const nextAfterName = role === "child" ? "enfant" : "accord";
+
+  async function saveConsent(underFifteen: boolean) {
+    const response = await fetch("/api/galerie/invite-consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token,
+        name,
+        underFifteen,
+        person: true,
+        parent: underFifteen ? parentOk : false,
+      }),
+    });
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+      setError(payload?.error || "Le consentement n'a pas été enregistré.");
+      return false;
+    }
+    return true;
+  }
   return (
     <div className="mq-livraisons">
       <div className="wrap galerie-wrap guest-flow">
@@ -33,8 +61,8 @@ export function GuestInviteFlow({ token, step }: { token: string; step: string }
         {step === "prenom" ? (
           <>
             <h1>Votre prénom</h1>
-            <input aria-label="Votre prénom" placeholder="Prénom" />
-            <Link className="galerie-btn" href={`${base}?etape=accord`}>
+            <input aria-label="Votre prénom" placeholder="Prénom" value={name} onChange={(event) => setName(event.target.value)} />
+            <Link className="galerie-btn" href={`${base}?etape=${nextAfterName}&role=${role}&prenom=${encodeURIComponent(name)}`}>
               Continuer
             </Link>
             <Link href={`${base}?etape=refus`}>Ne pas participer</Link>
@@ -44,9 +72,18 @@ export function GuestInviteFlow({ token, step }: { token: string; step: string }
           <>
             <h1>Votre accord</h1>
             <p>Seules les photos déjà sélectionnées pourront être utilisées, et seulement après désignation manuelle du visage. Aucun gabarit n’est calculé tant que l’analyse est fermée.</p>
-            <Link className="galerie-btn" href={`${base}?etape=selfie`}>
+            <button
+              type="button"
+              className="galerie-btn"
+              onClick={() => {
+                void saveConsent(false).then((ok) => {
+                  if (ok) router.push(`${base}?etape=selfie`);
+                });
+              }}
+            >
               Donner mon accord
-            </Link>
+            </button>
+            {error ? <p>{error}</p> : null}
             <Link href={`${base}?etape=refus`}>Refuser</Link>
           </>
         ) : null}
@@ -55,14 +92,24 @@ export function GuestInviteFlow({ token, step }: { token: string; step: string }
             <h1>Accord de l’enfant et du parent</h1>
             <p>Avant 15 ans, l’enfant et un parent doivent tous les deux consentir.</p>
             <label>
-              <input type="checkbox" /> Accord de l’enfant
+              <input type="checkbox" checked={childOk} onChange={(event) => setChildOk(event.target.checked)} /> Accord de l’enfant
             </label>
             <label>
-              <input type="checkbox" /> Accord du parent
+              <input type="checkbox" checked={parentOk} onChange={(event) => setParentOk(event.target.checked)} /> Accord du parent
             </label>
-            <Link className="galerie-btn" href={`${base}?etape=selfie`}>
+            <button
+              type="button"
+              className="galerie-btn"
+              disabled={!childOk || !parentOk}
+              onClick={() => {
+                void saveConsent(true).then((ok) => {
+                  if (ok) router.push(`${base}?etape=selfie`);
+                });
+              }}
+            >
               Continuer
-            </Link>
+            </button>
+            {error ? <p>{error}</p> : null}
           </>
         ) : null}
         {step === "selfie" ? (

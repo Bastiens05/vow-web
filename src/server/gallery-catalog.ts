@@ -1,12 +1,14 @@
 import {
   CATALOG_TRACK_PREFIX,
   asCatalog,
+  asPresentation,
   emptyCatalog,
   nextSectionPosition,
   sortSectionPhotos,
   type GalleryCatalog,
   type GalleryPhoto,
 } from "@/lib/domain/gallery-catalog";
+
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -98,6 +100,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       catalog.guestDownload = stored.guestDownload;
       catalog.expiresAt = stored.expiresAt;
       catalog.faces = stored.faces;
+      catalog.presentation = asPresentation(stored.presentation);
     }
     return catalog;
   }
@@ -239,6 +242,23 @@ export async function saveGalleryCatalog(
       file_url: fileUrl,
     });
   }
+}
+
+export async function removeGalleryPhoto(
+  weddingId: string,
+  photoId: string,
+  options?: { vendorId?: string | null },
+): Promise<GalleryPhoto | null> {
+  const catalog = await loadGalleryCatalog(weddingId);
+  const photo = catalog.photos.find((item) => item.id === photoId) ?? null;
+  if (!photo) return null;
+  catalog.photos = catalog.photos.filter((item) => item.id !== photoId);
+  if (catalog.coverId === photoId) catalog.coverId = catalog.photos[0]?.id ?? null;
+  const supabase = await createClient();
+  await supabase.from("gallery_photos" as never).delete().eq("id", photoId).eq("wedding_id", weddingId);
+  await supabase.from("delivery_files").delete().eq("storage_path", photo.webKey);
+  await saveGalleryCatalog(weddingId, catalog, { vendorId: options?.vendorId });
+  return photo;
 }
 
 export async function recordGalleryDownload(weddingId: string, catalog: GalleryCatalog, who: string, what: string, vendorId?: string | null): Promise<void> {
