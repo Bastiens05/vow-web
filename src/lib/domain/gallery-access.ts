@@ -17,8 +17,28 @@ export function canDownloadFromGallery(input: {
   guest: boolean;
   guestDownload: boolean;
 }): boolean {
-  if (input.photographer || input.couple) return true;
-  return input.guest && input.guestDownload;
+  if (input.photographer) return true;
+  return (input.couple || input.guest) && input.guestDownload;
+}
+
+export function canZipFromGallery(input: {
+  photographer: boolean;
+  couple: boolean;
+  guest: boolean;
+  guestZip: boolean;
+}): boolean {
+  if (input.photographer) return true;
+  return (input.couple || input.guest) && input.guestZip;
+}
+
+export function galleryUploadRejectReason(file: { name: string; size: number; type: string }): string | null {
+  const name = file.name.trim() || "fichier";
+  const jpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name);
+  const png = file.type === "image/png" || /\.png$/i.test(file.name);
+  const limits = "Formats acceptés : JPG, PNG. Taille max : 40 Mo";
+  if (!jpeg && !png) return `${name} : format non accepté. ${limits}`;
+  if (file.size <= 0 || file.size > 40 * 1024 * 1024) return `${name} : fichier trop volumineux. ${limits}`;
+  return null;
 }
 
 export function guestPasswordMatches(expectedHash: string | null | undefined, providedHash: string | null | undefined): boolean {

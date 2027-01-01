@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "@/server/actions/auth";
 import { MorningBrief } from "@/components/studio/morning-brief";
@@ -47,15 +48,17 @@ export function VendorHomeScreen({
           <Link className="logo" href="/espace">
             RINGLINK
           </Link>
-          <form action={signOut}>
-            <button className="logout" type="submit">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <path d="M16 17l5-5-5-5M21 12H9" />
-              </svg>
-              Se déconnecter
-            </button>
-          </form>
+          <div className="home-actions">
+            <form action={signOut}>
+              <button className="logout" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <path d="M16 17l5-5-5-5M21 12H9" />
+                </svg>
+                Se déconnecter
+              </button>
+            </form>
+          </div>
         </header>
         <section className="intro">
           <div>
@@ -65,8 +68,7 @@ export function VendorHomeScreen({
         </section>
         <MorningBrief lines={brief} compact />
         <div className="photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mockup/couple.jpg" alt="Les mariés" />
+          <Image src="/mockup/couple.jpg" alt="Les mariés" fill sizes="(max-width: 899px) 100vw, 1180px" quality={60} preload />
           <Link className="photo-change" href="/reglages?v=photo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />
@@ -128,12 +130,30 @@ export function VendorHomeScreen({
               <span className="section-info">{seasonInfo || "J- · prochain mariage"}</span>
               {CHEVRON}
             </Link>
-            <Link className="section-row" href="/dossiers">
+            <Link className="section-row" href="/dossiers?vue=couples">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               </svg>
               <span className="section-name">Dossiers</span>
               <span className="section-info">{dossierInfo || "À jour"}</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href={weddingId ? `/dossiers?mariage=${weddingId}` : "/dossiers?vue=couples"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z" />
+                <path d="M9 12h6M9 16h6" />
+              </svg>
+              <span className="section-name">Devis et factures</span>
+              <span className="section-info">Dossier du mariage</span>
+              {CHEVRON}
+            </Link>
+            <Link className="section-row" href={weddingId ? `/mariage/${weddingId}/documents` : "/dossiers?vue=couples"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z" />
+                <path d="M9 15c1.5-2 3-2 4.5 0s2 .5 2.5-.5" />
+              </svg>
+              <span className="section-name">Documents</span>
+              <span className="section-info">Contrats et pièces</span>
               {CHEVRON}
             </Link>
             <Link className="section-row" href="/livraisons">

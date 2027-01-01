@@ -1,12 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { STRIPE_LOOKUP, STRIPE_PRICE_CENTS, TESTER_COUPON_ID } from "../src/lib/domain/stripe-billing";
+import { FOUNDERS_COUPON_ID, REFERRAL_COUPON_ID, STRIPE_LOOKUP, STRIPE_PRICE_CENTS, TESTER_COUPON_ID } from "../src/lib/domain/stripe-billing";
+import { PLAN_OFFERS } from "../src/lib/domain/plans";
 import type { VendorPlan } from "../src/lib/domain/plans";
 
 loadEnv(resolve(process.cwd(), ".env.local"));
 loadEnv(resolve(process.cwd(), ".env"));
 
 const key = process.env.STRIPE_SECRET_KEY ?? "";
+if (process.env.STRIPE_MODE && process.env.STRIPE_MODE !== "test") {
+  console.error("Ce script ne s'exécute qu'en STRIPE_MODE=test.");
+  process.exit(1);
+}
 if (!key.startsWith("sk_test_")) {
   console.error("Ce script ne s'exécute qu'avec une clé de test (sk_test_).");
   process.exit(1);
@@ -31,8 +36,9 @@ async function stripe(path: string, method: "GET" | "POST", body?: URLSearchPara
   return { status: response.status, json };
 }
 
-async function ensurePrice(plan: VendorPlan, name: string) {
-  const lookup = STRIPE_LOOKUP[plan];
+async function ensurePrice(plan: VendorPlan, name: string, yearly = false) {
+  const lookup = yearly ? `${STRIPE_LOOKUP[plan]}_yearly` : STRIPE_LOOKUP[plan];
+  const amount = yearly ? (PLAN_OFFERS.find((item) => item.id === plan)?.yearlyCents ?? STRIPE_PRICE_CENTS[plan] * 10) : STRIPE_PRICE_CENTS[plan];
   const existing = await stripe(`prices?lookup_keys[]=${encodeURIComponent(lookup)}&active=true&limit=1`, "GET");
   const data = Array.isArray(existing.json.data) ? existing.json.data : [];
   const price = data[0] as { id?: string; unit_amount?: number; product?: string | { id?: string } } | undefined;
@@ -41,12 +47,19 @@ async function ensurePrice(plan: VendorPlan, name: string) {
     console.log(`${lookup} existe déjà (${price.id}).`);
     return { priceId: price.id, productId };
   }
-  const product = await stripe(
-    "products",
-    "POST",
-    new URLSearchParams({ name, "metadata[plan]": plan }),
-  );
-  const productId = typeof product.json.id === "string" ? product.json.id : "";
+  const monthly = await stripe(`prices?lookup_keys[]=${encodeURIComponent(STRIPE_LOOKUP[plan])}&active=true&limit=1`, "GET");
+  const monthlyPrice = (Array.isArray(monthly.json.data) ? monthly.json.data[0] : undefined) as
+    | { product?: string | { id?: string } }
+    | undefined;
+  let productId = typeof monthlyPrice?.product === "string" ? monthlyPrice.product : monthlyPrice?.product?.id ?? "";
+  if (!productId) {
+    const product = await stripe(
+      "products",
+      "POST",
+      new URLSearchParams({ name, "metadata[plan]": plan }),
+    );
+    productId = typeof product.json.id === "string" ? product.json.id : "";
+  }
   if (!productId) {
     console.error(`Produit ${name} non créé.`);
     process.exit(1);
@@ -57,8 +70,8 @@ async function ensurePrice(plan: VendorPlan, name: string) {
     new URLSearchParams({
       product: productId,
       currency: "eur",
-      unit_amount: String(STRIPE_PRICE_CENTS[plan]),
-      "recurring[interval]": "month",
+      unit_amount: String(amount),
+      "recurring[interval]": yearly ? "year" : "month",
       lookup_key: lookup,
       "metadata[plan]": plan,
     }),
@@ -68,31 +81,22 @@ async function ensurePrice(plan: VendorPlan, name: string) {
     console.error(`Prix ${lookup} non créé.`);
     process.exit(1);
   }
-  console.log(`${lookup} créé (${priceId}, ${STRIPE_PRICE_CENTS[plan] / 100} €/mois).`);
+  console.log(`${lookup} créé (${priceId}, ${amount / 100} €/${yearly ? "an" : "mois"}).`);
   return { priceId, productId };
 }
 
-async function ensureCoupon() {
-  const existing = await stripe(`coupons/${TESTER_COUPON_ID}`, "GET");
+async function ensureCoupon(id: string, fields: Record<string, string>, createdLabel: string) {
+  const existing = await stripe(`coupons/${id}`, "GET");
   if (existing.status === 200) {
-    console.log(`${TESTER_COUPON_ID} existe déjà.`);
+    console.log(`${id} existe déjà.`);
     return;
   }
-  const created = await stripe(
-    "coupons",
-    "POST",
-    new URLSearchParams({
-      id: TESTER_COUPON_ID,
-      percent_off: "40",
-      duration: "forever",
-      name: "Testeur RINGLINK −40 %",
-    }),
-  );
+  const created = await stripe("coupons", "POST", new URLSearchParams({ id, ...fields }));
   if (created.status >= 400) {
-    console.error("Coupon non créé.");
+    console.error(`Coupon ${id} non créé.`);
     process.exit(1);
   }
-  console.log(`${TESTER_COUPON_ID} créé (40 % à vie).`);
+  console.log(`${id} créé (${createdLabel}).`);
 }
 
 async function ensurePortal(products: { productId: string; priceId: string }[]) {
@@ -138,8 +142,11 @@ async function main() {
   const products = [];
   for (const plan of PLANS) {
     products.push(await ensurePrice(plan.plan, plan.name));
+    await ensurePrice(plan.plan, plan.name, true);
   }
-  await ensureCoupon();
+  await ensureCoupon(TESTER_COUPON_ID, { percent_off: "40", duration: "forever", name: "Testeur RINGLINK −40 %" }, "40 % à vie");
+  await ensureCoupon(FOUNDERS_COUPON_ID, { percent_off: "30", duration: "forever", name: "Fondateurs RINGLINK −30 %" }, "30 % à vie");
+  await ensureCoupon(REFERRAL_COUPON_ID, { percent_off: "100", duration: "once", name: "Parrainage : un mois offert" }, "100 % une fois");
   await ensurePortal(products);
 }
 

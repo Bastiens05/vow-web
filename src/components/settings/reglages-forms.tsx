@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { publicObjectUrl } from "@/lib/storage";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +24,8 @@ export function CompanyForm(props: {
   logoPath?: string | null;
   businessName: string;
   fullName: string;
+  firstName?: string;
+  lastName?: string;
   legalForm: DocumentSettings["legalForm"];
   siren: string;
   siret: string;
@@ -34,9 +37,13 @@ export function CompanyForm(props: {
   focusSiret: boolean;
 }) {
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
+  const nameParts = props.fullName.trim().split(/\s+/).filter(Boolean);
   const [legalForm, setLegalForm] = useState(props.legalForm);
   const [vat, setVat] = useState(props.vatFranchise ? "franchise" : "assujetti");
   const [logoNote, setLogoNote] = useState("");
+  const initialLogo = props.logoPath ? publicObjectUrl("vendor-media", props.logoPath) : null;
+  const [logoSrc, setLogoSrc] = useState<string | null>(initialLogo ? `${initialLogo}?v=${encodeURIComponent(props.logoPath ?? "")}` : null);
+  const [logoFailed, setLogoFailed] = useState(false);
   async function onLogo(file: File | undefined) {
     if (!file || !props.userId) return;
     try {
@@ -59,7 +66,14 @@ export function CompanyForm(props: {
         return;
       }
       const saved = await supabase.from("vendor_profiles").update({ logo_path: path }).eq("id", profile.id);
-      setLogoNote(saved.error ? saved.error.message : "Logo enregistré.");
+      if (saved.error) {
+        setLogoNote(saved.error.message);
+        return;
+      }
+      const remote = publicObjectUrl("vendor-media", path);
+      setLogoFailed(false);
+      setLogoSrc(remote ? `${remote}?v=${Date.now()}` : URL.createObjectURL(prepared));
+      setLogoNote("Logo enregistré.");
     } catch {
       setLogoNote("Cette image n'a pas pu être préparée.");
     }
@@ -67,7 +81,14 @@ export function CompanyForm(props: {
   return (
     <div className="form">
       <div className="group" style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <span className="logo">{props.fullName.slice(0, 2).toUpperCase() || "RL"}</span>
+        <span className="logo">
+          {logoSrc && !logoFailed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 14 }} />
+          ) : (
+            props.fullName.slice(0, 2).toUpperCase() || "RL"
+          )}
+        </span>
         <div>
           <label className="btn small">
             Changer le logo
@@ -87,8 +108,12 @@ export function CompanyForm(props: {
               <input id="business_name" name="business_name" defaultValue={props.businessName} />
             </div>
             <div className="field">
-              <label htmlFor="full_name">Nom et prénom</label>
-              <input id="full_name" name="full_name" defaultValue={props.fullName} />
+              <label htmlFor="first_name">Prénom</label>
+              <input id="first_name" name="first_name" defaultValue={props.firstName ?? (nameParts.length > 1 ? nameParts.slice(0, -1).join(" ") : "")} />
+            </div>
+            <div className="field">
+              <label htmlFor="last_name">Nom</label>
+              <input id="last_name" name="last_name" defaultValue={props.lastName ?? (nameParts.length > 1 ? nameParts[nameParts.length - 1] : props.fullName)} />
             </div>
           </div>
           <div className="field">
@@ -159,12 +184,12 @@ export function CompanyForm(props: {
         </div>
         <div className="savebar">
           <button className="btn primary" type="submit" disabled={pending}>
-            Enregistrer
+            {pending ? "Enregistrement…" : "Enregistrer"}
           </button>
           <span className="fine">Les documents déjà émis gardent l’identité enregistrée au moment de leur émission.</span>
         </div>
-        {state.error ? <p className="fine">{state.error}</p> : null}
-        {state.success ? <p className="fine">{state.success}</p> : null}
+        {state.error ? <p role="alert">{state.error}</p> : null}
+        {state.success ? <p role="status">{state.success}</p> : null}
       </form>
     </div>
   );
@@ -436,6 +461,12 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
       </div>
       <p className="fine" style={{ marginTop: 18 }}>
         En cas de résiliation, vos mariages et documents restent consultables et exportables jusqu’à la fin de la période payée.
+        La remise fondateurs, si elle vous a été accordée, est perdue à la résiliation.
+      </p>
+      <p className="fine" style={{ marginTop: 12 }}>
+        <a href="/tarifs">Voir les tarifs</a>
+        {" · "}
+        TVA non applicable, art. L.233-3 du CIBS.
       </p>
     </div>
   );

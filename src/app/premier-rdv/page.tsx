@@ -3,7 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/server/session";
 import { RdvFallbacks, RdvNote, RdvSaveForm } from "@/components/rdv/rdv-extras";
-import { loadRdvAnswer } from "@/server/rdv-answers";
+import { loadAllRdvAnswers, loadRdvAnswer } from "@/server/rdv-answers";
+import { loadVendorCatalog } from "@/server/offer-catalog";
+import { finishPremierRdv, savePremierRdvStep } from "@/server/actions/rdv";
+import { formatEuros } from "@/lib/domain/money";
 
 export const metadata: Metadata = { title: "Premier rendez-vous" };
 
@@ -44,20 +47,20 @@ const SHORT: Record<string, string> = {
   "Formule envisagée": "Formule",
 };
 
-const PLANS = [
-  { name: "Essentielle", price: "1 400 €", specs: "4 heures · Env. 150 photos · Livraison : 6 semaines" },
-  { name: "Journée", price: "2 200 €", specs: "8 heures · Env. 350 photos · Livraison : 6 semaines" },
-  { name: "Prestige", price: "3 100 €", specs: "12 heures · Env. 500 photos · Livraison : 8 semaines" },
-];
-
-export default async function FirstMeetingPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function FirstMeetingPage({ searchParams }: { searchParams: Promise<{ q?: string; erreur?: string }> }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  const index = Math.min(QUESTIONS.length - 1, Math.max(0, Number((await searchParams).q ?? "1") - 1));
+  const query = await searchParams;
+  const resume = query.q === "resume";
+  const index = resume ? QUESTIONS.length - 1 : Math.min(QUESTIONS.length - 1, Math.max(0, Number(query.q ?? "1") - 1));
   const question = QUESTIONS[index]!;
   const next = Math.min(QUESTIONS.length, index + 2);
   const themeIndex = THEMES.indexOf(question.theme);
-  const saved = session.vendor ? await loadRdvAnswer(session.vendor.id, index + 1) : { fallback: "", note: "" };
+  const saved = session.vendor ? await loadRdvAnswer(session.vendor.id, index + 1) : { fallback: "", note: "", answer: "" };
+  const catalog = session.vendor ? await loadVendorCatalog(session.vendor.id) : { formulas: [], options: [] };
+  const vendorOptions = catalog.options.filter((option) => !option.id.startsWith("default-"));
+  const allAnswers = resume && session.vendor ? await loadAllRdvAnswers(session.vendor.id) : {};
+  const fieldValues = saved.answer.split("·").map((part) => part.trim());
 
   return (
     <div className="mq-rdv">
@@ -73,19 +76,19 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
           </Link>
           <span className="saved">Enregistré</span>
         </div>
-        <section className={`flow${question.formula ? " formula-flow" : ""}`}>
+        <section className={`flow${question.formula && !resume ? " formula-flow" : ""}`}>
           <div className="progress">
             <div className="progress-line">
-              <span>{question.theme}</span>
+              <span>{resume ? "Résumé" : question.theme}</span>
               <span>
-                {index + 1} / {QUESTIONS.length}
+                {resume ? QUESTIONS.length : index + 1} / {QUESTIONS.length}
               </span>
             </div>
             <nav className="theme-progress" aria-label="Progression par thème">
               {THEMES.map((theme, themePos) => {
                 const first = QUESTIONS.findIndex((item) => item.theme === theme) + 1;
-                const current = theme === question.theme;
-                const done = themePos < themeIndex ? 100 : current ? 40 : 0;
+                const current = !resume && theme === question.theme;
+                const done = themePos < themeIndex || resume ? 100 : current ? 40 : 0;
                 return (
                   <Link
                     key={theme}
@@ -103,76 +106,136 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
               })}
             </nav>
           </div>
-          <h1>{question.title}</h1>
-          {question.formula ? (
+          {resume ? (
             <>
-              <div className="formula-choices">
-                {PLANS.map((plan) => (
-                  <Link key={plan.name} className={`choice formula-choice${plan.name === "Journée" ? " selected" : ""}`} href={`/premier-rdv?q=${next}`}>
-                    <span>{plan.name}</span>
-                    <span className="fp">{plan.price}</span>
-                    <span className="specs">
-                      <small>{plan.specs}</small>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-              <div className="formula-lower">
-                <div>
-                  <div className="opt-title">Options</div>
-                  <div className="opt">
-                    <span className="oname">Album</span>
-                    <span className="oprice">+ 450 €</span>
-                  </div>
-                </div>
-                <div className="total-box">
-                  <div className="opt-title">Total estimatif</div>
-                  <div className="amount">2 650 €</div>
-                  <div className="tax">TVA non applicable, art. L.233-3 du CIBS</div>
-                </div>
+              <h1>Résumé du rendez-vous</h1>
+              {query.erreur ? <p>Le dossier n&apos;a pas pu être créé. Vérifiez les prénoms et réessayez.</p> : null}
+              <ul className="fields">
+                {QUESTIONS.map((item, itemIndex) => {
+                  const row = allAnswers[String(itemIndex + 1)];
+                  const value = row?.answer || row?.fallback || "Non renseigné";
+                  return (
+                    <li key={item.title} className="field">
+                      <Link href={`/premier-rdv?q=${itemIndex + 1}`}>{item.title}</Link>
+                      <span>{value}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="nav">
+                <Link className="link" href={`/premier-rdv?q=${QUESTIONS.length}`}>
+                  Précédent
+                </Link>
+                <form action={finishPremierRdv}>
+                  <button className="btn" type="submit">
+                    Terminer
+                  </button>
+                </form>
               </div>
             </>
-          ) : question.fields ? (
-            <form id="rdv-fields" action="/premier-rdv" className="fields">
-              <input type="hidden" name="q" value={String(next)} />
-              {question.fields.map((field) => (
-                <label key={field} className="field">
-                  {field}
-                  <input name={field} />
-                </label>
-              ))}
-            </form>
           ) : (
-            <div className="choices">
-              {(question.choices ?? []).map((choice) => (
-                <Link key={choice} className="choice" href={`/premier-rdv?q=${next}`}>
-                  {choice}
-                </Link>
-              ))}
-            </div>
+            <>
+              <h1>{question.title}</h1>
+              {question.formula ? (
+                <>
+                  {catalog.formulas.length === 0 ? (
+                    <p>
+                      Aucune formule n&apos;est encore définie.{" "}
+                      <Link href="/reglages?v=formules">Ajoutez vos formules</Link> pour les proposer ici.
+                    </p>
+                  ) : (
+                    <div className="formula-choices">
+                      {catalog.formulas.map((plan) => (
+                        <form key={plan.id} action={savePremierRdvStep}>
+                          <input type="hidden" name="question" value={String(index + 1)} />
+                          <input type="hidden" name="next" value="resume" />
+                          <input type="hidden" name="choice" value={`${plan.title}${plan.priceCents != null ? ` · ${formatEuros(plan.priceCents)}` : ""}`} />
+                          <button className={`choice formula-choice${saved.answer.startsWith(plan.title) ? " selected" : ""}`} type="submit">
+                            <span>{plan.title}</span>
+                            <span className="fp">{plan.priceCents != null ? formatEuros(plan.priceCents) : "Sur devis"}</span>
+                            <span className="specs">
+                              <small>{plan.description}</small>
+                            </span>
+                          </button>
+                        </form>
+                      ))}
+                    </div>
+                  )}
+                  <div className="formula-lower">
+                    <div>
+                      <div className="opt-title">Options</div>
+                      {vendorOptions.length === 0 ? <p>Aucune option enregistrée.</p> : null}
+                      {vendorOptions.map((option) => (
+                        <div className="opt" key={option.id}>
+                          <span className="oname">{option.title}</span>
+                          <span className="oprice">{option.priceCents != null ? `+ ${formatEuros(option.priceCents)}` : ""}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="total-box">
+                      <div className="opt-title">Formule retenue</div>
+                      <div className="amount">{saved.answer || "À choisir"}</div>
+                      <div className="tax">TVA non applicable, art. L.233-3 du CIBS</div>
+                    </div>
+                  </div>
+                </>
+              ) : question.fields ? (
+                <form id="rdv-fields" action={savePremierRdvStep} className="fields">
+                  <input type="hidden" name="question" value={String(index + 1)} />
+                  <input type="hidden" name="next" value={String(next)} />
+                  {question.fields.map((field, fieldIndex) => (
+                    <label key={field} className="field">
+                      {field}
+                      <input name="field" defaultValue={fieldValues[fieldIndex] ?? ""} />
+                    </label>
+                  ))}
+                </form>
+              ) : (
+                <div className="choices">
+                  {(question.choices ?? []).map((choice) => (
+                    <form key={choice} action={savePremierRdvStep}>
+                      <input type="hidden" name="question" value={String(index + 1)} />
+                      <input type="hidden" name="next" value={String(next)} />
+                      <input type="hidden" name="choice" value={choice} />
+                      <button className={`choice${saved.answer === choice ? " selected" : ""}`} type="submit">
+                        {choice}
+                      </button>
+                    </form>
+                  ))}
+                </div>
+              )}
+              <RdvSaveForm key={`save-${index + 1}`} question={index + 1} />
+              <RdvFallbacks key={`fallbacks-${index + 1}`} question={index + 1} initialFallback={saved.fallback} initialNote={saved.note} />
+              <RdvNote key={`note-${index + 1}`} question={index + 1} initialNote={saved.note} fallback={saved.fallback} />
+              <div className="nav">
+                <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+                  <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>
+                    Précédent
+                  </Link>
+                  <Link className="link" href="/premier-rdv?q=resume">
+                    Résumé
+                  </Link>
+                </div>
+                {question.fields ? (
+                  <button className="btn" type="submit" form="rdv-fields">
+                    Suivant
+                  </button>
+                ) : question.formula ? (
+                  <Link className="btn" href="/premier-rdv?q=resume">
+                    Terminer
+                  </Link>
+                ) : (
+                  <form action={savePremierRdvStep}>
+                    <input type="hidden" name="question" value={String(index + 1)} />
+                    <input type="hidden" name="next" value={String(next)} />
+                    <button className="btn" type="submit">
+                      Suivant
+                    </button>
+                  </form>
+                )}
+              </div>
+            </>
           )}
-          <RdvSaveForm key={`save-${index + 1}`} question={index + 1} />
-          <RdvFallbacks key={`fallbacks-${index + 1}`} question={index + 1} initialFallback={saved.fallback} initialNote={saved.note} />
-          <RdvNote key={`note-${index + 1}`} question={index + 1} initialNote={saved.note} fallback={saved.fallback} />
-          <div className="nav">
-            <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-              <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>
-                Précédent
-              </Link>
-              <Link className="link" href="/premier-rdv?q=21">
-                Résumé
-              </Link>
-            </div>
-            {question.fields ? (
-              <button className="btn" type="submit" form="rdv-fields">
-                Suivant
-              </button>
-            ) : (
-              <Link className="btn" href={`/premier-rdv?q=${next}`}>
-                {index === QUESTIONS.length - 1 ? "Terminer" : "Suivant"}
-              </Link>
-            )}
-          </div>
           <div className="footer-mini">
             <Link className="link underline" href="/confidentialite">
               Informations sur les données

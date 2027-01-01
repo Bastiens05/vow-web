@@ -19,7 +19,7 @@ export type MultipartUpload = {
 };
 
 export interface ObjectStore {
-  readonly backend: "r2" | "supabase";
+  readonly backend: "r2" | "supabase" | "local";
   put(object: StoredObject): Promise<void>;
   get(key: string): Promise<StoredObject | null>;
   delete(keys: string[]): Promise<void>;
@@ -31,7 +31,7 @@ export interface ObjectStore {
 }
 
 export function r2Configured(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean((env.R2_ENDPOINT || env.R2_ACCOUNT_ID) && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET);
+  return Boolean(env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET && env.R2_ENDPOINT);
 }
 
 export function r2Endpoint(accountId: string, endpoint?: string): string {

@@ -6,9 +6,26 @@ export type MorningBriefInput = {
   overdueDeposits: number;
   waitingRequests: number;
   quotesWaiting: number;
+  quoteHref?: string;
   nextWedding: { id: string; title: string; date: string; days: number } | null;
   contentThisWeek: number;
 };
+
+const CLOSED_QUOTE_STATUSES = new Set(["draft", "accepted", "signed", "declined", "refused", "expired", "invoiced"]);
+
+/** Un devis attend une signature seulement s'il a été envoyé et que son mariage existe encore. */
+export function quoteAwaitsCoupleSignature(
+  quote: { status: string; wedding_id: string | null },
+  weddingIds: ReadonlySet<string>,
+): boolean {
+  if (!quote.wedding_id || !weddingIds.has(quote.wedding_id)) return false;
+  if (CLOSED_QUOTE_STATUSES.has(quote.status)) return false;
+  return quote.status === "sent";
+}
+
+export function quoteDossierHref(weddingId: string, quoteId: string): string {
+  return `/dossiers?mariage=${encodeURIComponent(weddingId)}&devis=${encodeURIComponent(quoteId)}`;
+}
 
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count > 1 ? many : one}`;
@@ -28,7 +45,7 @@ export function morningBriefLines(input: MorningBriefInput): BriefLine[] {
   if (input.waitingRequests > 0) {
     lines.push({
       id: "demandes",
-      text: plural(input.waitingRequests, "demande attend une réponse", "demandes attendent une réponse"),
+      text: plural(input.waitingRequests, "message attend une réponse", "messages attendent une réponse"),
       href: "/messages",
     });
   }
@@ -36,7 +53,7 @@ export function morningBriefLines(input: MorningBriefInput): BriefLine[] {
     lines.push({
       id: "devis",
       text: plural(input.quotesWaiting, "devis attend une signature", "devis attendent une signature"),
-      href: "/dossiers",
+      href: input.quoteHref || "/dossiers",
     });
   }
   if (input.nextWedding && input.nextWedding.days >= 0 && input.nextWedding.days <= 14) {

@@ -11,6 +11,7 @@ import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
+import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Abonnement" };
 
@@ -22,7 +23,8 @@ export default async function SubscriptionPage({
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  const plan = effectiveVendorPlan(session.billing?.plan);
+  const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
+  const storedPlan = effectiveVendorPlan(typeof intended === "string" && intended ? intended : session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
     role: "vendor",
@@ -31,6 +33,7 @@ export default async function SubscriptionPage({
     trialEndsAt: session.billing?.trial_ends_at ?? null,
     testerUntil: session.billing?.tester_until ?? null,
   });
+  const plan = access.reason === "trial" ? "pro" : storedPlan;
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
 
@@ -41,12 +44,10 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeEnabled() ? "Carte et prélèvement SEPA." : "Le paiement en ligne reste fermé."}{" "}
-        {founders?.open
+        {stripeEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
+        {stripeEnabled() && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
-          : founders
-            ? "L'offre fondateurs est close."
-            : ""}
+          : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
       <div className="mt-8">
         <PlanPicker
@@ -60,7 +61,9 @@ export default async function SubscriptionPage({
           {session.vendor?.business_name ?? "Votre activité"}
           {trade ? ` · ${trade}` : ""}
         </p>
-        <p className="mt-3 text-lg font-semibold">Votre formule : {planLabel(plan, comped && !session.billing?.tester_until)}</p>
+        <p className="mt-3 text-lg font-semibold">
+          Votre formule : {access.reason === "trial" ? "Pro (essai 14 jours)" : planLabel(plan, comped && !session.billing?.tester_until)}
+        </p>
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>
         ) : session.billing?.free_until && session.billing.discount_percent != null && !comped ? (
@@ -102,6 +105,7 @@ export default async function SubscriptionPage({
         {stripeEnabled() && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
+            <input type="hidden" name="interval" value="month" />
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="cgv" value="1" required />
               <span>
@@ -112,9 +116,11 @@ export default async function SubscriptionPage({
               <button type="submit" name="interval" value="month" className="rounded-full border border-line px-4 py-2 text-sm">
                 Souscrire au mois
               </button>
-              <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
-                Souscrire à l&apos;année
-              </button>
+              {BILLING_YEARLY_ENABLED ? (
+                <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
+                  Souscrire à l&apos;année
+                </button>
+              ) : null}
             </div>
           </form>
         ) : null}

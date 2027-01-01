@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { WeddingTeamContacts, type TeamContact } from "@/components/wedding/wedding-team-contacts";
@@ -11,6 +12,8 @@ export function VendorWeddingHomeScreen({
   venueName,
   contacts = [],
   calendarHref = "/reglages?v=agenda",
+  signed = false,
+  coupleJoined = false,
 }: {
   weddingId: string;
   partnerOne: string;
@@ -20,6 +23,8 @@ export function VendorWeddingHomeScreen({
   category: string | null;
   contacts?: TeamContact[];
   calendarHref?: string;
+  signed?: boolean;
+  coupleJoined?: boolean;
 }) {
   const name = weddingTitle(partnerOne, partnerTwo);
   return (
@@ -36,28 +41,49 @@ export function VendorWeddingHomeScreen({
             </p>
           </div>
           <div className="links">
-            <Link className="btn primary" href={`/mariage/${weddingId}/jour`}>
+            {coupleJoined ? null : (
+              <Link className="btn primary" href={`/mariage/${weddingId}/inviter`}>
+                Inviter le couple
+              </Link>
+            )}
+            <Link className="btn" href={`/dossiers?mariage=${weddingId}`}>
+              Devis et factures
+            </Link>
+            <Link className="btn" href={`/mariage/${weddingId}/documents`}>
+              Documents
+            </Link>
+            <Link className="btn" href={`/mariage/${weddingId}/jour`}>
               Fiche jour J
             </Link>
           </div>
         </div>
         <ol className="status" aria-label="Statut du mariage">
           <li className="done">Prospect</li>
-          <li className="done current">Signé</li>
+          <li className={signed ? "done current" : "current"}>{signed ? "Signé" : "En cours"}</li>
           <li>Jour J</li>
           <li>Livraison</li>
         </ol>
         <div className="two">
           <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="wedding-photo" src="/mockup/couple.jpg" alt={name} />
+            <Image className="wedding-photo" src="/mockup/couple.jpg" alt={name} width={1200} height={800} sizes="(max-width: 899px) 100vw, 52vw" />
             <Link className="row" href={`/dossiers?mariage=${weddingId}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 6h7l2 3h9v11H3z" />
               </svg>
               <span className="grow">
-                Dossiers
+                Devis et factures
                 <small>Devis, contrat et signature</small>
+              </span>
+              <span className="end">›</span>
+            </Link>
+            <Link className="row" href={`/mariage/${weddingId}/documents`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z" />
+                <path d="M9 15c1.5-2 3-2 4.5 0s2 .5 2.5-.5" />
+              </svg>
+              <span className="grow">
+                Documents
+                <small>Contrats et pièces du mariage</small>
               </span>
               <span className="end">›</span>
             </Link>

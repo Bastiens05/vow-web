@@ -10,7 +10,8 @@ import { Alert } from "@/components/ui/alert";
 import type { LegalStatus } from "@/lib/domain/activity-profile";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import type { UrssafNature } from "@/lib/domain/urssaf";
-import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
+import { PLAN_OFFERS, isVendorPlan, planLabel, type VendorPlan } from "@/lib/domain/plans";
+import { formatPriceEuros } from "@/lib/domain/founders";
 import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
@@ -26,6 +27,7 @@ export function AuthFlow({
   initialCategory,
   initialFullName,
   initialPlan,
+  initialReferral,
   notice,
 }: {
   mode: "login" | "signup";
@@ -36,6 +38,7 @@ export function AuthFlow({
   initialCategory?: VendorCategory;
   initialFullName?: string;
   initialPlan?: VendorPlan;
+  initialReferral?: string;
   notice?: ReactNode;
 }) {
   const invite = nextPath.startsWith("/invitation/") || nextPath.startsWith("/equipe/");
@@ -67,8 +70,13 @@ export function AuthFlow({
   const [urssafNature, setUrssafNature] = useState<UrssafNature | "">("");
   const [vatFranchise, setVatFranchise] = useState<"oui" | "non" | "">("");
   const [hasAccountant, setHasAccountant] = useState<"oui" | "non" | "">("");
-  const [fullName, setFullName] = useState(initialFullName ?? "");
+  const initialParts = (initialFullName ?? "").trim().split(/\s+/).filter(Boolean);
+  const [firstName, setFirstName] = useState(initialParts.length > 1 ? initialParts.slice(0, -1).join(" ") : initialParts[0] ?? "");
+  const [lastName, setLastName] = useState(initialParts.length > 1 ? initialParts[initialParts.length - 1] ?? "" : "");
+  const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
   const [vendorStep, setVendorStep] = useState(0);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
@@ -131,11 +139,22 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "vendor" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError("Acceptez les CGV et le contrat de sous-traitance des données.");
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
+              {initialReferral ? <input type="hidden" name="parrain" value={initialReferral} /> : null}
               <RoleChoice selected="vendor" />
+              {initialPlan && isVendorPlan(initialPlan) ? <ChosenPlan plan={initialPlan} /> : null}
               <input type="hidden" name="category" value={category ?? ""} />
               <input type="hidden" name="legal_status" value={legalStatus} />
               <input type="hidden" name="urssaf_nature" value={urssafNature} />
@@ -148,6 +167,8 @@ export function AuthFlow({
               <input type="hidden" name="instagram" value={instagram} />
               <input type="hidden" name="website" value={website} />
               <input type="hidden" name="full_name" value={fullName} />
+              <input type="hidden" name="first_name" value={firstName} />
+              <input type="hidden" name="last_name" value={lastName} />
               <input type="hidden" name="email" value={email} />
               <input type="hidden" name="password" value={password} />
               {vendorStep === 0 ? (
@@ -233,11 +254,27 @@ export function AuthFlow({
               {vendorStep === 8 ? <FieldLike label="Téléphone" name="phone_visible" value={phone} onChange={setPhone} autoComplete="tel" optional /> : null}
               {vendorStep === 9 ? <FieldLike label="Instagram" name="instagram_visible" value={instagram} onChange={setInstagram} autoComplete="off" optional /> : null}
               {vendorStep === 10 ? <FieldLike label="Site web" name="website_visible" value={website} onChange={setWebsite} autoComplete="url" optional /> : null}
-              {vendorStep === 11 ? <FieldLike label="Nom complet" name="full_name_visible" value={fullName} onChange={setFullName} autoComplete="name" /> : null}
+              {vendorStep === 11 ? (
+                <div className="grid gap-4">
+                  <FieldLike label="Prénom" name="first_name_visible" value={firstName} onChange={setFirstName} autoComplete="given-name" />
+                  <FieldLike label="Nom" name="last_name_visible" value={lastName} onChange={setLastName} autoComplete="family-name" />
+                </div>
+              ) : null}
               {vendorStep === 12 ? (
                 <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               ) : null}
               {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
+              {vendorStep === 13 ? (
+                <SignupConsent
+                  role="vendor"
+                  checked={termsAccepted}
+                  onChange={(value) => {
+                    setTermsAccepted(value);
+                    if (value) setTermsError(null);
+                  }}
+                />
+              ) : null}
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               {vendorStep < 13 ? (
                 <button type="button" className="auth-primary" disabled={!vendorStepReady()} onClick={() => setVendorStep((value) => value + 1)}>
@@ -258,7 +295,7 @@ export function AuthFlow({
                     !hasAccountant ||
                     businessName.trim().length < 2 ||
                     city.trim().length < 2 ||
-                    fullName.trim().length < 2
+                    firstName.trim().length < 1 || lastName.trim().length < 1
                   }
                 >
                   {pending ? "Création…" : "Créer mon compte"}
@@ -273,7 +310,16 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "couple" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError("Acceptez les conditions générales d'utilisation.");
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected="couple" />
               <p className="text-sm font-medium">Partenaire 1</p>
@@ -305,6 +351,15 @@ export function AuthFlow({
               </label>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              <SignupConsent
+                role="couple"
+                checked={termsAccepted}
+                onChange={(value) => {
+                  setTermsAccepted(value);
+                  if (value) setTermsError(null);
+                }}
+              />
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               <button
                 type="submit"
@@ -327,12 +382,34 @@ export function AuthFlow({
           ) : null}
 
           {mode === "signup" && step === "invite" ? (
-            <form action={action} className="mt-8 grid gap-4">
+            <form
+              action={action}
+              className="mt-8 grid gap-4"
+              onSubmit={(event) => {
+                if (!termsAccepted) {
+                  event.preventDefault();
+                  setTermsError(
+                    (lockedRole ?? "couple") === "vendor"
+                      ? "Acceptez les CGV et le contrat de sous-traitance des données."
+                      : "Acceptez les conditions générales d'utilisation.",
+                  );
+                }
+              }}
+            >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               <RoleChoice selected={lockedRole ?? "couple"} locked={Boolean(lockedRole)} />
               <NameField defaultValue={initialFullName ?? ""} />
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              <SignupConsent
+                role={lockedRole ?? "couple"}
+                checked={termsAccepted}
+                onChange={(value) => {
+                  setTermsAccepted(value);
+                  if (value) setTermsError(null);
+                }}
+              />
+              {termsError ? <Alert>{termsError}</Alert> : null}
               {state.error ? <Alert>{state.error}</Alert> : null}
               <button type="submit" className="auth-primary" disabled={pending || !isValidEmail(email) || password.length < 8}>
                 {pending ? "Création…" : "Créer mon compte"}
@@ -343,7 +420,11 @@ export function AuthFlow({
           <p className="rl-login-legal">
             <Link href="/cgu">CGU</Link>
             {" · "}
+            <Link href="/cgv">CGV</Link>
+            {" · "}
             <Link href="/confidentialite">Confidentialité</Link>
+            {" · "}
+            <Link href="/sous-traitance">Sous-traitance</Link>
             {" · "}
             <Link href="/mentions-legales">Mentions légales</Link>
           </p>
@@ -362,7 +443,7 @@ export function AuthFlow({
     if (vendorStep === 4) return Boolean(hasAccountant);
     if (vendorStep === 5) return businessName.trim().length >= 2;
     if (vendorStep === 6) return city.trim().length >= 2;
-    if (vendorStep === 11) return fullName.trim().length >= 2;
+    if (vendorStep === 11) return firstName.trim().length >= 1 && lastName.trim().length >= 1;
     if (vendorStep === 12) return isValidEmail(email);
     return true;
   }
@@ -479,6 +560,59 @@ function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function SignupConsent({
+  role,
+  checked,
+  onChange,
+}: {
+  role: "vendor" | "couple";
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="rl-signup-consent grid gap-2">
+      <label className="flex items-start gap-2 text-sm leading-5">
+        <input
+          type="checkbox"
+          name="terms"
+          value="1"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          className="mt-0.5"
+        />
+        <span>
+          {role === "vendor" ? (
+            <>
+              J&apos;accepte les <Link href="/cgv" onClick={(event) => event.stopPropagation()}>CGV</Link> et le <Link href="/sous-traitance" onClick={(event) => event.stopPropagation()}>contrat de sous-traitance des données</Link>
+            </>
+          ) : (
+            <>
+              J&apos;accepte les <Link href="/cgu" onClick={(event) => event.stopPropagation()}>conditions générales d&apos;utilisation</Link>
+            </>
+          )}
+        </span>
+      </label>
+      <p className="text-xs leading-5 text-muted">
+        Vos données sont traitées pour gérer votre compte, voir notre{" "}
+        <Link href="/confidentialite" onClick={(event) => event.stopPropagation()}>politique de confidentialité</Link>
+      </p>
+    </div>
+  );
+}
+
+function ChosenPlan({ plan }: { plan: VendorPlan }) {
+  const offer = PLAN_OFFERS.find((item) => item.id === plan);
+  if (!offer) return null;
+  return (
+    <div className="grid gap-0.5">
+      <p className="text-sm font-medium text-ink">
+        {planLabel(plan)} · {formatPriceEuros(offer.cents)} / mois
+      </p>
+      <p className="text-xs leading-5 text-muted">Essai gratuit 14 jours, sans carte · −30 % à vie pour les 20 premiers</p>
+    </div>
   );
 }
 

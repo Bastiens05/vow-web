@@ -18,7 +18,17 @@ export default async function QuotePage({
   const { slug } = await params;
   const query = await searchParams;
   const data = await getPublicVendor(slug);
-  if (!data?.vendor.published) notFound();
+  if (!data) notFound();
+  if (!data.vendor.published) {
+    return (
+      <div className="mx-auto w-full max-w-lg px-5 py-10">
+        <h1 className="text-4xl font-semibold tracking-tight">Formulaire pas encore ouvert</h1>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Ce prestataire n&apos;a pas encore publié sa vitrine. Revenez un peu plus tard, ou contactez-le directement.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto w-full max-w-lg px-5 py-10">
       <p className="text-[11px] uppercase tracking-[0.22em] text-gold-deep">{categoryLabel(data.vendor.category)}</p>

@@ -1,4 +1,4 @@
-import { preferredCoupleWedding } from "@/lib/domain/access";
+import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { listMyWeddings } from "@/server/data";
 import { loadGalleryState } from "@/server/gallery-state";
 import { setVendorShareConsent } from "@/server/actions/gallery";
@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 export async function CoupleShareSettings() {
   const session = await requireSession();
   const weddings = await listMyWeddings(session.userId);
-  const wedding = preferredCoupleWedding(weddings, session.userId);
+  const wedding = await resolveCoupleWedding(weddings, session.userId);
   if (!wedding) return null;
   const state = await loadGalleryState(wedding.id);
   return (

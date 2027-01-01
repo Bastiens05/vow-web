@@ -28,7 +28,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
             </svg>
           </Link>
           <h1>Marketing</h1>
-          <Link className="more" href="/demandes" aria-label="Plus">
+          <Link className="more" href="/demandes" aria-label="Demandes de contact">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="5" cy="12" r="1.2" />
               <circle cx="12" cy="12" r="1.2" />

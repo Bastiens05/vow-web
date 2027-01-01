@@ -3,10 +3,11 @@ import { cn } from "@/lib/cn";
 import {
   PLAN_OFFERS,
   PLAN_SUMMARIES,
-  featuresIntroducedIn,
+  planCardFeatures,
   vendorSignupHref,
   type VendorPlan,
 } from "@/lib/domain/plans";
+import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 
 export function Pricing() {
   return (
@@ -21,8 +22,11 @@ export function Pricing() {
           Trois formules pour les prestataires.
         </h2>
         <p className="mt-4 max-w-xl text-base leading-7 text-muted">
-          Offre réservée aux professionnels. 29 / 39 / 69 €. Gratuit : 1 mariage. Essentiel 29 €/mois ou 290 €/an.
-          Pro 39 €/mois ou 390 €/an. Studio 69 €/mois ou 690 €/an. Essai Pro de 14 jours, sans carte et sans prélèvement.
+          Offre réservée aux professionnels. 29 / 39 / 69 €. Gratuit : 1 mariage.{" "}
+          {BILLING_YEARLY_ENABLED
+            ? "Essentiel 29 €/mois ou 290 €/an. Pro 39 €/mois ou 390 €/an. Studio 69 €/mois ou 690 €/an."
+            : "Essentiel 29 €/mois. Pro 39 €/mois. Studio 69 €/mois."}{" "}
+          Essai Pro de 14 jours, sans carte.
           Le second shooter est invité gratuitement. Les mariés ne paient jamais.
         </p>
         <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-stretch">
@@ -47,7 +51,7 @@ export function Pricing() {
 function PlanCard({ plan, featured }: { plan: VendorPlan; featured: boolean }) {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
   if (!offer) return null;
-  const items = featuresIntroducedIn(plan);
+  const items = planCardFeatures(plan);
   return (
     <li
       className={cn(
@@ -69,9 +73,8 @@ function PlanCard({ plan, featured }: { plan: VendorPlan; featured: boolean }) {
       <p className={cn("mt-4 text-sm leading-6", featured ? "text-ivory/75" : "text-muted")}>{PLAN_SUMMARIES[plan]}</p>
       <ul className="mt-6 flex-1 space-y-3">
         {items.map((item) => (
-          <li key={item.key}>
-            <p className="text-sm font-medium tracking-tight">{item.title}</p>
-            <p className={cn("mt-0.5 text-sm leading-6", featured ? "text-ivory/70" : "text-muted")}>{item.text}</p>
+          <li key={item}>
+            <p className="text-sm font-medium tracking-tight">{item}</p>
           </li>
         ))}
       </ul>

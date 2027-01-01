@@ -10,6 +10,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/cgv" ||
     pathname === "/tarifs" ||
     pathname === "/confidentialite" ||
+    pathname === "/sous-traitance" ||
     pathname === "/mentions-legales" ||
     pathname === "/contact" ||
     pathname.startsWith("/demande/") ||
@@ -19,7 +20,8 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/rsvp/") ||
     pathname.startsWith("/m/") ||
     pathname.startsWith("/equipe/") ||
-    pathname.startsWith("/r/")
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/galerie/")
   );
 }
 

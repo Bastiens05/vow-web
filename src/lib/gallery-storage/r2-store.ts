@@ -10,14 +10,13 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { MULTIPART_PART_SIZE, MULTIPART_THRESHOLD } from "@/lib/domain/gallery-catalog";
-import { r2Endpoint, type MultipartUpload, type ObjectStore, type StoredObject } from "./object-store";
+import { type MultipartUpload, type ObjectStore, type StoredObject } from "./object-store";
 
 export function createR2Store(env: Record<string, string | undefined> = process.env): ObjectStore {
-  const accountId = env.R2_ACCOUNT_ID ?? "";
   const bucket = env.R2_BUCKET ?? "";
   const client = new S3Client({
     region: "auto",
-    endpoint: r2Endpoint(accountId, env.R2_ENDPOINT),
+    endpoint: (env.R2_ENDPOINT ?? "").replace(/\/$/, ""),
     credentials: {
       accessKeyId: env.R2_ACCESS_KEY_ID ?? "",
       secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "",

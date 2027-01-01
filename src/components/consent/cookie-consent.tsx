@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  analyticsCookieDomains,
+  analyticsCookieExpiry,
+  analyticsCookieNames,
+  analyticsCookiePaths,
+} from "@/lib/analytics-cookies";
 
 const KEY = "ringlink-cookie-consent";
 const SIX_MONTHS = 1000 * 60 * 60 * 24 * 182;
@@ -47,12 +53,29 @@ function loadAnalytics(measurementId: string) {
   document.head.appendChild(inline);
 }
 
-function unloadAnalytics() {
+function deleteAnalyticsCookies(measurementId: string) {
+  const names = analyticsCookieNames(document.cookie, measurementId);
+  const domains = analyticsCookieDomains(window.location.hostname);
+  const paths = analyticsCookiePaths(window.location.pathname);
+  for (const name of names) {
+    for (const path of paths) {
+      for (const domain of domains) {
+        document.cookie = analyticsCookieExpiry(name, path, domain);
+      }
+    }
+  }
+}
+
+function unloadAnalytics(measurementId: string) {
+  updateConsent("refused");
   document.getElementById("ringlink-ga")?.remove();
   document.getElementById("ringlink-ga-config")?.remove();
   document.querySelectorAll('script[src*="googletagmanager.com"], script[src*="google-analytics.com"]').forEach((node) => {
     node.remove();
   });
+  deleteAnalyticsCookies(measurementId);
+  window.setTimeout(() => deleteAnalyticsCookies(measurementId), 400);
+  updateConsent("refused");
 }
 
 export function CookieConsent({ measurementId }: { measurementId: string }) {
@@ -61,12 +84,13 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
   useEffect(() => {
     const choice = readChoice();
     if (!choice) {
+      if (!measurementId) return;
       const timer = window.setTimeout(() => setOpen(true), 0);
       return () => window.clearTimeout(timer);
     }
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
-    else unloadAnalytics();
+    else unloadAnalytics(measurementId);
   }, [measurementId]);
 
   useEffect(() => {
@@ -83,14 +107,18 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
     writeChoice(choice);
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
-    else unloadAnalytics();
+    else unloadAnalytics(measurementId);
     setOpen(false);
   }
 
   return (
     <div className="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-modal="false">
       <p id="cookie-title">Mesure d’audience</p>
-      <p>Ringlink utilise Google Analytics uniquement si vous l’acceptez. Aucun cookie publicitaire.</p>
+      <p>
+        {measurementId
+          ? "Ringlink utilise Google Analytics uniquement si vous l’acceptez. Aucun cookie publicitaire."
+          : "Aucun cookie de mesure n’est actif pour le moment. Vous pouvez tout de même enregistrer votre choix."}
+      </p>
       <div className="cookie-actions">
         <button type="button" onClick={() => choose("refused")}>
           Tout refuser

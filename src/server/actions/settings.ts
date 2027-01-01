@@ -23,7 +23,10 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const session = await requireSession();
   if (!session.vendor) return { error: "Réservé aux prestataires." };
   const businessName = String(formData.get("business_name") ?? "").trim();
-  const fullName = String(formData.get("full_name") ?? "").trim();
+  const firstName = String(formData.get("first_name") ?? "").trim();
+  const lastName = String(formData.get("last_name") ?? "").trim();
+  const composedName = [firstName, lastName].filter(Boolean).join(" ");
+  const fullName = composedName || String(formData.get("full_name") ?? "").trim();
   const legalForm = String(formData.get("legal_form") ?? "micro");
   const siret = String(formData.get("siret") ?? "").replace(/\s/g, "");
   const address = String(formData.get("legal_address") ?? "").trim();
@@ -32,17 +35,19 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const mediator = String(formData.get("mediator") ?? "").trim().slice(0, 240);
   const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
+  if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
   if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET comporte 14 chiffres." };
   const supabase = await createClient();
-  const [{ error: profileError }, { error: vendorError }] = await Promise.all([
-    supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId),
+  const [{ data: savedProfile, error: profileError }, { error: vendorError }] = await Promise.all([
+    supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId).select("full_name").maybeSingle(),
     supabase
       .from("vendor_profiles")
       .update({ business_name: businessName, contact_email: email, contact_phone: phone })
       .eq("id", session.vendor.id),
   ]);
   if (profileError || vendorError) return { error: messageFromError(profileError ?? vendorError) };
+  if (!savedProfile || savedProfile.full_name !== fullName) return { error: "Le nom et le prénom n’ont pas pu être enregistrés." };
   const { error: identityError } = await supabase.from("vendor_billing_identity").upsert(
     {
       vendor_id: session.vendor.id,
@@ -73,6 +78,7 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
     mediator,
   });
   refresh();
+  revalidatePath("/espace");
   return { success: "Profil enregistré." };
 }
 

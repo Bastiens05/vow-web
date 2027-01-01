@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter, Jost } from "next/font/google";
+import { Cormorant_Garamond, Instrument_Serif, Inter, Jost, Playfair_Display } from "next/font/google";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { CookieConsent, CookieManageButton } from "@/components/consent/cookie-consent";
+import { HelpContactLink } from "@/components/layout/help-contact-link";
+import { LegalFoot } from "@/components/layout/legal-foot";
+import { isPublicPath } from "@/lib/domain/chrome";
 import { gaMeasurementId } from "@/lib/analytics";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
-import { preferredCoupleWedding } from "@/lib/domain/access";
+import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { AppHeader } from "@/components/layout/app-header";
+import { CoupleWeddingSwitchBar } from "@/components/wedding/couple-wedding-switch-bar";
 import { BackNavProvider } from "@/components/layout/back-nav";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
@@ -27,6 +31,8 @@ import "@/styles/mockups.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument" });
 const jost = Jost({ subsets: ["latin"], weight: ["200", "300", "400", "500"], variable: "--font-jost" });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-cormorant" });
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-playfair" });
 
 export const viewport: Viewport = {
   themeColor: "#0B0B0C",
@@ -56,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ringlinkApp = path !== "/";
   const measurementId = gaMeasurementId();
   return (
-    <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${instrument.variable} ${jost.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${instrument.variable} ${jost.variable} ${cormorant.variable} ${playfair.variable} h-full antialiased${ringlinkApp ? " rl-app" : ""}`}>
       <body className={`min-h-dvh bg-ivory text-ink${ringlinkApp ? " rl-app" : ""}`}>
         {measurementId ? (
           <script
@@ -84,10 +90,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 />
               </Suspense>
             ) : null}
+            {session?.profile.role === "couple" ? (
+              <Suspense fallback={null}>
+                <CoupleWeddingSwitchBar />
+              </Suspense>
+            ) : null}
             <ChromeFrame
               coupleHome={bareHome}
               role={session?.profile.role ?? null}
-              publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+              publicHeader={
+                path.startsWith("/galerie/") ? null : (
+                  <PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />
+                )
+              }
               mobile={
                 <Suspense fallback={<MobileBarFallback />}>
                   <MobileChrome />
@@ -102,6 +117,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               {children}
             </ChromeFrame>
+            {session && !isPublicPath(path) ? (
+              <footer className="help-foot">
+                <HelpContactLink />
+              </footer>
+            ) : null}
+            <LegalFoot />
             {measurementId ? (
               <>
                 <CookieConsent measurementId={measurementId} />
@@ -165,7 +186,7 @@ async function coupleVault(userId: string) {
   const onPath = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
   const preview = Boolean(onPath && onPath.is_demo && onPath.couple_preview && onPath.created_by === userId);
   const onCouplePage = Boolean(onPath && (onPath.memberRole === "couple" || preview));
-  const card = onCouplePage ? onPath : preferredCoupleWedding(weddings, userId);
+  const card = onCouplePage ? onPath : await resolveCoupleWedding(weddings, userId);
   if (!card) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("vault_items").select("id, kind, label, file_name, storage_path").eq("wedding_id", card.id);

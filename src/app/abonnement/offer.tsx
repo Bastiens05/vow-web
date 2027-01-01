@@ -8,7 +8,7 @@ import {
   PLAN_OFFERS,
   PLAN_SUMMARIES,
   discountedMonthlyCents,
-  featuresIntroducedIn,
+  planCardFeatures,
   formatMonthlyEuros,
   planLabel,
   type VendorPlan,
@@ -34,7 +34,7 @@ export function PlanPicker({
         {PLAN_OFFERS.map((plan) => {
           const selected = current === plan.id;
           const locked = comped && plan.id !== current;
-          const items = featuresIntroducedIn(plan.id);
+          const items = planCardFeatures(plan.id);
           return (
             <li key={plan.id}>
               <form action={action}>
@@ -59,7 +59,7 @@ export function PlanPicker({
                   <p className="mt-3 text-sm leading-6 text-muted">{PLAN_SUMMARIES[plan.id]}</p>
                   <ul className="mt-3 space-y-1 text-sm leading-6">
                     {items.map((item) => (
-                      <li key={item.key}>{item.title}</li>
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                   <p className="mt-4 text-sm font-medium">
@@ -89,7 +89,7 @@ export function SubscribeButton({ enabled }: { enabled: boolean }) {
   if (!enabled) {
     return (
       <Button type="button" disabled className="w-full sm:w-auto">
-        Paiement bientôt disponible
+        Le paiement en ligne reste fermé
       </Button>
     );
   }
@@ -108,7 +108,7 @@ export function BillingControls({
   if (!enabled) {
     return (
       <Button type="button" disabled className="w-full sm:w-auto">
-        Paiement bientôt disponible
+        Le paiement en ligne reste fermé
       </Button>
     );
   }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import type { Json } from "@/lib/database.types";
 import { messageFromError } from "@/lib/errors";
+import { PLAN_LIMITS } from "@/lib/domain/plans";
 import { generateInvitationToken } from "@/lib/domain/token";
 import { normalizeEmail, validateWedding } from "@/lib/domain/validation";
 import { requestSiteUrl } from "@/lib/site-origin";
@@ -42,17 +43,7 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
   const paid = plan === "essentiel" || plan === "pro" || plan === "studio";
   if (!paid && session.billing?.status !== "trialing") {
     const { count } = await supabase.from("weddings").select("id", { count: "exact", head: true }).eq("created_by", session.userId);
-    if ((count ?? 0) >= 1) return { error: "L'offre Gratuite comprend 1 mariage au total." };
-  }
-  if (plan === "essentiel") {
-    const year = new Date().getFullYear();
-    const { count } = await supabase
-      .from("weddings")
-      .select("id", { count: "exact", head: true })
-      .eq("created_by", session.userId)
-      .gte("wedding_date", `${year}-01-01`)
-      .lte("wedding_date", `${year}-12-31`);
-    if ((count ?? 0) >= 15) return { error: "L'offre Essentiel comprend 15 mariages par an." };
+    if ((count ?? 0) >= PLAN_LIMITS.gratuit.weddingsTotal) return { error: "L'offre Gratuite comprend 1 mariage au total." };
   }
   const { data, error } = await supabase.rpc("create_wedding", {
     p_partner_one: parsed.value.partnerOne,

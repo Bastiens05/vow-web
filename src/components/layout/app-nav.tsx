@@ -7,7 +7,9 @@ import { NavMenu } from "@/components/layout/nav-menu";
 import { navigationItems } from "@/components/layout/navigation-items";
 import { SpaceSwitcher } from "@/components/layout/space-switcher";
 import { SignOutButton } from "@/components/layout/sign-out-button";
-import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
+import { coupleWeddingChoices, resolveCoupleWedding } from "@/server/couple-wedding";
+import { partitionWeddings } from "@/lib/domain/access";
+import { CoupleWeddingSwitcher } from "@/components/wedding/couple-wedding-switcher";
 import { backTarget, isPublicPath } from "@/lib/domain/chrome";
 import { coupleHeroTitle, todayIso } from "@/lib/domain/format";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
@@ -71,7 +73,12 @@ export async function DesktopNav() {
               ]
         }
         extra={
-          <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
+          <>
+            <SpaceSwitcher vendorHref={context.vendorHref} coupleHref={context.coupleHref} />
+            {couple && context.primaryWeddingId ? (
+              <CoupleWeddingSwitcher weddingId={context.primaryWeddingId} weddings={context.coupleWeddings} />
+            ) : null}
+          </>
         }
         account={
           couple
@@ -116,6 +123,11 @@ export async function MobileChrome() {
   const unread = session ? (await countUnreadMessages(session.userId)) > 0 : false;
   return (
     <>
+      {session?.profile.role === "couple" && context.primaryWeddingId ? (
+        <div className="px-3 pt-2 md:hidden">
+          <CoupleWeddingSwitcher weddingId={context.primaryWeddingId} weddings={context.coupleWeddings} />
+        </div>
+      ) : null}
       {context.quiet ? null : (
       <NavMenu
         role={session?.profile.role ?? null}
@@ -147,7 +159,10 @@ export function PublicHeader({ accounts = true, overlay = false }: { accounts?: 
       <nav className="flex items-center gap-1 text-base sm:gap-3">
         {accounts ? (
           <>
-            <Link href="/connexion" className="inline-flex min-h-12 items-center px-2 font-medium sm:px-3">
+            <Link
+              href="/connexion"
+              className={`inline-flex min-h-12 items-center px-2 font-medium sm:px-3 ${overlay ? "text-[var(--land-ink)]" : "text-ink"}`}
+            >
               Connexion
             </Link>
             <Link
@@ -183,6 +198,7 @@ async function navContext(session: SessionProfile | null) {
       openedWeddingName: null as string | null,
       weddingNames: {} as Record<string, string>,
       weddingDate: null as string | null,
+      coupleWeddings: [] as { id: string; title: string; date: string }[],
     };
   }
   const match = /^\/mariage\/([^/]+)/.exec(path);
@@ -194,7 +210,12 @@ async function navContext(session: SessionProfile | null) {
   }));
   const { upcoming, past } = partitionWeddings(dated, todayIso());
   const primary = upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null;
-  const coupleWedding = preferredCoupleWedding(dated, session.userId);
+  const rememberedCouple = await resolveCoupleWedding(weddings, session.userId);
+  const openedCouple =
+    match && session.profile.role === "couple"
+      ? (weddings.find((wedding) => wedding.id === match[1] && wedding.memberRole === "couple") ?? null)
+      : null;
+  const coupleWedding = openedCouple ?? rememberedCouple;
   let actingAsCouple = false;
   if (match) {
     const space = await getWeddingSpace(match[1]);
@@ -237,5 +258,6 @@ async function navContext(session: SessionProfile | null) {
     openedWeddingName: opened ? coupleHeroTitle(opened.partner_one_name, opened.partner_two_name) : null,
     weddingNames: Object.fromEntries(weddings.map((wedding) => [wedding.id, coupleHeroTitle(wedding.partner_one_name, wedding.partner_two_name)])),
     weddingDate: focus?.wedding_date ?? null,
+    coupleWeddings: coupleWeddingChoices(weddings),
   };
 }

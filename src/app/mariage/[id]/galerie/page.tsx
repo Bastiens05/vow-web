@@ -3,13 +3,14 @@ import { forbidden } from "next/navigation";
 import { CoupleGallery } from "@/components/wedding/couple-gallery";
 import { GalleryStudio } from "@/components/wedding/gallery-studio";
 import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
-import { galleryQuotaLabel, sortPhotos } from "@/lib/domain/gallery-catalog";
+import { galleryQuotaLabel, galleryQuotaState, sortPhotos } from "@/lib/domain/gallery-catalog";
 import { faceBubblesEnabled } from "@/lib/domain/gallery-state";
-import { weddingTitle } from "@/lib/domain/format";
-import { effectiveVendorPlan } from "@/lib/domain/plans";
+import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { GALLERY_MOMENTS } from "@/lib/domain/gallery-state";
+import { galleryQuotaPlan } from "@/lib/domain/plans";
 import { laterFeatureEnabled } from "@/lib/domain/release-flags";
 import { createClient } from "@/lib/supabase/server";
-import { loadGalleryCatalog } from "@/server/gallery-catalog";
+import { loadGalleryCatalog, vendorGalleryUsedBytes } from "@/server/gallery-catalog";
 import { loadGalleryState } from "@/server/gallery-state";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
 
@@ -26,7 +27,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   });
   if (!allowed) forbidden();
 
-  if (!laterFeatureEnabled("gallery")) {
+  if (!laterFeatureEnabled("gallery") && process.env.VERCEL_ENV === "production") {
     const supabase = await createClient();
     const { data: deliveries } = await supabase.from("deliveries").select("id").eq("wedding_id", id);
     const ids = (deliveries ?? []).map((row) => row.id);
@@ -40,12 +41,13 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
         id: file.id,
         name: file.file_name,
         href: `/api/deliveries/${file.id}`,
-        moment: "Couple",
+        moment: galleryMoment(file.file_name),
       }));
     return (
       <CoupleGallery
         weddingId={id}
         title={weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}
+        weddingDate={formatLongDate(space.wedding.wedding_date)}
         files={items}
         state={state}
         photographerName={space.session.vendor?.business_name || "le photographe"}
@@ -56,27 +58,38 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   }
 
   const catalog = await loadGalleryCatalog(id);
-  const photos = sortPhotos(catalog.photos, "exif");
-  const billing = space.session.billing;
-  const paid = billing?.plan === "essentiel" || billing?.plan === "pro" || billing?.plan === "studio";
-  const quotaPlan = photographer ? (paid ? effectiveVendorPlan(billing?.plan) : "gratuit") : null;
-  const usedBytes = catalog.photos.reduce((sum, photo) => sum + photo.size, 0);
+  const photos = sortPhotos(catalog.photos, "position");
+  const quotaPlan = photographer ? galleryQuotaPlan(space.session.billing) : null;
+  const usedBytes = photographer ? await vendorGalleryUsedBytes(space.session.userId) : 0;
   const weddings = photographer ? (await listMyWeddings(space.session.userId)).filter((wedding) => !wedding.is_demo) : [];
+  const quota = quotaPlan ? galleryQuotaState(quotaPlan, usedBytes) : null;
   return (
     <GalleryStudio
       weddingId={id}
       title={weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}
+      weddingDate={formatLongDate(space.wedding.wedding_date)}
       photos={photos}
       photographer={photographer}
       couple={couple}
+      guestDownload={catalog.guestDownload}
+      guestZip={catalog.guestZip}
+      shareActive={Boolean(catalog.guestToken)}
+      guestFavorites={catalog.guestFavorites}
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
+      quotaWarn={Boolean(quota?.warn)}
+      quotaBlocked={Boolean(quota?.blocked)}
+      quotaPlan={quotaPlan}
       downloads={catalog.downloads}
       coverId={catalog.coverId}
+      presentation={catalog.presentation}
+      invitePath={couple && catalog.guestToken ? `/galerie/${catalog.guestToken}/invitation` : null}
       share={
         photographer
           ? {
               token: catalog.guestToken,
               download: catalog.guestDownload,
+              zip: catalog.guestZip,
+              favorites: catalog.guestFavorites,
               expiresAt: catalog.expiresAt,
               hasPassword: Boolean(catalog.guestPasswordHash),
             }
@@ -84,4 +97,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       }
     />
   );
+}
+
+function galleryMoment(fileName: string): string {
+  const head = fileName.split("/")[0] ?? "";
+  return (GALLERY_MOMENTS as readonly string[]).includes(head) ? head : "Couple";
 }

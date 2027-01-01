@@ -4,7 +4,7 @@ import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
-import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
+import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
 import { loadDocumentSettings } from "@/server/document-settings";
@@ -22,6 +22,9 @@ import {
   SubscriptionPanel,
 } from "@/components/settings/reglages-forms";
 import { TeamInviteForm } from "@/app/reglages/extras";
+import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
+import { ReferralPanel } from "@/components/settings/referral-panel";
+import { loadTruePriceInputs } from "@/server/actions/true-price";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -137,7 +140,15 @@ export default async function SettingsPage({
         );
       } else if (view === "formules" || view === "produits") {
         const catalog = view === "formules" ? await loadVendorCatalog(session.vendor.id) : null;
+        const savedPrice = view === "formules" && session.vendor ? await loadTruePriceInputs(session.vendor.id) : null;
+        const formulaRows = (catalog?.formulas ?? (offers ?? []).filter((offer) => !isOfferOption(offer))).map((offer) => ({
+          id: offer.id,
+          title: offer.title,
+          priceCents: "priceCents" in offer ? (offer.priceCents ?? 0) : (offer.price_cents ?? 0),
+        }));
         body = (
+          <>
+          {view === "formules" ? <TruePriceCalculator saved={savedPrice} formulas={formulaRows} /> : null}
           <OffersPanel
             kind={view}
             vatFranchise={settings.vatFranchise}
@@ -156,6 +167,7 @@ export default async function SettingsPage({
               priceValue: priceInput(option.priceCents),
             }))}
           />
+          </>
         );
       } else if (view === "paiements") {
         body = <PaymentsForm stripe={stripeConnected} depositPercent={settings.depositPercent} terms={identity?.payment_terms ?? ""} />;
@@ -175,9 +187,14 @@ export default async function SettingsPage({
     } else if (view === "securite") {
       body = <SecurityForm />;
     } else if (view === "abonnement") {
-      const plan = effectiveVendorPlan(session.billing?.plan);
+      const plan = displayedVendorPlan(session.billing);
       const offer = PLAN_OFFERS.find((item) => item.id === plan);
-      body = <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />;
+      body = (
+        <>
+          <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />
+          {session.vendor ? <ReferralPanel /> : null}
+        </>
+      );
     } else if (view === "donnees") {
       body = (
         <div className="form" id="donnees">
@@ -366,18 +383,21 @@ export default async function SettingsPage({
           </div>
         </div>
         <div className="groups">
-          {groups.map((group) => (
+          {groups.map((group) => {
+            const rows = ROWS.filter((row) => row.group === group && (vendor || row.group === "Compte"));
+            if (rows.length === 0) return null;
+            return (
             <div className="group" key={group}>
               <h3>{group}</h3>
               <div className="gl">
-                {ROWS.filter((row) => row.group === group && (vendor || row.group === "Compte")).map((row) => (
+                {rows.map((row) => (
                   <Link className="row" key={row.href} href={row.href}>
                     <div className="grow">
                       {row.label}
                       {row.detail ? <small>{row.detail}</small> : null}
                     </div>
                     <span className="end">
-                      {row.href === "/reglages?v=abonnement" ? planLabel(effectiveVendorPlan(session.billing?.plan)) : null}
+                      {row.href === "/reglages?v=abonnement" ? planLabel(displayedVendorPlan(session.billing)) : null}
                       {row.href === "/reglages?v=paiements" ? (stripeConnected ? "Stripe connecté" : "Stripe non connecté") : null}
                       {row.href === "/reglages?v=agenda" ? (agendaActive ? "Activée" : "Inactive") : null}
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -388,7 +408,8 @@ export default async function SettingsPage({
                 ))}
               </div>
             </div>
-          ))}
+            );
+          })}
           {!vendor ? <CoupleShareSettings /> : null}
           {session.isAdmin ? (
             <div className="group">

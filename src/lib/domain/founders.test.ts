@@ -39,7 +39,37 @@ describe("founders offer", () => {
       now: new Date("2027-01-01"),
     });
     expect(closed.coupon).toBeNull();
-    expect(closed.lookupKey).toBe("vow_pro_yearly");
+    expect(closed.lookupKey).toBe("vow_pro");
+    expect(closed.interval).toBe("month");
+  });
+
+  it("ne réapplique jamais la remise fondateurs après une résiliation", () => {
+    const again = checkoutDecision({
+      plan: "pro",
+      comped: false,
+      status: "expired",
+      freeUntil: null,
+      testerUntil: null,
+      discountPercent: null,
+      foundersOpen: true,
+      founderForfeited: true,
+      subscribe: true,
+      now: new Date("2027-01-01"),
+    });
+    expect(again.coupon).toBeNull();
+    const kept = checkoutDecision({
+      plan: "pro",
+      comped: false,
+      status: "active",
+      freeUntil: null,
+      testerUntil: null,
+      discountPercent: 30,
+      foundersOpen: false,
+      founderForfeited: true,
+      subscribe: true,
+      now: new Date("2027-01-01"),
+    });
+    expect(kept.coupon).toBeNull();
   });
 
   it("reads live or test price ids from variables", () => {
