@@ -13,4 +13,10 @@ describe("couple profile name", () => {
     expect(coupleProfileName(intent)).toBe("Bastien Sellier");
     expect(intentMetadata(intent).full_name).toBe("Bastien Sellier");
   });
+
+  it("lit formule comme alias de plan", () => {
+    const form = new FormData();
+    form.set("formule", "studio");
+    expect(readSignupIntent(form, "vendor").plan).toBe("studio");
+  });
 });

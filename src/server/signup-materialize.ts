@@ -23,7 +23,7 @@ export async function materializeSignup(supabase: Client, userId: string, intent
       });
     }
     if (intent.plan) {
-      await supabase.rpc("choose_vendor_plan", { p_plan: intent.plan });
+      await supabase.rpc("set_intended_vendor_plan", { p_plan: intent.plan });
     }
     if (intent.referralCode) {
       await supabase.rpc("claim_referral_code", { p_code: intent.referralCode });

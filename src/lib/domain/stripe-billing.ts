@@ -42,6 +42,7 @@ export function checkoutDecision(input: {
   testerUntil: string | null;
   discountPercent: number | null;
   foundersOpen?: boolean;
+  founderForfeited?: boolean;
   interval?: BillingInterval;
   subscribe?: boolean;
   trialEndsAt?: string | null;
@@ -56,12 +57,14 @@ export function checkoutDecision(input: {
     .map((iso) => (iso ? new Date(iso).getTime() : 0))
     .filter((time) => time > now);
   const trialEnd = ends.length > 0 ? Math.floor(Math.max(...ends) / 1000) : null;
-  const founders = Boolean(input.foundersOpen) && input.discountPercent !== 40;
+  const forfeited = Boolean(input.founderForfeited);
+  const founders = !forfeited && Boolean(input.foundersOpen) && input.discountPercent !== 40;
+  const keepFounders = !forfeited && input.discountPercent === 30;
   return {
     mode: "subscription",
     lookupKey: interval === "year" ? `${STRIPE_LOOKUP[input.plan]}_yearly` : STRIPE_LOOKUP[input.plan],
     trialEnd,
-    coupon: input.discountPercent === 40 ? TESTER_COUPON_ID : founders ? FOUNDERS_COUPON_ID : input.discountPercent === 30 ? FOUNDERS_COUPON_ID : null,
+    coupon: input.discountPercent === 40 ? TESTER_COUPON_ID : founders || keepFounders ? FOUNDERS_COUPON_ID : null,
     interval,
     collectPaymentMethod: trialEnd == null,
   };
@@ -83,6 +86,7 @@ export type BillingPatch = {
   status?: BillingStatus;
   plan?: VendorPlan;
   discount_percent?: number | null;
+  founder_forfeited?: boolean;
 };
 
 type StripeObject = Record<string, unknown>;

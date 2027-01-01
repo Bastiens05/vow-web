@@ -242,10 +242,12 @@ describe("migration", () => {
     expect(extras).toContain("__ringlink_option__");
     expect(extras).not.toContain("delete from public.vendor_offers");
     expect(extras).not.toContain("like '__ringlink_option__%'");
-    const pricing = readFileSync("supabase/migrations/20270101180000_pricing_referral_calculator.sql", "utf8");
+    const pricing = readFileSync("supabase/migrations/20270101190000_pricing_referral_calculator.sql", "utf8");
     expect(pricing).toContain("vendor_price_inputs");
     expect(pricing).toContain("vendor_referrals");
     expect(pricing).toContain("ensure_vendor_referral_code");
+    expect(pricing).toContain("intended_plan");
+    expect(pricing).toContain("founder_forfeited");
     expect(pricing).toContain("interval '14 days'");
     expect(pricing).toContain("enable row level security");
   });

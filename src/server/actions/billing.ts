@@ -48,6 +48,7 @@ export async function startPaymentSetup(): Promise<void> {
     freeUntil: billing?.free_until ?? null,
     testerUntil: billing?.tester_until ?? null,
     discountPercent: billing?.discount_percent ?? null,
+    founderForfeited: Boolean(billing && "founder_forfeited" in billing && billing.founder_forfeited),
     trialEndsAt: billing?.trial_ends_at ?? null,
     now: new Date(),
   });
@@ -69,9 +70,11 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   if (!session.vendor || !stripeEnabled()) redirect(returnTo);
   refuseLiveCheckoutWithoutAddress();
   if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
-  const requested = String(formData.get("plan") ?? session.billing?.plan ?? "pro");
+  const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
+  const requested = String(formData.get("plan") ?? intended ?? session.billing?.plan ?? "pro");
   const interval = String(formData.get("interval") ?? "month") === "year" ? "year" : "month";
-  const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(session.billing?.plan);
+  const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(typeof intended === "string" ? intended : session.billing?.plan);
+  const forfeited = Boolean(session.billing && "founder_forfeited" in session.billing && session.billing.founder_forfeited);
   const { loadFoundersOffer } = await import("@/server/founders");
   const founders = await loadFoundersOffer();
   const decision = checkoutDecision({
@@ -81,7 +84,8 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
     freeUntil: session.billing?.free_until ?? null,
     testerUntil: session.billing?.tester_until ?? null,
     discountPercent: session.billing?.discount_percent ?? null,
-    foundersOpen: Boolean(founders?.open) || session.billing?.discount_percent === 30,
+    foundersOpen: !forfeited && (Boolean(founders?.open) || session.billing?.discount_percent === 30),
+    founderForfeited: forfeited,
     interval,
     subscribe: true,
     trialEndsAt: session.billing?.trial_ends_at ?? null,

@@ -75,7 +75,14 @@ export function TruePriceCalculator({
       </p>
       <h4 style={{ marginTop: 12, fontWeight: 400 }}>{current.title}</h4>
       <p className="fine">{current.hint}</p>
-      <form action={action} className="form" style={{ marginTop: 16 }}>
+      <form
+        action={action}
+        className="form"
+        style={{ marginTop: 16 }}
+        onSubmit={(event) => {
+          if (step !== STEPS.length - 1) event.preventDefault();
+        }}
+      >
         <input type="hidden" name="net" value={net} />
         <input type="hidden" name="charges" value={charges} />
         <input type="hidden" name="fixed" value={fixed} />
@@ -163,11 +170,23 @@ export function TruePriceCalculator({
             </button>
           ) : null}
           {step < STEPS.length - 1 ? (
-            <button className="btn primary" type="button" onClick={() => setStep((value) => value + 1)}>
+            <button
+              key="continuer"
+              className="btn primary"
+              type="button"
+              style={{ background: "#6b7f62", color: "#fff" }}
+              onClick={() => setStep((value) => value + 1)}
+            >
               Continuer
             </button>
           ) : (
-            <button className="btn primary" type="submit" disabled={pending}>
+            <button
+              key="enregistrer"
+              className="btn primary"
+              type="submit"
+              disabled={pending}
+              style={{ background: "#6b7f62", color: "#fff" }}
+            >
               {pending ? "Enregistrement…" : "Enregistrer"}
             </button>
           )}

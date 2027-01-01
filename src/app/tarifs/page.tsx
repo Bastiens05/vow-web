@@ -10,6 +10,8 @@ import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/b
 
 export const metadata: Metadata = { title: "Tarifs" };
 
+const SAGE_BUTTON = "mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white";
+
 export default async function TarifsPage({
   searchParams,
 }: {
@@ -19,10 +21,11 @@ export default async function TarifsPage({
   const yearly = query.periode === "an";
   const referral = normalizeReferralCode(query.parrain);
   const founders = await loadFoundersOffer();
-  const open = Boolean(founders?.open);
   const session = await getSession().catch(() => null);
   const vendor = session?.profile.role === "vendor" ? session : null;
-  const canPay = Boolean(vendor && stripeEnabled() && !vendor.billing?.comped);
+  const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
+  const open = Boolean(founders?.open) && !forfeited;
+  const stripeReady = stripeEnabled();
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12">
@@ -31,7 +34,7 @@ export default async function TarifsPage({
       <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Les mariés ne paient jamais.
       </p>
-      {stripeTestMode() && stripeEnabled() ? (
+      {stripeTestMode() && stripeReady ? (
         <p className="mt-4 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-sm">Mode test</p>
       ) : null}
       <div className="mt-6 flex gap-3 text-sm">
@@ -54,6 +57,7 @@ export default async function TarifsPage({
       ) : (
         <p className="mt-6 max-w-2xl text-sm leading-6 text-muted">Le compteur des places fondateurs s&apos;affiche dès que le décompte serveur est disponible.</p>
       )}
+      <p className="mt-3 max-w-2xl text-sm leading-6">Vous perdez la remise fondateurs de −30 % si vous résiliez.</p>
       {referral ? (
         <p className="mt-3 max-w-2xl text-sm leading-6">Parrainage : code {referral}. Un mois est offert au parrain dès votre premier abonnement.</p>
       ) : (
@@ -64,6 +68,9 @@ export default async function TarifsPage({
       {query.cgv === "1" ? <p className="mt-3 text-sm">Acceptez les CGV avant le paiement.</p> : null}
       {query.paiement === "indisponible" ? <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez, ou écrivez-nous depuis Contact.</p> : null}
       {query.regle === "1" ? <p className="mt-3 text-sm">Abonnement enregistré.</p> : null}
+      {vendor && !stripeReady ? (
+        <p className="mt-4 max-w-2xl text-sm leading-6">Paiement indisponible pour le moment. L&apos;abonnement en ligne n&apos;est pas ouvert.</p>
+      ) : null}
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {PLAN_OFFERS.map((plan) => {
           const list = yearly ? plan.yearlyCents : plan.cents;
@@ -82,12 +89,22 @@ export default async function TarifsPage({
                 </p>
               ) : null}
               <p className="mt-4 text-sm leading-6 text-muted">{PLAN_SUMMARIES[plan.id]}</p>
-              {canPay ? (
-                <SubscribePlan plan={plan.id} yearly={yearly} />
+              {vendor ? (
+                vendor.billing?.comped ? (
+                  <button type="button" disabled className={`${SAGE_BUTTON} cursor-not-allowed opacity-60`}>
+                    Formule offerte
+                  </button>
+                ) : stripeReady ? (
+                  <SubscribePlan plan={plan.id} yearly={yearly} />
+                ) : (
+                  <button type="button" disabled className={`${SAGE_BUTTON} cursor-not-allowed opacity-60`}>
+                    Paiement indisponible
+                  </button>
+                )
               ) : (
                 <Link
                   href={referral ? referralSignupHref(referral, plan.id) : vendorSignupHref(plan.id)}
-                  className="mt-6 inline-flex min-h-12 items-center rounded-full bg-ink px-5 text-sm text-ivory"
+                  className={SAGE_BUTTON}
                 >
                   Commencer
                 </Link>
@@ -98,7 +115,7 @@ export default async function TarifsPage({
       </ul>
       {vendor?.billing?.stripe_customer_id ? (
         <form action={openBillingPortal} className="mt-8">
-          <button type="submit" className="rounded-full border border-line px-5 py-3 text-sm">
+          <button type="submit" className="rounded-full border border-[#6b7f62] px-5 py-3 text-sm text-[#6b7f62]">
             Résilier ou gérer l&apos;abonnement
           </button>
         </form>
@@ -128,7 +145,7 @@ function SubscribePlan({ plan, yearly }: { plan: VendorPlan; yearly: boolean }) 
           J&apos;accepte les <Link href="/cgv">CGV</Link>.
         </span>
       </label>
-      <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-sm text-ivory">
+      <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white">
         Souscrire
       </button>
     </form>

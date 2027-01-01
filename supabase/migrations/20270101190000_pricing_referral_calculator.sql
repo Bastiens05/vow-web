@@ -71,6 +71,20 @@ create policy vendor_referrals_party on public.vendor_referrals
 alter table public.vendor_billing
   add column if not exists referral_credit_cents integer not null default 0;
 
+-- Formule payante visée à l'inscription. L'essai reste Pro 14 jours.
+alter table public.vendor_billing
+  add column if not exists intended_plan text;
+
+alter table public.vendor_billing
+  drop constraint if exists vendor_billing_intended_plan;
+
+alter table public.vendor_billing
+  add constraint vendor_billing_intended_plan check (intended_plan is null or intended_plan in ('essentiel', 'pro', 'studio'));
+
+-- Un fondateur qui résilie ne retrouve jamais la remise.
+alter table public.vendor_billing
+  add column if not exists founder_forfeited boolean not null default false;
+
 alter table public.vendor_billing
   drop constraint if exists vendor_billing_referral_credit;
 
@@ -207,10 +221,42 @@ begin
 end;
 $$;
 
+create or replace function public.set_intended_vendor_plan(p_plan text)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  vid uuid;
+begin
+  if uid is null then
+    raise exception 'Authentification requise';
+  end if;
+  if p_plan is null or p_plan not in ('essentiel', 'pro', 'studio') then
+    raise exception 'Formule inconnue';
+  end if;
+  select id into vid from public.vendor_profiles where user_id = uid;
+  if vid is null then
+    raise exception 'Réservé aux prestataires';
+  end if;
+  update public.vendor_billing
+    set intended_plan = p_plan
+    where vendor_id = vid;
+  if not found then
+    raise exception 'Abonnement introuvable';
+  end if;
+  return p_plan;
+end;
+$$;
+
 revoke all on function public.ensure_vendor_referral_code() from public, anon;
 revoke all on function public.lookup_referral_code(text) from public;
 revoke all on function public.claim_referral_code(text) from public, anon;
+revoke all on function public.set_intended_vendor_plan(text) from public, anon;
 
 grant execute on function public.ensure_vendor_referral_code() to authenticated;
 grant execute on function public.lookup_referral_code(text) to anon, authenticated;
 grant execute on function public.claim_referral_code(text) to authenticated;
+grant execute on function public.set_intended_vendor_plan(text) to authenticated;

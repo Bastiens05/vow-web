@@ -51,7 +51,7 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     partnerTwo: text(form, "partner_two", 80),
     partnerTwoLast: text(form, "partner_two_last", 80),
     weddingDate: frenchDateToIso(text(form, "wedding_date", 10)) ?? "",
-    plan: planFrom(text(form, "plan", 20)),
+    plan: planFrom(text(form, "plan", 20) || text(form, "formule", 20)),
     referralCode: normalizeReferralCode(text(form, "parrain", 12)),
     activity: readActivityProfile({
       legalStatus: text(form, "legal_status", 40),
@@ -132,6 +132,7 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "partner_two_last",
     "wedding_date",
     "plan",
+    "formule",
     "parrain",
     "legal_status",
     "urssaf_nature",

@@ -6,6 +6,7 @@ import {
 } from "@/lib/domain/stripe-billing";
 import { applyPendingReferralCredit, creditReferrerIfNeeded } from "@/server/referral";
 import { serviceClient } from "@/server/service";
+import { liveWebhookBlocked } from "@/server/stripe";
 import { verifyStripeSignature } from "@/server/stripe-signature";
 
 export const runtime = "nodejs";
@@ -17,11 +18,14 @@ export async function POST(request: Request) {
   if (!verifyStripeSignature(payload, signature, secret)) {
     return Response.json({ error: "Signature invalide." }, { status: 400 });
   }
-  let event: { type?: string; data?: { object?: Record<string, unknown> } };
+  let event: { type?: string; livemode?: boolean; data?: { object?: Record<string, unknown> } };
   try {
-    event = JSON.parse(payload) as { type?: string; data?: { object?: Record<string, unknown> } };
+    event = JSON.parse(payload) as { type?: string; livemode?: boolean; data?: { object?: Record<string, unknown> } };
   } catch {
     return Response.json({ error: "Corps illisible." }, { status: 400 });
+  }
+  if (liveWebhookBlocked(event.livemode) || liveWebhookBlocked(event.data?.object?.livemode)) {
+    return Response.json({ error: "Événement live refusé hors production." }, { status: 400 });
   }
   const type = event.type ?? "";
   const object = event.data?.object;
@@ -32,32 +36,40 @@ export async function POST(request: Request) {
 
   const vendorId = vendorIdFrom(object);
   const customer = customerIdFrom(object);
-  let current: { vendor_id: string; comped: boolean; discount_percent: number | null; status: string } | null = null;
+  let current: {
+    vendor_id: string;
+    comped: boolean;
+    discount_percent: number | null;
+    status: string;
+    founder_forfeited?: boolean | null;
+  } | null = null;
   if (vendorId) {
-    const { data } = await admin
+    const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
       .eq("vendor_id", vendorId)
       .maybeSingle();
-    current = data;
+    current = selected.data ?? (await fallbackBilling(admin, "vendor_id", vendorId));
   } else if (customer) {
-    const { data } = await admin
+    const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
       .eq("stripe_customer_id", customer)
       .maybeSingle();
-    current = data;
+    current = selected.data ?? (await fallbackBilling(admin, "stripe_customer_id", customer));
   }
   if (!current) return Response.json({ received: true });
 
   const patch: BillingPatch | null = billingPatchFromEvent(type, object, current.comped);
   if (!patch) return Response.json({ received: true });
 
+  const forfeited = Boolean(current.founder_forfeited) || (patch.status === "expired" && current.discount_percent === 30);
   if (patch.status === "expired" && current.discount_percent === 30) {
     patch.discount_percent = null;
+    patch.founder_forfeited = true;
   }
 
-  if (patch.status === "active" && !current.comped) {
+  if (patch.status === "active" && !current.comped && !forfeited) {
     const counted = await admin.rpc("founder_paying_count");
     const { data: self } = await admin
       .from("vendor_billing")
@@ -78,4 +90,13 @@ export async function POST(request: Request) {
   if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);
 
   return Response.json({ received: true });
+}
+
+async function fallbackBilling(
+  admin: NonNullable<ReturnType<typeof serviceClient>>,
+  column: "vendor_id" | "stripe_customer_id",
+  value: string,
+) {
+  const { data } = await admin.from("vendor_billing").select("vendor_id, comped, discount_percent, status").eq(column, value).maybeSingle();
+  return data;
 }

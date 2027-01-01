@@ -22,7 +22,8 @@ export default async function SubscriptionPage({
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  const plan = effectiveVendorPlan(session.billing?.plan);
+  const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
+  const plan = effectiveVendorPlan(typeof intended === "string" && intended ? intended : session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
     role: "vendor",

@@ -1116,6 +1116,8 @@ export type Database = {
           free_until: string | null;
           discount_percent: number | null;
           referral_credit_cents: number;
+          intended_plan: "essentiel" | "pro" | "studio" | null;
+          founder_forfeited: boolean;
           updated_at: string;
         },
         {
@@ -1128,6 +1130,8 @@ export type Database = {
           free_until?: string | null;
           discount_percent?: number | null;
           referral_credit_cents?: number;
+          intended_plan?: "essentiel" | "pro" | "studio" | null;
+          founder_forfeited?: boolean;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         },
@@ -1140,6 +1144,8 @@ export type Database = {
           free_until?: string | null;
           discount_percent?: number | null;
           referral_credit_cents?: number;
+          intended_plan?: "essentiel" | "pro" | "studio" | null;
+          founder_forfeited?: boolean;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         }
@@ -1702,6 +1708,7 @@ export type Database = {
       ensure_vendor_referral_code: { Args: Record<string, never>; Returns: string };
       lookup_referral_code: { Args: { p_code: string }; Returns: boolean };
       claim_referral_code: { Args: { p_code: string }; Returns: string };
+      set_intended_vendor_plan: { Args: { p_plan: string }; Returns: string };
       mark_admin_notices_seen: { Args: Record<string, never>; Returns: undefined };
       lookup_tester_invite: {
         Args: { p_token: string };
