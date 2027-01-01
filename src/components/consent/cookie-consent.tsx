@@ -47,6 +47,14 @@ function loadAnalytics(measurementId: string) {
   document.head.appendChild(inline);
 }
 
+function unloadAnalytics() {
+  document.getElementById("ringlink-ga")?.remove();
+  document.getElementById("ringlink-ga-config")?.remove();
+  document.querySelectorAll('script[src*="googletagmanager.com"], script[src*="google-analytics.com"]').forEach((node) => {
+    node.remove();
+  });
+}
+
 export function CookieConsent({ measurementId }: { measurementId: string }) {
   const [open, setOpen] = useState(false);
 
@@ -58,6 +66,7 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
     }
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
+    else unloadAnalytics();
   }, [measurementId]);
 
   useEffect(() => {
@@ -74,6 +83,7 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
     writeChoice(choice);
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
+    else unloadAnalytics();
     setOpen(false);
   }
 

@@ -27,6 +27,8 @@ export function LegalScreen({
           <Link href="/confidentialite">Confidentialité</Link>
           {" · "}
           <Link href="/mentions-legales">Mentions légales</Link>
+          {" · "}
+          <Link href="/contact">Contact</Link>
         </p>
       </article>
     </div>

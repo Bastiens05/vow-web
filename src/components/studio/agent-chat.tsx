@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AGENT_DOMAINS, assistantInitial, type AgentAssistantNames, type AgentDomain } from "@/lib/domain/agent-assistants";
+import { ASSISTANT_UNAVAILABLE } from "@/lib/domain/assistant";
 import { renameAgentAssistant } from "@/server/actions/agent-names";
 
 type Turn = { role: "user" | "assistant"; text: string; assistant?: string; draft?: boolean };
@@ -31,7 +32,7 @@ export function AgentChat({ names, ready }: { names: AgentAssistantNames; ready:
         ...items,
         {
           role: "assistant",
-          text: payload.answer || payload.error || "Assistant indisponible pour le moment.",
+          text: payload.answer || payload.error || ASSISTANT_UNAVAILABLE,
           assistant: payload.assistant || names[domain],
           draft: Boolean(payload.draftId),
         },

@@ -37,7 +37,8 @@ export function ChromeFrame({
     path === "/mot-de-passe-oublie" ||
     path === "/cgu" ||
     path === "/confidentialite" ||
-    path === "/mentions-legales";
+    path === "/mentions-legales" ||
+    path === "/contact";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (bareHome || role) {
     return <main className="min-w-0">{children}</main>;

@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { renderEmail, type EmailContent } from "@/lib/domain/email-template";
 import { siteUrl } from "@/lib/env";
 
@@ -30,6 +31,7 @@ export async function sendEmail(message: OutboundMail): Promise<boolean> {
         subject: message.subject,
         html: rendered.html,
         text: rendered.text,
+        reply_to: CONTACT_EMAIL,
         headers: message.unsubscribeUrl
           ? { "List-Unsubscribe": `<${message.unsubscribeUrl}>` }
           : undefined,
@@ -60,6 +62,7 @@ export async function sendProductEmail(message: { to: string; subject: string; t
         from,
         to: [message.to],
         subject: message.subject,
+        reply_to: CONTACT_EMAIL,
         text: message.text,
         html:
           message.html ??

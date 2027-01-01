@@ -58,6 +58,7 @@ const OPEN = [
   "/tarifs",
   "/confidentialite",
   "/mentions-legales",
+  "/contact",
 ];
 
 export function subscriptionGate(pathname: string): boolean {

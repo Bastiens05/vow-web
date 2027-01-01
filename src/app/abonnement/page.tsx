@@ -6,6 +6,7 @@ import { BillingControls, PlanPicker } from "@/app/abonnement/offer";
 import { vendorAccess } from "@/lib/domain/billing";
 import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
 import { categoryLabel } from "@/lib/domain/categories";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
@@ -82,7 +83,10 @@ export default async function SubscriptionPage({
         )}
         {query.cgv === "1" ? <p className="mt-3 text-sm">Acceptez les CGV avant le paiement.</p> : null}
         {query.paiement === "indisponible" ? (
-          <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Les prix Stripe doivent exister.</p>
+          <p className="mt-3 text-sm">
+            Le paiement n&apos;a pas pu s&apos;ouvrir. Les prix Stripe doivent exister. Si cela continue, écrivez à{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          </p>
         ) : null}
         {query.paiement === "client" ? (
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>

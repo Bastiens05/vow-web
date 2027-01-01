@@ -293,6 +293,10 @@ export default async function SettingsPage({
               <div className="grow">Politique de confidentialité</div>
               <span className="end">›</span>
             </a>
+            <a className="row" href="/contact">
+              <div className="grow">Contact</div>
+              <span className="end">›</span>
+            </a>
             <div className="row">
               <div className="grow">
                 Registre des traitements<small>Traitements réalisés par Ringlink pour votre compte, exportable</small>

@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
+
 /** Identité légale publique. L'adresse de domiciliation est publique. L'adresse personnelle d'Arcins ne doit jamais apparaître. */
 export const LEGAL_SIREN = "934 683 624";
 export const LEGAL_ADDRESS_DEFAULT = "Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris";
@@ -6,7 +8,7 @@ export const LEGAL_MEDIATOR_URL = "https://www.mediateur-consommation-smp.fr";
 export const LEGAL_MEDIATOR_EMAIL = "saisine@mediateur-consommation-smp.fr";
 export const LEGAL_MEDIATOR_SIGNED_ON = "30/11/2026";
 export const LEGAL_MEDIATOR = `${LEGAL_MEDIATOR_NAME}, convention signée le ${LEGAL_MEDIATOR_SIGNED_ON}, saisine : ${LEGAL_MEDIATOR_EMAIL}`;
-export const LEGAL_ADDRESS_ON_REQUEST = "Adresse communiquée sur demande à contact@ringlink.fr";
+export const LEGAL_ADDRESS_ON_REQUEST = `Adresse communiquée sur demande à ${CONTACT_EMAIL}`;
 
 export const DATA_EXPORT_AFTER_CANCEL =
   "L'export des données reste disponible 30 jours après la résiliation, puis les données sont supprimées.";
