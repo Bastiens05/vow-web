@@ -1,4 +1,4 @@
--- Parcours photographe : prospect manuel, essai Pro 14 jours.
+-- Ajout manuel d'un prospect par le prestataire.
 -- Fichier de migration uniquement. Ne pas appliquer depuis l'aperçu :
 -- preview et production partagent la base.
 
@@ -55,22 +55,3 @@ $$;
 
 revoke all on function public.create_manual_lead(text, text, text, date, text, text) from public, anon;
 grant execute on function public.create_manual_lead(text, text, text, date, text, text) to authenticated;
-
-create or replace function public.start_vendor_trial()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  insert into public.vendor_billing (vendor_id, status, trial_ends_at, plan)
-  values (new.id, 'trialing', now() + interval '14 days', 'pro')
-  on conflict (vendor_id) do nothing;
-  return new;
-end;
-$$;
-
-update public.vendor_billing
-set plan = 'pro'
-where status = 'trialing'
-  and plan = 'essentiel';
