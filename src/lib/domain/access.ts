@@ -33,13 +33,14 @@ export function preferredCoupleWedding<
 export type DatedWedding = { weddingDate: string | null; isDemo?: boolean };
 
 export function weddingStatus(input: {
-  weddingDate: string;
+  weddingDate: string | null;
   today: string;
   isDemo: boolean;
   couplePreview: boolean;
   coupleJoined: boolean;
 }): string {
   if (input.isDemo) return input.couplePreview ? "Démo · essai mariés" : "Démo";
+  if (!input.weddingDate) return input.coupleJoined ? "Date à fixer" : "Date à fixer · couple en attente";
   const when = input.weddingDate < input.today ? "Passé" : "À venir";
   if (!input.coupleJoined && input.weddingDate >= input.today) return `${when} · couple en attente`;
   return when;

@@ -140,16 +140,6 @@ export function TruePriceCalculator({
                   {compared.rows.length === 0 ? <li className="fine">Ajoutez une formule pour la comparer.</li> : null}
                   {compared.rows.map((row) => (
                     <li key={row.id} className="row">
-                      <span
-                        aria-hidden
-                        style={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: 99,
-                          background: row.tone === "green" ? "#1f6b45" : row.tone === "orange" ? "#c47b2b" : "#9f3a32",
-                          flex: "none",
-                        }}
-                      />
                       <div className="grow">
                         {row.title}
                         <small>

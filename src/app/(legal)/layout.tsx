@@ -1,0 +1,14 @@
+import { LegalFoot } from "@/components/layout/legal-foot";
+import { PublicHeader } from "@/components/layout/app-nav";
+
+export const revalidate = 3600;
+
+export default function LegalLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <PublicHeader accounts overlay={false} />
+      {children}
+      <LegalFoot />
+    </>
+  );
+}

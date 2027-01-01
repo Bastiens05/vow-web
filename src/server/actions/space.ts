@@ -38,6 +38,21 @@ export async function sendMessage(
     body,
   });
   if (error) return { error: messageFromError(error) };
+  const { data: members } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).neq("user_id", session.userId);
+  const { notifyUser } = await import("@/server/notify");
+  const { notificationEmails } = await import("@/lib/domain/notification-emails");
+  for (const member of members ?? []) {
+    const mail = notificationEmails.newMessage({ firstName: "Bonjour", sender: session.profile.full_name || "Ringlink" });
+    await notifyUser({
+      userId: member.user_id,
+      weddingId,
+      eventType: "new_message",
+      eventKey: `${weddingId}:${session.userId}:${Date.now()}`,
+      body: mail.heading,
+      href: `/mariage/${weddingId}/messages`,
+      email: { to: "", ...mail },
+    });
+  }
   revalidatePath(`/mariage/${weddingId}/messages`);
   revalidatePath("/messages");
   return {};

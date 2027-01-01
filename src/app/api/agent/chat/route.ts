@@ -37,6 +37,12 @@ export async function POST(request: Request) {
   if (!assistantEnabled()) {
     return Response.json({ error: ASSISTANT_UNAVAILABLE, ia: true }, { status: 503 });
   }
+  const { data: aiSettings } = await (await import("@/lib/supabase/server")).createClient().then((client) =>
+    client.from("vendor_ai_settings" as never).select("enabled").eq("vendor_id", session.vendor!.id).maybeSingle(),
+  );
+  if (!(aiSettings as { enabled?: boolean } | null)?.enabled) {
+    return Response.json({ error: "L'agent IA est désactivé.", ia: true }, { status: 403 });
+  }
   if ((await reserveAiBudget(800, 500, AGENT_MODEL)) === "limited") {
     return Response.json({ error: AI_BUDGET_REACHED, ia: true }, { status: 429 });
   }

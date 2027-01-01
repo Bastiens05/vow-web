@@ -13,7 +13,7 @@ export function CoupleWeddingSwitcher({
   weddings,
 }: {
   weddingId: string;
-  weddings: { id: string; title: string; date: string }[];
+  weddings: { id: string; title: string; date: string | null }[];
 }) {
   const router = useRouter();
   const path = usePathname() ?? "/espace";

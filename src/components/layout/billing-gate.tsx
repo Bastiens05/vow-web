@@ -2,6 +2,8 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { subscriptionGate, vendorAccess } from "@/lib/domain/billing";
+import { formatLongDate } from "@/lib/domain/format";
+import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
 import { getSession } from "@/server/session";
 
 export async function BillingGate({ children }: { children: React.ReactNode }) {
@@ -19,13 +21,27 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
 
   if (!access.allowed && subscriptionGate(path)) redirect("/abonnement");
 
+  const started = session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null;
+  const daysLeft = trialDaysLeft(started ?? null, session.billing?.trial_ends_at ?? null);
+  const phase = trialPhase({ status: session.billing?.status ?? null, trialEndsAt: session.billing?.trial_ends_at ?? null });
+  const endsOn = session.billing?.trial_ends_at ? formatLongDate(session.billing.trial_ends_at.slice(0, 10)) : "";
+  const exportUntil = session.billing?.trial_ends_at ? formatLongDate(readonlyUntil(session.billing.trial_ends_at).toISOString().slice(0, 10)) : "";
+  const banner = trialBannerText({ phase, daysLeft, endsOn, exportUntil });
   const notice =
-    access.reason === "trial" && access.daysLeft !== null && (path === "/espace" || path === "/dossiers") ? (
+    banner && access.reason !== "active" && access.reason !== "tester" ? (
       <p className="rl-trial px-5 py-2 text-center text-sm text-muted">
-        Essai Pro · {access.daysLeft} jour{access.daysLeft > 1 ? "s" : ""} restant{access.daysLeft > 1 ? "s" : ""}.{" "}
+        {banner}{" "}
         <Link href="/abonnement" className="text-ink underline">
-          Voir l&apos;offre
+          {phase === "trial" ? "Voir les formules" : "Choisir une formule"}
         </Link>
+        {phase !== "trial" ? (
+          <>
+            {" · "}
+            <Link href="/api/compte/export" className="text-ink underline">
+              Exporter mes données
+            </Link>
+          </>
+        ) : null}
       </p>
     ) : null;
 

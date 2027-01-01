@@ -54,7 +54,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const deposit = depositCents(amount);
   const rest = amount - deposit;
   const validUntil = shortFr(addDaysIso(quote.created_at, 31));
-  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer";
+  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const vat = identity?.vat_exempt === false ? "TVA 20 % incluse dans le total TTC." : VAT_CIBS;
   const pdf = await buildDocumentPdf({
@@ -125,7 +125,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Médiation de la consommation",
-        paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
+        paragraphs: [settings.mediator ? `En cas de litige non résolu après une réclamation écrite auprès de nous, vous pouvez recourir gratuitement à la médiation de la consommation : ${settings.mediator}${settings.mediatorWebsite ? `, ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
       },
       {
         title: "Droit de rétractation",

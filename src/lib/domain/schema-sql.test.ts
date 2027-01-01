@@ -134,6 +134,15 @@ describe("migration", () => {
       "vendor_referral_codes",
       "vendor_referrals",
       "vendor_price_inputs",
+      "notification_preferences",
+      "notification_deliveries",
+      "vendor_ai_settings",
+      "vendor_ai_settings_history",
+      "photo_publication_choices",
+      "photo_publication_exclusions",
+      "venue_scout_notes",
+      "admin_purge_log",
+      "trial_lifecycle_sends",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);

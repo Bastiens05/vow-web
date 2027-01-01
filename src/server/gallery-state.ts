@@ -5,6 +5,7 @@ import {
   type GallerySelection,
   type GalleryState,
 } from "@/lib/domain/gallery-state";
+import { cache } from "react";
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,7 +39,7 @@ function parseState(raw: unknown): GalleryState {
   };
 }
 
-export async function loadGalleryState(weddingId: string): Promise<GalleryState> {
+export const loadGalleryState = cache(async (weddingId: string): Promise<GalleryState> => {
   const supabase = await createClient();
   const dedicated = await supabase.from("gallery_settings" as never).select("*").eq("wedding_id", weddingId).maybeSingle();
   if (!dedicated.error) {
@@ -64,7 +65,10 @@ export async function loadGalleryState(weddingId: string): Promise<GalleryState>
       lockedByRole: row.locked_by_role === "photographer" ? "photographer" : "couple",
       photographerName: String(row.photographer_name ?? ""),
     }));
-    const items = await supabase.from("gallery_selection_items" as never).select("*");
+    const selectionIds = ((selections ?? []) as Array<Record<string, unknown>>).map((row) => String(row.id));
+    const items = selectionIds.length
+      ? await supabase.from("gallery_selection_items" as never).select("selection_id, file_id, comment").in("selection_id", selectionIds)
+      : { data: [] };
     const itemRows = (items.data ?? []) as Array<Record<string, unknown>>;
     state.selections = ((selections ?? []) as Array<Record<string, unknown>>).map((row) => {
       const own = itemRows.filter((item) => item.selection_id === row.id);
@@ -128,7 +132,7 @@ export async function loadGalleryState(weddingId: string): Promise<GalleryState>
     deliverySeen: coupleState.deliverySeen,
     persisted: "fallback",
   };
-}
+});
 
 export async function saveCoupleGalleryState(weddingId: string, state: GalleryState): Promise<"tables" | "fallback"> {
   const supabase = await createClient();

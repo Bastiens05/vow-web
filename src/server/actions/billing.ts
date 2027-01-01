@@ -106,9 +106,9 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
 
 export async function openBillingPortal(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
+  if (!session.vendor || !stripeEnabled()) redirect("/reglages?v=abonnement&paiement=ferme");
   const customerId = session.billing?.stripe_customer_id;
-  if (!customerId) redirect("/abonnement?paiement=client");
+  if (!customerId) redirect("/reglages?v=abonnement&paiement=ferme");
   const portal = await createBillingPortal({
     customerId,
     returnUrl: `${checkoutOrigin()}/reglages?v=abonnement`,

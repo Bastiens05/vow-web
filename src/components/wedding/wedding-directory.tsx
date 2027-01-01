@@ -40,7 +40,7 @@ function WeddingGroup({
   steps,
 }: {
   title: string;
-  items: Array<WeddingCard & { weddingDate: string; isDemo: boolean }>;
+  items: Array<WeddingCard & { weddingDate: string | null; isDemo: boolean }>;
   today: string;
   empty: string;
   steps?: Record<string, WeddingStep[]>;

@@ -186,33 +186,47 @@ export function AuthFlow({
                 </div>
               ) : null}
               {vendorStep === 1 ? (
+                <div className="grid gap-4">
+                  <FieldLike label="Prénom" name="first_name_visible" value={firstName} onChange={setFirstName} autoComplete="given-name" />
+                  <FieldLike label="Nom" name="last_name_visible" value={lastName} onChange={setLastName} autoComplete="family-name" />
+                </div>
+              ) : null}
+              {vendorStep === 2 ? (
                 <ChoiceRow
                   options={[
-                    ["auto_entreprise", "Auto-entreprise"],
-                    ["societe", "Société"],
+                    ["auto_entreprise", "EI micro-entrepreneur"],
+                    ["ei_reel", "EI au réel"],
+                    ["eurl", "EURL"],
+                    ["sasu", "SASU"],
+                    ["sarl", "SARL"],
+                    ["sas", "SAS"],
+                    ["autre", "Autre"],
                   ]}
                   value={legalStatus}
                   onChange={setLegalStatus}
                 />
               ) : null}
-              {vendorStep === 2 ? (
+              {vendorStep === 3 ? (
                 <ChoiceRow
                   options={(Object.keys(URSSAF_RATES_2026) as UrssafNature[]).map((value) => [value, URSSAF_RATES_2026[value].label])}
                   value={urssafNature}
                   onChange={setUrssafNature}
                 />
               ) : null}
-              {vendorStep === 3 ? (
-                <ChoiceRow
-                  options={[
-                    ["oui", "Oui"],
-                    ["non", "Non"],
-                  ]}
-                  value={vatFranchise}
-                  onChange={setVatFranchise}
-                />
-              ) : null}
               {vendorStep === 4 ? (
+                <div className="grid gap-3">
+                  <p>Bénéficiez-vous de la franchise en base de TVA ? Si oui, vos devis et factures porteront la mention &quot;TVA non applicable, art. L.233-3 du CIBS&quot;.</p>
+                  <ChoiceRow
+                    options={[
+                      ["oui", "Oui"],
+                      ["non", "Non"],
+                    ]}
+                    value={vatFranchise}
+                    onChange={setVatFranchise}
+                  />
+                </div>
+              ) : null}
+              {vendorStep === 5 ? (
                 <ChoiceRow
                   options={[
                     ["oui", "Oui"],
@@ -222,10 +236,10 @@ export function AuthFlow({
                   onChange={setHasAccountant}
                 />
               ) : null}
-              {vendorStep === 5 ? (
+              {vendorStep === 6 ? (
                 <FieldLike label="Nom de l'activité" name="business_name_visible" value={businessName} onChange={setBusinessName} autoComplete="organization" />
               ) : null}
-              {vendorStep === 6 ? (
+              {vendorStep === 7 ? (
                 <label className="grid gap-2 text-sm">
                   Ville
                   <AddressInput
@@ -237,7 +251,7 @@ export function AuthFlow({
                   />
                 </label>
               ) : null}
-              {vendorStep === 7 ? (
+              {vendorStep === 8 ? (
                 <div className="flex flex-wrap gap-2">
                   {WEDDING_VOLUMES.map((value) => (
                     <button
@@ -251,19 +265,18 @@ export function AuthFlow({
                   ))}
                 </div>
               ) : null}
-              {vendorStep === 8 ? <FieldLike label="Téléphone" name="phone_visible" value={phone} onChange={setPhone} autoComplete="tel" optional /> : null}
-              {vendorStep === 9 ? <FieldLike label="Instagram" name="instagram_visible" value={instagram} onChange={setInstagram} autoComplete="off" optional /> : null}
-              {vendorStep === 10 ? <FieldLike label="Site web" name="website_visible" value={website} onChange={setWebsite} autoComplete="url" optional /> : null}
-              {vendorStep === 11 ? (
-                <div className="grid gap-4">
-                  <FieldLike label="Prénom" name="first_name_visible" value={firstName} onChange={setFirstName} autoComplete="given-name" />
-                  <FieldLike label="Nom" name="last_name_visible" value={lastName} onChange={setLastName} autoComplete="family-name" />
-                </div>
-              ) : null}
+              {vendorStep === 9 ? <FieldLike label="Téléphone" name="phone_visible" value={phone} onChange={setPhone} autoComplete="tel" optional /> : null}
+              {vendorStep === 10 ? <FieldLike label="Instagram" name="instagram_visible" value={instagram} onChange={setInstagram} autoComplete="off" optional /> : null}
+              {vendorStep === 11 ? <FieldLike label="Site web" name="website_visible" value={website} onChange={setWebsite} autoComplete="url" optional /> : null}
               {vendorStep === 12 ? (
                 <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               ) : null}
               {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
+              {vendorStep === 13 ? (
+                <p className="text-sm">
+                  Essai Pro gratuit 14 jours, sans carte. Ensuite, Essentiel 29 €, Pro 39 € ou Studio 69 € par mois, sans engagement. Rien n&apos;est prélevé automatiquement.
+                </p>
+              ) : null}
               {vendorStep === 13 ? (
                 <SignupConsent
                   role="vendor"
@@ -437,13 +450,13 @@ export function AuthFlow({
 
   function vendorStepReady() {
     if (vendorStep === 0) return Boolean(category);
-    if (vendorStep === 1) return Boolean(legalStatus);
-    if (vendorStep === 2) return Boolean(urssafNature);
-    if (vendorStep === 3) return Boolean(vatFranchise);
-    if (vendorStep === 4) return Boolean(hasAccountant);
-    if (vendorStep === 5) return businessName.trim().length >= 2;
-    if (vendorStep === 6) return city.trim().length >= 2;
-    if (vendorStep === 11) return firstName.trim().length >= 1 && lastName.trim().length >= 1;
+    if (vendorStep === 1) return firstName.trim().length >= 1 && lastName.trim().length >= 1;
+    if (vendorStep === 2) return Boolean(legalStatus);
+    if (vendorStep === 3) return Boolean(urssafNature);
+    if (vendorStep === 4) return Boolean(vatFranchise);
+    if (vendorStep === 5) return Boolean(hasAccountant);
+    if (vendorStep === 6) return businessName.trim().length >= 2;
+    if (vendorStep === 7) return city.trim().length >= 2;
     if (vendorStep === 12) return isValidEmail(email);
     return true;
   }
@@ -452,6 +465,7 @@ export function AuthFlow({
 function vendorQuestionTitle(step: number) {
   return [
     "Votre métier",
+    "Votre nom",
     "Votre statut",
     "Vos cotisations",
     "Franchise de TVA",
@@ -462,7 +476,6 @@ function vendorQuestionTitle(step: number) {
     "Téléphone",
     "Instagram",
     "Site web",
-    "Votre nom",
     "Votre e-mail",
     "Mot de passe",
   ][step] ?? "Votre métier";

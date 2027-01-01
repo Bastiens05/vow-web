@@ -1,7 +1,17 @@
 import { isUrssafNature, type UrssafNature } from "./urssaf";
 
-export const LEGAL_STATUSES = ["auto_entreprise", "societe"] as const;
+export const LEGAL_STATUSES = ["auto_entreprise", "ei_reel", "eurl", "sasu", "sarl", "sas", "societe", "autre"] as const;
 export type LegalStatus = (typeof LEGAL_STATUSES)[number];
+
+export const LEGAL_STATUS_OPTIONS: readonly (readonly [LegalStatus, string])[] = [
+  ["auto_entreprise", "EI micro-entrepreneur"],
+  ["ei_reel", "EI au réel"],
+  ["eurl", "EURL"],
+  ["sasu", "SASU"],
+  ["sarl", "SARL"],
+  ["sas", "SAS"],
+  ["autre", "Autre"],
+];
 
 export type ActivityProfile = {
   legalStatus: LegalStatus;
@@ -11,11 +21,11 @@ export type ActivityProfile = {
 };
 
 export function isLegalStatus(value: string): value is LegalStatus {
-  return value === "auto_entreprise" || value === "societe";
+  return (LEGAL_STATUSES as readonly string[]).includes(value);
 }
 
 export function legalStatusLabel(status: LegalStatus): string {
-  return status === "auto_entreprise" ? "Auto-entreprise" : "Société";
+  return LEGAL_STATUS_OPTIONS.find(([id]) => id === status)?.[1] ?? (status === "societe" ? "Société" : status);
 }
 
 export function readActivityProfile(input: {

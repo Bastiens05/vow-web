@@ -56,7 +56,7 @@ export function morningBriefLines(input: MorningBriefInput): BriefLine[] {
       href: input.quoteHref || "/dossiers",
     });
   }
-  if (input.nextWedding && input.nextWedding.days >= 0 && input.nextWedding.days <= 14) {
+  if (input.nextWedding && input.nextWedding.days > 0 && input.nextWedding.days <= 14) {
     lines.push({
       id: "mariage",
       text: `Prochain mariage dans ${input.nextWedding.days} jour${input.nextWedding.days > 1 ? "s" : ""} · ${input.nextWedding.title}`,
@@ -70,7 +70,7 @@ export function morningBriefLines(input: MorningBriefInput): BriefLine[] {
       href: "/marketing?vue=publications",
     });
   }
-  return lines.slice(0, 5);
+  return lines.slice(0, 3);
 }
 
 export function daysBetween(today: string, date: string): number {

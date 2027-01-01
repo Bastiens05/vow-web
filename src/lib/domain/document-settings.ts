@@ -1,7 +1,7 @@
 export const DOCUMENT_SETTINGS_TITLE = "__ringlink_documents__";
 
 export type DocumentSettings = {
-  legalForm: "ei" | "micro" | "societe";
+  legalForm: "ei" | "micro" | "societe" | "eurl" | "sasu" | "sarl" | "sas";
   showEi: boolean;
   vatFranchise: boolean;
   vatMention: "cibs" | "cgi";
@@ -14,6 +14,7 @@ export type DocumentSettings = {
   showGuarantee: boolean;
   depositPercent: number;
   mediator: string;
+  mediatorWebsite: string;
 };
 
 export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = {
@@ -30,6 +31,7 @@ export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = {
   showGuarantee: true,
   depositPercent: 30,
   mediator: "",
+  mediatorWebsite: "",
 };
 
 export function parseDocumentSettings(raw: string | null | undefined): DocumentSettings {
@@ -43,7 +45,16 @@ export function parseDocumentSettings(raw: string | null | undefined): DocumentS
       showGuarantee: parsed.showGuarantee !== false,
       depositPercent: [20, 30, 40].includes(Number(parsed.depositPercent)) ? Number(parsed.depositPercent) : 30,
       mediator: typeof parsed.mediator === "string" ? parsed.mediator.slice(0, 240) : "",
-      legalForm: parsed.legalForm === "ei" || parsed.legalForm === "societe" ? parsed.legalForm : "micro",
+      mediatorWebsite: typeof parsed.mediatorWebsite === "string" ? parsed.mediatorWebsite.slice(0, 240) : "",
+      legalForm:
+        parsed.legalForm === "ei" ||
+        parsed.legalForm === "societe" ||
+        parsed.legalForm === "eurl" ||
+        parsed.legalForm === "sasu" ||
+        parsed.legalForm === "sarl" ||
+        parsed.legalForm === "sas"
+          ? parsed.legalForm
+          : "micro",
       vatMention: parsed.vatMention === "cgi" ? "cgi" : "cibs",
     };
   } catch {

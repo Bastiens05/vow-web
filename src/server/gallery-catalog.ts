@@ -12,7 +12,9 @@ import {
 } from "@/lib/domain/gallery-catalog";
 import { galleryQuotaPlan } from "@/lib/domain/plans";
 
+import { cache } from "react";
 import type { Json } from "@/lib/database.types";
+import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import type { SessionProfile } from "@/server/session";
@@ -79,9 +81,13 @@ export async function galleryCatalogExists(weddingId: string, client?: SupabaseC
   return !dedicated.error && Array.isArray(dedicated.data) && dedicated.data.length > 0;
 }
 
-export async function loadGalleryCatalog(weddingId: string, client?: SupabaseClient): Promise<GalleryCatalog> {
+export const loadGalleryCatalog = cache(async (weddingId: string, client?: SupabaseClient): Promise<GalleryCatalog> => {
   const supabase = client ?? (await createClient());
-  const dedicated = await supabase.from("gallery_photos" as never).select("*").eq("wedding_id", weddingId);
+  const [dedicated, downloads, storedTrack] = await Promise.all([
+    supabase.from("gallery_photos" as never).select("id, file_name, size_bytes, section, hd_key, thumb_key, web_key, taken_at, favorite, position").eq("wedding_id", weddingId),
+    supabase.from("gallery_downloads" as never).select("created_at, actor, detail").eq("wedding_id", weddingId).order("created_at", { ascending: false }),
+    readTrackCatalog(supabase, weddingId),
+  ]);
   if (!dedicated.error && Array.isArray(dedicated.data) && dedicated.data.length > 0) {
     const catalog = emptyCatalog();
     catalog.photos = (dedicated.data as Record<string, unknown>[]).map((row) => ({
@@ -96,7 +102,6 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       favorite: Boolean(row.favorite),
       position: Number(row.position ?? 0),
     }));
-    const downloads = await supabase.from("gallery_downloads" as never).select("*").eq("wedding_id", weddingId).order("created_at", { ascending: false });
     if (!downloads.error && Array.isArray(downloads.data)) {
       catalog.downloads = (downloads.data as Record<string, unknown>[]).map((row) => ({
         at: String(row.created_at),
@@ -104,7 +109,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
         what: String(row.detail),
       }));
     }
-    const stored = await readTrackCatalog(supabase, weddingId);
+    const stored = storedTrack;
     if (stored) {
       catalog.coverId = stored.coverId;
       catalog.guestToken = stored.guestToken;
@@ -122,8 +127,11 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
     // keep falling back
   }
 
-  const stored = (await readTrackCatalog(supabase, weddingId)) ?? emptyCatalog();
-  const { data: deliveries } = await supabase.from("deliveries").select("id").eq("wedding_id", weddingId);
+  const stored = storedTrack ?? emptyCatalog();
+  const [{ data: deliveries }, favoriteIds] = await Promise.all([
+    supabase.from("deliveries").select("id").eq("wedding_id", weddingId),
+    coupleFavorites(supabase, weddingId),
+  ]);
   const ids = (deliveries ?? []).map((row) => row.id);
   const { data: files } = ids.length
     ? await supabase.from("delivery_files").select("id, file_name, size_bytes, storage_path, created_at, mime_type").in("delivery_id", ids)
@@ -134,12 +142,34 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
     const known = new Set(stored.photos.map((photo) => photo.webKey));
     stored.photos = [...stored.photos, ...delivered.filter((photo) => !known.has(photo.webKey))];
   }
-  const favorites = new Set(await coupleFavorites(supabase, weddingId));
+  const favorites = new Set(favoriteIds);
   if (favorites.size > 0) {
     stored.photos = stored.photos.map((photo) => ({ ...photo, favorite: photo.favorite || favorites.has(photo.id) }));
   }
   if (!stored.coverId) stored.coverId = stored.photos[0]?.id ?? null;
   return stored;
+});
+
+export async function signGalleryPhotos(photos: GalleryPhoto[], client?: SupabaseClient): Promise<GalleryPhoto[]> {
+  if (photos.length === 0) return photos;
+  const supabase = client ?? (await createClient());
+  const store = createObjectStore(supabase);
+  const keys = [...new Set(photos.flatMap((photo) => [photo.thumbKey, photo.webKey]))];
+  const signed = new Map<string, string>();
+  await Promise.all(
+    keys.map(async (key) => {
+      try {
+        signed.set(key, await store.presignGet(key, 300));
+      } catch {
+        signed.set(key, "");
+      }
+    }),
+  );
+  return photos.map((photo) => ({
+    ...photo,
+    thumbUrl: signed.get(photo.thumbKey) || undefined,
+    webUrl: signed.get(photo.webKey) || undefined,
+  }));
 }
 
 export async function appendGalleryPhoto(

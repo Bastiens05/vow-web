@@ -2,12 +2,12 @@
 
 import type { KeyboardEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { acceptMessageSubmit, enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
 import { formatDateTime } from "@/lib/domain/format";
+import { decodeMessageBody } from "@/lib/domain/message-codec";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
 import type { MessageView } from "@/server/data";
@@ -15,6 +15,7 @@ import type { MessageView } from "@/server/data";
 export function MessageThread({
   weddingId,
   vendorUserId,
+  userId,
   messages,
   avatars = {},
   variant = "default",
@@ -25,6 +26,7 @@ export function MessageThread({
 }: {
   weddingId: string;
   vendorUserId: string;
+  userId?: string;
   messages: MessageView[];
   avatars?: Record<string, string | null>;
   variant?: "default" | "mockup";
@@ -37,7 +39,6 @@ export function MessageThread({
   const [uploading, setUploading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
   const action = sendMessage.bind(null, weddingId, vendorUserId);
   const [state, formAction, pending] = useActionState(action, {});
   const [optimistic, setOptimistic] = useState<MessageView[]>([]);
@@ -71,7 +72,26 @@ export function MessageThread({
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "messages", filter: `wedding_id=eq.${weddingId}` },
-          () => router.refresh(),
+          (payload) => {
+            const row = payload.new as { id?: string; body?: string; author_id?: string; created_at?: string };
+            if (!row?.id || !row.body) return;
+            const decoded = decodeMessageBody(row.body);
+            setOptimistic((current) =>
+              current.some((item) => item.id === row.id)
+                ? current
+                : [
+                    ...current,
+                    {
+                      id: row.id!,
+                      body: decoded.text || decoded.file?.name || "",
+                      createdAt: row.created_at ?? new Date().toISOString(),
+                      authorId: row.author_id ?? "",
+                      mine: Boolean(userId && row.author_id === userId),
+                      authorName: "",
+                    },
+                  ],
+            );
+          },
         )
         .subscribe();
     })();
@@ -79,7 +99,7 @@ export function MessageThread({
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [router, weddingId, vendorUserId]);
+  }, [userId, weddingId, vendorUserId]);
 
   async function submit(formData: FormData) {
     const body = String(formData.get("body") ?? "").trim();

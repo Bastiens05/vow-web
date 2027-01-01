@@ -35,6 +35,7 @@ export type Database = {
           notify_email: boolean;
           notify_reminders: boolean;
           email_token: string;
+          is_internal?: boolean;
           created_at: string;
           updated_at: string;
         },
@@ -78,6 +79,7 @@ export type Database = {
           starting_price_cents: number | null;
           currency: string;
           published: boolean;
+          is_internal?: boolean;
           logo_path: string | null;
           share_phone: boolean;
           share_email: boolean;
@@ -190,9 +192,10 @@ export type Database = {
           partner_one_last_name: string | null;
           partner_two_name: string;
           partner_two_last_name: string | null;
-          wedding_date: string;
+          wedding_date: string | null;
           venue_name: string;
           venue_city: string;
+          photo_publish_ok?: boolean;
           is_demo: boolean;
           couple_preview: boolean;
           reminders_enabled: boolean;
@@ -206,7 +209,7 @@ export type Database = {
           partner_one_last_name?: string | null;
           partner_two_name: string;
           partner_two_last_name?: string | null;
-          wedding_date: string;
+          wedding_date?: string | null;
           venue_name?: string;
           venue_city?: string;
           reminders_enabled?: boolean;
@@ -1108,6 +1111,7 @@ export type Database = {
           vendor_id: string;
           status: "trialing" | "active" | "expired" | "tester";
           trial_ends_at: string;
+          trial_started_at: string | null;
           tester_until: string | null;
           stripe_customer_id: string | null;
           stripe_subscription_id: string | null;
@@ -1508,7 +1512,7 @@ export type Database = {
         Args: {
           p_partner_one: string;
           p_partner_two: string;
-          p_wedding_date: string;
+          p_wedding_date: string | null;
           p_venue_name: string;
           p_venue_city: string;
           p_partner_one_last?: string;

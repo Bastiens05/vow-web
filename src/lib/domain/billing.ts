@@ -15,7 +15,7 @@ export type AccessInput = {
 
 export type AccessDecision = {
   allowed: boolean;
-  reason: "couple" | "admin" | "trial" | "active" | "tester" | "expired";
+  reason: "couple" | "admin" | "trial" | "active" | "tester" | "readonly" | "expired";
   daysLeft: number | null;
 };
 
@@ -42,7 +42,11 @@ export function vendorAccess(input: AccessInput): AccessDecision {
     const daysLeft = daysUntil(input.trialEndsAt, now);
     if (daysLeft > 0) return { allowed: true, reason: "trial", daysLeft };
   }
-  return { allowed: false, reason: "expired", daysLeft: 0 };
+  if (input.trialEndsAt) {
+    const until = new Date(input.trialEndsAt).getTime() + 30 * 86_400_000;
+    if (now.getTime() < until) return { allowed: true, reason: "readonly", daysLeft: 0 };
+  }
+  return { allowed: true, reason: "readonly", daysLeft: 0 };
 }
 
 const OPEN = [

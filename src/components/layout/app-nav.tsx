@@ -198,7 +198,7 @@ async function navContext(session: SessionProfile | null) {
       openedWeddingName: null as string | null,
       weddingNames: {} as Record<string, string>,
       weddingDate: null as string | null,
-      coupleWeddings: [] as { id: string; title: string; date: string }[],
+      coupleWeddings: [] as { id: string; title: string; date: string | null }[],
     };
   }
   const match = /^\/mariage\/([^/]+)/.exec(path);
