@@ -113,6 +113,9 @@ export function GalleryStudio({
   const canZip = photographer || ((couple || guest) && guestZip);
   const names = title.split(" & ");
   const media = (id: string, variant: "thumb" | "web" | "hd", download = false) => {
+    const photo = items.find((item) => item.id === id);
+    if (!download && variant === "thumb" && photo?.thumbUrl) return photo.thumbUrl;
+    if (!download && variant === "web" && photo?.webUrl) return photo.webUrl;
     const params = new URLSearchParams({ mariage: weddingId, v: variant });
     if (guestToken) params.set("invite", guestToken);
     if (download) params.set("download", "1");

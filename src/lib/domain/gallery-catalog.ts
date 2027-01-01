@@ -11,6 +11,8 @@ export type GalleryPhoto = {
   takenAt: string;
   favorite: boolean;
   position: number;
+  thumbUrl?: string;
+  webUrl?: string;
 };
 
 export type GalleryDownload = {

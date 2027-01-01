@@ -137,14 +137,17 @@ export async function listMessages(
     ? await supabase.from("profiles").select("id, full_name").in("id", authorIds)
     : { data: [] };
   const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name]));
-  return Promise.all(
-    visible.map(async (message) => {
+  const filePaths = visible.flatMap((message) => {
+    const decoded = decodeMessageBody(message.body);
+    return decoded.file ? [decoded.file.path] : [];
+  });
+  const signedFiles = filePaths.length
+    ? await supabase.storage.from("wedding-documents").createSignedUrls(filePaths, 60 * 30)
+    : { data: [] };
+  const fileUrls = new Map((signedFiles.data ?? []).map((row) => [row.path, row.signedUrl]));
+  return visible.map((message) => {
       const decoded = decodeMessageBody(message.body);
-      let fileUrl: string | null = null;
-      if (decoded.file) {
-        const signed = await supabase.storage.from("wedding-documents").createSignedUrl(decoded.file.path, 60 * 30);
-        fileUrl = signed.data?.signedUrl ?? null;
-      }
+      const fileUrl = decoded.file ? fileUrls.get(decoded.file.path) ?? null : null;
       return {
         id: message.id,
         body: decoded.text || decoded.file?.name || "",
@@ -155,8 +158,7 @@ export async function listMessages(
         fileName: decoded.file?.name ?? null,
         fileUrl,
       };
-    }),
-  );
+  });
 }
 
 export type InboxThread = {
@@ -326,7 +328,7 @@ export async function getCoupleFocus(weddingId: string) {
   };
 }
 
-export async function listDocuments(weddingId: string) {
+export const listDocuments = cache(async (weddingId: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("documents")
@@ -334,7 +336,7 @@ export async function listDocuments(weddingId: string) {
     .eq("wedding_id", weddingId)
     .order("created_at", { ascending: false });
   return data ?? [];
-}
+});
 
 export type CommentView = {
   id: string;
