@@ -4218,7 +4218,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-home .brief.compact p,.mq-home .brief.compact li{font-size:13px;padding:4px 0}
 .mq-home .brief.compact + .photo,
 .mq-home .photo{margin-top:12px;height:160px;border-radius:14px}
-.mq-home .photo img{object-fit:cover;object-position:center 28%}
+.mq-home .photo img{object-fit:cover;object-position:center 16%}
 .mq-home .upcoming{margin-top:10px}
 .mq-home .quick,.mq-home .upcoming+.quick{margin-top:14px}
 .mq-home .quick-action{gap:8px;font-size:14px}
