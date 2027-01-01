@@ -13,7 +13,7 @@ import { signOut } from "@/server/actions/auth";
 import { issueQuoteDocument, markInvoicePaid, setQuoteStatus } from "@/server/actions/ledger";
 import { quoteAcceptedForBilling, quoteCanBeSent, quoteDossierSummary, quoteStatusLabel } from "@/lib/domain/quotes";
 import { loadDocumentSettings } from "@/server/document-settings";
-import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
+import { invoiceDueCents, invoiceScheduleDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
 import {
   photographerFilePaymentSummary,
   vendorPaymentProgress,
@@ -55,25 +55,7 @@ export default async function DossiersPage({
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
   const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
   function invoiceDue(invoice: (typeof unpaid)[number]): number {
-    const invoicePayments = (payments ?? []).filter((payment) => payment.invoice_id === invoice.id);
-    const paidCents = invoicePayments.reduce((sum, payment) => sum + payment.amount_cents, 0);
-    const acomptePayment = invoicePayments.find((payment) => payment.kind === "acompte");
-    const siblings = (invoices ?? []).filter((row) => row.wedding_id === invoice.wedding_id);
-    const acompteInvoice = invoice.quote_id
-      ? siblings.find((row) => row.id !== invoice.id && row.quote_id === invoice.quote_id && /acompte/i.test(row.title))
-      : undefined;
-    const acomptePaid = (payments ?? [])
-      .filter((payment) => payment.invoice_id === acompteInvoice?.id)
-      .reduce((sum, payment) => sum + payment.amount_cents, 0);
-    return invoiceDueCents({
-      invoiceAmountCents: invoice.amount_cents,
-      invoicePaidCents: paidCents,
-      acompteRecordedOnInvoice: Boolean(acomptePayment),
-      depositAmountCents: acompteInvoice?.amount_cents ?? 0,
-      depositStatus: acompteInvoice?.status ?? "",
-      depositPaymentsCents: acomptePaid,
-      recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
-    });
+    return invoiceScheduleDueCents(invoice, invoices ?? [], payments ?? []);
   }
   const todos = [
     ...unpaid.map((invoice) => ({
@@ -554,7 +536,13 @@ export default async function DossiersPage({
                             <div className="ln" key={invoice.id}>
                               <span>{isAvoir(invoice) ? `Avoir n° ${documentNumber("A", new Date(invoice.created_at).getFullYear(), invoice.number)}` : invoice.title}</span>
                               <span>
-                                {formatEuros(isAvoir(invoice) ? -Math.abs(invoice.amount_cents) : invoice.amount_cents)} ·{" "}
+                                {formatEuros(
+                                  isAvoir(invoice)
+                                    ? -Math.abs(invoice.amount_cents)
+                                    : invoice.status === "paid"
+                                      ? invoice.amount_cents
+                                      : invoiceScheduleDueCents(invoice, focusInvoices, payments ?? []),
+                                )} ·{" "}
                                 {isAvoir(invoice) ? "émis" : invoice.status === "paid" ? "payée" : "à encaisser"}
                               </span>
                             </div>

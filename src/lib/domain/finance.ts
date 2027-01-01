@@ -184,6 +184,48 @@ export function invoiceDueCents(input: {
   return Math.max(0, remaining - (input.acompteRecordedOnInvoice ? 0 : deduction));
 }
 
+export type ScheduleInvoice = {
+  id: string;
+  wedding_id: string;
+  quote_id: string | null;
+  amount_cents: number;
+  title: string;
+  status: string;
+};
+
+export type SchedulePayment = {
+  invoice_id: string;
+  kind?: string | null;
+  amount_cents: number;
+};
+
+/** Reste à encaisser sur une ligne d'échéancier, acompte et paiements déjà comptés déduits. */
+export function invoiceScheduleDueCents(
+  invoice: ScheduleInvoice,
+  invoices: readonly ScheduleInvoice[],
+  payments: readonly SchedulePayment[],
+): number {
+  const invoicePayments = payments.filter((payment) => payment.invoice_id === invoice.id);
+  const paidCents = invoicePayments.reduce((sum, payment) => sum + payment.amount_cents, 0);
+  const acomptePayment = invoicePayments.find((payment) => payment.kind === "acompte");
+  const siblings = invoices.filter((row) => row.wedding_id === invoice.wedding_id);
+  const acompteInvoice = invoice.quote_id
+    ? siblings.find((row) => row.id !== invoice.id && row.quote_id === invoice.quote_id && /acompte/i.test(row.title))
+    : siblings.find((row) => row.id !== invoice.id && /acompte/i.test(row.title));
+  const acomptePaid = payments
+    .filter((payment) => payment.invoice_id === acompteInvoice?.id)
+    .reduce((sum, payment) => sum + payment.amount_cents, 0);
+  return invoiceDueCents({
+    invoiceAmountCents: invoice.amount_cents,
+    invoicePaidCents: paidCents,
+    acompteRecordedOnInvoice: Boolean(acomptePayment),
+    depositAmountCents: acompteInvoice?.amount_cents ?? 0,
+    depositStatus: acompteInvoice?.status ?? "",
+    depositPaymentsCents: acomptePaid,
+    recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
+  });
+}
+
 export function invoiceDocumentLines(input: {
   numberLabel: string;
   issuedOn: string;
