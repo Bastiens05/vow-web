@@ -1,163 +1,187 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import {
-  FACE_BUBBLES_NOTE,
-  fileLocked,
-  lockLabel,
-  momentLocked,
-  type GalleryState,
-} from "@/lib/domain/gallery-state";
-import {
-  setGuestMoments,
-  setVendorShareConsent,
-  toggleGalleryLock,
-} from "@/server/actions/gallery";
+import { useMemo, useState } from "react";
+import { GALLERY_MOMENTS, momentLocked, type GalleryState } from "@/lib/domain/gallery-state";
+import { setGuestMoments, toggleGalleryLock } from "@/server/actions/gallery";
 
 type FileItem = { id: string; name: string; href: string; moment: string };
 
 export function CoupleGallery({
   weddingId,
   title,
+  weddingDate,
   files,
   state,
   photographerName,
-  facesEnabled,
   couple,
 }: {
   weddingId: string;
   title: string;
+  weddingDate?: string | null;
   files: FileItem[];
   state: GalleryState;
   photographerName: string;
   facesEnabled: boolean;
   couple: boolean;
 }) {
+  const [section, setSection] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const names = title.split(" & ");
+  const cover = files[0] ?? null;
+  const sections = useMemo(() => {
+    const present = GALLERY_MOMENTS.filter((moment) => files.some((file) => file.moment === moment));
+    return present.length > 0 ? present : [...new Set(files.map((file) => file.moment))];
+  }, [files]);
+  const visible = section ? files.filter((file) => file.moment === section) : files;
+
   return (
-    <div className="mk-page">
-      <p className="mk-muted">Galerie privée réservée au couple · connexion obligatoire</p>
-      <h1>{title}</h1>
-      <div style={{ display: "flex", gap: "0.6rem", marginTop: "1rem", flexWrap: "wrap" }}>
-        <button type="button" className="mk-btn-outline" onClick={() => setShareOpen((value) => !value)}>
-          Partager aux invités
-        </button>
-        {couple ? (
-          <Link href="/reglages" className="mk-btn-outline">
-            Réglages
-          </Link>
-        ) : null}
-        <Link href={`/mariage/${weddingId}/selection`} className="mk-btn-outline">
-          Ma sélection
-        </Link>
-        <Link href={`/mariage/${weddingId}/album`} className="mk-btn-outline">
-          Album
-        </Link>
-      </div>
-      {shareOpen ? (
-        <form
-          className="mk-line"
-          style={{ display: "grid", gap: "0.6rem", alignItems: "start" }}
-          action={async (formData) => {
-            const moments: Record<string, boolean> = {};
-            for (const moment of Object.keys(state.guestMoments)) {
-              moments[moment] = formData.get(moment) === "on";
-            }
-            await setGuestMoments(weddingId, moments, formData.get("hd") === "on");
-          }}
-        >
-          {Object.entries(state.guestMoments).map(([moment, open]) => (
-            <label key={moment}>
-              <input type="checkbox" name={moment} defaultChecked={open} /> {moment}
-            </label>
+    <div className="mq-livraisons galerie-public">
+      <div className="wrap galerie-wrap">
+        <div className={`galerie-cover ${cover ? "cover-center" : "cover-minimal"}`}>
+          {cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cover.href} alt="" />
+          ) : null}
+          <header className="galerie-hero-top">
+            <Link className="logo" href={couple ? `/mariage/${weddingId}` : "/livraisons"}>
+              RINGLINK
+            </Link>
+            <span>Espace privé du couple</span>
+          </header>
+          <div className="galerie-cover-copy">
+            <p className="galerie-cover-kicker">Notre mariage</p>
+            <h1 className="galerie-cover-title">
+              {names.length === 2 ? (
+                <>
+                  <span>{names[0]}</span>
+                  <em> & </em>
+                  <span>{names[1]}</span>
+                </>
+              ) : (
+                title
+              )}
+            </h1>
+            {weddingDate ? <p className="galerie-cover-date">{weddingDate}</p> : null}
+          </div>
+        </div>
+
+        <nav className="galerie-toolbar" aria-label="Galerie">
+          <button type="button" className={!section && !shareOpen ? "on" : ""} onClick={() => { setSection(null); setShareOpen(false); }}>
+            Galerie
+          </button>
+          {sections.map((moment) => (
+            <button key={moment} type="button" className={section === moment ? "on" : ""} onClick={() => { setSection(moment); setShareOpen(false); }}>
+              {moment}
+            </button>
           ))}
-          <label>
-            <input type="checkbox" name="hd" defaultChecked={state.guestDownloadHd} /> Téléchargement HD
-          </label>
-          <button className="mk-btn" type="submit">
-            Enregistrer le lien invités
-          </button>
-        </form>
-      ) : null}
-      {state.locks
-        .filter((lock) => lock.moment && lock.lockedByRole === "photographer")
-        .map((lock) => (
-          <p key={lock.moment} className="mk-muted">
-            🔒 {lock.moment} · Verrouillé par {lock.photographerName || photographerName}
-          </p>
-        ))}
-      {facesEnabled ? (
-        <p className="mk-muted">Bulles de visages activées pour cette galerie privée.</p>
-      ) : (
-        <p className="mk-muted">Regroupement par visage désactivé. {FACE_BUBBLES_NOTE}.</p>
-      )}
-      <div className="mk-photos" style={{ marginTop: "1rem" }}>
-        {files.map((file) => {
-          const lock = fileLocked(state, file.id, file.moment);
-          return (
-            <figure key={file.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={file.href} alt={file.name} />
-              <figcaption className="mk-chip">{lockLabel(lock) ?? "Privée"}</figcaption>
-              <button
-                type="button"
-                className="mk-chip"
-                style={{ left: "auto", right: "0.35rem" }}
-                onClick={() =>
-                  toggleGalleryLock(weddingId, {
-                    fileId: file.id,
-                    moment: file.moment,
-                    locked: !lock,
-                  })
-                }
-              >
-                {lock ? "Ouvrir" : "Privée"}
+          {couple ? (
+            <>
+              <Link href={`/mariage/${weddingId}/selection`}>Ma sélection</Link>
+              <Link href={`/mariage/${weddingId}/album`}>Album</Link>
+            </>
+          ) : (
+            <button type="button" className={shareOpen ? "on" : ""} onClick={() => setShareOpen((value) => !value)}>
+              Partage invités
+            </button>
+          )}
+        </nav>
+
+        {!couple && shareOpen ? (
+          <section className="share-layout">
+            <form
+              className="share-settings"
+              action={async (formData) => {
+                const moments: Record<string, boolean> = {};
+                for (const moment of GALLERY_MOMENTS) moments[moment] = formData.get(moment) === "on";
+                await setGuestMoments(weddingId, moments, formData.get("hd") === "on");
+              }}
+            >
+              <div className="share-setting share-private">
+                <h3>Lien invités</h3>
+                <p>Les invités voient uniquement les sections cochées.</p>
+              </div>
+              {GALLERY_MOMENTS.map((moment) => (
+                <div className="share-setting" key={moment}>
+                  <label htmlFor={`guest-${moment}`}>
+                    <h3>{moment}</h3>
+                    <p>Visible sur le lien invités.</p>
+                  </label>
+                  <label className="share-switch">
+                    <input id={`guest-${moment}`} type="checkbox" name={moment} role="switch" defaultChecked={state.guestMoments[moment] !== false} />
+                    <span />
+                  </label>
+                </div>
+              ))}
+              <div className="share-setting">
+                <label htmlFor="guest-hd">
+                  <h3>Téléchargement en HD</h3>
+                  <p>Permettre de télécharger les photos en haute définition.</p>
+                </label>
+                <label className="share-switch">
+                  <input id="guest-hd" type="checkbox" name="hd" role="switch" defaultChecked={state.guestDownloadHd} />
+                  <span />
+                </label>
+              </div>
+              <button className="galerie-btn" type="submit">
+                Enregistrer le lien invités
               </button>
-            </figure>
-          );
-        })}
-      </div>
-      {couple ? (
-        <form
-          style={{ marginTop: "1.4rem" }}
-          action={async (formData) => {
-            await setVendorShareConsent(weddingId, formData.get("consent") === "on");
-          }}
-        >
-          <label>
-            <input type="checkbox" name="consent" defaultChecked={state.vendorShareConsent} /> J&apos;autorise
-            l&apos;envoi de photos de notre mariage à nos prestataires
-          </label>
-          <p className="mk-muted">Ce choix est facultatif et modifiable à tout moment. Le retrait rebloque les envois.</p>
-          <button className="mk-btn" type="submit">
-            Enregistrer
-          </button>
-        </form>
-      ) : (
-        <p style={{ marginTop: "1.2rem" }}>
-          <button className="mk-btn" type="button" disabled={!state.vendorShareConsent}>
-            {state.vendorShareConsent ? "Partager aux prestataires" : "En attente de l'accord des mariés"}
-          </button>
-        </p>
-      )}
-      {!couple
-        ? ["Préparatifs", "Cérémonie", "Couple", "Cocktail", "Soirée"].map((moment) => {
-            const lock = momentLocked(state, moment);
+            </form>
+          </section>
+        ) : null}
+
+        {!couple ? (
+          <details className="galerie-locks">
+            <summary>Sections visibles par les mariés</summary>
+            <ul>
+              {GALLERY_MOMENTS.map((moment) => {
+                const lock = momentLocked(state, moment);
+                return (
+                  <li key={moment}>
+                    <span>{moment}</span>
+                    <button
+                      type="button"
+                      className="galerie-btn"
+                      onClick={() => toggleGalleryLock(weddingId, { moment, locked: !lock })}
+                    >
+                      {lock ? "Verrouillée" : "Visible"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {state.locks.some((lock) => lock.lockedByRole === "photographer") ? (
+              <p className="fine">Certaines sections sont masquées par {photographerName}.</p>
+            ) : null}
+          </details>
+        ) : null}
+
+        {visible.length === 0 ? <p className="fine">Aucune photo dans cette galerie.</p> : null}
+        {sections
+          .filter((moment) => !section || moment === section)
+          .map((moment) => {
+            const group = visible.filter((file) => file.moment === moment);
+            if (group.length === 0) return null;
             return (
-              <p key={moment}>
-                <button
-                  type="button"
-                  className="mk-btn-outline"
-                  onClick={() => toggleGalleryLock(weddingId, { moment, locked: !lock })}
-                >
-                  {lock ? `Déverrouiller ${moment}` : `Verrouiller ${moment} pour les mariés`}
-                </button>
-                {lock?.lockedByRole === "photographer" ? ` · Verrouillé par ${photographerName}` : null}
-              </p>
+              <section key={moment}>
+                <div className="galerie-section-title">
+                  <h2>{moment}</h2>
+                  <span>
+                    {group.length} photo{group.length > 1 ? "s" : ""}
+                  </span>
+                </div>
+                <div className="grid grid-mosaique">
+                  {group.map((file) => (
+                    <figure key={file.id} className="shot">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={file.href} alt={file.name} />
+                    </figure>
+                  ))}
+                </div>
+              </section>
             );
-          })
-        : null}
+          })}
+      </div>
     </div>
   );
 }

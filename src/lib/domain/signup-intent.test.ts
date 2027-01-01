@@ -13,4 +13,11 @@ describe("couple profile name", () => {
     expect(coupleProfileName(intent)).toBe("Bastien Sellier");
     expect(intentMetadata(intent).full_name).toBe("Bastien Sellier");
   });
+
+  it("stores the vendor first and last name together", () => {
+    const form = new FormData();
+    form.set("first_name", "Camille");
+    form.set("last_name", "Galerie");
+    expect(readSignupIntent(form, "vendor").fullName).toBe("Camille Galerie");
+  });
 });

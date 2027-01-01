@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  analyticsCookieDomains,
+  analyticsCookieExpiry,
+  analyticsCookieNames,
+  analyticsCookiePaths,
+} from "@/lib/analytics-cookies";
 
 const KEY = "ringlink-cookie-consent";
 const SIX_MONTHS = 1000 * 60 * 60 * 24 * 182;
@@ -47,12 +53,29 @@ function loadAnalytics(measurementId: string) {
   document.head.appendChild(inline);
 }
 
-function unloadAnalytics() {
+function deleteAnalyticsCookies(measurementId: string) {
+  const names = analyticsCookieNames(document.cookie, measurementId);
+  const domains = analyticsCookieDomains(window.location.hostname);
+  const paths = analyticsCookiePaths(window.location.pathname);
+  for (const name of names) {
+    for (const path of paths) {
+      for (const domain of domains) {
+        document.cookie = analyticsCookieExpiry(name, path, domain);
+      }
+    }
+  }
+}
+
+function unloadAnalytics(measurementId: string) {
+  updateConsent("refused");
   document.getElementById("ringlink-ga")?.remove();
   document.getElementById("ringlink-ga-config")?.remove();
   document.querySelectorAll('script[src*="googletagmanager.com"], script[src*="google-analytics.com"]').forEach((node) => {
     node.remove();
   });
+  deleteAnalyticsCookies(measurementId);
+  window.setTimeout(() => deleteAnalyticsCookies(measurementId), 400);
+  updateConsent("refused");
 }
 
 export function CookieConsent({ measurementId }: { measurementId: string }) {
@@ -66,7 +89,7 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
     }
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
-    else unloadAnalytics();
+    else unloadAnalytics(measurementId);
   }, [measurementId]);
 
   useEffect(() => {
@@ -83,7 +106,7 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
     writeChoice(choice);
     updateConsent(choice);
     if (choice === "accepted") loadAnalytics(measurementId);
-    else unloadAnalytics();
+    else unloadAnalytics(measurementId);
     setOpen(false);
   }
 

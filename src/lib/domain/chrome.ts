@@ -19,7 +19,8 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/rsvp/") ||
     pathname.startsWith("/m/") ||
     pathname.startsWith("/equipe/") ||
-    pathname.startsWith("/r/")
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/galerie/")
   );
 }
 

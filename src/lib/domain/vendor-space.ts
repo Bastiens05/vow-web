@@ -30,51 +30,12 @@ export type VendorHomeLink = {
   icon: VendorHomeIcon;
 };
 
-const STUDIO_WORDS = new Set(["atelier", "studio", "photo", "photos", "dj", "musique", "fleurs", "floral", "traiteur", "maison", "wedding"]);
-
-function nameTokens(value: string): string[] {
-  return value
-    .split(/[^\p{L}'’-]+/u)
-    .map((part) => part.trim())
-    .filter((part) => part.length >= 2);
-}
-
-function sameName(left: string, right: string): boolean {
-  return left.localeCompare(right, "fr", { sensitivity: "accent" }) === 0;
-}
-
-function givenNameFromStudio(surname: string, studio: string): string | null {
-  const tokens = nameTokens(studio);
-  if (!tokens.some((token) => sameName(token, surname))) {
-    const initial = surname.trim().charAt(0);
-    const marked = studio.match(new RegExp(`([\\p{L}][\\p{L}'’-]{1,})\\.${initial}\\b`, "iu"));
-    return marked?.[1] ?? null;
-  }
-  const others = tokens.filter((token) => !sameName(token, surname) && !STUDIO_WORDS.has(token.toLocaleLowerCase("fr")));
-  return others.length === 1 ? others[0] : null;
-}
-
 export function vendorGreetingName(fullName: string | null | undefined, businessName: string | null | undefined): string {
   const full = (fullName ?? "").trim();
   const studio = (businessName ?? "").trim();
   const parts = full.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    const first = parts[0];
-    const last = parts[parts.length - 1];
-    const studioTokens = nameTokens(studio);
-    if (studioTokens[0] && sameName(studioTokens[0], first) && studioTokens.some((token) => sameName(token, last)) && !sameName(first, last)) {
-      return last;
-    }
-    return first;
-  }
-  const lone = parts[0] ?? "";
-  if (lone && studio) {
-    const inferred = givenNameFromStudio(lone, studio);
-    if (inferred && !sameName(inferred, lone)) return inferred;
-    return studio;
-  }
+  if (parts[0]) return parts[0];
   if (studio) return studio;
-  if (lone) return lone;
   return "vous";
 }
 

@@ -52,6 +52,9 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     : intent.fullName || intent.businessName || coupleName;
   const requested = safeNextPath(formData.get("next"), "");
 
+  if (role === "vendor" && (!String(formData.get("first_name") ?? "").trim() || !String(formData.get("last_name") ?? "").trim()) && fullName.split(/\s+/).filter(Boolean).length < 2) {
+    return { error: "Indiquez le prénom et le nom." };
+  }
   if (fullName.length < 2) return { error: "Indiquez votre nom." };
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return { error: "Indiquez un e-mail valide." };

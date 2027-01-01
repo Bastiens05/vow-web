@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { canAccessPrivateGallery, canDownloadFromGallery } from "@/lib/domain/gallery-access";
+import { canAccessPrivateGallery, canDownloadFromGallery, canZipFromGallery } from "@/lib/domain/gallery-access";
 import { zipBatches } from "@/lib/domain/gallery-catalog";
 import { zipStream } from "@/lib/domain/zip-stream";
 import { uniqueZipName } from "@/lib/domain/zip-store";
@@ -22,12 +22,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!couple && !photographer) return new NextResponse("Galerie indisponible", { status: 403 });
 
   const catalog = await loadGalleryCatalog(id);
-  if (!canDownloadFromGallery({ photographer, couple, guest: false, guestDownload: catalog.guestDownload })) {
+  if (!canZipFromGallery({ photographer, couple, guest: false, guestZip: catalog.guestZip })) {
     return new NextResponse("Téléchargement fermé", { status: 403 });
   }
   const url = new URL(request.url);
   const section = url.searchParams.get("section");
-  const variant = url.searchParams.get("v") === "web" ? "web" : "hd";
+  const hdAllowed = canDownloadFromGallery({ photographer, couple, guest: false, guestDownload: catalog.guestDownload });
+  const variant = url.searchParams.get("v") === "web" || !hdAllowed ? "web" : "hd";
   const lot = Math.max(1, Number(url.searchParams.get("lot") ?? "1") || 1);
   const photos = catalog.photos.filter((photo) => !section || photo.section === section);
   if (photos.length === 0) return new NextResponse("Aucun fichier à télécharger", { status: 404 });

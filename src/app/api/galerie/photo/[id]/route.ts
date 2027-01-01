@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { canAccessPrivateGallery, canDownloadFromGallery, galleryExpired } from "@/lib/domain/gallery-access";
 import { createObjectStore, r2Configured } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
-import { loadGalleryCatalog, recordGalleryDownload } from "@/server/gallery-catalog";
+import { loadGalleryCatalog, recordGalleryDownload, removeGalleryPhoto } from "@/server/gallery-catalog";
 import { loadGuestGallery } from "@/server/gallery-guest";
 import { getSession } from "@/server/session";
 import { getWeddingSpace } from "@/server/data";
@@ -54,12 +54,14 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!catalog) return new NextResponse("Galerie indisponible", { status: 503 });
   const photo = catalog.photos.find((item) => item.id === id);
   if (!photo) return new NextResponse("Introuvable", { status: 404 });
-  if ((variant === "hd" || download) && !canDownloadFromGallery({ photographer, couple, guest, guestDownload: catalog.guestDownload })) {
+  const hdAllowed = canDownloadFromGallery({ photographer, couple, guest, guestDownload: catalog.guestDownload });
+  if (variant === "hd" && download && !hdAllowed) {
     return new NextResponse("Téléchargement fermé", { status: 403 });
   }
-  const key = variant === "hd" ? photo.hdKey : variant === "thumb" ? photo.thumbKey : photo.webKey;
-  if (download || variant === "hd") {
-    await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${variant === "hd" ? "HD" : "web"}`, vendorId);
+  const served = variant === "hd" && !hdAllowed ? "web" : variant;
+  const key = served === "hd" ? photo.hdKey : served === "thumb" ? photo.thumbKey : photo.webKey;
+  if (download || served === "hd") {
+    await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${served === "hd" ? "HD" : "web"}`, vendorId);
   }
   const store = createObjectStore(storeClient);
   if (store.backend === "r2") {
@@ -74,4 +76,22 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   };
   if (download) headers["Content-Disposition"] = `attachment; filename="${photo.name.replace(/"/g, "")}"`;
   return new NextResponse(Buffer.from(object.body), { headers });
+}
+
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const url = new URL(request.url);
+  const weddingId = url.searchParams.get("mariage") ?? "";
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Connexion requise" }, { status: 401 });
+  const space = await getWeddingSpace(weddingId);
+  if (space.actingAsCouple || !canAccessPrivateGallery({ couple: false, vendorCategory: space.session.vendor?.category })) {
+    return NextResponse.json({ error: "403" }, { status: 403 });
+  }
+  const photo = await removeGalleryPhoto(weddingId, id, { vendorId: space.session.vendor?.id });
+  if (!photo) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  const supabase = await createClient();
+  const store = createObjectStore(supabase);
+  await store.delete([photo.hdKey, photo.webKey, photo.thumbKey]);
+  return NextResponse.json({ ok: true });
 }

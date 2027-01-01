@@ -3,7 +3,7 @@ import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
 import { galleryObjectKeys } from "@/lib/domain/gallery-catalog";
 import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
-import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
+import { appendGalleryPhoto } from "@/server/gallery-catalog";
 import { getWeddingSpace } from "@/server/data";
 
 export async function POST(request: Request) {
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     size?: number;
     section?: string;
     takenAt?: string;
+    importOrder?: "exif" | "pixieset";
     multipart?: { key: string; uploadId: string; parts: { partNumber: number; etag: string }[] };
   };
   const weddingId = String(body.weddingId ?? "");
@@ -29,7 +30,6 @@ export async function POST(request: Request) {
     const store = createObjectStore(supabase);
     await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
   }
-  const catalog = await loadGalleryCatalog(weddingId);
   const store = createObjectStore(supabase);
   const keys = galleryObjectKeys({
     backend: store.backend,
@@ -39,8 +39,10 @@ export async function POST(request: Request) {
     photoId: id,
   });
   const section = String(body.section ?? "Galerie").slice(0, 80) || "Galerie";
-  if (!catalog.photos.some((photo) => photo.id === id)) {
-    catalog.photos.push({
+  if (!space.session.vendor?.id) return NextResponse.json({ error: "403" }, { status: 403 });
+  await appendGalleryPhoto(
+    weddingId,
+    {
       id,
       name,
       size: Number(body.size ?? 0),
@@ -50,10 +52,10 @@ export async function POST(request: Request) {
       webKey: keys.webKey,
       takenAt: String(body.takenAt ?? new Date().toISOString()),
       favorite: false,
-    });
-  }
-  if (!catalog.coverId) catalog.coverId = id;
-  await saveGalleryCatalog(weddingId, catalog, { vendorId: space.session.vendor?.id });
+      position: 0,
+    },
+    { vendorId: space.session.vendor.id, importOrder: body.importOrder },
+  );
 
   const vendorId = space.session.vendor?.id;
   if (vendorId) {
