@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { canSeeSheet } from "@/lib/domain/trades";
 import { stripeEnabled } from "@/server/stripe";
+import { invoiceLooksPaid, isAcompteInvoice, ledgerRowsForVendor } from "@/lib/domain/couple-ledger";
 import { createClient } from "@/lib/supabase/server";
 import { getPracticalSheet, getWeddingSpace } from "@/server/data";
 import { DocumentRequests } from "@/components/wedding/document-requests-panel";
@@ -28,13 +29,22 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
   const showGuests = category !== null && canSeeSheet("vendor", category as VendorCategory, "guests");
   const sheet = await getPracticalSheet(id, { photos: showPhotos, guests: showGuests });
   const { data: profile } = await supabase.from("vendor_profiles").select("id, business_name").eq("user_id", vendorId).maybeSingle();
-  const { data: deposits } = profile
-    ? await supabase.from("deposits").select("id, amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", profile.id)
+  const [{ data: depositRows }, { data: invoiceRows }] = await Promise.all([
+    supabase.from("deposits").select("id, vendor_id, amount_cents, status, due_on").eq("wedding_id", id),
+    supabase.from("invoices").select("id, vendor_id, title, amount_cents, status, seller_name").eq("wedding_id", id),
+  ]);
+  const vendorCount = (directory ?? []).filter((row) => row.member_role === "vendor").length;
+  const ledgerFilter = {
+    vendorProfileId: profile?.id ?? null,
+    businessName: person?.business_name || profile?.business_name || null,
+    vendorCount,
+  };
+  const deposits = ledgerRowsForVendor(depositRows ?? [], ledgerFilter);
+  const ledgerAcomptes = ledgerRowsForVendor(invoiceRows ?? [], ledgerFilter).filter(isAcompteInvoice);
+  const invoiceIds = ledgerAcomptes.map((invoice) => invoice.id);
+  const { data: payments } = invoiceIds.length
+    ? await supabase.from("invoice_payments").select("invoice_id, amount_cents").in("invoice_id", invoiceIds)
     : { data: [] };
-  const { data: ledgerInvoices } = profile
-    ? await supabase.from("invoices").select("id, title, amount_cents, status").eq("wedding_id", id).eq("vendor_id", profile.id)
-    : { data: [] };
-  const ledgerAcomptes = (ledgerInvoices ?? []).filter((invoice) => /acompte/i.test(invoice.title) && invoice.amount_cents > 0);
   const { data: signatures } = await supabase.from("signature_requests").select("*").eq("wedding_id", id).eq("requested_by", vendorId);
 
   return (
@@ -66,14 +76,14 @@ export default async function BubblePage({ params }: { params: Promise<{ id: str
       </Card>
       <Card>
         <h3 className="text-lg font-semibold tracking-tight">Paiement</h3>
-        {(deposits ?? []).length === 0 && ledgerAcomptes.length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
+        {deposits.length === 0 && ledgerAcomptes.length === 0 ? <p className="mt-3 text-sm text-muted">Aucun acompte pour l&apos;instant.</p> : null}
         <ul className="mt-3 space-y-2 text-sm">
           {ledgerAcomptes.map((invoice) => (
             <li key={invoice.id}>
-              {(invoice.amount_cents / 100).toLocaleString("fr-FR")} € · {invoice.status === "paid" ? "Payé" : "À régler"}
+              {(invoice.amount_cents / 100).toLocaleString("fr-FR")} € · {invoiceLooksPaid(invoice, payments ?? []) ? "Payé" : "À régler"}
             </li>
           ))}
-          {(deposits ?? []).map((deposit) => (
+          {deposits.map((deposit) => (
             <li key={deposit.id}>{(deposit.amount_cents / 100).toLocaleString("fr-FR")} € · {deposit.status === "paid" ? "Payé" : "À régler"}</li>
           ))}
         </ul>
