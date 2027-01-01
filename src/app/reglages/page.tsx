@@ -367,11 +367,14 @@ export default async function SettingsPage({
           </div>
         </div>
         <div className="groups">
-          {groups.map((group) => (
+          {groups.map((group) => {
+            const rows = ROWS.filter((row) => row.group === group && (vendor || row.group === "Compte"));
+            if (rows.length === 0) return null;
+            return (
             <div className="group" key={group}>
               <h3>{group}</h3>
               <div className="gl">
-                {ROWS.filter((row) => row.group === group && (vendor || row.group === "Compte")).map((row) => (
+                {rows.map((row) => (
                   <Link className="row" key={row.href} href={row.href}>
                     <div className="grow">
                       {row.label}
@@ -389,7 +392,8 @@ export default async function SettingsPage({
                 ))}
               </div>
             </div>
-          ))}
+            );
+          })}
           {!vendor ? <CoupleShareSettings /> : null}
           {session.isAdmin ? (
             <div className="group">
