@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
-import { sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
+import { formatLongDate, sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession, type SessionProfile } from "@/server/session";
 
@@ -143,35 +143,116 @@ export type InboxThread = {
   body: string;
   createdAt: string;
   unread: boolean;
+  photo: string | null;
+  initials: string;
+  dateLabel: string;
+  place: string;
+  prospect: boolean;
+  hasTeam: boolean;
+  leadId: string | null;
 };
+
+function coupleInitials(title: string): string {
+  const parts = title
+    .split("&")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+  return title.replace(/\s+/g, "").slice(0, 2).toUpperCase() || "M";
+}
 
 export async function listInbox(userId: string): Promise<InboxThread[]> {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("messages")
-    .select("id, body, created_at, author_id, vendor_user_id, wedding_id, weddings(partner_one_name, partner_two_name)")
-    .order("created_at", { ascending: false })
-    .limit(80);
-  const rows = data ?? [];
-  const readIds = await messageReadIds(rows.map((row) => row.id));
-  const seen = new Set<string>();
-  const threads: InboxThread[] = [];
-  for (const row of rows) {
-    if (seen.has(row.wedding_id)) continue;
-    seen.add(row.wedding_id);
-    const wedding = Array.isArray(row.weddings) ? row.weddings[0] : row.weddings;
-    const threadMessages = rows
-      .filter((item) => item.wedding_id === row.wedding_id)
-      .map((item) => ({ id: item.id, authorId: item.author_id, vendorUserId: item.vendor_user_id }));
-    threads.push({
-      weddingId: row.wedding_id,
-      title: wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : "Mariage",
-      body: row.body,
-      createdAt: row.created_at,
-      unread: threadMessages.some((message) => message.authorId !== userId && (readIds === null || !readIds.has(message.id))),
-    });
+  const weddings = (await listMyWeddings(userId)).filter((wedding) => !wedding.is_demo);
+  const weddingIds = weddings.map((wedding) => wedding.id);
+  const [{ data: messages }, { data: deliveries }, { data: crew }, { data: vendor }] = await Promise.all([
+    weddingIds.length
+      ? supabase
+          .from("messages")
+          .select("id, body, created_at, author_id, vendor_user_id, wedding_id")
+          .in("wedding_id", weddingIds)
+          .order("created_at", { ascending: false })
+          .limit(200)
+      : Promise.resolve({ data: [] }),
+    weddingIds.length
+      ? supabase.from("deliveries").select("id, wedding_id").in("wedding_id", weddingIds)
+      : Promise.resolve({ data: [] }),
+    weddingIds.length
+      ? supabase.from("crew_assignments").select("wedding_id").in("wedding_id", weddingIds)
+      : Promise.resolve({ data: [] as { wedding_id: string }[] }),
+    supabase.from("vendor_profiles").select("id").eq("user_id", userId).maybeSingle(),
+  ]);
+  const deliveryIds = (deliveries ?? []).map((row) => row.id);
+  const { data: files } = deliveryIds.length
+    ? await supabase.from("delivery_files").select("delivery_id, storage_path, mime_type").in("delivery_id", deliveryIds)
+    : { data: [] };
+  const photoJobs = (deliveries ?? []).flatMap((delivery) => {
+    const file = (files ?? []).find((row) => row.delivery_id === delivery.id && row.mime_type.startsWith("image/"));
+    return file ? [{ weddingId: delivery.wedding_id, path: file.storage_path }] : [];
+  });
+  const signedPhotos = await Promise.all(
+    photoJobs.map(async (job) => {
+      const signed = await supabase.storage.from("wedding-gallery").createSignedUrl(job.path, 60 * 30);
+      return { weddingId: job.weddingId, url: signed.data?.signedUrl ?? null };
+    }),
+  );
+  const photoByWedding = new Map<string, string>();
+  for (const photo of signedPhotos) {
+    if (photo.url && !photoByWedding.has(photo.weddingId)) photoByWedding.set(photo.weddingId, photo.url);
   }
-  return threads;
+  const teamWeddings = new Set((crew ?? []).map((row) => row.wedding_id));
+  const rows = messages ?? [];
+  const readIds = await messageReadIds(rows.map((row) => row.id));
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    if (!latest.has(row.wedding_id)) latest.set(row.wedding_id, row);
+  }
+  const threads: InboxThread[] = weddings.map((wedding) => {
+    const last = latest.get(wedding.id);
+    const title = weddingTitle(wedding.partner_one_name, wedding.partner_two_name);
+    const threadMessages = rows
+      .filter((item) => item.wedding_id === wedding.id)
+      .map((item) => ({ id: item.id, authorId: item.author_id, vendorUserId: item.vendor_user_id }));
+    return {
+      weddingId: wedding.id,
+      title,
+      body: last?.body ?? "Aucun message pour l'instant.",
+      createdAt: last?.created_at ?? wedding.created_at,
+      unread: threadMessages.some((message) => message.authorId !== userId && (readIds === null || !readIds.has(message.id))),
+      photo: photoByWedding.get(wedding.id) ?? null,
+      initials: coupleInitials(title),
+      dateLabel: wedding.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer",
+      place: wedding.venue_city || wedding.venue_name || "",
+      prospect: !wedding.coupleJoined,
+      hasTeam: teamWeddings.has(wedding.id),
+      leadId: null,
+    };
+  });
+  if (vendor?.id) {
+    const { data: leads } = await supabase
+      .from("leads")
+      .select("id, full_names, message, created_at, wedding_date, place, wedding_id, status")
+      .eq("vendor_id", vendor.id)
+      .is("wedding_id", null)
+      .order("created_at", { ascending: false });
+    for (const lead of leads ?? []) {
+      threads.push({
+        weddingId: `lead:${lead.id}`,
+        title: lead.full_names,
+        body: lead.message || "Nouvelle demande",
+        createdAt: lead.created_at,
+        unread: lead.status === "nouvelle" || lead.status === "new",
+        photo: null,
+        initials: coupleInitials(lead.full_names),
+        dateLabel: lead.wedding_date ? formatLongDate(lead.wedding_date) : "Prospect",
+        place: lead.place || "Formulaire du site",
+        prospect: true,
+        hasTeam: false,
+        leadId: lead.id,
+      });
+    }
+  }
+  return threads.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export const countUnreadMessages = cache(async (userId: string) => {

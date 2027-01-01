@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
@@ -15,11 +16,17 @@ export function MessageThread({
   vendorUserId,
   messages,
   avatars = {},
+  variant = "default",
+  placeholder = "Écrire un message…",
+  showAuthors = false,
 }: {
   weddingId: string;
   vendorUserId: string;
   messages: MessageView[];
   avatars?: Record<string, string | null>;
+  variant?: "default" | "mockup";
+  placeholder?: string;
+  showAuthors?: boolean;
 }) {
   const router = useRouter();
   const action = sendMessage.bind(null, weddingId, vendorUserId);
@@ -65,6 +72,105 @@ export function MessageThread({
     };
   }, [router, weddingId, vendorUserId]);
 
+  async function submit(formData: FormData) {
+    const body = String(formData.get("body") ?? "").trim();
+    if (!acceptMessageSubmit({ body, pending, locked: sending.current })) return;
+    sending.current = true;
+    if (bodyRef.current) bodyRef.current.value = "";
+    setOptimistic((current) => [
+      ...current,
+      { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
+    ]);
+    try {
+      await formAction(formData);
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  function onComposerKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (
+      !enterSendsMessage(
+        {
+          key: event.key,
+          shiftKey: event.shiftKey,
+          isComposing: event.nativeEvent.isComposing,
+          keyCode: event.nativeEvent.keyCode,
+          repeat: event.repeat,
+        },
+        { touchKeyboard: hasTouchKeyboard() },
+      )
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (!acceptMessageSubmit({ body: event.currentTarget.value, pending, locked: sending.current })) return;
+    event.currentTarget.form?.requestSubmit();
+  }
+
+  if (variant === "mockup") {
+    return (
+      <>
+        <section className="msgs" aria-label="Messages">
+          {shown.length === 0 ? <p className="empty">Écrivez le premier message.</p> : null}
+          {shown.map((message, index) => {
+            const previous = shown[index - 1];
+            const day = dayLabel(message.createdAt);
+            const previousDay = previous ? dayLabel(previous.createdAt) : "";
+            return (
+              <div key={message.id}>
+                {day !== previousDay ? <div className="day">{day}</div> : null}
+                <article className={`msg${message.mine ? " mine" : ""}`}>
+                  <div className="bubble">
+                    {showAuthors && !message.mine && message.authorName ? <div className="author">{message.authorName}</div> : null}
+                    {message.body}
+                  </div>
+                  <div className="meta">{clockLabel(message.createdAt)}</div>
+                </article>
+              </div>
+            );
+          })}
+          <div ref={bottom} />
+        </section>
+        <div className="bottom">
+          <form className="composer" action={submit}>
+            <button type="button" className="plus" aria-label="Plus d’actions">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+            <div className="entry">
+              <label className="sr-only" htmlFor="chat-body">
+                Message
+              </label>
+              <textarea
+                id="chat-body"
+                ref={bodyRef}
+                name="body"
+                rows={1}
+                required
+                placeholder={placeholder}
+                disabled={pending}
+                onKeyDown={onComposerKey}
+              />
+              <button type="button" className="icon" aria-label="Joindre un fichier">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" />
+                </svg>
+              </button>
+              <button type="submit" className="icon send" aria-label="Envoyer" disabled={pending}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </svg>
+              </button>
+            </div>
+          </form>
+          {state.error ? <p className="small">{state.error}</p> : null}
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="relative z-10 flex min-h-0 flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 pb-28 md:pb-4">
@@ -105,21 +211,7 @@ export function MessageThread({
         <div ref={bottom} />
       </div>
       <form
-        action={async (formData) => {
-          const body = String(formData.get("body") ?? "").trim();
-          if (!acceptMessageSubmit({ body, pending, locked: sending.current })) return;
-          sending.current = true;
-          if (bodyRef.current) bodyRef.current.value = "";
-          setOptimistic((current) => [
-            ...current,
-            { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
-          ]);
-          try {
-            await formAction(formData);
-          } finally {
-            sending.current = false;
-          }
-        }}
+        action={submit}
         className="fixed inset-x-3 z-30 flex items-center gap-2 rounded-full border border-white/70 bg-white/65 p-1.5 shadow-[var(--vow-shadow)] backdrop-blur-md bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:z-10 md:mx-3 md:mb-3"
       >
         <label className="sr-only" htmlFor="chat-body">Message</label>
@@ -132,25 +224,7 @@ export function MessageThread({
           placeholder="Écrire un message…"
           disabled={pending}
           className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-4 py-2 text-base text-ink outline-none disabled:opacity-60"
-          onKeyDown={(event) => {
-            if (
-              !enterSendsMessage(
-                {
-                  key: event.key,
-                  shiftKey: event.shiftKey,
-                  isComposing: event.nativeEvent.isComposing,
-                  keyCode: event.nativeEvent.keyCode,
-                  repeat: event.repeat,
-                },
-                { touchKeyboard: hasTouchKeyboard() },
-              )
-            ) {
-              return;
-            }
-            event.preventDefault();
-            if (!acceptMessageSubmit({ body: event.currentTarget.value, pending, locked: sending.current })) return;
-            event.currentTarget.form?.requestSubmit();
-          }}
+          onKeyDown={onComposerKey}
         />
         <button
           type="submit"
@@ -164,6 +238,25 @@ export function MessageThread({
       {state.error ? <div className="px-4 pb-3"><Alert>{state.error}</Alert></div> : null}
     </div>
   );
+}
+
+function dayLabel(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  if (day === today) return "Aujourd’hui";
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(yesterday);
+  if (day === yesterdayKey) return "Hier";
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" }).format(date);
+}
+
+function clockLabel(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(date);
 }
 
 function initials(name: string) {

@@ -1,58 +1,105 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InboxSidebar } from "@/components/messages/inbox-sidebar";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { listInbox, listMessages } from "@/server/data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default async function InboxPage({ searchParams }: { searchParams: Promise<{ filtre?: string; fil?: string }> }) {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filtre?: string; fil?: string; vue?: string }>;
+}) {
   const session = await requireSession();
   const query = await searchParams;
   const threads = await listInbox(session.userId);
   const filtre = query.filtre ?? "tous";
-  const active = threads.find((thread) => thread.weddingId === query.fil) ?? threads[0] ?? null;
-  const messages = active ? await listMessages(active.weddingId, session.userId, session.userId) : [];
+  const opened = Boolean(query.fil);
+  const active =
+    threads.find((thread) => thread.weddingId === query.fil && !thread.leadId) ??
+    threads.find((thread) => !thread.leadId) ??
+    null;
+  const team = query.vue === "equipe";
+  const messages = active && !team ? await listMessages(active.weddingId, session.userId, session.userId) : [];
   return (
     <div className="mq-messages">
-      <div className={`screen${active ? "" : " is-home"}`}>
-        <aside className="sidebar">
-          <div className="top">
-            <Link className="back" href="/espace">
-              ← Accueil
-            </Link>
-          </div>
-          <div className="title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18 }}>
-            <h1>Messages</h1>
-          </div>
-          <nav className="filters" style={{ display: "flex", gap: 8, margin: "16px 0" }}>
-            {[
-              ["tous", "Tous", "/messages"],
-              ["couples", "Couples", "/messages?filtre=couples"],
-              ["equipes", "Équipes", "/messages?filtre=equipes"],
-              ["prospects", "Prospects", "/messages?filtre=prospects"],
-            ].map(([id, label, href]) => (
-              <Link key={id} href={href} className={filtre === id ? "on" : ""} style={{ padding: "8px 12px", borderRadius: 999, background: filtre === id ? "#fff" : "transparent" }}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-          {threads.length === 0 ? <p>Aucune conversation</p> : null}
-          {threads.map((thread) => (
-            <Link key={thread.weddingId} href={`/messages?fil=${thread.weddingId}`} style={{ display: "block", padding: "12px 0", borderBottom: "1px solid rgba(31,42,34,.08)" }}>
-              <strong>{thread.title}</strong>
-              <div style={{ color: "#5f6e65", fontSize: 14 }}>{thread.body}</div>
-            </Link>
-          ))}
-        </aside>
-        <section className="conversation" style={{ padding: 28, display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+      <div className={`screen${opened ? "" : " is-home"}`}>
+        <InboxSidebar threads={threads} filtre={filtre} activeId={active?.weddingId ?? null} queryBase="/messages" />
+        <section className="conversation">
           {active ? (
             <>
-              <h2>{active.title}</h2>
-              <MessageThread weddingId={active.weddingId} vendorUserId={session.userId} messages={messages} />
+              <header className="innerhead">
+                <Link className="back mobileonly" href="/messages" aria-label="Retour aux messages">
+                  ← <span>Messages</span>
+                </Link>
+                <div className="person">
+                  {active.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="avatar" src={active.photo} alt="" />
+                  ) : (
+                    <span className="avatar">{active.initials}</span>
+                  )}
+                  <span className="grow">
+                    <h1>{active.title}</h1>
+                    <span className="subtitle">
+                      {active.dateLabel}
+                      {active.place ? ` · ${active.place}` : ""}
+                    </span>
+                  </span>
+                </div>
+                <Link className="icon" href={`/mariage/${active.weddingId}`} aria-label="Options de la conversation">
+                  <span className="dots">···</span>
+                </Link>
+              </header>
+              {active.prospect ? null : (
+                <nav className={`tabs${team ? " teamtab" : ""}`} aria-label="Conversations du mariage">
+                  <Link className={team ? "" : "on"} href={`/messages?fil=${active.weddingId}`} aria-current={team ? undefined : "page"}>
+                    Couple
+                  </Link>
+                  <Link
+                    className={team ? "on" : ""}
+                    href={`/messages?fil=${active.weddingId}&vue=equipe`}
+                    aria-current={team ? "page" : undefined}
+                  >
+                    Équipe
+                  </Link>
+                  {team ? (
+                    <Link className="planning" href={`/mariage/${active.weddingId}/planning`}>
+                      Planning partagé
+                    </Link>
+                  ) : null}
+                </nav>
+              )}
+              {team ? (
+                <>
+                  <div className="msgs">
+                    <p className="empty">Aucun message d&apos;équipe pour l&apos;instant.</p>
+                  </div>
+                  <div className="bottom">
+                    <div className="composer">
+                      <span className="plus" aria-hidden="true">
+                        +
+                      </span>
+                      <div className="entry">
+                        <textarea rows={1} placeholder="Message à l’équipe…" disabled aria-label="Message à l’équipe" />
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <MessageThread
+                  weddingId={active.weddingId}
+                  vendorUserId={session.userId}
+                  messages={messages}
+                  variant="mockup"
+                  placeholder={`Message à ${active.title}…`}
+                />
+              )}
             </>
           ) : (
-            <p>Choisissez une conversation.</p>
+            <p className="empty">Choisissez une conversation.</p>
           )}
         </section>
       </div>
