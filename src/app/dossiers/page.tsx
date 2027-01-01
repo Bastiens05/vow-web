@@ -24,7 +24,7 @@ function isAvoir(invoice: { title: string; amount_cents: number }) {
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; mariage?: string; q?: string; nouveau?: string }>;
+  searchParams: Promise<{ vue?: string; mariage?: string; q?: string; nouveau?: string; devis?: string }>;
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
@@ -387,6 +387,12 @@ export default async function DossiersPage({
                                 Envoyer le devis
                               </button>
                             </form>
+                          ) : null}
+                          {query.devis === "couple-manquant" && quoteCanBeSent(quote.status) ? (
+                            <p className="s">
+                              Invitez d&apos;abord le couple. Le devis reste en brouillon tant qu&apos;aucun couple n&apos;est invité.{" "}
+                              <Link href={`/mariage/${focus.id}/inviter`}>Inviter le couple</Link>
+                            </p>
                           ) : null}
                           {quoteAcceptedForBilling(quote.status) ? (
                             <form action={issueQuoteDocument}>

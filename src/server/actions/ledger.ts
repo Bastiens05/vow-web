@@ -78,6 +78,13 @@ export async function setQuoteStatus(formData: FormData) {
     .maybeSingle();
   if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId) return;
   if (!quoteCanBeSent(quote.status)) return;
+  const [{ data: coupleMembers }, { data: pendingInvites }] = await Promise.all([
+    supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple").limit(1),
+    supabase.from("invitations").select("id").eq("wedding_id", weddingId).eq("invited_role", "couple").is("accepted_at", null).limit(1),
+  ]);
+  if ((coupleMembers ?? []).length === 0 && (pendingInvites ?? []).length === 0) {
+    redirect(`/dossiers?mariage=${weddingId}&devis=couple-manquant`);
+  }
   const { error } = await supabase.from("quotes").update({ status: "sent" }).eq("id", id).eq("status", "draft");
   if (error) return;
   const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
