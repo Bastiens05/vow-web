@@ -8,7 +8,8 @@ import { formatEuros } from "@/lib/domain/money";
 import { urssafContribution, isUrssafNature } from "@/lib/domain/urssaf";
 import { loadActivityProfile } from "@/server/activity-profile";
 import { vendorGreetingName } from "@/lib/domain/vendor-space";
-import { partitionWeddings, preferredCoupleWedding } from "@/lib/domain/access";
+import { resolveCoupleWedding } from "@/server/couple-wedding";
+import { partitionWeddings } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -24,7 +25,7 @@ export default async function DashboardPage() {
     todayIso(),
   );
   const isVendor = session.profile.role === "vendor";
-  const coupleWedding = preferredCoupleWedding(weddings, session.userId);
+  const coupleWedding = await resolveCoupleWedding(weddings, session.userId);
   const primary = isVendor
     ? (upcoming.find((wedding) => !wedding.isDemo) ?? upcoming[0] ?? past[0] ?? null)
     : coupleWedding;

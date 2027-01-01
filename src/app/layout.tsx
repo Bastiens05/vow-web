@@ -7,11 +7,12 @@ import { LegalFoot } from "@/components/layout/legal-foot";
 import { gaMeasurementId } from "@/lib/analytics";
 import { AlertDock } from "@/components/alerts/alert-dock";
 import { FrenchValidity } from "@/components/forms/french-validity";
-import { preferredCoupleWedding } from "@/lib/domain/access";
+import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
 import { ChromeFrame } from "@/components/layout/chrome-frame";
 import { AppHeader } from "@/components/layout/app-header";
+import { CoupleWeddingSwitchBar } from "@/components/wedding/couple-wedding-switch-bar";
 import { BackNavProvider } from "@/components/layout/back-nav";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
@@ -83,6 +84,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     )
                   }
                 />
+              </Suspense>
+            ) : null}
+            {session?.profile.role === "couple" ? (
+              <Suspense fallback={null}>
+                <CoupleWeddingSwitchBar />
               </Suspense>
             ) : null}
             <ChromeFrame
@@ -167,7 +173,7 @@ async function coupleVault(userId: string) {
   const onPath = match ? weddings.find((wedding) => wedding.id === match[1]) : null;
   const preview = Boolean(onPath && onPath.is_demo && onPath.couple_preview && onPath.created_by === userId);
   const onCouplePage = Boolean(onPath && (onPath.memberRole === "couple" || preview));
-  const card = onCouplePage ? onPath : preferredCoupleWedding(weddings, userId);
+  const card = onCouplePage ? onPath : await resolveCoupleWedding(weddings, userId);
   if (!card) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("vault_items").select("id, kind, label, file_name, storage_path").eq("wedding_id", card.id);

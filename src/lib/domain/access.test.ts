@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canInviteMembers, canManageTimeline, partitionWeddings, weddingStatus } from "./access";
+import { canInviteMembers, canManageTimeline, partitionWeddings, preferredCoupleWedding, weddingStatus } from "./access";
 
 describe("access", () => {
   it("lets vendors invite and keeps the day programme with the couple", () => {
@@ -12,6 +12,23 @@ describe("access", () => {
     expect(canInviteMembers("couple")).toBe(true);
     expect(canManageTimeline(null)).toBe(false);
     expect(canInviteMembers(null)).toBe(false);
+  });
+});
+
+describe("preferredCoupleWedding", () => {
+  const weddings = [
+    { id: "later", memberRole: "couple", created_by: "vendor", is_demo: false, wedding_date: "2027-09-12" },
+    { id: "soon", memberRole: "couple", created_by: "vendor", is_demo: false, wedding_date: "2027-06-19" },
+    { id: "demo", memberRole: "couple", created_by: "me", is_demo: true, wedding_date: "2027-01-01" },
+  ];
+
+  it("defaults to the soonest upcoming wedding", () => {
+    expect(preferredCoupleWedding(weddings, "me", null, "2027-01-01")?.id).toBe("soon");
+  });
+
+  it("keeps the remembered wedding when it still belongs to the couple", () => {
+    expect(preferredCoupleWedding(weddings, "me", "later", "2027-01-01")?.id).toBe("later");
+    expect(preferredCoupleWedding(weddings, "me", "missing", "2027-01-01")?.id).toBe("soon");
   });
 });
 
