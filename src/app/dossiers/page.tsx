@@ -11,7 +11,7 @@ import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
 import { issueQuoteDocument, markInvoicePaid, setQuoteStatus } from "@/server/actions/ledger";
-import { quoteAcceptedForBilling, quoteCanBeSent, quoteStatusLabel } from "@/lib/domain/quotes";
+import { quoteAcceptedForBilling, quoteCanBeSent, quoteDossierSummary, quoteStatusLabel } from "@/lib/domain/quotes";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
 
@@ -351,13 +351,7 @@ export default async function DossiersPage({
                         <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
                       </svg>
                       <div>
-                        {accepted
-                          ? "Devis accepté."
-                          : focusQuotes.some((quote) => quote.status === "sent")
-                            ? "Devis envoyé, en attente du couple."
-                            : focusQuotes.length
-                              ? "Devis en brouillon. Envoyez-le au couple pour qu'il puisse l'accepter."
-                              : "Aucun devis pour l'instant."}
+                        {quoteDossierSummary(focusQuotes.map((quote) => quote.status))}
                         <br />
                         {unpaidInvoice ? "Facture en attente de paiement." : paid ? "Facture payée." : "Aucun paiement reçu pour l'instant."}
                       </div>

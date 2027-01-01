@@ -16,6 +16,15 @@ export function quoteStatusLabel(status: string, audience: "vendor" | "couple" =
   return "En cours";
 }
 
+/** Phrase du dossier prestataire, y compris après un refus du couple. */
+export function quoteDossierSummary(statuses: readonly string[]): string {
+  if (statuses.some((status) => quoteAcceptedForBilling(status))) return "Devis accepté.";
+  if (statuses.some((status) => status === "sent")) return "Devis envoyé, en attente du couple.";
+  if (statuses.some((status) => status === "refused")) return "Devis refusé.";
+  if (statuses.length) return "Devis en brouillon. Envoyez-le au couple pour qu'il puisse l'accepter.";
+  return "Aucun devis pour l'instant.";
+}
+
 /** Le couple a accepté : acompte, facture et avoir peuvent être émis. */
 export function quoteAcceptedForBilling(status: string): boolean {
   return status === "accepted" || status === "signed" || status === "invoiced";
