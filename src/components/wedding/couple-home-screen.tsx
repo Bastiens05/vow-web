@@ -14,7 +14,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
-import { HelpContactLink } from "@/components/layout/help-contact-link";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 
 type Shortcut = { href: string; label: string; icon: LucideIcon };
@@ -62,7 +61,6 @@ export function CoupleHomeScreen({
         <Link href="/espace" aria-label="RINGLINK">
           <RinglinkWordmark />
         </Link>
-        <HelpContactLink />
       </header>
       <p className="rl-couple-hello">Bonjour {names}</p>
       <div className="rl-couple-main">

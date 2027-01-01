@@ -4,7 +4,6 @@ import { MorningBrief } from "@/components/studio/morning-brief";
 import type { BriefLine } from "@/lib/domain/morning-brief";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorSpaceTitle } from "@/lib/domain/vendor-space";
-import { HelpContactLink } from "@/components/layout/help-contact-link";
 
 const CHEVRON = (
   <svg className="chevron" viewBox="0 0 24 24" aria-hidden="true">
@@ -49,7 +48,6 @@ export function VendorHomeScreen({
             RINGLINK
           </Link>
           <div className="home-actions">
-            <HelpContactLink className="help-contact" />
             <form action={signOut}>
               <button className="logout" type="submit">
                 <svg viewBox="0 0 24 24" aria-hidden="true">

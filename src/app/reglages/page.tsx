@@ -22,7 +22,6 @@ import {
   SubscriptionPanel,
 } from "@/components/settings/reglages-forms";
 import { TeamInviteForm } from "@/app/reglages/extras";
-import { HelpContactLink } from "@/components/layout/help-contact-link";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -415,7 +414,6 @@ export default async function SettingsPage({
           ) : null}
           <div className="group">
             <div className="gl">
-              <HelpContactLink className="row" />
               <form action={signOut}>
                 <button className="row" type="submit" style={{ justifyContent: "center" }}>
                   Se déconnecter

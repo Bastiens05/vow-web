@@ -4,7 +4,6 @@ import { sortPhotos } from "@/lib/domain/gallery-catalog";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { loadGuestGallery } from "@/server/gallery-guest";
 import { GuestPasswordForm } from "@/components/wedding/guest-password-form";
-import { serviceClient } from "@/server/service";
 
 export const metadata: Metadata = { title: "Galerie" };
 
@@ -30,15 +29,12 @@ export default async function GuestGalleryPage({
       </div>
     );
   }
-  const admin = serviceClient();
-  const wedding = admin
-    ? (await admin.from("weddings").select("partner_one_name, partner_two_name, wedding_date").eq("id", opened.weddingId).maybeSingle()).data
-    : null;
+  const wedding = opened.wedding;
   return (
     <GalleryStudio
       weddingId={opened.weddingId}
       title={wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : "Galerie"}
-      weddingDate={wedding ? formatLongDate(wedding.wedding_date) : null}
+      weddingDate={wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : null}
       photos={sortPhotos(opened.catalog.photos, "position")}
       presentation={opened.catalog.presentation}
       photographer={false}

@@ -91,7 +91,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ChromeFrame
               coupleHome={bareHome}
               role={session?.profile.role ?? null}
-              publicHeader={<PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />}
+              publicHeader={
+                path.startsWith("/galerie/") ? null : (
+                  <PublicHeader accounts={!path.startsWith("/invitation/")} overlay={path === "/"} />
+                )
+              }
               mobile={
                 <Suspense fallback={<MobileBarFallback />}>
                   <MobileChrome />

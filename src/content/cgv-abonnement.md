@@ -4,7 +4,7 @@
 
 ## 1. Éditeur et champ d'application
 
-Ringlink, accessible à l'adresse [https://ringlink.fr](https://ringlink.fr), est une application web destinée aux prestataires de mariage : photographes, vidéastes, DJ, fleuristes et autres professionnels. Elle est éditée par Bastien Sellier EI, entrepreneur individuel sous le régime de la micro-entreprise, [immatriculation], [adresse] (« Ringlink »). Contact : [contact@ringlink.fr](mailto:contact@ringlink.fr). Aide : [support@ringlink.fr](mailto:support@ringlink.fr). Les autres informations figurent dans les [mentions légales](https://ringlink.fr/mentions-legales).
+Ringlink, accessible à l'adresse [https://ringlink.fr](https://ringlink.fr), est une application web destinée aux prestataires de mariage : photographes, vidéastes, DJ, fleuristes et autres professionnels. Elle est éditée par Bastien Sellier EI, entrepreneur individuel sous le régime de la micro-entreprise, [immatriculation], [adresse] (« Ringlink »). Contact : [contact@ringlink.fr](mailto:contact@ringlink.fr). Les autres informations figurent dans les [mentions légales](https://ringlink.fr/mentions-legales).
 
 Ces conditions générales de vente (« CGV ») régissent les abonnements payants souscrits par les prestataires. L'application est gratuite pour les couples, auxquels ces CGV ne s'appliquent pas. Ringlink ne prélève aucune commission sur les prestations convenues entre un couple et un prestataire.
 
@@ -146,7 +146,7 @@ Aucune partie n'est responsable d'un manquement dû à un cas de force majeure a
 
 ## 17. Droit applicable et litiges
 
-Ces CGV sont soumises au droit français. En cas de désaccord, écrivez d'abord à [contact@ringlink.fr](mailto:contact@ringlink.fr) pour rechercher une solution amiable. Pour une aide dans l'application, écrivez à [support@ringlink.fr](mailto:support@ringlink.fr).
+Ces CGV sont soumises au droit français. En cas de désaccord, écrivez d'abord à [contact@ringlink.fr](mailto:contact@ringlink.fr) pour rechercher une solution amiable.
 
 À défaut d'accord, les litiges entre professionnels relèvent des tribunaux compétents de Bordeaux.
 

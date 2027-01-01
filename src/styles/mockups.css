@@ -4226,9 +4226,10 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-livraisons .galerie-cover.cover-minimal .galerie-cover-title{color:inherit}
 .mq-livraisons .gallery-layout .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mq-livraisons .gallery-layout .shot img{aspect-ratio:4/3}
-.mq-livraisons .grid-mosaique{display:block;columns:3;column-gap:12px}
-.mq-livraisons .grid-mosaique .shot{break-inside:avoid;margin:0 0 12px}
-.mq-livraisons .grid-mosaique .shot img{aspect-ratio:auto;height:auto;object-fit:cover}
+.mq-livraisons .grid-mosaique{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.mq-livraisons .grid-mosaique .shot{margin:0}
+.mq-livraisons .grid-mosaique .shot img{aspect-ratio:4/3;height:auto;object-fit:cover}
+@media(max-width:700px){.mq-livraisons .grid-mosaique{columns:2;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mq-livraisons .grid-colonnes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mq-livraisons .grid-colonnes .shot img{aspect-ratio:4/3}
 .mq-livraisons .grid-rangees{grid-template-columns:1fr}
@@ -4302,6 +4303,8 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-livraisons .galerie-locks ul{list-style:none;margin:10px 0 0;padding:0}
 .mq-livraisons .galerie-locks li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(31,42,34,.08)}
 .mq-livraisons .galerie-toolbar a{color:var(--sub);padding:6px 0}
+.mq-livraisons.galerie-public .wrap.galerie-wrap{padding-top:0}
+.mq-livraisons.galerie-public .galerie-cover{margin-top:0}
 .mq-livraisons.galerie-public .galerie-cover img{height:100svh;min-height:560px}
 @media(max-width:900px){
   .mq-livraisons .gallery-layout,.mq-livraisons .share-layout{grid-template-columns:1fr}

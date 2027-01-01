@@ -10,17 +10,38 @@ import { cookies } from "next/headers";
 export async function loadGuestGallery(
   token: string,
   password?: string | null,
-): Promise<{ ok: true; weddingId: string; catalog: GalleryCatalog } | { ok: false; status: number; error: string }> {
+): Promise<
+  | {
+      ok: true;
+      weddingId: string;
+      catalog: GalleryCatalog;
+      wedding: { partner_one_name: string; partner_two_name: string; wedding_date: string | null } | null;
+    }
+  | { ok: false; status: number; error: string }
+> {
   const parsed = parseGuestToken(token);
   if (!parsed) return { ok: false, status: 404, error: "Lien introuvable." };
   const admin = serviceClient();
   const supabase = admin ?? (await createClient());
   let catalog: GalleryCatalog | null = null;
+  let wedding: { partner_one_name: string; partner_two_name: string; wedding_date: string | null } | null = null;
   const rpc = await supabase.rpc("gallery_guest_catalog" as never, { p_token: token } as never);
   const rpcData = !rpc.error ? (rpc as { data?: unknown }).data : null;
   if (rpcData && typeof rpcData === "object") {
-    const payload = rpcData as { catalog?: unknown };
+    const payload = rpcData as {
+      catalog?: unknown;
+      partnerOneName?: string;
+      partnerTwoName?: string;
+      weddingDate?: string | null;
+    };
     catalog = asCatalog(payload.catalog);
+    if (payload.partnerOneName || payload.partnerTwoName) {
+      wedding = {
+        partner_one_name: payload.partnerOneName ?? "",
+        partner_two_name: payload.partnerTwoName ?? "",
+        wedding_date: payload.weddingDate ?? null,
+      };
+    }
   } else if (admin) {
     catalog = await loadGalleryCatalog(parsed.weddingId, admin);
   } else {
@@ -38,5 +59,8 @@ export async function loadGuestGallery(
       return { ok: false, status: 401, error: "Mot de passe requis." };
     }
   }
-  return { ok: true, weddingId: parsed.weddingId, catalog };
+  if (!wedding && admin) {
+    wedding = (await admin.from("weddings").select("partner_one_name, partner_two_name, wedding_date").eq("id", parsed.weddingId).maybeSingle()).data;
+  }
+  return { ok: true, weddingId: parsed.weddingId, catalog, wedding };
 }
