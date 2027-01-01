@@ -19,7 +19,6 @@ import type { ActionState } from "@/server/actions/auth";
 import { sendCoupleMail } from "@/server/product-mail";
 import { requireSession } from "@/server/session";
 import { quoteAcceptedForBilling, quoteCanBeSent } from "@/lib/domain/quotes";
-import { encodeMessageBody } from "@/lib/domain/message-codec";
 
 async function nextNumber(table: "quotes" | "invoices", vendorId: string) {
   const supabase = await createClient();
@@ -95,15 +94,7 @@ export async function setQuoteStatus(formData: FormData) {
     buttonLabel: "Voir le devis",
     path: `/mariage/${weddingId}/documents`,
   });
-  const notice = encodeMessageBody({
-    text: `Votre devis « ${quote.title} » (${euros} €) est disponible dans Documents. Vous pouvez l'accepter ou le refuser.`,
-  });
-  await supabase.from("messages").insert({
-    wedding_id: weddingId,
-    author_id: session.userId,
-    vendor_user_id: session.userId,
-    body: notice,
-  });
+  await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
   revalidateQuotePaths(weddingId);
 }
 

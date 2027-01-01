@@ -1467,6 +1467,10 @@ export type Database = {
         Args: { p_token: string };
         Returns: string;
       };
+      notify_couple_quote: {
+        Args: { p_wedding_id: string; p_quote_id: string };
+        Returns: undefined;
+      };
       shift_timeline_slot: {
         Args: { p_slot_id: string; p_new_time: string; p_cascade: boolean };
         Returns: Json;

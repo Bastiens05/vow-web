@@ -247,6 +247,8 @@ describe("migration", () => {
     const invite = readFileSync("supabase/migrations/20270101210000_accept_invitation_no_merge.sql", "utf8");
     expect(invite).toContain("create or replace function public.accept_invitation");
     expect(invite).not.toContain("merge_weddings");
+    const notice = readFileSync("supabase/migrations/20270101211000_notify_couple_quote.sql", "utf8");
+    expect(notice).toContain("Nouveau devis à accepter");
   });
 
   it("does not embed a shared access code", () => {
