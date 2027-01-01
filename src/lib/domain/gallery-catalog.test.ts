@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import {
+  canAccessPrivateGallery,
+  canDownloadFromGallery,
+  galleryExpired,
+  guestPasswordMatches,
+  parseGuestToken,
+} from "./gallery-access";
+import {
+  emptyCatalog,
+  galleryQuotaGb,
+  galleryQuotaLabel,
+  isDuplicate,
+  lightroomList,
+  sectionFromPath,
+  sortPhotos,
+  zipBatches,
+} from "./gallery-catalog";
+import { zipBatchCount, zipStream } from "./zip-stream";
+import { zipStore } from "./zip-store";
+import { createMemoryStore } from "@/lib/gallery-storage/memory-store";
+import { r2Configured, r2Endpoint } from "@/lib/gallery-storage/object-store";
+import { readZipJpegs } from "@/lib/gallery/zip-read";
+import { hashGalleryPassword } from "@/lib/gallery/password";
+
+describe("gallery catalog", () => {
+  it("deduplicates by name and size and exports Lightroom names", () => {
+    const catalog = emptyCatalog();
+    catalog.photos.push({
+      id: "1",
+      name: "IMG_1.jpg",
+      size: 12,
+      section: "Cérémonie",
+      hdKey: "hd",
+      thumbKey: "t",
+      webKey: "w",
+      takenAt: "2027-06-01",
+      favorite: true,
+    });
+    expect(isDuplicate(catalog, "img_1.jpg", 12)).toBe(true);
+    expect(isDuplicate(catalog, "Cérémonie/IMG_1.jpg", 12)).toBe(true);
+    expect(isDuplicate(catalog, "IMG_1.jpg", 13)).toBe(false);
+    expect(lightroomList(catalog.photos)).toBe("IMG_1.jpg");
+    expect(sectionFromPath("Pixieset/Cérémonie/IMG_1.jpg")).toBe("Cérémonie");
+    expect(sortPhotos(catalog.photos, "name")[0]?.name).toBe("IMG_1.jpg");
+    expect(galleryQuotaGb("pro")).toBe(400);
+    expect(galleryQuotaGb("studio")).toBe(1000);
+    expect(galleryQuotaGb("gratuit")).toBeNull();
+    expect(galleryQuotaLabel("gratuit", 0, 1)).toContain("1 mariage");
+    expect(galleryQuotaLabel("essentiel", 0, 1)).toContain("150 Go");
+  });
+});
+
+describe("gallery access", () => {
+  it("allows the couple and the photographer only", () => {
+    expect(canAccessPrivateGallery({ couple: true, vendorCategory: null })).toBe(true);
+    expect(canAccessPrivateGallery({ couple: false, vendorCategory: "photographer" })).toBe(true);
+    expect(canAccessPrivateGallery({ couple: false, vendorCategory: "dj" })).toBe(false);
+    expect(canAccessPrivateGallery({ couple: false, vendorCategory: "videographer" })).toBe(false);
+  });
+
+  it("closes expired guest links and optional downloads", () => {
+    expect(galleryExpired("2020-01-01T00:00:00.000Z", Date.parse("2027-01-01"))).toBe(true);
+    expect(galleryExpired(null)).toBe(false);
+    expect(canDownloadFromGallery({ photographer: false, couple: false, guest: true, guestDownload: false })).toBe(false);
+    expect(canDownloadFromGallery({ photographer: false, couple: true, guest: false, guestDownload: false })).toBe(true);
+    const token = "5f9d0058-8035-4468-b308-72c96c6d8bfe.abcdef0123456789abcd";
+    expect(parseGuestToken(token)?.weddingId).toBe("5f9d0058-8035-4468-b308-72c96c6d8bfe");
+    const hash = hashGalleryPassword(token, "secret");
+    expect(guestPasswordMatches(hash, hashGalleryPassword(token, "secret"))).toBe(true);
+    expect(guestPasswordMatches(hash, hashGalleryPassword(token, "autre"))).toBe(false);
+  });
+});
+
+describe("storage and zip", () => {
+  it("falls back when R2 variables are absent and uses the EU endpoint", async () => {
+    expect(r2Configured({})).toBe(false);
+    expect(r2Configured({ R2_ACCOUNT_ID: "a", R2_ACCESS_KEY_ID: "b", R2_SECRET_ACCESS_KEY: "c", R2_BUCKET: "d" })).toBe(true);
+    expect(r2Endpoint("abc")).toBe("https://abc.eu.r2.cloudflarestorage.com");
+    const store = createMemoryStore();
+    await store.put({ key: "a.jpg", body: new Uint8Array([1, 2]), contentType: "image/jpeg" });
+    expect((await store.get("a.jpg"))?.body).toEqual(new Uint8Array([1, 2]));
+    expect(await store.list("a")).toEqual(["a.jpg"]);
+    expect(await store.presignGet("a.jpg")).toBe("memory://a.jpg");
+    await store.delete(["a.jpg"]);
+    expect(await store.get("a.jpg")).toBeNull();
+  });
+
+  it("streams a zip and splits oversized galleries", async () => {
+    const chunks: Uint8Array[] = [];
+    async function* files() {
+      yield { name: "a.jpg", data: new TextEncoder().encode("hd") };
+    }
+    for await (const chunk of zipStream(files())) chunks.push(chunk);
+    const archive = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)));
+    expect(archive.subarray(0, 2).toString()).toBe("PK");
+    expect(archive.includes(Buffer.from("a.jpg"))).toBe(true);
+    expect(zipBatchCount([10, 10], 15)).toBe(2);
+    expect(zipBatches([{ size: 10 }, { size: 10 }], 15)).toHaveLength(2);
+  });
+
+  it("reads a Pixieset zip whose folders are sections", async () => {
+    const archive = zipStore([{ name: "Cérémonie/IMG_1.jpg", data: new TextEncoder().encode("jpeg-bytes") }]);
+    const copy = archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength);
+    const files = await readZipJpegs(copy as ArrayBuffer);
+    expect(files).toHaveLength(1);
+    expect(files[0]?.path).toBe("Cérémonie/IMG_1.jpg");
+    expect(sectionFromPath(files[0]?.path ?? "")).toBe("Cérémonie");
+  });
+});

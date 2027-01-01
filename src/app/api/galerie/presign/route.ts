@@ -1,0 +1,41 @@
+import { NextResponse } from "next/server";
+import { GALLERY_JPEG_MAX, isDuplicate } from "@/lib/domain/gallery-catalog";
+import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
+import { createObjectStore } from "@/lib/gallery-storage";
+import { createClient } from "@/lib/supabase/server";
+import { loadGalleryCatalog } from "@/server/gallery-catalog";
+import { getWeddingSpace } from "@/server/data";
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as { weddingId?: string; name?: string; size?: number; type?: string; section?: string };
+  const weddingId = String(body.weddingId ?? "");
+  const space = await getWeddingSpace(weddingId);
+  if (space.actingAsCouple || !canAccessPrivateGallery({ couple: false, vendorCategory: space.session.vendor?.category })) {
+    return NextResponse.json({ error: "403" }, { status: 403 });
+  }
+  const name = String(body.name ?? "").slice(0, 180);
+  const size = Number(body.size ?? 0);
+  if (!name || size <= 0 || size > GALLERY_JPEG_MAX) return NextResponse.json({ error: "Fichier refusé." }, { status: 400 });
+  const catalog = await loadGalleryCatalog(weddingId);
+  if (isDuplicate(catalog, name, size)) return NextResponse.json({ duplicate: true });
+  const id = crypto.randomUUID();
+  const base = `${weddingId}/${space.session.userId}/${id}`;
+  const supabase = await createClient();
+  const store = createObjectStore(supabase);
+  const type = body.type || "image/jpeg";
+  const multipart = store.createMultipart ? await store.createMultipart(`${base}/hd.jpg`, type, size) : null;
+  const [hd, thumb, web] = await Promise.all([
+    multipart ? Promise.resolve(null) : store.presignPut(`${base}/hd.jpg`, type),
+    store.presignPut(`${base}/thumb.jpg`, "image/jpeg"),
+    store.presignPut(`${base}/web.jpg`, "image/jpeg"),
+  ]);
+  return NextResponse.json({
+    id,
+    section: String(body.section ?? "Galerie").slice(0, 80),
+    hd,
+    thumb,
+    web,
+    multipart,
+    backend: store.backend,
+  });
+}

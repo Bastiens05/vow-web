@@ -1,55 +1,75 @@
 import { NextResponse } from "next/server";
-import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
-import { uniqueZipName, zipStore } from "@/lib/domain/zip-store";
+import { canAccessPrivateGallery, canDownloadFromGallery } from "@/lib/domain/gallery-access";
+import { zipBatches } from "@/lib/domain/gallery-catalog";
+import { zipStream } from "@/lib/domain/zip-stream";
+import { uniqueZipName } from "@/lib/domain/zip-store";
+import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
+import { loadGalleryCatalog, recordGalleryDownload } from "@/server/gallery-catalog";
 import { getSession } from "@/server/session";
 
-function linkClosed(expiresAt: string | null): boolean {
-  if (!expiresAt) return false;
-  return Date.parse(expiresAt) < Date.now();
-}
-
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const session = await getSession();
   if (!session) return new NextResponse("Connexion requise", { status: 401 });
-
   const supabase = await createClient();
-  const { data: membership } = await supabase
-    .from("wedding_members")
-    .select("member_role")
-    .eq("wedding_id", id)
-    .eq("user_id", session.userId)
-    .maybeSingle();
+  const { data: membership } = await supabase.from("wedding_members").select("member_role").eq("wedding_id", id).eq("user_id", session.userId).maybeSingle();
   const couple = membership?.member_role === "couple";
-  const photoVendor =
+  const photographer =
     session.profile.role === "vendor" &&
     canAccessPrivateGallery({ couple: false, vendorCategory: session.vendor?.category }) &&
     Boolean(membership);
-  if (!couple && !photoVendor) return new NextResponse("Galerie indisponible", { status: 403 });
+  if (!couple && !photographer) return new NextResponse("Galerie indisponible", { status: 403 });
 
-  const { data: deliveries } = await supabase.from("deliveries").select("id, expires_at").eq("wedding_id", id);
-  const openIds = (deliveries ?? []).filter((delivery) => !linkClosed(delivery.expires_at)).map((delivery) => delivery.id);
-  if (openIds.length === 0) return new NextResponse("Aucun fichier à télécharger", { status: 404 });
-
-  const { data: files } = await supabase.from("delivery_files").select("*").in("delivery_id", openIds);
-  if (!files?.length) return new NextResponse("Aucun fichier à télécharger", { status: 404 });
-
-  const used = new Set<string>();
-  const entries = [];
-  for (const file of files) {
-    const downloaded = await supabase.storage.from("wedding-gallery").download(file.storage_path);
-    if (downloaded.error || !downloaded.data) return new NextResponse("Fichier introuvable", { status: 404 });
-    const buffer = new Uint8Array(await downloaded.data.arrayBuffer());
-    entries.push({ name: uniqueZipName(file.file_name, used), data: buffer });
+  const catalog = await loadGalleryCatalog(id);
+  if (!canDownloadFromGallery({ photographer, couple, guest: false, guestDownload: catalog.guestDownload })) {
+    return new NextResponse("Téléchargement fermé", { status: 403 });
   }
+  const url = new URL(request.url);
+  const section = url.searchParams.get("section");
+  const variant = url.searchParams.get("v") === "web" ? "web" : "hd";
+  const lot = Math.max(1, Number(url.searchParams.get("lot") ?? "1") || 1);
+  const photos = catalog.photos.filter((photo) => !section || photo.section === section);
+  if (photos.length === 0) return new NextResponse("Aucun fichier à télécharger", { status: 404 });
+  const batches = zipBatches(photos);
+  const batch = batches[lot - 1];
+  if (!batch) return new NextResponse("Lot introuvable", { status: 404 });
 
-  const archive = zipStore(entries);
-  return new NextResponse(Buffer.from(archive), {
+  await recordGalleryDownload(
+    id,
+    catalog,
+    session.profile.full_name || "Compte",
+    `${section ? `Section ${section}` : "Galerie"} · lot ${lot}/${batches.length}`,
+    session.vendor?.id,
+  );
+
+  const store = createObjectStore(supabase);
+  const used = new Set<string>();
+  async function* files() {
+    for (const photo of batch) {
+      const object = await store.get(variant === "web" ? photo.webKey : photo.hdKey);
+      if (!object) continue;
+      const folder = photo.section ? `${photo.section}/` : "";
+      yield { name: uniqueZipName(`${folder}${photo.name}`, used), data: object.body };
+    }
+  }
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const chunk of zipStream(files())) controller.enqueue(chunk);
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+  });
+  const next = lot < batches.length ? lot + 1 : null;
+  return new NextResponse(stream, {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": 'attachment; filename="galerie-haute-definition.zip"',
+      "Content-Disposition": `attachment; filename="galerie-${lot}.zip"`,
       "Cache-Control": "no-store",
+      ...(next ? { "X-Gallery-Next-Lot": String(next), Link: `</api/mariage/${id}/galerie?lot=${next}${section ? `&section=${encodeURIComponent(section)}` : ""}>; rel="next"` } : {}),
     },
   });
 }

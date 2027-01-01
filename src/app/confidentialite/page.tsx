@@ -120,6 +120,11 @@ export default function PrivacyPage() {
           contractuelles types (SCC).
         </li>
         <li>
+          <strong>Cloudflare R2</strong> — stockage des photos de galerie, juridiction Union européenne, lorsque ce
+          stockage est activé. Tant que les accès R2 ne sont pas configurés, les fichiers restent dans Supabase Storage,
+          région Paris.
+        </li>
+        <li>
           <strong>Fournisseur d&apos;intelligence artificielle</strong> — Vercel AI Gateway et Google, pour
           l&apos;assistant réservé aux prestataires, avec non-conservation demandée côté passerelle. Un transfert hors de
           l&apos;Union européenne d&apos;un extrait des données utiles à la réponse reste possible. Garanties : Data

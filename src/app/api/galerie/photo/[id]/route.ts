@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+import { canAccessPrivateGallery, canDownloadFromGallery, galleryExpired } from "@/lib/domain/gallery-access";
+import { createObjectStore, r2Configured } from "@/lib/gallery-storage";
+import { createClient } from "@/lib/supabase/server";
+import { loadGalleryCatalog, recordGalleryDownload } from "@/server/gallery-catalog";
+import { loadGuestGallery } from "@/server/gallery-guest";
+import { getSession } from "@/server/session";
+import { getWeddingSpace } from "@/server/data";
+import { serviceClient } from "@/server/service";
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const url = new URL(request.url);
+  const weddingParam = url.searchParams.get("mariage") ?? "";
+  const guestToken = url.searchParams.get("invite") ?? "";
+  const download = url.searchParams.get("download") === "1";
+  const variant = url.searchParams.get("v") === "hd" ? "hd" : url.searchParams.get("v") === "thumb" ? "thumb" : "web";
+
+  let photographer = false;
+  let couple = false;
+  let guest = false;
+  let weddingId = weddingParam;
+  let catalog;
+  let who = "Invité";
+  let vendorId: string | null = null;
+  const admin = serviceClient();
+  let storeClient = admin ?? (await createClient());
+
+  if (guestToken) {
+    const opened = await loadGuestGallery(guestToken);
+    if (!opened.ok) return new NextResponse(opened.error, { status: opened.status });
+    weddingId = opened.weddingId;
+    guest = true;
+    catalog = opened.catalog;
+    if (!admin && !r2Configured()) {
+      const session = await getSession();
+      if (!session) return new NextResponse("Le lien invité s'ouvre dès que le stockage de production est configuré.", { status: 503 });
+    }
+  } else {
+    const session = await getSession();
+    if (!session) return new NextResponse("Connexion requise", { status: 401 });
+    const space = await getWeddingSpace(weddingId);
+    couple = space.actingAsCouple || space.role === "couple";
+    photographer = !couple && space.session.vendor?.category === "photographer";
+    const allowed = canAccessPrivateGallery({ couple, vendorCategory: space.session.vendor?.category });
+    if (!allowed) return new NextResponse("Galerie indisponible", { status: 403 });
+    catalog = await loadGalleryCatalog(weddingId);
+    who = session.profile.full_name || "Compte";
+    vendorId = space.session.vendor?.id ?? null;
+    storeClient = await createClient();
+    if (galleryExpired(catalog.expiresAt) && couple) return new NextResponse("Ce lien a expiré.", { status: 410 });
+  }
+
+  if (!catalog) return new NextResponse("Galerie indisponible", { status: 503 });
+  const photo = catalog.photos.find((item) => item.id === id);
+  if (!photo) return new NextResponse("Introuvable", { status: 404 });
+  if ((variant === "hd" || download) && !canDownloadFromGallery({ photographer, couple, guest, guestDownload: catalog.guestDownload })) {
+    return new NextResponse("Téléchargement fermé", { status: 403 });
+  }
+  const key = variant === "hd" ? photo.hdKey : variant === "thumb" ? photo.thumbKey : photo.webKey;
+  if (download || variant === "hd") {
+    await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${variant === "hd" ? "HD" : "web"}`, vendorId);
+  }
+  const store = createObjectStore(storeClient);
+  const object = await store.get(key);
+  if (!object) return new NextResponse("Introuvable", { status: 404 });
+  const headers: Record<string, string> = {
+    "Content-Type": object.contentType || "image/jpeg",
+    "Cache-Control": "private, max-age=60",
+  };
+  if (download) headers["Content-Disposition"] = `attachment; filename="${photo.name.replace(/"/g, "")}"`;
+  return new NextResponse(Buffer.from(object.body), { headers });
+}

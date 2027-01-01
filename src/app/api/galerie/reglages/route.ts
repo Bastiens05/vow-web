@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
+import { hashGalleryPassword, newGuestToken } from "@/lib/gallery/password";
+import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
+import { getWeddingSpace } from "@/server/data";
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as {
+    weddingId?: string;
+    coverId?: string | null;
+    guestDownload?: boolean;
+    expiresAt?: string | null;
+    password?: string | null;
+    rotateToken?: boolean;
+    section?: { id: string; section: string };
+  };
+  const weddingId = String(body.weddingId ?? "");
+  const space = await getWeddingSpace(weddingId);
+  if (space.actingAsCouple || !canAccessPrivateGallery({ couple: false, vendorCategory: space.session.vendor?.category })) {
+    return NextResponse.json({ error: "403" }, { status: 403 });
+  }
+  const catalog = await loadGalleryCatalog(weddingId);
+  if (body.coverId !== undefined) catalog.coverId = body.coverId;
+  if (body.guestDownload !== undefined) catalog.guestDownload = Boolean(body.guestDownload);
+  if (body.expiresAt !== undefined) catalog.expiresAt = body.expiresAt;
+  if (body.rotateToken || !catalog.guestToken) catalog.guestToken = newGuestToken(weddingId);
+  if (body.password !== undefined) {
+    catalog.guestPasswordHash = body.password ? hashGalleryPassword(catalog.guestToken, body.password) : null;
+  }
+  if (body.section?.id) {
+    catalog.photos = catalog.photos.map((photo) =>
+      photo.id === body.section?.id ? { ...photo, section: body.section.section.slice(0, 80) || photo.section } : photo,
+    );
+  }
+  await saveGalleryCatalog(weddingId, catalog, { vendorId: space.session.vendor?.id });
+  return NextResponse.json({
+    ok: true,
+    guestToken: catalog.guestToken,
+    guestDownload: catalog.guestDownload,
+    expiresAt: catalog.expiresAt,
+    coverId: catalog.coverId,
+    hasPassword: Boolean(catalog.guestPasswordHash),
+  });
+}

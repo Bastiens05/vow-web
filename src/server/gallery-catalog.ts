@@ -1,0 +1,192 @@
+import {
+  CATALOG_TRACK_PREFIX,
+  asCatalog,
+  emptyCatalog,
+  type GalleryCatalog,
+  type GalleryPhoto,
+} from "@/lib/domain/gallery-catalog";
+import type { Json } from "@/lib/database.types";
+import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const FAVORITES_KEY = "gallery_favorites";
+
+function missing(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "PGRST202" || error.code === "PGRST205" || error.code === "42P01" || /schema cache|does not exist|Could not find/i.test(error.message ?? "");
+}
+
+function fromDelivery(row: { id: string; file_name: string; size_bytes: number; storage_path: string; created_at: string }): GalleryPhoto {
+  const webKey = row.storage_path;
+  const base = webKey.endsWith("/web.jpg") ? webKey.slice(0, -"/web.jpg".length) : webKey;
+  const section = row.file_name.includes("/") ? row.file_name.split("/")[0] || "Galerie" : "Galerie";
+  const name = row.file_name.includes("/") ? row.file_name.split("/").slice(1).join("/") : row.file_name;
+  return {
+    id: row.id,
+    name,
+    size: row.size_bytes,
+    section,
+    hdKey: webKey.endsWith("/web.jpg") ? `${base}/hd.jpg` : webKey,
+    thumbKey: webKey.endsWith("/web.jpg") ? `${base}/thumb.jpg` : webKey,
+    webKey,
+    takenAt: row.created_at,
+    favorite: false,
+  };
+}
+
+async function photographerVendorId(supabase: SupabaseClient, weddingId: string): Promise<string | null> {
+  const { data } = await supabase.from("deliveries").select("vendor_id").eq("wedding_id", weddingId).limit(1).maybeSingle();
+  if (data?.vendor_id) return data.vendor_id;
+  const { data: members } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "vendor");
+  const ids = (members ?? []).map((row) => row.user_id);
+  if (ids.length === 0) return null;
+  const { data: vendor } = await supabase.from("vendor_profiles").select("id").in("user_id", ids).eq("category", "photographer").limit(1).maybeSingle();
+  return vendor?.id ?? null;
+}
+
+async function readTrackCatalog(supabase: SupabaseClient, weddingId: string): Promise<GalleryCatalog | null> {
+  const { data } = await supabase.from("delivery_tracks").select("file_url").eq("wedding_id", weddingId);
+  const raw = (data ?? []).map((row) => row.file_url).find((value) => value.startsWith(CATALOG_TRACK_PREFIX));
+  if (!raw) return null;
+  try {
+    return asCatalog(JSON.parse(raw.slice(CATALOG_TRACK_PREFIX.length)));
+  } catch {
+    return null;
+  }
+}
+
+async function coupleFavorites(supabase: SupabaseClient, weddingId: string): Promise<string[]> {
+  const { data } = await supabase.from("wedding_profile").select("facts").eq("wedding_id", weddingId).maybeSingle();
+  const facts = data?.facts && typeof data.facts === "object" && !Array.isArray(data.facts) ? (data.facts as Record<string, Json | undefined>) : {};
+  const raw = facts[FAVORITES_KEY];
+  return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+}
+
+export async function loadGalleryCatalog(weddingId: string, client?: SupabaseClient): Promise<GalleryCatalog> {
+  const supabase = client ?? (await createClient());
+  const dedicated = await supabase.from("gallery_photos" as never).select("*").eq("wedding_id", weddingId);
+  if (!dedicated.error && Array.isArray(dedicated.data) && dedicated.data.length > 0) {
+    const catalog = emptyCatalog();
+    catalog.photos = (dedicated.data as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      name: String(row.file_name),
+      size: Number(row.size_bytes ?? 0),
+      section: String(row.section ?? "Galerie"),
+      hdKey: String(row.hd_key),
+      thumbKey: String(row.thumb_key),
+      webKey: String(row.web_key),
+      takenAt: String(row.taken_at ?? ""),
+      favorite: Boolean(row.favorite),
+    }));
+    const downloads = await supabase.from("gallery_downloads" as never).select("*").eq("wedding_id", weddingId).order("created_at", { ascending: false });
+    if (!downloads.error && Array.isArray(downloads.data)) {
+      catalog.downloads = (downloads.data as Record<string, unknown>[]).map((row) => ({
+        at: String(row.created_at),
+        who: String(row.actor),
+        what: String(row.detail),
+      }));
+    }
+    const stored = await readTrackCatalog(supabase, weddingId);
+    if (stored) {
+      catalog.coverId = stored.coverId;
+      catalog.guestToken = stored.guestToken;
+      catalog.guestPasswordHash = stored.guestPasswordHash;
+      catalog.guestDownload = stored.guestDownload;
+      catalog.expiresAt = stored.expiresAt;
+    }
+    return catalog;
+  }
+  if (dedicated.error && !missing(dedicated.error)) {
+    // keep falling back
+  }
+
+  const stored = (await readTrackCatalog(supabase, weddingId)) ?? emptyCatalog();
+  const { data: deliveries } = await supabase.from("deliveries").select("id").eq("wedding_id", weddingId);
+  const ids = (deliveries ?? []).map((row) => row.id);
+  const { data: files } = ids.length
+    ? await supabase.from("delivery_files").select("id, file_name, size_bytes, storage_path, created_at, mime_type").in("delivery_id", ids)
+    : { data: [] };
+  const delivered = (files ?? []).filter((file) => file.mime_type.startsWith("image/")).map(fromDelivery);
+  if (stored.photos.length === 0) stored.photos = delivered;
+  else {
+    const known = new Set(stored.photos.map((photo) => photo.webKey));
+    stored.photos = [...stored.photos, ...delivered.filter((photo) => !known.has(photo.webKey))];
+  }
+  const favorites = new Set(await coupleFavorites(supabase, weddingId));
+  if (favorites.size > 0) {
+    stored.photos = stored.photos.map((photo) => ({ ...photo, favorite: photo.favorite || favorites.has(photo.id) }));
+  }
+  if (!stored.coverId) stored.coverId = stored.photos[0]?.id ?? null;
+  return stored;
+}
+
+export async function saveGalleryCatalog(
+  weddingId: string,
+  catalog: GalleryCatalog,
+  options?: { vendorId?: string | null; coupleFavoritesOnly?: boolean; client?: SupabaseClient },
+): Promise<void> {
+  const supabase = options?.client ?? (await createClient());
+  if (options?.coupleFavoritesOnly) {
+    const { data } = await supabase.from("wedding_profile").select("facts").eq("wedding_id", weddingId).maybeSingle();
+    const facts = data?.facts && typeof data.facts === "object" && !Array.isArray(data.facts) ? { ...(data.facts as Record<string, Json | undefined>) } : {};
+    facts[FAVORITES_KEY] = catalog.photos.filter((photo) => photo.favorite).map((photo) => photo.id);
+    await supabase.from("wedding_profile").upsert({ wedding_id: weddingId, facts: facts as Json, updated_at: new Date().toISOString() });
+    const probe = await supabase.from("gallery_photos" as never).select("id").eq("wedding_id", weddingId).limit(1);
+    if (!probe.error) {
+      for (const photo of catalog.photos) {
+        await supabase.from("gallery_photos" as never).update({ favorite: photo.favorite } as never).eq("id", photo.id);
+      }
+    }
+    return;
+  }
+
+  const probe = await supabase.from("gallery_photos" as never).select("id").eq("wedding_id", weddingId).limit(1);
+  if (!probe.error) {
+    for (const photo of catalog.photos) {
+      await supabase.from("gallery_photos" as never).upsert({
+        id: photo.id,
+        wedding_id: weddingId,
+        file_name: photo.name,
+        size_bytes: photo.size,
+        section: photo.section,
+        hd_key: photo.hdKey,
+        thumb_key: photo.thumbKey,
+        web_key: photo.webKey,
+        taken_at: photo.takenAt,
+        favorite: photo.favorite,
+      } as never);
+    }
+  }
+
+  const vendorId = options?.vendorId ?? (await photographerVendorId(supabase, weddingId));
+  if (!vendorId) return;
+  const fileUrl = `${CATALOG_TRACK_PREFIX}${JSON.stringify(catalog)}`;
+  const existing = await supabase.from("delivery_tracks").select("wedding_id, note").eq("wedding_id", weddingId).eq("vendor_id", vendorId).maybeSingle();
+  if (existing.data) {
+    await supabase.from("delivery_tracks").update({ file_url: fileUrl }).eq("wedding_id", weddingId).eq("vendor_id", vendorId);
+  } else {
+    await supabase.from("delivery_tracks").insert({
+      wedding_id: weddingId,
+      vendor_id: vendorId,
+      promised_on: new Date().toISOString().slice(0, 10),
+      note: "",
+      file_url: fileUrl,
+    });
+  }
+}
+
+export async function recordGalleryDownload(weddingId: string, catalog: GalleryCatalog, who: string, what: string, vendorId?: string | null): Promise<void> {
+  catalog.downloads.unshift({ at: new Date().toISOString(), who, what });
+  catalog.downloads = catalog.downloads.slice(0, 80);
+  const supabase = await createClient();
+  const inserted = await supabase.from("gallery_downloads" as never).insert({
+    wedding_id: weddingId,
+    actor: who,
+    detail: what,
+  } as never);
+  if (inserted.error) {
+    await saveGalleryCatalog(weddingId, catalog, { vendorId });
+    return;
+  }
+  await saveGalleryCatalog(weddingId, catalog, { vendorId });
+}
