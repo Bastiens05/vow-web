@@ -13,6 +13,7 @@ export function VendorWeddingHomeScreen({
   contacts = [],
   calendarHref = "/reglages?v=agenda",
   signed = false,
+  coupleJoined = false,
 }: {
   weddingId: string;
   partnerOne: string;
@@ -23,6 +24,7 @@ export function VendorWeddingHomeScreen({
   contacts?: TeamContact[];
   calendarHref?: string;
   signed?: boolean;
+  coupleJoined?: boolean;
 }) {
   const name = weddingTitle(partnerOne, partnerTwo);
   return (
@@ -39,9 +41,11 @@ export function VendorWeddingHomeScreen({
             </p>
           </div>
           <div className="links">
-            <Link className="btn primary" href={`/mariage/${weddingId}/inviter`}>
-              Inviter le couple
-            </Link>
+            {coupleJoined ? null : (
+              <Link className="btn primary" href={`/mariage/${weddingId}/inviter`}>
+                Inviter le couple
+              </Link>
+            )}
             <Link className="btn" href={`/dossiers?mariage=${weddingId}`}>
               Devis et factures
             </Link>

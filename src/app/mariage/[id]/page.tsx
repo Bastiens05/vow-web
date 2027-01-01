@@ -62,6 +62,7 @@ export default async function WeddingOverviewPage({
       contacts={contacts}
       calendarHref={feed?.token && !feed.revoked_at ? `/api/calendar/${feed.token}` : "/reglages?v=agenda"}
       signed={signed}
+      coupleJoined={space.members.some((member) => member.role === "couple")}
     />
   );
 }

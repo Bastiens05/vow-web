@@ -407,6 +407,7 @@ export default async function DossiersPage({
                           ) : null}
                         </div>
                       ))}
+                      {focus.coupleJoined ? null : (
                       <Link className="doc" href={`/mariage/${focus.id}/inviter`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -416,6 +417,7 @@ export default async function DossiersPage({
                         <div className="nm">Inviter le couple</div>
                         <span className="s">Ouvrir</span>
                       </Link>
+                      )}
                       <Link className="doc" href={`/mariage/${focus.id}/documents`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M6 3h9l4 4v14H6z" />
