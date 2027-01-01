@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
+import { issueQuoteDocument } from "@/server/actions/ledger";
 
 export const metadata: Metadata = { title: "Dossiers" };
 
@@ -129,7 +130,7 @@ export default async function DossiersPage({
             <i />
             <span>
               SIRET manquant ·{" "}
-              <Link href="/reglages?v=documents">
+              <Link href="/reglages?v=entreprise&focus=siret">
                 <u>Compléter</u>
               </Link>
             </span>
@@ -218,6 +219,19 @@ export default async function DossiersPage({
                       <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
                         PDF
                       </a>
+                      <form action={issueQuoteDocument}>
+                        <input type="hidden" name="id" value={quote.id} />
+                        <input type="hidden" name="wedding_id" value={focus.id} />
+                        <button className="s" name="kind" value="acompte" type="submit">
+                          Acompte
+                        </button>
+                        <button className="s" name="kind" value="facture" type="submit">
+                          Facture
+                        </button>
+                        <button className="s" name="kind" value="avoir" type="submit">
+                          Avoir
+                        </button>
+                      </form>
                     </div>
                   ))}
                 {(invoices ?? [])

@@ -11,7 +11,9 @@ import {
 import { invoiceSettled, remainingCents } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
+import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { createClient } from "@/lib/supabase/server";
+import { loadDocumentSettings } from "@/server/document-settings";
 
 function invoiceKind(title: string, amountCents: number): DocumentKind {
   if (amountCents < 0 || /avoir/i.test(title)) return "avoir";
@@ -33,7 +35,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .eq("id", invoice.wedding_id)
       .maybeSingle(),
     supabase.from("invoice_payments").select("kind, method, amount_cents, paid_on").eq("invoice_id", invoice.id).order("paid_on"),
-    supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone").eq("id", invoice.vendor_id).maybeSingle(),
+    supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone, user_id").eq("id", invoice.vendor_id).maybeSingle(),
     supabase.from("vendor_billing_identity").select("*").eq("vendor_id", invoice.vendor_id).maybeSingle(),
     invoice.quote_id
       ? supabase.from("quotes").select("number, created_at, amount_cents, title").eq("id", invoice.quote_id).maybeSingle()
@@ -46,7 +48,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         weddingTitle(wedding.partner_one_name, wedding.partner_two_name)
       : "Client");
   const brand = invoice.seller_name || vendor?.business_name || "Prestataire";
-  const legalName = (identity as { legal_name?: string } | null)?.legal_name || brand;
+  const [{ data: profile }, settings] = await Promise.all([
+    vendor?.user_id
+      ? supabase.from("profiles").select("full_name").eq("id", vendor.user_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    loadDocumentSettings(invoice.vendor_id),
+  ]);
+  const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = invoice.seller_siret || identity?.siret || "";
   const siren = siret.replace(/\s/g, "").slice(0, 9);
   const address = invoice.seller_address || identity?.legal_address || vendor?.city || "";
@@ -119,7 +127,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     numberLabel,
     issuedLong: longFr(invoice.created_at),
     sellerLines: [
-      `${legalName}${/EI/i.test(legalName) ? "" : ", EI"} — ${brand}`,
+      sellerIdentityLine(legalName, brand, settings.showEi),
       address || "Adresse à compléter",
       `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
@@ -183,7 +191,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         ],
       },
     ],
-    showWarranty: kind !== "avoir",
+    showWarranty: kind !== "avoir" && settings.showGuarantee,
     page2Footer: `${docTitle} ${numberLabel}`,
   });
   const filename = settled ? `facture-${invoice.number}-acquittee.pdf` : `facture-${invoice.number}.pdf`;

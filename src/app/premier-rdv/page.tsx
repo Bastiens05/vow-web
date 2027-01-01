@@ -130,7 +130,7 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
               </div>
             </>
           ) : question.fields ? (
-            <form action="/premier-rdv" className="fields">
+            <form id="rdv-fields" action="/premier-rdv" className="fields">
               <input type="hidden" name="q" value={String(next)} />
               {question.fields.map((field) => (
                 <label key={field} className="field">
@@ -138,9 +138,6 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                   <input name={field} />
                 </label>
               ))}
-              <button className="btn" type="submit">
-                Suivant
-              </button>
             </form>
           ) : (
             <div className="choices">
@@ -160,9 +157,15 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                 Résumé
               </Link>
             </div>
-            <Link className="btn" href={`/premier-rdv?q=${next}`}>
-              {index === QUESTIONS.length - 1 ? "Terminer" : "Suivant"}
-            </Link>
+            {question.fields ? (
+              <button className="btn" type="submit" form="rdv-fields">
+                Suivant
+              </button>
+            ) : (
+              <Link className="btn" href={`/premier-rdv?q=${next}`}>
+                {index === QUESTIONS.length - 1 ? "Terminer" : "Suivant"}
+              </Link>
+            )}
           </div>
         </section>
       </div>

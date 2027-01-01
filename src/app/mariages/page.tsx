@@ -95,8 +95,10 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
           <main>
             <section className="hero">
               <h1>
-                {upcoming.length}
-                <small>mariages en {year}</small>
+                {upcoming.length}{" "}
+                <small>
+                  {upcoming.length > 1 ? "mariages" : "mariage"} en {year}
+                </small>
               </h1>
               <div className="counts">
                 {upcoming.length} signés · {free.length} samedis libres d&apos;avril à octobre

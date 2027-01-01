@@ -10,7 +10,9 @@ import {
 } from "@/lib/domain/document-pdf";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
+import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { createClient } from "@/lib/supabase/server";
+import { loadDocumentSettings } from "@/server/document-settings";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -27,17 +29,23 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .maybeSingle(),
     supabase
       .from("vendor_profiles")
-      .select("business_name, city, contact_email, contact_phone, category")
+      .select("business_name, city, contact_email, contact_phone, category, user_id")
       .eq("id", quote.vendor_id)
       .maybeSingle(),
     supabase.from("vendor_billing_identity").select("*").eq("vendor_id", quote.vendor_id).maybeSingle(),
+  ]);
+  const [{ data: profile }, settings] = await Promise.all([
+    vendor?.user_id
+      ? supabase.from("profiles").select("full_name").eq("id", vendor.user_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    loadDocumentSettings(quote.vendor_id),
   ]);
   const names = wedding
     ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
       weddingTitle(wedding.partner_one_name, wedding.partner_two_name)
     : "Couple";
   const brand = vendor?.business_name || "Prestataire";
-  const legalName = (identity as { legal_name?: string } | null)?.legal_name || brand;
+  const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = identity?.siret || "";
   const siren = siret.replace(/\s/g, "").slice(0, 9);
   const address = identity?.legal_address || vendor?.city || "";
@@ -55,7 +63,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     numberLabel,
     issuedLong: longFr(quote.created_at),
     sellerLines: [
-      `${legalName}${legalName.includes("EI") ? "" : ", EI"} — ${brand}`,
+      sellerIdentityLine(legalName, brand, settings.showEi),
       address || "Adresse à compléter",
       `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
@@ -136,7 +144,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         ],
       },
     ],
-    showWarranty: true,
+    showWarranty: settings.showGuarantee,
     page2Footer: `Devis ${numberLabel}`,
   });
   return new NextResponse(Buffer.from(pdf), {

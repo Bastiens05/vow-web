@@ -4,8 +4,18 @@ import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
-import { effectiveVendorPlan, planLabel } from "@/lib/domain/plans";
+import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
+import { loadDocumentSettings } from "@/server/document-settings";
+import {
+  CompanyForm,
+  DocumentsForm,
+  NotifyForm,
+  OffersPanel,
+  PaymentsForm,
+  SecurityForm,
+  SubscriptionPanel,
+} from "@/components/settings/reglages-forms";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -19,20 +29,26 @@ const ROWS = [
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
   { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
-  { group: "Compte", href: "/abonnement", label: "Abonnement et factures Ringlink", detail: "" },
+  { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures Ringlink", detail: "" },
   { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
   { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
 ];
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
+function euros(cents: number | null) {
+  if (cents == null) return "—";
+  return `${(cents / 100).toLocaleString("fr-FR")} €`;
+}
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ v?: string; focus?: string }>;
+}) {
   const session = await requireSession();
-  const view = (await searchParams).v;
+  const query = await searchParams;
+  const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
-  const { data: feed } = await supabase
-    .from("calendar_feeds")
-    .select("token, revoked_at")
-    .eq("user_id", session.userId)
-    .maybeSingle();
+  const { data: feed } = await supabase.from("calendar_feeds").select("token, revoked_at").eq("user_id", session.userId).maybeSingle();
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
   const vendor = session.profile.role === "vendor";
@@ -42,38 +58,258 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
   if (view) {
+    const title = ROWS.find((row) => row.href.endsWith(`v=${view}`))?.label || "Réglages";
+    const subtitle =
+      view === "entreprise"
+        ? "Ces informations sont reprises sur vos devis, factures et votre vitrine."
+        : view === "documents"
+          ? "Numérotation, mentions et conditions de vos devis et factures."
+          : view === "donnees"
+            ? "Vos données, celles de vos couples, et vos choix."
+            : view === "abonnement"
+              ? "Votre formule Ringlink et vos factures d’abonnement."
+              : view === "securite"
+                ? "Protégez l’accès à votre compte."
+                : view === "formules"
+                  ? "Les formules proposées aux couples, reprises dans les devis."
+                  : view === "produits"
+                    ? "Les options et produits ajoutés à une formule ou commandés après la livraison."
+                    : view === "paiements"
+                      ? "Encaissement des acomptes et du solde par les couples."
+                      : view === "agenda"
+                        ? "Un lien privé, révocable, qui liste vos mariages, les étapes du jour J et vos rendez-vous."
+                        : view === "equipe"
+                          ? "Un assistant voit les mariages de l’activité. Les devis et les factures restent chez vous."
+                          : "";
+
+    let body: React.ReactNode = null;
+    if (vendor && session.vendor && (view === "entreprise" || view === "documents" || view === "formules" || view === "produits" || view === "paiements")) {
+      const [{ data: identity }, settings, { data: offers }, { data: quotes }, { data: invoices }] = await Promise.all([
+        supabase.from("vendor_billing_identity").select("*").eq("vendor_id", session.vendor.id).maybeSingle(),
+        loadDocumentSettings(session.vendor.id),
+        supabase.from("vendor_offers").select("id, title, description, price_cents").eq("vendor_id", session.vendor.id).order("sort_order"),
+        supabase.from("quotes").select("number").eq("vendor_id", session.vendor.id).order("number", { ascending: false }).limit(1),
+        supabase.from("invoices").select("number").eq("vendor_id", session.vendor.id).order("number", { ascending: false }).limit(1),
+      ]);
+      const siret = identity?.siret ?? "";
+      const year = new Date().getFullYear();
+      if (view === "entreprise") {
+        body = (
+          <CompanyForm
+            userId={session.userId}
+            logoPath={session.vendor.logo_path}
+            businessName={session.vendor.business_name}
+            fullName={session.profile.full_name}
+            legalForm={settings.legalForm}
+            siren={siret.replace(/\s/g, "").slice(0, 9)}
+            siret={siret}
+            vatFranchise={identity?.vat_exempt !== false}
+            address={identity?.legal_address ?? ""}
+            email={session.vendor.contact_email ?? session.profile.email}
+            phone={session.vendor.contact_phone ?? ""}
+            focusSiret={query.focus === "siret"}
+          />
+        );
+      } else if (view === "documents") {
+        body = (
+          <DocumentsForm
+            settings={settings}
+            nextInvoice={`F-${year}-${String((invoices?.[0]?.number ?? 0) + 1).padStart(3, "0")}`}
+            nextQuote={`D-${year}-${String((quotes?.[0]?.number ?? 0) + 1).padStart(3, "0")}`}
+            statusLabel={settings.legalForm === "societe" ? "Société" : settings.legalForm === "ei" ? "EI · entrepreneur individuel" : "EI · micro-entreprise"}
+          />
+        );
+      } else if (view === "formules" || view === "produits") {
+        body = (
+          <OffersPanel
+            kind={view}
+            offers={(offers ?? []).map((offer) => ({
+              id: offer.id,
+              title: offer.title,
+              description: offer.description,
+              price: euros(offer.price_cents),
+            }))}
+          />
+        );
+      } else if (view === "paiements") {
+        body = <PaymentsForm stripe={stripeConnected} depositPercent={settings.depositPercent} terms={identity?.payment_terms ?? ""} />;
+      }
+    } else if (view === "notifications") {
+      body = (
+        <NotifyForm
+          inApp={session.profile.notify_in_app}
+          email={session.profile.notify_email}
+          push={session.profile.notify_push}
+          reminders={session.profile.notify_reminders}
+        />
+      );
+    } else if (view === "securite") {
+      body = <SecurityForm />;
+    } else if (view === "abonnement") {
+      const plan = effectiveVendorPlan(session.billing?.plan);
+      const offer = PLAN_OFFERS.find((item) => item.id === plan);
+      body = <SubscriptionPanel plan={plan} price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`} />;
+    } else if (view === "donnees") {
+      body = (
+        <div className="form" id="donnees">
+          <div className="group">
+            <h3>Mes données</h3>
+            <div className="row">
+              <div className="grow">
+                Exporter mes données<small>Archive ZIP : couples, messages, documents, comptabilité, journal de l’agent</small>
+              </div>
+              <a className="btn small" href="/api/compte/export">
+                Exporter
+              </a>
+            </div>
+            <form action="/api/compte/suppression" method="post" className="row">
+              <div className="grow">
+                Supprimer mon compte<small>Export proposé avant la suppression. Les factures sont conservées le temps prévu par la loi.</small>
+              </div>
+              <button className="btn small" type="submit">
+                Supprimer
+              </button>
+            </form>
+          </div>
+          <div className="group">
+            <h3>Consentements</h3>
+            <div className="row">
+              <div className="grow">
+                E-mails de nouveautés et conseils<small>Les e-mails nécessaires au service restent envoyés</small>
+              </div>
+              <button className="sw" type="button" role="switch" aria-checked={false} aria-label="E-mails de nouveautés et conseils" />
+            </div>
+            <div className="row">
+              <div className="grow">
+                Cookies de mesure d’audience<small>Aucun cookie publicitaire</small>
+              </div>
+              <button className="sw" type="button" role="switch" aria-checked={false} aria-label="Cookies de mesure d’audience" />
+            </div>
+            <div className="row">
+              <div className="grow">
+                Données clients utilisées pour entraîner un modèle d’IA<small>Désactivé par défaut</small>
+              </div>
+              <button className="sw" type="button" role="switch" aria-checked={false} aria-label="Données clients utilisées pour entraîner un modèle d’IA" />
+            </div>
+          </div>
+          <div className="group">
+            <h3>Durées de conservation</h3>
+            <div className="row">
+              <div className="grow">Factures et pièces comptables</div>
+              <span className="end">10 ans</span>
+            </div>
+            <div className="row">
+              <div className="grow">Devis, contrats et messages d’un mariage</div>
+              <span className="end">5 ans après le mariage</span>
+            </div>
+            <div className="row">
+              <div className="grow">Galeries livrées</div>
+              <span className="end">12 mois, puis archivage ou suppression</span>
+            </div>
+            <div className="row">
+              <div className="grow">Journal des actions de l’agent</div>
+              <span className="end">12 mois</span>
+            </div>
+            <div className="row">
+              <div className="grow">Compte supprimé</div>
+              <span className="end">Effacé sous 30 jours, hors obligations légales</span>
+            </div>
+          </div>
+          <div className="group">
+            <h3>Sous-traitants</h3>
+            <div className="row">
+              <div className="grow">
+                Vercel<small>Hébergement de l’application · fonctions à Paris</small>
+              </div>
+              <span className="end">États-Unis</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Supabase<small>Base de données, connexion et fichiers · région Paris</small>
+              </div>
+              <span className="end">Singapour, États-Unis</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Resend<small>Envoi des e-mails de service</small>
+              </div>
+              <span className="end">États-Unis</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Stripe<small>Abonnement et paiements</small>
+              </div>
+              <span className="end">Irlande, États-Unis</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Vercel AI Gateway et Google<small>Agent · données non conservées par la passerelle</small>
+              </div>
+              <span className="end">États-Unis</span>
+            </div>
+          </div>
+          <div className="group">
+            <h3>Documents légaux</h3>
+            <a className="row" href="/cgu">
+              <div className="grow">Conditions générales d’utilisation</div>
+            </a>
+            <a className="row" href="/mentions-legales">
+              <div className="grow">Mentions légales</div>
+            </a>
+            <a className="row" href="/confidentialite">
+              <div className="grow">Politique de confidentialité</div>
+            </a>
+          </div>
+        </div>
+      );
+    } else if (view === "import") {
+      body = (
+        <p>
+          <Link href="/reglages/import">Ouvrir l&apos;import</Link>
+        </p>
+      );
+    } else if (view === "agenda") {
+      const token = feed?.token && !feed.revoked_at ? feed.token : "";
+      body = (
+        <div className="form">
+          <div className="field">
+            <label>Lien ICS</label>
+            <input readOnly value={token ? `/api/calendar/${token}` : "Lien inactif"} />
+          </div>
+        </div>
+      );
+    } else if (view === "equipe") {
+      body = (
+        <div className="form">
+          <p className="fine">Invitez un assistant depuis cette page. Les devis et les factures restent chez vous.</p>
+          <div className="savebar">
+            <Link className="btn primary" href="/equipe-volante">
+              Inviter
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="mq-reglages">
         <div className="wrap">
           <header className="top">
             <MqBack href="/reglages" label="Réglages" />
           </header>
-          <h1>{ROWS.find((row) => row.href.endsWith(`v=${view}`))?.label || "Réglages"}</h1>
-          {view === "donnees" ? (
-            <div id="donnees">
-              <p>Export et suppression de vos données. Les factures restent conservées 10 ans.</p>
-              <p>
-                <a href="/api/compte/export">Exporter mes données</a>
-              </p>
-              <form action="/api/compte/suppression" method="post">
-                <button type="submit">Demander la suppression</button>
-              </form>
-              <p>
-                <a href="/cgu">CGU</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/mentions-legales">Mentions légales</a>
-              </p>
-            </div>
-          ) : null}
-          {view === "import" ? (
-            <p>
-              <Link href="/reglages/import">Ouvrir l&apos;import</Link>
-            </p>
-          ) : null}
+          <div className="heading sub-head">
+            <h1>{title}</h1>
+            {subtitle ? <p>{subtitle}</p> : null}
+          </div>
+          {body}
           {!vendor ? <CoupleShareSettings /> : null}
         </div>
       </div>
     );
   }
+
   const groups = [...new Set(ROWS.map((row) => row.group))];
   return (
     <div className="mq-reglages">
@@ -100,7 +336,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                       {row.detail ? <small>{row.detail}</small> : null}
                     </div>
                     <span className="end">
-                      {row.href === "/abonnement" ? planLabel(effectiveVendorPlan(session.billing?.plan)) : null}
+                      {row.href === "/reglages?v=abonnement" ? planLabel(effectiveVendorPlan(session.billing?.plan)) : null}
                       {row.href === "/reglages?v=paiements" ? (stripeConnected ? "Stripe connecté" : "Stripe non connecté") : null}
                       {row.href === "/reglages?v=agenda" ? (agendaActive ? "Activée" : "Inactive") : null}
                       <svg viewBox="0 0 24 24" aria-hidden="true">

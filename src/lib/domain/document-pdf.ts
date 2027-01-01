@@ -150,6 +150,12 @@ function drawHeader(
 export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const fonts = await embed(pdf);
+  const warrantyInner = (PAGE_W - MARGIN * 2 - 28) / 2;
+  const warrantyLineCount = input.showWarranty
+    ? WARRANTY_PARAS.reduce((sum, paragraph) => sum + wrap(fonts.light, paragraph, 8, warrantyInner).length + 1, 0)
+    : 0;
+  const warrantyCap = Math.max(1, Math.floor((348 - 28) / 9.4));
+  const totalPages = input.showWarranty && warrantyLineCount > warrantyCap * 2 ? 3 : 2;
   const page1 = pdf.addPage([PAGE_W, PAGE_H]);
   drawHeader(page1, fonts, input, input.docTitle, [input.numberLabel, input.issuedLong]);
 
@@ -211,12 +217,12 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     fy -= 12;
   }
   page1.drawText("Conditions en page 2", { x: MARGIN, y: 36, size: 8.5, font: fonts.light, color: MUTED });
-  drawRight(page1, fonts.light, "1 / 2", 8.5, PAGE_W - MARGIN, 36, MUTED);
+  drawRight(page1, fonts.light, `1 / ${totalPages}`, 8.5, PAGE_W - MARGIN, 36, MUTED);
 
   const page2 = pdf.addPage([PAGE_W, PAGE_H]);
   drawHeader(page2, fonts, input, "Conditions et mentions légales", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
 
-  const warrantyH = input.showWarranty ? 292 : 0;
+  const warrantyH = input.showWarranty ? 348 : 0;
   const columnsTop = PAGE_H - 108;
   const columnsBottom = 46 + warrantyH + (input.showWarranty ? 14 : 0);
   const gap = 22;
@@ -266,31 +272,49 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     page2.drawText(WARRANTY_TITLE, {
       x: MARGIN + 10,
       y: boxY + boxH - 14,
-      size: 7.6,
+      size: 9,
       font: fonts.regular,
       color: INK,
     });
     const innerW = (PAGE_W - MARGIN * 2 - 28) / 2;
-    const wSize = 5.5;
-    const wLead = 6.7;
+    const wSize = 8;
+    const wLead = 9.4;
     const warrantyLines: string[] = [];
     for (const paragraph of WARRANTY_PARAS) {
       warrantyLines.push(...wrap(fonts.light, paragraph, wSize, innerW));
       warrantyLines.push("");
     }
     const wCap = Math.max(1, Math.floor((boxH - 28) / wLead));
-    warrantyLines.slice(0, wCap * 2).forEach((line, index) => {
-      if (!line) return;
-      const col = index < wCap ? 0 : 1;
-      const row = index < wCap ? index : index - wCap;
-      page2.drawText(line, {
-        x: MARGIN + 10 + col * (innerW + 8),
-        y: boxY + boxH - 26 - row * wLead,
-        size: wSize,
-        font: fonts.light,
-        color: MUTED,
+    const drawWarranty = (page: PDFPage, lines: string[], top: number) => {
+      lines.forEach((line, index) => {
+        if (!line) return;
+        const col = index < wCap ? 0 : 1;
+        const row = index < wCap ? index : index - wCap;
+        page.drawText(line, {
+          x: MARGIN + 10 + col * (innerW + 8),
+          y: top - row * wLead,
+          size: wSize,
+          font: fonts.light,
+          color: MUTED,
+        });
       });
-    });
+    };
+    drawWarranty(page2, warrantyLines.slice(0, wCap * 2), boxY + boxH - 26);
+    const rest = warrantyLines.slice(wCap * 2);
+    if (rest.length) {
+      const page3 = pdf.addPage([PAGE_W, PAGE_H]);
+      drawHeader(page3, fonts, input, "Garantie légale", [input.page2Footer.split(" · ")[0] ?? input.numberLabel]);
+      const top = PAGE_H - 120;
+      rest.forEach((line, index) => {
+        if (!line) return;
+        page3.drawText(line, { x: MARGIN, y: top - index * wLead, size: wSize, font: fonts.light, color: MUTED });
+      });
+      page3.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
+      drawRight(page3, fonts.light, "3 / 3", 8, PAGE_W - MARGIN, 32, MUTED);
+      page2.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });
+      drawRight(page2, fonts.light, "2 / 3", 8, PAGE_W - MARGIN, 32, MUTED);
+      return pdf.save();
+    }
   }
 
   page2.drawText(input.page2Footer, { x: MARGIN, y: 32, size: 8, font: fonts.light, color: MUTED });

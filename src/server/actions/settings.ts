@@ -1,0 +1,159 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { DocumentSettings } from "@/lib/domain/document-settings";
+import { messageFromError } from "@/lib/errors";
+import { createClient } from "@/lib/supabase/server";
+import type { ActionState } from "@/server/actions/auth";
+import { saveDocumentSettings, loadDocumentSettings } from "@/server/document-settings";
+import { chooseVendorPlan } from "@/server/actions/billing";
+import { requireSession } from "@/server/session";
+
+export async function choosePlan(formData: FormData): Promise<void> {
+  await chooseVendorPlan({}, formData);
+}
+
+function refresh() {
+  revalidatePath("/reglages");
+  revalidatePath("/dossiers");
+}
+
+export async function saveCompanyProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  if (!session.vendor) return { error: "Réservé aux prestataires." };
+  const businessName = String(formData.get("business_name") ?? "").trim();
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const legalForm = String(formData.get("legal_form") ?? "micro");
+  const siret = String(formData.get("siret") ?? "").replace(/\s/g, "");
+  const address = String(formData.get("legal_address") ?? "").trim();
+  const email = String(formData.get("contact_email") ?? "").trim();
+  const phone = String(formData.get("contact_phone") ?? "").trim();
+  const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
+  if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
+  if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
+  if (siret && !/^\d{14}$/.test(siret)) return { error: "Le SIRET comporte 14 chiffres." };
+  const supabase = await createClient();
+  const [{ error: profileError }, { error: vendorError }] = await Promise.all([
+    supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId),
+    supabase
+      .from("vendor_profiles")
+      .update({ business_name: businessName, contact_email: email, contact_phone: phone })
+      .eq("id", session.vendor.id),
+  ]);
+  if (profileError || vendorError) return { error: messageFromError(profileError ?? vendorError) };
+  const { error: identityError } = await supabase.from("vendor_billing_identity").upsert(
+    {
+      vendor_id: session.vendor.id,
+      siret,
+      legal_address: address,
+      vat_exempt: vatExempt,
+      payment_terms: "Paiement à réception",
+      legal_name: fullName,
+    } as never,
+    { onConflict: "vendor_id" },
+  );
+  if (identityError) return { error: messageFromError(identityError) };
+  const current = await loadDocumentSettings(session.vendor.id);
+  const legalStatus = legalForm === "societe" ? "societe" : "auto_entreprise";
+  const { data: activity } = await supabase.from("vendor_activity").select("urssaf_nature, has_accountant").eq("vendor_id", session.vendor.id).maybeSingle();
+  await supabase.from("vendor_activity").upsert({
+    vendor_id: session.vendor.id,
+    legal_status: legalStatus,
+    urssaf_nature: activity?.urssaf_nature ?? "liberal",
+    vat_franchise: vatExempt,
+    has_accountant: activity?.has_accountant ?? false,
+  });
+  await saveDocumentSettings(session.vendor.id, {
+    ...current,
+    legalForm: legalForm === "ei" || legalForm === "societe" ? legalForm : "micro",
+    vatFranchise: vatExempt,
+    showEi: legalForm !== "societe",
+  });
+  refresh();
+  return { success: "Profil enregistré." };
+}
+
+export async function saveDocumentPrefs(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireSession();
+  if (!session.vendor) return { error: "Réservé aux prestataires." };
+  const current = await loadDocumentSettings(session.vendor.id);
+  const next: DocumentSettings = {
+    ...current,
+    vatFranchise: formData.get("vat_franchise") === "on",
+    insurance: String(formData.get("insurance") ?? "").trim().slice(0, 180),
+    eSign: formData.get("e_sign") === "on",
+    openTracking: formData.get("open_tracking") === "on",
+    autoSchedule: formData.get("auto_schedule") === "on",
+    cgvAnnex: formData.get("cgv_annex") === "on",
+    albumExclusion: formData.get("album_exclusion") === "on",
+    showGuarantee: formData.get("show_guarantee") === "on",
+  };
+  const error = await saveDocumentSettings(session.vendor.id, next);
+  if (error) return { error };
+  const supabase = await createClient();
+  await supabase.from("vendor_billing_identity").upsert(
+    {
+      vendor_id: session.vendor.id,
+      vat_exempt: next.vatFranchise,
+      payment_terms: "Paiement à réception",
+    },
+    { onConflict: "vendor_id" },
+  );
+  refresh();
+  return { success: "Réglages des documents enregistrés." };
+}
+
+export async function saveNotifyPrefs(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  const supabase = await createClient();
+  await supabase
+    .from("profiles")
+    .update({
+      notify_in_app: formData.get("notify_in_app") === "on",
+      notify_email: formData.get("notify_email") === "on",
+      notify_push: formData.get("notify_push") === "on",
+      notify_reminders: formData.get("notify_reminders") === "on",
+    })
+    .eq("id", session.userId);
+  refresh();
+}
+
+export async function saveOffer(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const title = String(formData.get("title") ?? "").trim();
+  const price = String(formData.get("price") ?? "").replace(",", ".");
+  const cents = Math.round(Number(price) * 100);
+  if (title.length < 2 || !Number.isFinite(cents) || cents < 0) return;
+  const supabase = await createClient();
+  await supabase.from("vendor_offers").insert({
+    vendor_id: session.vendor.id,
+    title,
+    description: String(formData.get("description") ?? "").trim(),
+    price_cents: cents,
+  });
+  refresh();
+}
+
+export async function savePaymentPrefs(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const current = await loadDocumentSettings(session.vendor.id);
+  const deposit = Number(formData.get("deposit_percent") ?? 30);
+  await saveDocumentSettings(session.vendor.id, {
+    ...current,
+    depositPercent: [20, 30, 40].includes(deposit) ? deposit : 30,
+  });
+  const terms = String(formData.get("payment_terms") ?? "").trim() || "Paiement à réception";
+  const supabase = await createClient();
+  await supabase.from("vendor_billing_identity").upsert(
+    { vendor_id: session.vendor.id, payment_terms: terms, vat_exempt: current.vatFranchise },
+    { onConflict: "vendor_id" },
+  );
+  refresh();
+}
+
+export async function cancelSoon(): Promise<void> {
+  redirect("/abonnement");
+}
