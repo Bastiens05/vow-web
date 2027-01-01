@@ -1,6 +1,7 @@
 export const FOUNDERS_LIMIT = 20;
 export const FOUNDERS_PERCENT = 30;
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
+export const FOUNDERS_OPENING_NOTE = "Tarif fondateurs (−30 % à vie, 20 premières places) à l'ouverture du paiement";
 
 export type FoundersOffer = {
   limit: number;

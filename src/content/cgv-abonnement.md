@@ -4,7 +4,7 @@
 
 ## 1. Qui édite Ringlink
 
-Ringlink est édité par **Bastien Sellier**, entrepreneur individuel (micro-entrepreneur), immatriculé sous le numéro SIREN 934 683 624, SIRET [SIRET], dont le siège est situé c/o MONTORNI SAS (Legal Centre), 33 rue de la Chaussée d'Antin, 75009 Paris.
+Ringlink est édité par **Bastien Sellier**, entrepreneur individuel (micro-entrepreneur), immatriculé sous le numéro SIREN 934 683 624, SIRET SIREN 934 683 624, dont le siège est situé Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris.
 
 - Contact et support : contact@ringlink.fr
 - Site : https://ringlink.fr
@@ -145,7 +145,7 @@ Si vous avez demandé que l'abonnement commence avant la fin du délai de 14 jou
 
 **Formulaire de rétractation**
 
-> À l'attention de Bastien Sellier (Ringlink), 33 rue de la Chaussée d'Antin, 75009 Paris, contact@ringlink.fr :
+> À l'attention de Bastien Sellier (Ringlink), Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris, contact@ringlink.fr :
 > Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur l'abonnement Ringlink ci-dessous.
 > Souscrit le : [date]
 > Nom : [nom]
@@ -212,4 +212,4 @@ Ces conditions sont soumises au **droit français**. En cas de litige avec un ab
 
 Si une clause est jugée nulle, les autres restent applicables. Le fait de ne pas se prévaloir d'une clause ne vaut pas renonciation.
 
-Version en vigueur à compter du [date].
+Version en vigueur à compter du 1er janvier 2027.

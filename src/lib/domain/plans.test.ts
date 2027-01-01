@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_LIMITS, PLAN_OFFERS, PLAN_SUMMARIES, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, galleryQuotaPlan, hasFeature, planCardFeatures, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
+import { PLAN_LIMITS, PLAN_OFFERS, PLAN_SUMMARIES, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, galleryQuotaPlan, hasFeature, planCardFeatures, planCardHighlights, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
 
 describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
@@ -19,6 +19,8 @@ describe("plans", () => {
       "1 utilisateur",
     ]);
     expect(planCardFeatures("essentiel").join(" ")).not.toMatch(/stockage illimité/i);
+    expect(planCardHighlights("essentiel")).toEqual(["Galerie privée 150 Go", "Devis et factures inclus"]);
+    expect(PLAN_SUMMARIES.pro).toBe("Mariages illimités, 400 Go, 2 utilisateurs.");
     expect(galleryQuotaPlan({ status: "trialing", plan: null })).toBe("pro");
   });
 

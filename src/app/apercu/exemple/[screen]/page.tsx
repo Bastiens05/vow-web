@@ -2,15 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { AgentWorkspace } from "@/components/studio/agent-workspace";
-import { ComptaBoard } from "@/components/studio/compta-board";
-import { StudioShell } from "@/components/studio/studio-shell";
-import { UrssafBoard } from "@/components/studio/urssaf-board";
-import { ValidationList } from "@/components/studio/validation-list";
 import { Card } from "@/components/ui/card";
 import { DayBoard } from "@/components/wedding/day-board";
 import { VendorHomeScreen } from "@/components/wedding/vendor-home-screen";
-import { LandingExampleSeed } from "@/components/marketing/landing-example-seed";
 import { formatEuros } from "@/lib/domain/money";
 import type { SlotView } from "@/server/data";
 import "@/components/marketing/landing-immersive.css";
@@ -19,13 +13,6 @@ export const metadata: Metadata = { title: "Exemple", robots: { index: false, fo
 
 const SCREENS = ["accueil", "agent", "dossiers", "compta", "galerie", "marketing", "messages", "couple"] as const;
 type Screen = (typeof SCREENS)[number];
-
-const PROFILE = {
-  legalStatus: "auto_entreprise" as const,
-  urssafNature: "liberal" as const,
-  vatFranchise: true,
-  hasAccountant: false,
-};
 
 const SLOTS: SlotView[] = [
   slot("prep", "Préparatifs", "11:00", "Suite des mariés", true),
@@ -95,80 +82,145 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
         <VendorHomeScreen name="Camille" upcomingCount={1} weddingId="exemple-camille-hugo" category="photographer" />
       ) : null}
       {screen === "agent" ? (
-        <StudioShell
-          eyebrow="Espace photographe et vidéaste"
-          title="Agent"
-          description="L'agent gère toute votre activité professionnelle, en permanence. Il agit en arrière-plan, prépare et enregistre. Vous validez avant tout envoi, toute déclaration ou tout paiement."
-        >
-          <LandingExampleSeed scenario="idle" />
-          <Card className="mb-4">
-            <h2 className="text-xl font-semibold tracking-tight">Activité en cours</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              Le suivi continue même quand vous êtes chez vous et que vous faites autre chose. Un mariage en cours ne l&apos;arrête pas.
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8" data-capture="agent">
+          <div>
+            <p className="text-sm font-medium text-accent">Espace photographe et vidéaste</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Agent</h1>
+            <p className="mt-3 max-w-3xl text-base leading-7">
+              L&apos;agent gère toute votre activité professionnelle, en permanence. Il agit en arrière-plan, prépare et enregistre. Vous validez avant tout envoi, toute déclaration ou tout paiement.
             </p>
-          </Card>
-          <AgentWorkspace photo example />
-        </StudioShell>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <Card>
+              <p className="text-sm text-muted">État de l&apos;agent</p>
+              <h2 className="mt-1 text-3xl font-semibold tracking-tight">Il prépare. Vous validez.</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">Les brouillons restent ici jusqu&apos;à votre validation. Rien n&apos;est envoyé, déclaré ou payé.</p>
+              <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+                <div>
+                  <dt className="text-sm text-muted">À valider</dt>
+                  <dd className="mt-1 text-3xl">3</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">Validé</dt>
+                  <dd className="mt-1 text-3xl">5</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted">Comptes</dt>
+                  <dd className="mt-1 text-3xl">2</dd>
+                </div>
+              </dl>
+            </Card>
+            <Card>
+              <p className="text-sm text-muted">Activité en cours</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Léa & Hugo</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Le suivi continue même quand vous êtes chez vous. Un mariage en cours ne l&apos;arrête pas.
+              </p>
+            </Card>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {[
+              ["Devis", "L'agent a préparé le devis du reportage Léa & Hugo."],
+              ["Mail client", "L'agent a rédigé une réponse sur l'heure d'arrivée samedi."],
+              ["Publication", "L'agent a préparé un texte et une sélection de photos."],
+            ].map(([title, detail]) => (
+              <li key={title}>
+                <Card>
+                  <p className="inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium">IA</p>
+                  <h2 className="mt-3 text-xl font-semibold tracking-tight">{title}</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
+                  <p className="mt-3 text-sm">Brouillon · rien n&apos;est envoyé</p>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {screen === "dossiers" ? (
-        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8">
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8" data-capture="dossiers">
           <Card>
-            <h2 className="text-3xl font-semibold tracking-tight">Léa & Hugo</h2>
+            <h1 className="text-3xl font-semibold tracking-tight">Léa & Hugo</h1>
             <p className="mt-1 text-sm text-muted">Dossier du mariage · devis et factures</p>
             <p className="mt-1 text-sm text-muted">Un numéro par prestataire. Le couple voit les montants, pas ceux des autres métiers.</p>
           </Card>
-          <Card className="space-y-3">
-            <p className="text-xs text-muted">D-2026-014</p>
-            <h3 className="text-xl font-semibold">Reportage Léa & Hugo</h3>
-            <p>{formatEuros(240000)} · Accepté</p>
-            <p className="text-sm text-muted">Devis signé le 12 mars 2026. Atelier Lumière.</p>
-          </Card>
-          <Card className="space-y-2">
-            <p className="text-xs text-muted">F-2026-021</p>
-            <h3 className="text-xl font-semibold">Acompte reportage</h3>
-            <p>{formatEuros(80000)} · Acquittée</p>
-            <p className="text-sm">Reste à payer {formatEuros(0)}</p>
-            <p className="text-sm text-muted">Client · Léa & Hugo</p>
-          </Card>
-          <Card className="space-y-2">
-            <p className="text-xs text-muted">F-2026-028</p>
-            <h3 className="text-xl font-semibold">Solde reportage</h3>
-            <p>{formatEuros(160000)} · En attente</p>
-            <p className="text-sm">Reste à payer {formatEuros(160000)}</p>
-            <p className="text-sm text-muted">Client · Léa & Hugo</p>
-          </Card>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card className="space-y-3">
+              <p className="text-xs text-muted">D-2026-014</p>
+              <h2 className="text-xl font-semibold">Reportage Léa & Hugo</h2>
+              <p>{formatEuros(240000)} · Accepté</p>
+              <p className="text-sm text-muted">Devis signé le 12 mars 2026. Atelier Lumière.</p>
+            </Card>
+            <Card className="space-y-2">
+              <p className="text-xs text-muted">F-2026-021</p>
+              <h2 className="text-xl font-semibold">Acompte reportage</h2>
+              <p>{formatEuros(80000)} · Acquittée</p>
+              <p className="text-sm">Reste à payer {formatEuros(0)}</p>
+              <p className="text-sm text-muted">Client · Léa & Hugo</p>
+            </Card>
+            <Card className="space-y-2">
+              <p className="text-xs text-muted">F-2026-028</p>
+              <h2 className="text-xl font-semibold">Solde reportage</h2>
+              <p>{formatEuros(160000)} · En attente</p>
+              <p className="text-sm">Reste à payer {formatEuros(160000)}</p>
+              <p className="text-sm text-muted">Client · Léa & Hugo</p>
+            </Card>
+          </div>
         </div>
       ) : null}
       {screen === "compta" ? (
-        <StudioShell
-          eyebrow="Espace photographe et vidéaste"
-          title="Comptabilité"
-          description="Pièces, rapprochement, cotisations URSSAF et préparation de la déclaration. Rien n'est transmis."
-        >
-          <LandingExampleSeed scenario="recorded" />
-          <ComptaBoard profile={PROFILE} />
-          <section id="urssaf" className="mt-8 grid gap-4">
-            <div>
-              <p className="text-sm text-muted">Cotisations</p>
-              <h2 className="mt-1 text-3xl font-semibold tracking-tight">URSSAF</h2>
-            </div>
-            <UrssafBoard profile={PROFILE} />
-          </section>
-        </StudioShell>
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8" data-capture="compta">
+          <div>
+            <p className="text-sm font-medium text-accent">Espace photographe et vidéaste</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Comptabilité</h1>
+            <p className="mt-3 max-w-3xl text-base leading-7">Pièces, rapprochement, cotisations URSSAF et préparation de la déclaration. Rien n&apos;est transmis.</p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card>
+              <p className="text-sm text-muted">Dossier du mois</p>
+              <h2 className="mt-1 text-3xl font-semibold tracking-tight">Décembre 2026</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">Auto-entreprise. Franchise de TVA : oui. Expert-comptable : non.</p>
+            </Card>
+            <Card>
+              <p className="text-sm text-muted">Encaissements</p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight">{formatEuros(480000)}</p>
+              <p className="mt-2 text-sm text-muted">Acompte et solde Léa & Hugo</p>
+            </Card>
+            <Card>
+              <p className="text-sm text-muted">Dépenses</p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight">{formatEuros(62000)}</p>
+              <p className="mt-2 text-sm text-muted">Péage, location et fournitures</p>
+            </Card>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <p className="text-sm text-muted">Pièces prêtes</p>
+              <ul className="mt-3 grid gap-2 text-sm">
+                <li>Relevé du compte professionnel</li>
+                <li>Facture F-2026-021 · Léa & Hugo</li>
+                <li>Ticket de péage A10 rapproché</li>
+              </ul>
+            </Card>
+            <Card>
+              <p className="text-sm text-muted">URSSAF</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Déclaration préparée</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">Chiffre encaissé {formatEuros(480000)}. Rien n&apos;est déclaré ni payé sans votre validation.</p>
+            </Card>
+          </div>
+        </div>
       ) : null}
       {screen === "galerie" ? (
-        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8">
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8" data-capture="galerie">
           <Card>
-            <h2 className="text-3xl font-semibold tracking-tight">Galerie</h2>
+            <h1 className="text-3xl font-semibold tracking-tight">Galerie</h1>
             <p className="mt-1 text-sm leading-6 text-muted">
               Publiez le travail terminé directement aux mariés. Les originaux restent en haute définition.
             </p>
             <p className="mt-4 text-sm">Tout télécharger · 4 fichiers</p>
           </Card>
           <Card className="space-y-3">
-            <h3 className="text-xl font-semibold">Reportage Léa & Hugo</h3>
+            <h2 className="text-xl font-semibold">Reportage Léa & Hugo</h2>
             <p className="text-sm text-muted">19 juin 2027 · Publié aux mariés</p>
-            <ul className="grid grid-cols-2 gap-3">
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {[
                 ["/hero/couple-card.jpg", "ceremonie.jpg"],
                 ["/hero/photographe-action.jpg", "preparatifs.jpg"],
@@ -176,7 +228,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
                 ["/hero/lieu.jpg", "soiree.jpg"],
               ].map(([src, name]) => (
                 <li key={name} className="overflow-hidden rounded-2xl border border-line">
-                  <Image src={src} alt="" width={640} height={420} className="h-28 w-full object-cover md:h-36" />
+                  <Image src={src} alt="" width={640} height={420} className="h-28 w-full object-cover md:h-40" />
                   <p className="px-3 py-2 text-sm">{name}</p>
                 </li>
               ))}
@@ -185,35 +237,35 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
         </div>
       ) : null}
       {screen === "marketing" ? (
-        <StudioShell
-          eyebrow="Espace photographe et vidéaste"
-          title="Marketing"
-          description="Contenus pour les réseaux, préparés par l'agent puis validés par vous."
-        >
-          <Card className="mb-4">
-            <h2 className="text-xl font-semibold tracking-tight">Droit à l&apos;image</h2>
-            <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
-              <li>L&apos;accord des mariés ne couvre pas les invités reconnaissables.</li>
-              <li>Un enfant demande l&apos;accord écrit de ses parents.</li>
-              <li>Rien n&apos;est publié avant votre validation.</li>
-            </ul>
-          </Card>
-          <ValidationList
-            items={[
-              {
-                id: "post",
-                title: "Publication préparée",
-                detail: "L'agent a préparé un texte et une sélection de photos pour Camille & Hugo. Rien n'est publié.",
-              },
-              {
-                id: "story",
-                title: "Story du mariage",
-                detail: "Le brouillon reste ici tant que les droits à l'image ne sont pas vérifiés.",
-              },
-            ]}
-            actionLabel="Valider le brouillon"
-          />
-        </StudioShell>
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8" data-capture="marketing">
+          <div>
+            <p className="text-sm font-medium text-accent">Espace photographe et vidéaste</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">Marketing</h1>
+            <p className="mt-3 max-w-3xl text-base leading-7">Contenus pour les réseaux, préparés par l&apos;agent puis validés par vous.</p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <Card>
+              <h2 className="text-xl font-semibold tracking-tight">Droit à l&apos;image</h2>
+              <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted">
+                <li>L&apos;accord des mariés ne couvre pas les invités reconnaissables.</li>
+                <li>Un enfant demande l&apos;accord écrit de ses parents.</li>
+                <li>Rien n&apos;est publié avant votre validation.</li>
+              </ul>
+            </Card>
+            <div className="grid gap-3">
+              {[
+                ["Publication préparée", "L'agent a préparé un texte et une sélection de photos pour Léa & Hugo. Rien n'est publié."],
+                ["Story du mariage", "Le brouillon reste ici tant que les droits à l'image ne sont pas vérifiés."],
+              ].map(([title, detail]) => (
+                <Card key={title}>
+                  <p className="inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium">IA</p>
+                  <h2 className="mt-3 text-xl font-semibold tracking-tight">{title}</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
       ) : null}
       {screen === "messages" ? (
         <div className="mx-auto w-full max-w-5xl px-4 py-6">

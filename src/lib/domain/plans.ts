@@ -87,6 +87,15 @@ export function planLimitSummary(plan: VendorPlan): string {
   return `Mariages illimités, ${storageQuotaLabel(limits.storageGb)}, ${userQuotaLabel(limits.users)}.`;
 }
 
+/** Ligne compacte des cartes d'accueil : plafonds, puis les fonctions clés. */
+export function planCardHighlights(plan: VendorPlan): string[] {
+  const limits = PLAN_LIMITS[plan];
+  const items = [`Galerie privée ${storageQuotaLabel(limits.storageGb)}`, "Devis et factures inclus"];
+  if (planIncludes(plan, "pro")) items.push("Références prouvées", "Briefing vocal");
+  if (planIncludes(plan, "studio")) items.push("Équipe volante");
+  return items;
+}
+
 /** Fonctions réellement ouvertes sur l'offre. Les devis et factures ne sont pas plafonnés par formule. */
 export function planCardFeatures(plan: VendorPlan): string[] {
   const limits = PLAN_LIMITS[plan];

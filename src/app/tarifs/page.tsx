@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PLAN_OFFERS, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
-import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
@@ -87,6 +87,7 @@ export default async function TarifsPage({
                 Tarif fondateur {formatPriceEuros(foundersPriceCents(list, true))}
                 {yearly ? " / an" : " / mois"}.
               </p>
+              <p className="mt-1 text-sm text-muted">{FOUNDERS_OPENING_NOTE}.</p>
               <ul className="mt-4 space-y-1 text-sm leading-6">
                 {planCardFeatures(plan.id).map((item) => (
                   <li key={item}>{item}</li>

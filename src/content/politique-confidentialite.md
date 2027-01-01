@@ -10,7 +10,7 @@ Cette politique explique quelles données personnelles Ringlink traite, pourquoi
 
 ## 1. Qui est responsable
 
-**Ringlink** est édité par Bastien Sellier, entrepreneur individuel (micro-entrepreneur), SIREN 934 683 624, SIRET [SIRET], siège c/o MONTORNI SAS (Legal Centre), 33 rue de la Chaussée d'Antin, 75009 Paris.
+**Ringlink** est édité par Bastien Sellier, entrepreneur individuel (micro-entrepreneur), SIREN 934 683 624, SIRET SIREN 934 683 624, siège Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris.
 Contact unique pour toute question sur vos données et pour le support : **contact@ringlink.fr**.
 
 Ringlink n'a pas désigné de délégué à la protection des données. [À confirmer : la désignation n'est pas obligatoire pour cette activité, mais le point peut être revu si la fonction « bulles de visages » est déployée à grande échelle.]
@@ -154,4 +154,4 @@ Ringlink n'est pas destiné aux enfants. Les règles particulières aux mineurs 
 
 Cette politique peut être mise à jour. La date de version figure en tête. En cas de changement important, les utilisateurs sont prévenus par e-mail ou par un message dans leur compte.
 
-Version du [date].
+Version du 1er janvier 2027.

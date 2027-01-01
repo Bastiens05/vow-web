@@ -8,8 +8,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { CookieManageButton } from "@/components/consent/cookie-consent";
 import { isValidEmail } from "@/lib/domain/auth-routing";
-import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
-import { PLAN_OFFERS, planCardFeatures } from "@/lib/domain/plans";
+import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { PLAN_OFFERS, planCardHighlights, planLimitSummary, vendorSignupHref } from "@/lib/domain/plans";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import "./landing-immersive.css";
 
@@ -204,7 +204,7 @@ export function Landing() {
   const [selected, setSelected] = useState<Role | null>(null);
   const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
   const [error, setError] = useState<string | null>(null);
-  const [plan, setPlan] = useState("");
+  const [plan, setPlan] = useState("pro");
   const [consent, setConsent] = useState(false);
   const [objectIndex, setObjectIndex] = useState(0);
   const [swap, setSwap] = useState(false);
@@ -347,13 +347,6 @@ export function Landing() {
     router.push(`/inscription?${params.toString()}`);
   }
 
-  function choosePlan(next: string) {
-    setPlan(next);
-    setSelected("vendor");
-    setError(null);
-    document.getElementById("entrer")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-  }
-
   const object = OBJECTS[objectIndex];
   const screen = SCREENS[Math.min(activeScreen, SCREENS.length - 1)];
 
@@ -486,26 +479,28 @@ export function Landing() {
           </p>
           <p>La remise est perdue en cas de résiliation.</p>
         </div>
+        <p className="rl-founder-note">{FOUNDERS_OPENING_NOTE}.</p>
         <div className="rl-plans">
-          {PLAN_OFFERS.map((plan) => (
-            <article key={plan.id} className="rl-plan">
-              <h3>{plan.label}</h3>
+          {PLAN_OFFERS.map((offer) => (
+            <article key={offer.id} className="rl-plan">
+              <h3>{offer.label}</h3>
               <p className="rl-plan-price">
-                {formatPriceEuros(plan.cents)}
+                {formatPriceEuros(offer.cents)}
                 <span> / mois</span>
               </p>
               <div className="rl-plan-founder">
                 <span>Tarif fondateur</span>
-                  <strong>{formatPriceEuros(foundersPriceCents(plan.cents, true))} / mois</strong>
+                <strong>{formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois</strong>
               </div>
+              <p className="rl-plan-summary">{planLimitSummary(offer.id)}</p>
               <ul className="rl-benefits rl-plan-benefits">
-                {planCardFeatures(plan.id).map((item) => (
+                {planCardHighlights(offer.id).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <button type="button" className="rl-bubble rl-choose" aria-label={`Choisir ${plan.label}`} onClick={() => choosePlan(plan.id)}>
+              <Link href={vendorSignupHref(offer.id)} className="rl-bubble rl-choose" aria-label={`Choisir ${offer.label}`}>
                 Choisir
-              </button>
+              </Link>
             </article>
           ))}
         </div>
@@ -566,7 +561,6 @@ export function Landing() {
                         <div className="rl-selected-plan">
                           <label htmlFor="selected-plan">Formule choisie</label>
                           <select id="selected-plan" name="plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
-                            <option value="">Essai gratuit de 14 jours sur Pro</option>
                             {PLAN_OFFERS.map((offer) => (
                               <option key={offer.id} value={offer.id}>
                                 {offer.label} — {formatPriceEuros(offer.cents)} / mois
@@ -574,9 +568,10 @@ export function Landing() {
                             ))}
                           </select>
                           <p>
-                            {plan && PLAN_OFFERS.some((offer) => offer.id === plan)
-                              ? `${formatPriceEuros(PLAN_OFFERS.find((offer) => offer.id === plan)?.cents ?? 0)} / mois. Tarif fondateur ${formatPriceEuros(foundersPriceCents(PLAN_OFFERS.find((offer) => offer.id === plan)?.cents ?? 0, true))} / mois. Essai Pro 14 jours, sans carte.`
-                              : "Commencez par l’essai gratuit de Pro pendant 14 jours, ou choisissez votre formule."}
+                            {(() => {
+                              const offer = PLAN_OFFERS.find((item) => item.id === plan) ?? PLAN_OFFERS[1];
+                              return `${formatPriceEuros(offer.cents)} / mois. Tarif fondateur ${formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois. ${FOUNDERS_OPENING_NOTE}. Offre fondateurs : −30 % à vie pour les 20 premiers prestataires, tant que l’abonnement continue. La remise est perdue en cas de résiliation. Essai Pro 14 jours, sans carte. TVA non applicable, art. L.233-3 du CIBS.`;
+                            })()}
                           </p>
                         </div>
                       ) : null}
