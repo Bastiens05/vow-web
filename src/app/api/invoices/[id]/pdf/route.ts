@@ -40,6 +40,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       ? supabase.from("quotes").select("number, created_at, amount_cents, title").eq("id", invoice.quote_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  const { data: siblings } = invoice.quote_id
+    ? await supabase.from("invoices").select("id, title, amount_cents, number, created_at").eq("quote_id", invoice.quote_id)
+    : { data: [] };
+  const acompteInvoice = (siblings ?? []).find((row) => row.id !== invoice.id && /acompte/i.test(row.title));
+  const linkedFacture = (siblings ?? []).find((row) => row.id !== invoice.id && !/avoir|acompte/i.test(row.title));
   const names =
     invoice.client_name ||
     (wedding
@@ -58,7 +63,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const siren = siret.replace(/\s/g, "").slice(0, 9);
   const address = invoice.seller_address || identity?.legal_address || vendor?.city || "";
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
-  const vat = vatExempt ? VAT_CIBS : "TVA 20 % incluse dans le total TTC.";
+  const vat = vatExempt ? "TVA non applicable, art. 293 B du CGI" : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);
   const numberLabel = documentNumber(kind === "avoir" ? "A" : "F", year, invoice.number);
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
@@ -73,6 +78,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const quoteLabel = quote ? documentNumber("D", new Date(quote.created_at).getFullYear(), quote.number) : "";
   const docTitle = kind === "avoir" ? "Avoir" : kind === "acompte" ? "Facture d’acompte" : "Facture";
   const acomptePayment = (payments ?? []).find((payment) => payment.kind === "acompte");
+  const acompteDeduction = acomptePayment?.amount_cents ?? acompteInvoice?.amount_cents ?? 0;
 
   const items =
     kind === "avoir"
@@ -114,10 +120,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           ]
         : [
             {
-              label: acomptePayment ? "Acompte déjà versé" : "Acompte",
-              amount: formatPdfEuros(-(acomptePayment?.amount_cents ?? 0)),
+              label: acompteDeduction > 0 ? "Acompte déjà versé" : "Acompte",
+              amount: formatPdfEuros(-acompteDeduction),
             },
-            { label: settled ? "Reste à payer" : "Reste à payer", amount: formatPdfEuros(remaining) },
+            { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, remaining - (acomptePayment ? 0 : acompteDeduction))) },
           ];
 
   const pdf = await buildDocumentPdf({
@@ -159,7 +165,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         title: kind === "avoir" ? "Règlement de l’avoir" : "Paiement",
         paragraphs: [
           kind === "avoir"
-            ? `Avoir ${numberLabel} du ${shortFr(invoice.created_at)}. Motif : ${invoice.title}.`
+            ? `Avoir ${numberLabel} du ${shortFr(invoice.created_at)}, lié à la facture ${linkedFacture ? documentNumber("F", new Date(linkedFacture.created_at).getFullYear(), linkedFacture.number) : "d'origine"}. Motif : ${invoice.title}.`
             : `${docTitle} ${numberLabel} du ${shortFr(invoice.created_at)}${quoteLabel ? `, référence au devis ${quoteLabel}` : ""}. Échéance ${due}.`,
           `L’acompte de 30 %, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
           "Coordonnées de règlement disponibles dans l’espace Ringlink du client. Référence de paiement : numéro du document. Escompte pour paiement anticipé : néant. Remise accordée : néant.",

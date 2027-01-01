@@ -114,5 +114,10 @@ describe("storage and zip", () => {
     expect(files).toHaveLength(1);
     expect(files[0]?.path).toBe("Cérémonie/IMG_1.jpg");
     expect(sectionFromPath(files[0]?.path ?? "")).toBe("Cérémonie");
+    const { listZipJpegs, readZipJpeg } = await import("@/lib/gallery/zip-read");
+    const blob = new Blob([copy as BlobPart]);
+    const listed = await listZipJpegs(blob);
+    expect(listed).toHaveLength(1);
+    expect(new TextDecoder().decode(await readZipJpeg(blob, listed[0]!))).toBe("jpeg-bytes");
   });
 });

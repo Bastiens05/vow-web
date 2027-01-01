@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { lightroomList, sectionFromPath, type GalleryPhoto } from "@/lib/domain/gallery-catalog";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
-import { readZipJpegs } from "@/lib/gallery/zip-read";
+import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
-type Item = { file: File; section: string; status: "attente" | "envoi" | "ok" | "erreur" };
+type Item = { file?: File; zip?: ZipJpegRef; name: string; size: number; section: string; status: "attente" | "envoi" | "ok" | "erreur" };
 
 const QUEUE_KEY = "ringlink-gallery-queue";
 
@@ -57,6 +57,7 @@ export function GalleryStudio({
   share?: { token: string | null; download: boolean; expiresAt: string | null; hasPassword: boolean };
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
+  const [zipFile, setZipFile] = useState<File | null>(null);
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +96,12 @@ export function GalleryStudio({
           let lastError: unknown;
           for (let attempt = 0; attempt < 3; attempt += 1) {
             try {
+              if (!item.file && item.zip && zipFile) {
+                const bytes = await readZipJpeg(zipFile, item.zip);
+                item.file = new File([bytes as BlobPart], item.name, { type: "image/jpeg" });
+                item.size = item.file.size;
+              }
+              if (!item.file) throw new Error("Photo illisible.");
               const presign = await fetch("/api/galerie/presign", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -124,32 +131,34 @@ export function GalleryStudio({
               if (!payload.id || !payload.thumb || !payload.web) throw new Error(payload.error || "Envoi impossible.");
               const thumb = await makeDerivative(item.file, 400);
               const web = await makeDerivative(item.file, 2048);
+              const photo = item.file;
               let multipart: { key: string; uploadId: string; parts: { partNumber: number; etag: string }[] } | undefined;
               if (payload.multipart) {
-                const parts = await putMultipart(item.file, payload.multipart.parts, payload.multipart.partSize);
+                const parts = await putMultipart(photo, payload.multipart.parts, payload.multipart.partSize);
                 multipart = { key: payload.multipart.key, uploadId: payload.multipart.uploadId, parts };
               } else if (payload.hd) {
-                await put(payload.hd.url, item.file, item.file.type || "image/jpeg");
+                await put(payload.hd.url, photo, photo.type || "image/jpeg");
               } else {
                 throw new Error("Envoi impossible.");
               }
               await put(payload.thumb.url, thumb, "image/jpeg");
               await put(payload.web.url, web, "image/jpeg");
-              const takenAt = await jpegTakenAt(item.file);
+              const takenAt = await jpegTakenAt(photo);
               const complete = await fetch("/api/galerie/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   weddingId,
                   id: payload.id,
-                  name: item.file.name,
-                  size: item.file.size,
+                  name: photo.name,
+                  size: photo.size,
                   section: item.section,
                   takenAt,
                   multipart,
                 }),
               });
               if (!complete.ok) throw new Error("La photo n'a pas été enregistrée.");
+              item.file = undefined;
               item.status = "ok";
               setDone((value) => value + 1);
               lastError = null;
@@ -166,7 +175,7 @@ export function GalleryStudio({
         setQueue([...items]);
         window.localStorage.setItem(
           `${QUEUE_KEY}:${weddingId}`,
-          JSON.stringify(items.map((entry) => ({ name: entry.file.name, size: entry.file.size, section: entry.section, status: entry.status }))),
+          JSON.stringify(items.map((entry) => ({ name: entry.name, size: entry.size, section: entry.section, status: entry.status }))),
         );
       }
     });
@@ -184,22 +193,30 @@ export function GalleryStudio({
       .filter((file) => file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name))
       .map((file) => ({
         file,
+        name: file.name,
+        size: file.size,
         section: fromFolder ? sectionFromPath((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name) : "Galerie",
         status: "attente" as const,
       }));
+    setZipFile(null);
     setQueue(items);
     setDone(0);
   }
 
   async function takeZip(file: File | undefined) {
     if (!file) return;
-    const entries = await readZipJpegs(await file.arrayBuffer());
-    const items = entries.map((entry) => ({
-      file: new File([entry.bytes as BlobPart], entry.name, { type: "image/jpeg" }),
-      section: sectionFromPath(entry.path),
-      status: "attente" as const,
-    }));
-    setQueue(items);
+    setError(null);
+    const entries = await listZipJpegs(file);
+    setZipFile(file);
+    setQueue(
+      entries.map((entry) => ({
+        zip: entry,
+        name: entry.name,
+        size: entry.uncompressed || entry.compressed,
+        section: sectionFromPath(entry.path),
+        status: "attente" as const,
+      })),
+    );
     setDone(0);
   }
 
@@ -252,10 +269,10 @@ export function GalleryStudio({
               <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
             </label>
             <label>
-              Export Pixieset (.zip)
+              Export Pixieset · Gallery Download (.zip)
               <input type="file" accept=".zip,application/zip" onChange={(event) => void takeZip(event.target.files?.[0])} />
             </label>
-            <p className="fine">Drive reste fermé. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés.</p>
+            <p className="fine">Drive reste fermé. Le zip visiteur Pixieset est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés.</p>
             {queue.length > 0 ? (
               <>
                 <p>
