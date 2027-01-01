@@ -19,7 +19,7 @@ Ce contrat fixe les conditions dans lesquelles Ringlink traite des données pers
 Il s'applique aux données que le prestataire, ou les couples et personnes concernés par son intermédiaire, confie à Ringlink pour gérer un mariage : demandes, rendez-vous, devis, contrats et signatures, factures, acomptes, messages, documents et galeries photo.
 
 Il ne s'applique pas :
-- aux données pour lesquelles Ringlink est lui-même responsable du traitement, comme les comptes des prestataires, la facturation des abonnements ou la mesure d'audience, décrites dans la [politique de confidentialité](/confidentialite) ;
+- aux données pour lesquelles Ringlink est lui-même responsable du traitement, comme les comptes des prestataires, la facturation des abonnements ou la mesure d'audience, décrites dans la [politique de confidentialité](politique-confidentialite-final.md) ;
 - à la fonction d'analyse faciale « bulles de visages », qui **n'est actuellement pas active**. Avant toute activation, Ringlink informera préalablement le prestataire, mettra à jour la politique de confidentialité et soumettra à son acceptation un accord distinct de responsabilité conjointe. Si une stipulation de cet accord est contraire au présent contrat pour cette fonction, cet accord prévaudra.
 
 ## 2. Description du traitement (article 28.3)
@@ -27,7 +27,7 @@ Il ne s'applique pas :
 | Élément | Description |
 |---|---|
 | Objet | Fourniture du service Ringlink au prestataire |
-| Nature des opérations | Collecte, enregistrement, organisation, stockage, consultation, modification, transmission aux destinataires désignés par le prestataire, génération de documents, signature électronique, paiement, sauvegarde, suppression, et assistance par l'agent IA si le prestataire l'utilise |
+| Nature des opérations | Collecte, enregistrement, organisation, stockage, consultation, modification, transmission aux destinataires désignés par le prestataire, génération de documents, signature électronique, paiement, suppression, et assistance par l'agent IA si le prestataire l'utilise |
 | Finalité | Permettre au prestataire de gérer ses demandes, rendez-vous, devis, contrats, factures, paiements, échanges, documents et galeries avec ses couples |
 | Durée | Durée de l'abonnement du prestataire, puis la période d'export et de suppression prévue à l'article 12 |
 | Personnes concernées | Les couples (clients et prospects du prestataire), leurs proches et invités, les personnes figurant sur les photos, les signataires, et les personnes qui échangent avec le prestataire |
@@ -88,7 +88,7 @@ Ringlink aide le prestataire, par les fonctions du service (consultation, export
 
 ## 8. Violations de données
 
-Ringlink notifie au prestataire toute violation de données personnelles le concernant **sans retard injustifié après en avoir pris connaissance**, et au plus tard sous **48 heures**, afin que le prestataire puisse, si nécessaire, notifier la CNIL dans les 72 heures (article 33 du RGPD).
+Dès que Ringlink prend connaissance d'une violation de données personnelles concernant le prestataire, il applique une procédure manuelle : il notifie cette violation au prestataire, en tant que responsable du traitement, **sans retard injustifié**, et au plus tard sous **48 heures**, afin que le prestataire puisse, si nécessaire, notifier la CNIL dans les 72 heures (article 33 du RGPD).
 
 La notification comprend, dans la mesure du possible : la nature de la violation, les catégories et le nombre approximatif de personnes et d'enregistrements concernés, les conséquences probables, les mesures prises ou proposées, et un point de contact. Si toutes les informations ne sont pas disponibles tout de suite, elles sont fournies ensuite au fur et à mesure.
 
@@ -100,7 +100,7 @@ Ringlink fournit au prestataire, sur demande raisonnable, les informations dont 
 
 ## 10. Agent d'intelligence artificielle
 
-Lorsque le prestataire utilise l'agent IA sur des données de ses couples, Google, fournisseur de Gemini 2.5 Flash utilisé par l'intermédiaire de l'API payante de Google, agit comme sous-traitant ultérieur. Les données transmises sont limitées à ce qui est nécessaire. Selon les conditions du fournisseur applicables à cette API payante, elles ne sont pas utilisées pour entraîner des modèles. Conformément à l'article 50 du règlement (UE) 2024/1689, le prestataire est informé qu'il échange avec une intelligence artificielle. Les réponses générées par l'IA peuvent être erronées : le prestataire reste responsable de leur vérification et de leur relecture avant utilisation.
+Lorsque le prestataire utilise l'agent IA sur des données de ses couples, les données sont transmises à Google, fournisseur de Gemini 2.5 Flash, par l'intermédiaire de Vercel AI Gateway (offre payante) ; Vercel et Google agissent comme sous-traitants ultérieurs. L'acheminement est limité à Google et Ringlink accompagne ses demandes d'une demande de non-conservation des données. Les données transmises sont limitées à ce qui est nécessaire. Selon les conditions du fournisseur applicables à l'utilisation payante de Gemini, elles ne sont pas utilisées pour entraîner des modèles. Conformément à l'article 50 du règlement (UE) 2024/1689, le prestataire est informé qu'il échange avec une intelligence artificielle. Les réponses générées par l'IA peuvent être erronées : le prestataire reste responsable de leur vérification et de leur relecture avant utilisation.
 
 ## 11. Documentation et audits
 
@@ -111,16 +111,16 @@ Le prestataire vérifie en priorité le respect de ce contrat sur la base de cet
 ## 12. Sort des données à la fin du contrat
 
 À la fin de l'abonnement, pour quelque cause que ce soit :
-- en cas de résiliation, l'abonnement prend fin à la fin du mois déjà payé, conformément aux [CGV d'abonnement](/cgv) ; à compter de la fin de l'abonnement, le prestataire peut exporter ses données pendant **30 jours** ;
+- en cas de résiliation, l'abonnement prend fin à la fin du mois déjà payé, conformément aux [CGV d'abonnement](cgv-abonnement-final.md) ; à compter de la fin de l'abonnement, le prestataire peut exporter ses données pendant **30 jours** ;
 - pendant ces 30 jours, le prestataire peut choisir la suppression ou la restitution de ses données, la restitution s'effectuant au moyen de l'export disponible dans le service ou sur demande à contact@ringlink.fr ; à l'issue de ces 30 jours, Ringlink supprime les données traitées pour le compte du prestataire, sauf obligation légale de conservation ;
-- les copies dans les sauvegardes sont supprimées ou écrasées sous 30 jours supplémentaires et restent protégées jusqu'à leur suppression ;
+- les éventuelles copies dans les sauvegardes des hébergeurs sont conservées et supprimées selon les garanties de Supabase, Vercel et Cloudflare ;
 - les factures que le prestataire a émises et qu'il doit conserver restent sous sa responsabilité : il doit les exporter avant la suppression.
 
 Sur demande, Ringlink confirme par écrit la suppression.
 
 ## 13. Responsabilité
 
-Chaque partie répond des dommages causés par un manquement à ses obligations au titre du présent contrat et du RGPD, dans les conditions des articles 82 du RGPD et, entre professionnels, de l'article 14 des [CGV d'abonnement](/cgv). Entre professionnels, la responsabilité de Ringlink est plafonnée aux sommes payées par le prestataire au titre de son abonnement au cours des 12 derniers mois, sauf faute lourde ou dolosive et dommages corporels. Ce plafond ne limite ni les droits légaux d'un consommateur ni les droits des personnes concernées.
+Chaque partie répond des dommages causés par un manquement à ses obligations au titre du présent contrat et du RGPD, dans les conditions des articles 82 du RGPD et, entre professionnels, de l'article 14 des [CGV d'abonnement](cgv-abonnement-final.md). Entre professionnels, la responsabilité de Ringlink est plafonnée aux sommes payées par le prestataire au titre de son abonnement au cours des 12 derniers mois, sauf faute lourde ou dolosive et dommages corporels. Ce plafond ne limite ni les droits légaux d'un consommateur ni les droits des personnes concernées.
 
 ## 14. Durée
 
@@ -128,7 +128,7 @@ Ce contrat s'applique tant que Ringlink traite des données pour le compte du pr
 
 ## 15. Droit applicable
 
-Ce contrat est soumis au droit français. Il suit les règles de litige des [CGV d'abonnement](/cgv).
+Ce contrat est soumis au droit français. Il suit les règles de litige des [CGV d'abonnement](cgv-abonnement-final.md).
 
 ---
 
@@ -138,50 +138,32 @@ Le prestataire donne instruction à Ringlink de traiter les données pour fourni
 
 ## Annexe 2 — Mesures de sécurité (article 32)
 
-Ringlink applique les mesures suivantes, compte tenu de la nature des données et des risques :
+**Mesures mises en œuvre dans Ringlink**
+- Authentification des utilisateurs au moyen de Supabase.
+- Séparation des données dans la base de données par des règles de sécurité au niveau des lignes (Row Level Security, RLS) ; un test vérifie que ces règles sont activées.
+- Accès d'administration limités aux comptes disposant d'un indicateur d'administration.
+- Liens de partage des galeries protégés par des jetons aléatoires.
+- Échanges chiffrés par HTTPS via Vercel.
+- Désactivation de la fonction d'analyse faciale « bulles de visages ».
+- Agent IA utilisant Google Gemini 2.5 Flash par l'intermédiaire de Vercel AI Gateway (offre payante), avec un acheminement limité à Google et une demande de non-conservation des données.
 
-**Accès et authentification**
-- Authentification des utilisateurs ; mots de passe stockés sous forme hachée avec un algorithme adapté.
-- Droits d'accès selon le rôle : un prestataire n'accède qu'à ses propres dossiers ; un couple n'accède qu'à son espace.
-- Séparation des données de chaque prestataire et de chaque couple, notamment par des règles de sécurité au niveau de la base de données ou des contrôles d'accès équivalents.
-- Accès d'administration limités aux personnes qui en ont besoin, journalisés.
+**Mesures relevant des sous-traitants**
+- Le chiffrement des données au repos, les sauvegardes, la sécurité physique et la disponibilité de l'infrastructure relèvent des hébergeurs, selon les garanties de Supabase, Vercel et Cloudflare. Ringlink n'applique pas de chiffrement supplémentaire au repos et ne réalise pas de sauvegardes propres au niveau de l'application.
+- Les journaux techniques sont conservés par les hébergeurs selon leurs propres durées de conservation.
 
-**Chiffrement**
-- Chiffrement des échanges par HTTPS/TLS.
-- Chiffrement des données au repos par les sous-traitants d'hébergement et de stockage, selon leurs conditions.
-
-**Cloisonnement et liens de partage**
-- Liens de partage des galeries, devis ou documents difficiles à deviner, et restriction de leur accès.
-- Tests d'isolation entre comptes.
-
-**Sauvegardes et continuité**
-- Sauvegardes régulières de la base de données, permettant de rétablir l'accès aux données en cas d'incident.
-
-**Journalisation et surveillance**
-- Journaux techniques, journaux d'accès et journaux de sécurité, conservés 6 mois.
-- Surveillance des erreurs et des incidents.
-
-**Développement**
-- Gestion du code et des déploiements avec revue des modifications ; secrets conservés hors du code.
-- Mises à jour de sécurité des dépendances.
-
-**Sous-traitants**
-- Choix de sous-traitants présentant des garanties suffisantes ; contrats conformes à l'article 28.
-- Mesures de sécurité publiées par les sous-traitants : par exemple, Vercel chiffre les données au repos (AES-256) et en transit (TLS 1.2 ou plus) ; Supabase chiffre les données au repos (AES-256) et en transit (TLS 1.2).
-
-**Violations**
-- Procédure interne de détection, de traitement et de notification des violations.
+**Violations de données**
+- Lorsque Ringlink prend connaissance d'une violation de données personnelles, il la notifie manuellement au prestataire, sans retard injustifié et au plus tard sous 48 heures, selon l'article 8.
 
 ## Annexe 3 — Sous-traitants ultérieurs autorisés
 
 | Sous-traitant ultérieur | Traitement | Localisation | Garanties en cas de transfert hors UE |
 |---|---|---|---|
-| Vercel Inc. | Hébergement de l'application | États-Unis ; traitement possible aux États-Unis et dans d'autres pays | Selon les conditions du fournisseur, Data Privacy Framework UE–États-Unis et clauses contractuelles types (décision 2021/914) |
-| Supabase (Supabase Pte. Ltd., Singapour ; support par Supabase, Inc., États-Unis) | Base de données, authentification | Base dans l'Union européenne, Paris (AWS eu-west-3) ; accès possible depuis Singapour ou les États-Unis, notamment pour le support | Clauses contractuelles types (décision 2021/914), analyse d'impact des transferts, chiffrement et contrôle des accès |
+| Vercel Inc. | Hébergement de l'application ; transmission des demandes de l'agent IA à Google par Vercel AI Gateway | États-Unis ; traitement possible aux États-Unis et dans d'autres pays | Selon les conditions du fournisseur, Data Privacy Framework UE–États-Unis et clauses contractuelles types (décision 2021/914) |
+| Supabase (Supabase Pte. Ltd., Singapour ; support par Supabase, Inc., États-Unis) | Base de données, authentification | Base dans l'Union européenne, Paris (AWS eu-west-3) ; accès possible depuis Singapour ou les États-Unis, notamment pour le support | Clauses contractuelles types (décision 2021/914), analyse d'impact des transferts et mesures techniques prévues selon les garanties de Supabase, Vercel et Cloudflare |
 | Cloudflare (R2) | Stockage des galeries et documents | Juridiction de l'Union européenne ; accès éventuel du support depuis un pays tiers | Selon les conditions du fournisseur, Data Privacy Framework UE–États-Unis et clauses contractuelles types (décision 2021/914) |
 | Stripe Payments Europe Ltd. | Paiement des abonnements et acomptes ; Stripe peut agir comme responsable du traitement pour ses propres obligations | Irlande | Tout transfert hors UE est encadré, selon les conditions du fournisseur, par une décision d'adéquation ou par les clauses contractuelles types (décision 2021/914) |
 | DocuSeal | Signature électronique | Cloud européen | Tout accès éventuel depuis un pays tiers est encadré, selon les conditions du fournisseur, par une décision d'adéquation ou par les clauses contractuelles types (décision 2021/914) |
-| Google (Gemini 2.5 Flash, API payante de Google) | Agent IA | États-Unis ou autres pays | Selon les conditions du fournisseur, Data Privacy Framework UE–États-Unis et clauses contractuelles types (décision 2021/914) ; selon les conditions du fournisseur applicables à son API payante, les données ne sont pas utilisées pour entraîner ses modèles |
+| Google (Gemini 2.5 Flash, via Vercel AI Gateway, offre payante) | Agent IA ; acheminement limité à Google, avec demande de non-conservation des données | États-Unis ou autres pays | Selon les conditions du fournisseur, Data Privacy Framework UE–États-Unis et clauses contractuelles types (décision 2021/914) ; selon les conditions du fournisseur applicables à l'utilisation payante de Gemini, les données ne sont pas utilisées pour entraîner ses modèles |
 | SUPER PDP, plateforme agréée | Facturation électronique et transmission des données de facturation ; SUPER PDP peut agir comme responsable du traitement pour ses propres obligations légales | France | Tout transfert hors UE est encadré par une décision d'adéquation ou par des garanties appropriées prévues par le RGPD |
 
 Google Analytics 4 sert à la mesure d'audience du site uniquement après consentement et n'est pas utilisé pour traiter les données des couples dans l'application.
