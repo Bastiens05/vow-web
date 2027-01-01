@@ -30,6 +30,7 @@ export default async function WeddingOverviewPage({
       />
     );
   }
+  const { savePhotoPublish } = await import("@/server/actions/ai-settings");
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const { data: feed } = await supabase
     .from("calendar_feeds")
@@ -52,6 +53,16 @@ export default async function WeddingOverviewPage({
     ...(crew ?? []).map((person) => ({ name: person.name, role: person.role || "Second shooter", phone: person.phone || null })),
   ];
   return (
+    <>
+    <form action={savePhotoPublish} className="px-5 py-3">
+      <input type="hidden" name="wedding_id" value={id} />
+      <label>
+        <input type="checkbox" name="photo_publish_ok" defaultChecked={Boolean(space.wedding.photo_publish_ok)} /> Autorisation de publication des photos
+      </label>
+      <button className="btn small" type="submit">
+        Enregistrer
+      </button>
+    </form>
     <VendorWeddingHomeScreen
       weddingId={id}
       partnerOne={space.wedding.partner_one_name}
@@ -64,5 +75,6 @@ export default async function WeddingOverviewPage({
       signed={signed}
       coupleJoined={space.members.some((member) => member.role === "couple")}
     />
+    </>
   );
 }

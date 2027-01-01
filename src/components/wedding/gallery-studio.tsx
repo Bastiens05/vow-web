@@ -59,6 +59,7 @@ export function GalleryStudio({
   invitePath,
   share,
   presentation,
+  facesEnabled = false,
 }: {
   weddingId: string;
   title: string;
@@ -81,6 +82,7 @@ export function GalleryStudio({
   invitePath?: string | null;
   share?: { token: string | null; download: boolean; zip: boolean; favorites: boolean; expiresAt: string | null; hasPassword: boolean };
   presentation?: GalleryPresentation;
+  facesEnabled?: boolean;
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -101,6 +103,7 @@ export function GalleryStudio({
   const [newSection, setNewSection] = useState("");
   const [menuId, setMenuId] = useState<string | null>(null);
   const [shareState, setShareState] = useState(share);
+  const downloadClosedLabel = shareState?.download ? "Téléchargement ouvert" : "Téléchargement fermé";
   const ordered = useMemo(() => {
     const list = photosInSavedOrder(items);
     return sectionFilter ? list.filter((photo) => photo.section === sectionFilter) : list;
@@ -507,7 +510,7 @@ export function GalleryStudio({
         ) : null}
         {guest ? (
           <p className="fine">
-            <Link href={`/galerie/${encodeURIComponent(guestToken ?? "")}/invitation`}>Retrouver mes photos</Link>
+            {facesEnabled ? <Link href={`/galerie/${encodeURIComponent(guestToken ?? "")}/invitation`}>Retrouver mes photos</Link> : null}
           </p>
         ) : null}
         {couple && invitePath ? (
@@ -522,7 +525,7 @@ export function GalleryStudio({
                 ["photos", "Photos"],
                 ["presentation", "Présentation"],
                 ["partage", "Partage"],
-                ["bulles", "Bulles"],
+                ...(facesEnabled ? ([["bulles", "Bulles"]] as const) : []),
               ] as const
             ).map(([id, label]) => (
               <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
@@ -641,7 +644,7 @@ export function GalleryStudio({
               <div className="share-setting">
                 <label htmlFor="gallery-hd">
                   <h3>Téléchargement en HD</h3>
-                  <p>Permettre au couple de télécharger les photos en haute définition.</p>
+                  <p>{downloadClosedLabel}</p>
                 </label>
                 <label className="share-switch">
                   <input
@@ -814,7 +817,7 @@ export function GalleryStudio({
             ) : null}
           </div>
         ) : guest ? (
-          <p className="fine">Le téléchargement est fermé pour les invités.</p>
+          <p className="fine">Téléchargement fermé</p>
         ) : null}
         {photographer && tab === "presentation" ? (
           <section className="galerie-share pres-layout">

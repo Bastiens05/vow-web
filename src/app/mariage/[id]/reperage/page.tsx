@@ -1,9 +1,14 @@
 import { MqBack } from "@/components/studio/mq-back";
+import { ScoutNotesForm } from "@/components/wedding/scout-notes-form";
+import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 
 export default async function ReperagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
+  const supabase = await createClient();
+  const { data } = await supabase.from("venue_scout_notes" as never).select("notes, light_morning, light_golden").eq("wedding_id", id).maybeSingle();
+  const row = (data ?? {}) as { notes?: string; light_morning?: string; light_golden?: string };
   return (
     <div className="mq-saison">
       <div className="wrap">
@@ -24,27 +29,12 @@ export default async function ReperagePage({ params }: { params: Promise<{ id: s
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mockup/ceremonie.jpg" alt="Cérémonie" />
         </div>
-        <div className="two">
-          <section>
-            <h2>Lumière</h2>
-            <div className="row">
-              <span className="time" style={{ width: 96 }}>
-                Matin
-              </span>
-              <span className="grow">Lumière douce</span>
-            </div>
-            <div className="row">
-              <span className="time" style={{ width: 96 }}>
-                Heure dorée
-              </span>
-              <span className="grow">À relever sur place</span>
-            </div>
-          </section>
-          <section>
-            <h2>Notes de repérage</h2>
-            <p className="muted">Ce repérage est réutilisable pour tous vos mariages dans ce lieu.</p>
-          </section>
-        </div>
+        <ScoutNotesForm
+          weddingId={id}
+          notes={row.notes ?? ""}
+          lightMorning={row.light_morning ?? ""}
+          lightGolden={row.light_golden ?? ""}
+        />
       </div>
     </div>
   );

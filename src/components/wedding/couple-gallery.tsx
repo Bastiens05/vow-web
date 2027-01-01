@@ -116,7 +116,7 @@ export function CoupleGallery({
               <div className="share-setting">
                 <label htmlFor="guest-hd">
                   <h3>Téléchargement en HD</h3>
-                  <p>Permettre de télécharger les photos en haute définition.</p>
+                  <p>{state.guestDownloadHd ? "Téléchargement ouvert" : "Téléchargement fermé"}</p>
                 </label>
                 <label className="share-switch">
                   <input id="guest-hd" type="checkbox" name="hd" role="switch" defaultChecked={state.guestDownloadHd} />

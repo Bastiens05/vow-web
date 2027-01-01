@@ -82,6 +82,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       downloads={catalog.downloads}
       coverId={catalog.coverId}
       presentation={catalog.presentation}
+      facesEnabled={faceBubblesEnabled()}
       invitePath={couple && catalog.guestToken ? `/galerie/${catalog.guestToken}/invitation` : null}
       share={
         photographer

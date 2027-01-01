@@ -20,6 +20,14 @@ function textMessages(messages: UIMessage[]): UIMessage[] {
 
 export async function POST(request: Request) {
   if (!assistantEnabled()) return new Response(ASSISTANT_UNAVAILABLE, { status: 503 });
+  const { getSession } = await import("@/server/session");
+  const session = await getSession();
+  if (session?.vendor) {
+    const { createClient } = await import("@/lib/supabase/server");
+    const supabase = await createClient();
+    const { data: aiSettings } = await supabase.from("vendor_ai_settings" as never).select("enabled").eq("vendor_id", session.vendor.id).maybeSingle();
+    if (!(aiSettings as { enabled?: boolean } | null)?.enabled) return new Response("L'agent IA est désactivé.", { status: 403 });
+  }
   if ((await reserveAiBudget(800, 500, AGENT_MODEL)) === "limited") return new Response(AI_BUDGET_REACHED, { status: 429 });
   let body: { messages?: UIMessage[]; weddingId?: string | null };
   try {

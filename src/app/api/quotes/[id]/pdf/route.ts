@@ -125,7 +125,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Médiation de la consommation",
-        paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
+        paragraphs: [settings.mediator ? `En cas de litige non résolu après une réclamation écrite auprès de nous, vous pouvez recourir gratuitement à la médiation de la consommation : ${settings.mediator}${settings.mediatorWebsite ? `, ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
       },
       {
         title: "Droit de rétractation",

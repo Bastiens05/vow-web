@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession } from "@/server/session";
 import { formatShortDay } from "@/lib/domain/format";
+import { PublicationSuggestions } from "@/components/marketing/publication-suggestions";
 
 export const metadata: Metadata = { title: "Marketing" };
 
@@ -70,7 +71,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               </Link>
             ))
           : null}
-        {vue === "publications" ? <p>Une publication de vrai mariage n&apos;est proposée qu&apos;avec l&apos;accord écrit des mariés. Rien n&apos;est publié sans votre validation.</p> : null}
+        {vue === "publications" ? <PublicationSuggestions vendorUserId={session.userId} /> : null}
         {vue === "avis"
           ? (reviews ?? []).map((review) => (
               <p key={review.id} className="mrow">

@@ -10,9 +10,11 @@ function linkNode(label: string, rawHref: string, key: number): ReactNode {
       ? "/confidentialite"
       : rawHref === "dpa-article-28.md" || rawHref === "dpa-article-28-final.md"
         ? "/sous-traitance"
-        : rawHref === "cgv-abonnement.md" || rawHref === "cgv-abonnement-final.md"
+          : rawHref === "cgv-abonnement.md" || rawHref === "cgv-abonnement-final.md"
           ? "/cgv"
-          : rawHref;
+          : rawHref === "https://ringlink.fr/dpa" || rawHref === "/dpa"
+            ? "/sous-traitance"
+            : rawHref;
   const href = mapped.replace("https://ringlink.fr", "");
   if (href.startsWith("/")) {
     return (

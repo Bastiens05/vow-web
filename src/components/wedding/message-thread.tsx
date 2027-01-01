@@ -71,7 +71,28 @@ export function MessageThread({
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "messages", filter: `wedding_id=eq.${weddingId}` },
-          () => router.refresh(),
+          (payload) => {
+            const row = payload.new as { id?: string; body?: string; author_id?: string; created_at?: string };
+            if (!row?.id || !row.body) {
+              router.refresh();
+              return;
+            }
+            setOptimistic((current) =>
+              current.some((item) => item.id === row.id)
+                ? current
+                : [
+                    ...current,
+                    {
+                      id: row.id!,
+                      body: row.body!,
+                      createdAt: row.created_at ?? new Date().toISOString(),
+                      authorId: row.author_id ?? "",
+                      mine: false,
+                      authorName: "",
+                    },
+                  ],
+            );
+          },
         )
         .subscribe();
     })();

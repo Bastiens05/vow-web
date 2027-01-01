@@ -174,7 +174,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           ]
         : [
             `${invoice.payment_terms || identity?.payment_terms || "Virement ou carte bancaire"} · Escompte : néant · Retard : intérêt légal dès le lendemain de l’échéance.`,
-            settings.mediator ? `Médiateur de la consommation : ${settings.mediator}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
+            settings.mediator ? `Médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
           ],
     legalSections: [
       { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${/album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
@@ -206,7 +206,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
         ],
       },
-      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
+      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
       {
         title: "Rétractation",
         paragraphs: [

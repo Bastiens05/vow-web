@@ -90,8 +90,12 @@ export default function TermsPage() {
       <p>
         Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de
         paiement n&apos;est demandé pour l&apos;essai, et aucun paiement n&apos;a lieu à son issue. À la fin de
-        l&apos;essai, le compte passe à l&apos;offre Gratuite. Le second photographe invité sur un mariage est gratuit
-        sur toutes les formules et n&apos;occupe pas une place d&apos;utilisateur interne.
+        l&apos;essai, sans abonnement, le compte passe en accès limité pendant 30 jours : consultation des mariages et
+        des documents, export des données, galeries déjà livrées toujours visibles par les couples. Aucun nouveau devis,
+        facture, galerie ou dépôt. Des e-mails préviennent 7 jours et 1 jour avant la suppression. Ensuite, le compte
+        prestataire et ses données, photos comprises, sont supprimés, sauf obligation légale. Les factures doivent être
+        exportées : le prestataire les conserve 10 ans. Les comptes couple ne sont pas supprimés. Le second photographe
+        invité sur un mariage est gratuit sur toutes les formules et n&apos;occupe pas une place d&apos;utilisateur interne.
       </p>
       <p>
         Le paiement en ligne reste en mode test tant que l&apos;ouverture des encaissements n&apos;est pas annoncée.

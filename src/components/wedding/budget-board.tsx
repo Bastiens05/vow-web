@@ -116,8 +116,8 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
           <Ring ratio={ratio} />
           <div className="text-sm">
             <p>Engagé {formatEuros(engaged)}</p>
-            <p className="text-muted">Reste {formatEuros(Math.max(0, cents - engaged))}</p>
             <p className="text-muted">Payé {formatEuros(paid)}</p>
+            <p>Reste à payer {formatEuros(Math.max(0, engaged - paid))}</p>
           </div>
         </div>
         {note ? <p className="mt-3 text-xs text-muted">{note}</p> : null}
