@@ -226,6 +226,16 @@ export function invoiceScheduleDueCents(
   });
 }
 
+/** Montant affiché au couple : reste dû sur une facture impayée, acompte déjà versé déduit. */
+export function coupleInvoiceDisplayCents(
+  invoice: ScheduleInvoice,
+  invoices: readonly ScheduleInvoice[],
+  payments: readonly SchedulePayment[],
+): number {
+  if (invoice.amount_cents < 0 || /avoir/i.test(invoice.title) || invoice.status === "paid") return invoice.amount_cents;
+  return invoiceScheduleDueCents(invoice, invoices, payments);
+}
+
 export function invoiceDocumentLines(input: {
   numberLabel: string;
   issuedOn: string;
