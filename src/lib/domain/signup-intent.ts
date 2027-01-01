@@ -36,7 +36,7 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
   const volumeRaw = text(form, "weddings_per_year", 8);
   return {
     role,
-    fullName: text(form, "full_name", 120),
+    fullName: [text(form, "first_name", 80), text(form, "last_name", 80)].filter(Boolean).join(" ") || text(form, "full_name", 120),
     businessName: text(form, "business_name", 120),
     category: isVendorCategory(categoryRaw) ? categoryRaw : null,
     city: text(form, "city", 120),

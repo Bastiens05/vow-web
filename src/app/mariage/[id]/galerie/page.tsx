@@ -73,6 +73,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       photographer={photographer}
       couple={couple}
       guestZip={catalog.guestZip}
+      guestFavorites={catalog.guestFavorites}
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
       downloads={catalog.downloads}
       coverId={catalog.coverId}
@@ -84,6 +85,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
               token: catalog.guestToken,
               download: catalog.guestDownload,
               zip: catalog.guestZip,
+              favorites: catalog.guestFavorites,
               expiresAt: catalog.expiresAt,
               hasPassword: Boolean(catalog.guestPasswordHash),
             }

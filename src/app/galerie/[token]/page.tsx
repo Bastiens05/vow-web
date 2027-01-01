@@ -46,6 +46,7 @@ export default async function GuestGalleryPage({
       guest
       guestDownload={opened.catalog.guestDownload}
       guestZip={opened.catalog.guestZip}
+      guestFavorites={opened.catalog.guestFavorites}
       quotaLabel=""
       downloads={[]}
       coverId={opened.catalog.coverId}

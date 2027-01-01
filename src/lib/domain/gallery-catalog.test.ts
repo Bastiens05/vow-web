@@ -8,6 +8,7 @@ import {
 } from "./gallery-access";
 import {
   asPresentation,
+  asCatalog,
   emptyCatalog,
   galleryObjectKeys,
   galleryQuotaGb,
@@ -69,6 +70,14 @@ describe("gallery catalog", () => {
     );
     expect(photosInSavedOrder(moved.filter((photo) => photo.section === "Soirée")).map((photo) => photo.id)).toEqual(["a", "c"]);
     expect(emptyCatalog().presentation).toEqual({ cover: "center", grid: "mosaique", font: "cormorant", theme: "clair" });
+    expect(emptyCatalog().guestDownload).toBe(true);
+    expect(emptyCatalog().guestZip).toBe(true);
+    expect(emptyCatalog().guestFavorites).toBe(true);
+    expect(asCatalog({ guestDownload: false, guestZip: false, guestFavorites: false })).toMatchObject({
+      guestDownload: false,
+      guestZip: false,
+      guestFavorites: false,
+    });
     expect(asPresentation({ cover: "left", grid: "rangees", font: "jost", theme: "sombre" })).toEqual({
       cover: "left",
       grid: "rangees",

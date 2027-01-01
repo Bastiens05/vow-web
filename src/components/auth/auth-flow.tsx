@@ -67,7 +67,10 @@ export function AuthFlow({
   const [urssafNature, setUrssafNature] = useState<UrssafNature | "">("");
   const [vatFranchise, setVatFranchise] = useState<"oui" | "non" | "">("");
   const [hasAccountant, setHasAccountant] = useState<"oui" | "non" | "">("");
-  const [fullName, setFullName] = useState(initialFullName ?? "");
+  const initialParts = (initialFullName ?? "").trim().split(/\s+/).filter(Boolean);
+  const [firstName, setFirstName] = useState(initialParts.length > 1 ? initialParts.slice(0, -1).join(" ") : initialParts[0] ?? "");
+  const [lastName, setLastName] = useState(initialParts.length > 1 ? initialParts[initialParts.length - 1] ?? "" : "");
+  const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
   const [vendorStep, setVendorStep] = useState(0);
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
@@ -148,6 +151,8 @@ export function AuthFlow({
               <input type="hidden" name="instagram" value={instagram} />
               <input type="hidden" name="website" value={website} />
               <input type="hidden" name="full_name" value={fullName} />
+              <input type="hidden" name="first_name" value={firstName} />
+              <input type="hidden" name="last_name" value={lastName} />
               <input type="hidden" name="email" value={email} />
               <input type="hidden" name="password" value={password} />
               {vendorStep === 0 ? (
@@ -233,7 +238,12 @@ export function AuthFlow({
               {vendorStep === 8 ? <FieldLike label="Téléphone" name="phone_visible" value={phone} onChange={setPhone} autoComplete="tel" optional /> : null}
               {vendorStep === 9 ? <FieldLike label="Instagram" name="instagram_visible" value={instagram} onChange={setInstagram} autoComplete="off" optional /> : null}
               {vendorStep === 10 ? <FieldLike label="Site web" name="website_visible" value={website} onChange={setWebsite} autoComplete="url" optional /> : null}
-              {vendorStep === 11 ? <FieldLike label="Nom complet" name="full_name_visible" value={fullName} onChange={setFullName} autoComplete="name" /> : null}
+              {vendorStep === 11 ? (
+                <div className="grid gap-4">
+                  <FieldLike label="Prénom" name="first_name_visible" value={firstName} onChange={setFirstName} autoComplete="given-name" />
+                  <FieldLike label="Nom" name="last_name_visible" value={lastName} onChange={setLastName} autoComplete="family-name" />
+                </div>
+              ) : null}
               {vendorStep === 12 ? (
                 <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               ) : null}
@@ -258,7 +268,7 @@ export function AuthFlow({
                     !hasAccountant ||
                     businessName.trim().length < 2 ||
                     city.trim().length < 2 ||
-                    fullName.trim().length < 2
+                    firstName.trim().length < 1 || lastName.trim().length < 1
                   }
                 >
                   {pending ? "Création…" : "Créer mon compte"}
@@ -362,7 +372,7 @@ export function AuthFlow({
     if (vendorStep === 4) return Boolean(hasAccountant);
     if (vendorStep === 5) return businessName.trim().length >= 2;
     if (vendorStep === 6) return city.trim().length >= 2;
-    if (vendorStep === 11) return fullName.trim().length >= 2;
+    if (vendorStep === 11) return firstName.trim().length >= 1 && lastName.trim().length >= 1;
     if (vendorStep === 12) return isValidEmail(email);
     return true;
   }

@@ -34,21 +34,21 @@ export function CoupleGallery({
     return present.length > 0 ? present : [...new Set(files.map((file) => file.moment))];
   }, [files]);
   const visible = section ? files.filter((file) => file.moment === section) : files;
-  const preparatifsHidden = state.guestMoments["Préparatifs"] === false;
 
   return (
     <div className="mq-livraisons galerie-public">
       <div className="wrap galerie-wrap">
-        <header className="top">
-          <Link className="logo" href={couple ? `/mariage/${weddingId}` : "/livraisons"}>
-            RINGLINK
-          </Link>
-        </header>
         <div className={`galerie-cover ${cover ? "cover-center" : "cover-minimal"}`}>
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover.href} alt="" />
           ) : null}
+          <header className="galerie-hero-top">
+            <Link className="logo" href={couple ? `/mariage/${weddingId}` : "/livraisons"}>
+              RINGLINK
+            </Link>
+            <span>Espace privé du couple</span>
+          </header>
           <div className="galerie-cover-copy">
             <p className="galerie-cover-kicker">Notre mariage</p>
             <h1 className="galerie-cover-title">
@@ -100,7 +100,6 @@ export function CoupleGallery({
               <div className="share-setting share-private">
                 <h3>Lien invités</h3>
                 <p>Les invités voient uniquement les sections cochées.</p>
-                {preparatifsHidden ? <p className="fine">Préparatifs masqué par défaut (intimité).</p> : null}
               </div>
               {GALLERY_MOMENTS.map((moment) => (
                 <div className="share-setting" key={moment}>

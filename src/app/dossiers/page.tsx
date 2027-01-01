@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { QuoteForm } from "@/components/wedding/ledger-forms";
+import { ScrollToQuote } from "@/components/wedding/scroll-to-quote";
 import { documentNumber, formatEuros } from "@/lib/domain/money";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
@@ -236,6 +237,7 @@ export default async function DossiersPage({
         ) : null}
         {focus ? (
           <>
+            {query.devis ? <ScrollToQuote quoteId={query.devis} /> : null}
             <Link className="dim" href="/dossiers?vue=couples" aria-label="Fermer le dossier" />
             <aside className="panel" aria-label="Dossier du couple">
               <div className="p-top">

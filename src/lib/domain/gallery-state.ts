@@ -58,13 +58,13 @@ export function emptyGalleryState(): GalleryState {
     vendorShareConsentAt: null,
     facesEnabled: false,
     guestMoments: {
-      Préparatifs: false,
+      Préparatifs: true,
       Cérémonie: true,
       Couple: true,
       Cocktail: true,
       Soirée: true,
     },
-    guestDownloadHd: false,
+    guestDownloadHd: true,
     guestExpiresAt: null,
     locks: [],
     selections: [

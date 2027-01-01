@@ -106,6 +106,7 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
       catalog.guestPasswordHash = stored.guestPasswordHash;
       catalog.guestDownload = stored.guestDownload;
       catalog.guestZip = stored.guestZip;
+      catalog.guestFavorites = stored.guestFavorites;
       catalog.expiresAt = stored.expiresAt;
       catalog.faces = stored.faces;
       catalog.presentation = asPresentation(stored.presentation);

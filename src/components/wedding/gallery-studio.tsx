@@ -46,6 +46,7 @@ export function GalleryStudio({
   guest = false,
   guestDownload = true,
   guestZip = true,
+  guestFavorites = true,
   quotaLabel,
   downloads,
   coverId,
@@ -63,12 +64,13 @@ export function GalleryStudio({
   guest?: boolean;
   guestDownload?: boolean;
   guestZip?: boolean;
+  guestFavorites?: boolean;
   quotaLabel: string;
   downloads: { at: string; who: string; what: string }[];
   coverId?: string | null;
   guestToken?: string | null;
   invitePath?: string | null;
-  share?: { token: string | null; download: boolean; zip: boolean; expiresAt: string | null; hasPassword: boolean };
+  share?: { token: string | null; download: boolean; zip: boolean; favorites: boolean; expiresAt: string | null; hasPassword: boolean };
   presentation?: GalleryPresentation;
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
@@ -257,6 +259,7 @@ export function GalleryStudio({
       guestToken: string | null;
       guestDownload: boolean;
       guestZip: boolean;
+      guestFavorites: boolean;
       expiresAt: string | null;
       hasPassword: boolean;
     };
@@ -264,6 +267,7 @@ export function GalleryStudio({
       token: payload.guestToken,
       download: payload.guestDownload,
       zip: payload.guestZip,
+      favorites: payload.guestFavorites,
       expiresAt: payload.expiresAt,
       hasPassword: payload.hasPassword,
     });
@@ -363,7 +367,7 @@ export function GalleryStudio({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={media(photo.id, "thumb")} alt="" loading="lazy" />
                   </button>
-                  {couple ? (
+                  {couple && guestFavorites !== false ? (
                     <button
                       type="button"
                       className="shot-heart"
@@ -431,11 +435,13 @@ export function GalleryStudio({
   return (
     <div className={`mq-livraisons galerie-theme-${look.theme} galerie-font-${look.font}${photographer ? "" : " galerie-public"}`}>
       <div className="wrap galerie-wrap">
+        {photographer ? (
         <header className="top">
-          <Link className="logo" href={guest ? invitePath || "/" : photographer ? "/livraisons" : `/mariage/${weddingId}`}>
+          <Link className="logo" href="/livraisons">
             RINGLINK
           </Link>
         </header>
+        ) : null}
         {photographer ? (
           <div className="head">
             <div>
@@ -451,13 +457,19 @@ export function GalleryStudio({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={media(coverPhoto.id, "web")} alt="" />
             ) : null}
+            <header className="galerie-hero-top">
+              <Link className="logo" href={guest ? invitePath || "/" : `/mariage/${weddingId}`}>
+                RINGLINK
+              </Link>
+              <span>{couple ? "Espace privé du couple" : "Galerie"}</span>
+            </header>
             <div className="galerie-cover-copy">
               <p className="galerie-cover-kicker">Notre mariage</p>
               <h1 className="galerie-cover-title">
                 {names.length === 2 ? (
                   <>
                     <span>{names[0]}</span>
-                    <em>&</em>
+                    <em> & </em>
                     <span>{names[1]}</span>
                   </>
                 ) : (
@@ -494,21 +506,8 @@ export function GalleryStudio({
             ))}
           </div>
         ) : null}
-        {photographer && tab === "photos" ? (
+        {photographer && tab === "photos" && (queue.length > 0 || error) ? (
           <div className="upload galerie-upload galerie-upload-inline">
-            <label>
-              Photos JPEG
-              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple onChange={(event) => takeFiles(event.target.files)} />
-            </label>
-            <label>
-              Dossier local
-              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
-            </label>
-            <label>
-              Export Pixieset · Gallery Download (.zip)
-              <input type="file" accept=".zip,application/zip" onChange={(event) => void takeZip(event.target.files?.[0])} />
-            </label>
-            <p className="fine">Drive reste fermé. Le zip visiteur Pixieset est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés. À l&apos;import, l&apos;ordre par défaut suit l&apos;heure de prise de vue. Pixieset garde l&apos;ordre du zip.</p>
             {zipFile && queue.length > 0 ? (
               <table className="galerie-check">
                 <thead>
@@ -631,6 +630,22 @@ export function GalleryStudio({
                 </label>
               </div>
               <div className="share-setting">
+                <label htmlFor="gallery-fav">
+                  <h3>Favoris</h3>
+                  <p>Permettre au couple de marquer les photos qu’il préfère.</p>
+                </label>
+                <label className="share-switch">
+                  <input
+                    id="gallery-fav"
+                    type="checkbox"
+                    role="switch"
+                    checked={shareState?.favorites !== false}
+                    onChange={(event) => void saveShare({ guestFavorites: event.target.checked })}
+                  />
+                  <span />
+                </label>
+              </div>
+              <div className="share-setting">
                 <label htmlFor="gallery-zip">
                   <h3>Téléchargement en ZIP</h3>
                   <p>Permettre de récupérer toutes les photos dans une seule archive.</p>
@@ -723,7 +738,30 @@ export function GalleryStudio({
                   <p>Photo de couverture</p>
                 </section>
               ) : null}
-              <p className="fine">Déposez les photos depuis la zone d’envoi ci-dessus. L’ordre se règle par glisser-déposer.</p>
+              <div
+                className="galerie-drop"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  takeFiles(event.dataTransfer.files);
+                }}
+              >
+                <h3>Déposer des photos</h3>
+                <p>Glissez-les ici ou choisissez des fichiers. JPEG.</p>
+                <label className="galerie-btn">
+                  Choisir des photos
+                  <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden onChange={(event) => takeFiles(event.target.files)} />
+                </label>
+                <label className="galerie-btn">
+                  Dossier local
+                  <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
+                </label>
+                <label className="galerie-btn">
+                  Export Pixieset
+                  <input type="file" accept=".zip,application/zip" hidden onChange={(event) => void takeZip(event.target.files?.[0])} />
+                </label>
+              </div>
+              <p className="fine">L’ordre se règle par glisser-déposer.</p>
             </aside>
           </div>
         ) : null}
@@ -750,9 +788,9 @@ export function GalleryStudio({
               </a>
             ) : null}
           </div>
-        ) : (
+        ) : guest ? (
           <p className="fine">Le téléchargement est fermé pour les invités.</p>
-        )}
+        ) : null}
         {photographer && tab === "presentation" ? (
           <section className="galerie-share pres-layout">
             <h2>Présentation</h2>
