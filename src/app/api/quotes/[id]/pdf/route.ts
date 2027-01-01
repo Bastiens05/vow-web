@@ -65,10 +65,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     issuedLong: longFr(quote.created_at),
     sellerLines: [
       sellerIdentityLine(legalName, brand, settings.showEi),
-      address || "Adresse à compléter",
+      address,
       documentRegistrationLine(siret),
       [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
-    ],
+    ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
     datesLine: `Lieu : ${venue} · ${quote.title}`,
