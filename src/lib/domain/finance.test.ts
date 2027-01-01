@@ -9,6 +9,7 @@ import {
   invoiceSequenceHasGap,
   invoiceSettled,
   nextDocumentSequence,
+  coupleInvoiceDisplayCents,
   invoiceDueCents,
   invoiceScheduleDueCents,
   paidDepositCents,
@@ -253,5 +254,29 @@ describe("invoice balance and pdf", () => {
     ];
     expect(invoiceScheduleDueCents(invoices[1]!, invoices, [{ invoice_id: "acompte", amount_cents: 72000 }])).toBe(168000);
     expect(invoiceScheduleDueCents(invoices[0]!, invoices, [{ invoice_id: "acompte", amount_cents: 72000 }])).toBe(0);
+  });
+
+  it("shows the couple 1 680 € still due on the unpaid final invoice", () => {
+    const invoices = [
+      {
+        id: "acompte",
+        wedding_id: "w1",
+        quote_id: "q1",
+        amount_cents: 72000,
+        title: "Acompte · Reportage",
+        status: "paid",
+      },
+      {
+        id: "facture",
+        wedding_id: "w1",
+        quote_id: "q1",
+        amount_cents: 240000,
+        title: "Reportage",
+        status: "pending",
+      },
+    ];
+    const payments = [{ invoice_id: "acompte", amount_cents: 72000 }];
+    expect(coupleInvoiceDisplayCents(invoices[1]!, invoices, payments)).toBe(168000);
+    expect(coupleInvoiceDisplayCents(invoices[0]!, invoices, payments)).toBe(72000);
   });
 });
