@@ -125,6 +125,8 @@ describe("migration", () => {
       "gallery_photos",
       "gallery_downloads",
       "pennylane_archives",
+      "vendor_rdv_answers",
+      "vendor_offer_options",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -226,6 +228,10 @@ describe("migration", () => {
     const budget = readFileSync("supabase/migrations/20270101130000_ai_monthly_budget.sql", "utf8");
     expect(budget).toContain("consume_ai_budget");
     expect(budget).toContain("enable row level security");
+    const extras = readFileSync("supabase/migrations/20270101170000_rdv_team_options.sql", "utf8");
+    expect(extras).toContain("create table if not exists public.vendor_rdv_answers");
+    expect(extras).toContain("vendor_offer_options");
+    expect(extras).toContain("enable row level security");
   });
 
   it("does not embed a shared access code", () => {

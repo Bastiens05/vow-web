@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/server/session";
-import { RdvFallbacks, RdvNote } from "@/components/rdv/rdv-extras";
+import { RdvFallbacks, RdvNote, RdvSaveForm } from "@/components/rdv/rdv-extras";
+import { loadRdvAnswer } from "@/server/rdv-answers";
 
 export const metadata: Metadata = { title: "Premier rendez-vous" };
 
@@ -56,6 +57,7 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
   const question = QUESTIONS[index]!;
   const next = Math.min(QUESTIONS.length, index + 2);
   const themeIndex = THEMES.indexOf(question.theme);
+  const saved = session.vendor ? await loadRdvAnswer(session.vendor.id, index + 1) : { fallback: "", note: "" };
 
   return (
     <div className="mq-rdv">
@@ -149,8 +151,9 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
               ))}
             </div>
           )}
-          <RdvFallbacks />
-          <RdvNote />
+          <RdvSaveForm key={`save-${index + 1}`} question={index + 1} />
+          <RdvFallbacks key={`fallbacks-${index + 1}`} question={index + 1} initialFallback={saved.fallback} initialNote={saved.note} />
+          <RdvNote key={`note-${index + 1}`} question={index + 1} initialNote={saved.note} fallback={saved.fallback} />
           <div className="nav">
             <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
               <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>

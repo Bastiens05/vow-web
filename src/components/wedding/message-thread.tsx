@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
@@ -19,6 +20,8 @@ export function MessageThread({
   variant = "default",
   placeholder = "Écrire un message…",
   showAuthors = false,
+  channel = "couple",
+  menuHref,
 }: {
   weddingId: string;
   vendorUserId: string;
@@ -27,7 +30,11 @@ export function MessageThread({
   variant?: "default" | "mockup";
   placeholder?: string;
   showAuthors?: boolean;
+  channel?: "couple" | "team";
+  menuHref?: string;
 }) {
+  const [pendingFile, setPendingFile] = useState<{ path: string; name: string; mime: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const action = sendMessage.bind(null, weddingId, vendorUserId);
   const [state, formAction, pending] = useActionState(action, {});
@@ -74,18 +81,46 @@ export function MessageThread({
 
   async function submit(formData: FormData) {
     const body = String(formData.get("body") ?? "").trim();
-    if (!acceptMessageSubmit({ body, pending, locked: sending.current })) return;
+    if (!acceptMessageSubmit({ body: body || pendingFile?.name || "", pending, locked: sending.current })) return;
+    if (pendingFile) {
+      formData.set("attachment_path", pendingFile.path);
+      formData.set("attachment_name", pendingFile.name);
+      formData.set("attachment_mime", pendingFile.mime);
+    }
+    formData.set("channel", channel);
     sending.current = true;
     if (bodyRef.current) bodyRef.current.value = "";
     setOptimistic((current) => [
       ...current,
-      { id: `local-${Date.now()}`, body, createdAt: new Date().toISOString(), authorId: "me", authorName: "Vous", mine: true },
+      {
+        id: `local-${Date.now()}`,
+        body: body || pendingFile?.name || "",
+        createdAt: new Date().toISOString(),
+        authorId: "me",
+        authorName: "Vous",
+        mine: true,
+        fileName: pendingFile?.name ?? null,
+      },
     ]);
+    setPendingFile(null);
     try {
       await formAction(formData);
     } finally {
       sending.current = false;
     }
+  }
+
+  async function attach(file: File) {
+    const { validateUpload, safeFileName } = await import("@/lib/domain/uploads");
+    const check = validateUpload(file, "document");
+    if (!check.ok) return;
+    const supabase = createClient();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    const path = `${weddingId}/${data.user.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+    const uploaded = await supabase.storage.from("wedding-documents").upload(path, file, { contentType: file.type, upsert: false });
+    if (uploaded.error) return;
+    setPendingFile({ path, name: file.name.slice(0, 180), mime: file.type });
   }
 
   function onComposerKey(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -124,6 +159,17 @@ export function MessageThread({
                   <div className="bubble">
                     {showAuthors && !message.mine && message.authorName ? <div className="author">{message.authorName}</div> : null}
                     {message.body}
+                    {message.fileName ? (
+                      message.fileUrl ? (
+                        <a className="attachment" href={message.fileUrl}>
+                          <strong>{message.fileName}</strong>
+                        </a>
+                      ) : (
+                        <span className="attachment">
+                          <strong>{message.fileName}</strong>
+                        </span>
+                      )
+                    ) : null}
                   </div>
                   <div className="meta">{clockLabel(message.createdAt)}</div>
                 </article>
@@ -133,7 +179,31 @@ export function MessageThread({
           <div ref={bottom} />
         </section>
         <div className="bottom">
+          {pendingFile ? (
+            <div className="pendingdoc">
+              <span>{pendingFile.name}</span>
+              <button type="button" aria-label="Retirer la pièce jointe" onClick={() => setPendingFile(null)}>
+                ×
+              </button>
+            </div>
+          ) : null}
           <form className="composer" action={submit}>
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void attach(file);
+                event.target.value = "";
+              }}
+            />
+            {menuHref ? (
+              <Link className="icon composermenu" href={menuHref} aria-label="Options de la conversation">
+                <span className="dots">···</span>
+              </Link>
+            ) : null}
             <button type="button" className="plus" aria-label="Plus d’actions">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -148,12 +218,12 @@ export function MessageThread({
                 ref={bodyRef}
                 name="body"
                 rows={1}
-                required
+                required={!pendingFile}
                 placeholder={placeholder}
                 disabled={pending}
                 onKeyDown={onComposerKey}
               />
-              <button type="button" className="icon" aria-label="Joindre un fichier">
+              <button type="button" className="icon" aria-label="Joindre un fichier" onClick={() => fileRef.current?.click()}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" />
                 </svg>

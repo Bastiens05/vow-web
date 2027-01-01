@@ -11,7 +11,7 @@ import {
   saveDocumentPrefs,
   saveNotifyPrefs,
   saveOffer,
-  saveOfferVat,
+  saveFormules,
   savePaymentPrefs,
 } from "@/server/actions/settings";
 import { planLabel, type VendorPlan } from "@/lib/domain/plans";
@@ -433,51 +433,38 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
 
 export function OffersPanel({
   offers,
+  options = [],
   kind,
   vatFranchise = true,
   vatMention = "cibs",
 }: {
-  offers: { id: string; title: string; description: string; price: string }[];
+  offers: { id: string; title: string; description: string; price: string; priceValue?: string }[];
+  options?: { id: string; title: string; description: string; priceValue: string }[];
   kind: "formules" | "produits";
   vatFranchise?: boolean;
   vatMention?: "cibs" | "cgi";
 }) {
   const [adding, setAdding] = useState(false);
+  const [vatOpen, setVatOpen] = useState(false);
   const [vat, setVat] = useState(vatFranchise ? "franchise" : "assujetti");
+  const [rows, setRows] = useState(options);
   return (
     <div className="form">
-      {offers.map((offer) => (
-        <div className="row" key={offer.id}>
-          <div className="grow">
-            {offer.title}
-            {offer.description ? <small>{offer.description}</small> : null}
-          </div>
-          <span className="end">{offer.price}</span>
-        </div>
-      ))}
-      {adding ? (
-        <form action={saveOffer} className="savebar offer-add">
-          <input name="title" placeholder={kind === "formules" ? "Nouvelle formule" : "Nouveau produit"} />
-          <input name="description" placeholder="Description" />
-          <input name="price" placeholder="Prix €" inputMode="decimal" />
-          <button className="btn primary" type="submit">
-            {kind === "formules" ? "Ajouter une formule" : "Ajouter un produit"}
-          </button>
-        </form>
-      ) : (
-        <div className="savebar">
-          <button className="btn primary" type="button" onClick={() => setAdding(true)}>
-            {kind === "formules" ? "Ajouter une formule" : "Ajouter un produit"}
-          </button>
-        </div>
-      )}
       {kind === "formules" ? (
-        <form action={saveOfferVat}>
-          <div className="group">
-            <h3>TVA</h3>
-            <div className="field">
-              <label>Régime de TVA</label>
-              <input type="hidden" name="vat" value={vat} />
+        <div className="formules-bar">
+          <button className="lnk" type="button" onClick={() => setVatOpen((open) => !open)}>
+            Changer de profil TVA
+          </button>
+        </div>
+      ) : null}
+      {kind === "formules" ? (
+        <form action={saveFormules}>
+          <input type="hidden" name="vat" value={vat} />
+          <input type="hidden" name="vat_mention" value={vatMention} />
+          <input type="hidden" name="option_count" value={rows.length} />
+          {vatOpen ? (
+            <div className="group">
+              <h3>Profil TVA</h3>
               <div className="choice">
                 <button type="button" className={vat === "franchise" ? "on" : ""} onClick={() => setVat("franchise")}>
                   Franchise en base de TVA
@@ -486,46 +473,120 @@ export function OffersPanel({
                   Assujetti à la TVA
                 </button>
               </div>
-              <p className="fine" style={{ marginTop: 8 }}>
-                {vat === "franchise"
-                  ? "En franchise : « TVA non applicable, art. 293 B du CGI », avec la référence CIBS sur les documents."
-                  : "Les prix des formules s’entendent TVA 20 % incluse."}
-              </p>
             </div>
-            <div className="field">
-              <label htmlFor="offer_vat_mention">Mention de TVA</label>
-              <select id="offer_vat_mention" name="vat_mention" defaultValue={vatMention}>
-                <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
-                <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
-              </select>
+          ) : null}
+          {offers.map((offer) => (
+            <div className="offer-edit" key={offer.id}>
+              <input type="hidden" name="formula_id" value={offer.id} />
+              <input name={`formula_title_${offer.id}`} defaultValue={offer.title} aria-label="Nom de la formule" />
+              <input name={`formula_description_${offer.id}`} defaultValue={offer.description} aria-label="Description de la formule" />
+              <input name={`formula_price_${offer.id}`} defaultValue={offer.priceValue ?? ""} inputMode="decimal" aria-label="Prix de la formule" />
+              <span className="end">€</span>
             </div>
-          </div>
+          ))}
+          {adding ? null : (
+            <div className="savebar">
+              <button className="btn primary" type="button" onClick={() => setAdding(true)}>
+                Ajouter une formule
+              </button>
+            </div>
+          )}
           <div className="group">
             <h3>Options</h3>
-            <div className="row">
-              <div className="grow">
-                Album 30 × 30 supplémentaire<small>Ajouté à une formule ou commandé après la livraison</small>
+            {rows.map((option, index) => (
+              <div className="offer-edit" key={`${option.id}-${index}`}>
+                <input
+                  name={`option_title_${index}`}
+                  value={option.title}
+                  aria-label="Nom de l’option"
+                  onChange={(event) =>
+                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, title: event.target.value } : row)))
+                  }
+                />
+                <input
+                  name={`option_description_${index}`}
+                  value={option.description}
+                  aria-label="Description de l’option"
+                  onChange={(event) =>
+                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, description: event.target.value } : row)))
+                  }
+                />
+                <input
+                  name={`option_price_${index}`}
+                  value={option.priceValue}
+                  inputMode="decimal"
+                  aria-label="Prix de l’option"
+                  onChange={(event) =>
+                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, priceValue: event.target.value } : row)))
+                  }
+                />
+                <button className="btn ghost" type="button" onClick={() => setRows((current) => current.filter((_, rowIndex) => rowIndex !== index))}>
+                  Retirer
+                </button>
               </div>
-              <span className="end">650 €</span>
-            </div>
-            <div className="row">
-              <div className="grow">
-                Page d’album en plus<small>Option proposée avec la formule</small>
-              </div>
-              <span className="end">24 €</span>
-            </div>
-            <div className="row">
-              <div className="grow">
-                Coffret de tirages<small>Option proposée avec la formule</small>
-              </div>
-              <span className="end">320 €</span>
+            ))}
+            <div className="savebar">
+              <button
+                className="btn"
+                type="button"
+                onClick={() => setRows((current) => [...current, { id: `new-${current.length}`, title: "", description: "", priceValue: "" }])}
+              >
+                Ajouter une option
+              </button>
             </div>
           </div>
           <div className="savebar">
             <button className="btn primary" type="submit">
               Enregistrer
             </button>
+            <a className="lnk" href="/premier-rdv">
+              Voir dans le rendez-vous
+            </a>
           </div>
+          <p className="fine legal-foot">
+            {vat === "franchise"
+              ? "Les prix sont indiqués en franchise de TVA. La mention légale figure sur les devis et les factures."
+              : "Les prix des formules s’entendent TVA 20 % incluse."}{" "}
+            Les formules et options sont reprises dans le premier rendez-vous et dans les devis.
+          </p>
+        </form>
+      ) : (
+        <>
+          {offers.map((offer) => (
+            <div className="row" key={offer.id}>
+              <div className="grow">
+                {offer.title}
+                {offer.description ? <small>{offer.description}</small> : null}
+              </div>
+              <span className="end">{offer.price}</span>
+            </div>
+          ))}
+          {adding ? (
+            <form action={saveOffer} className="savebar offer-add">
+              <input name="title" placeholder="Nouveau produit" />
+              <input name="description" placeholder="Description" />
+              <input name="price" placeholder="Prix €" inputMode="decimal" />
+              <button className="btn primary" type="submit">
+                Ajouter un produit
+              </button>
+            </form>
+          ) : (
+            <div className="savebar">
+              <button className="btn primary" type="button" onClick={() => setAdding(true)}>
+                Ajouter un produit
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {kind === "formules" && adding ? (
+        <form id="offer-add" action={saveOffer} className="savebar offer-add">
+          <input name="title" placeholder="Nouvelle formule" />
+          <input name="description" placeholder="Description" />
+          <input name="price" placeholder="Prix €" inputMode="decimal" />
+          <button className="btn primary" type="submit">
+            Ajouter une formule
+          </button>
         </form>
       ) : null}
     </div>

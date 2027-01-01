@@ -11,7 +11,11 @@ export async function draftLeadReply(leadId: string): Promise<{ reply: string; q
   const { data: lead } = await supabase.from("leads").select("*").eq("id", leadId).eq("vendor_id", session.vendor.id).maybeSingle();
   if (!lead) return { error: "Demande introuvable." };
   const { data: offers } = await supabase.from("vendor_offers").select("title, price_cents, description").eq("vendor_id", session.vendor.id);
-  const formules = (offers ?? []).map((offer) => `${offer.title} · ${(offer.price_cents ?? 0) / 100} € · ${offer.description}`).join("\n");
+  const { isOfferOption } = await import("@/lib/domain/offer-options");
+  const formules = (offers ?? [])
+    .filter((offer) => !isOfferOption(offer))
+    .map((offer) => `${offer.title} · ${(offer.price_cents ?? 0) / 100} € · ${offer.description}`)
+    .join("\n");
   const { reserveAiBudget } = await import("@/server/ai-budget");
   const { DRAFT_MODEL } = await import("@/lib/domain/assistant");
   if ((await reserveAiBudget(800, 500, DRAFT_MODEL)) === "limited") {

@@ -16,11 +16,17 @@ export function InboxSidebar({
   filtre,
   activeId,
   queryBase,
+  backHref = "/espace",
+  backLabel = "Messages",
+  showFilters = true,
 }: {
   threads: InboxThread[];
   filtre: string;
   activeId: string | null;
   queryBase: string;
+  backHref?: string;
+  backLabel?: string;
+  showFilters?: boolean;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -46,8 +52,8 @@ export function InboxSidebar({
   return (
     <aside className="sidebar">
       <div className="top">
-        <Link className="back" href="/espace">
-          ← Accueil
+        <Link className="back" href={backHref}>
+          ← {backLabel}
         </Link>
         <div className="tools">
           <button className="icon" type="button" aria-label="Rechercher" onClick={() => setSearchOpen((open) => !open)}>
@@ -69,19 +75,21 @@ export function InboxSidebar({
           </svg>
         </Link>
       </div>
-      <div className="segments" role="group" aria-label="Filtrer les conversations">
-        {FILTERS.map(([id, label]) => (
-          <Link
-            key={id}
-            href={id === "tous" ? "/messages" : `/messages?filtre=${id}`}
-            className={filtre === id ? "on" : ""}
-            aria-pressed={filtre === id}
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flex: 1, minHeight: 38, borderRadius: 10, fontSize: 14 }}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
+      {showFilters ? (
+        <div className="segments" role="group" aria-label="Filtrer les conversations">
+          {FILTERS.map(([id, label]) => (
+            <Link
+              key={id}
+              href={id === "tous" ? "/messages" : `/messages?filtre=${id}`}
+              className={filtre === id ? "on" : ""}
+              aria-pressed={filtre === id}
+              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flex: 1, minHeight: 38, borderRadius: 10, fontSize: 14 }}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {searchOpen ? (
         <label className="search">
           <svg viewBox="0 0 24 24" aria-hidden="true">

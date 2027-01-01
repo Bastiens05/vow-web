@@ -137,6 +137,38 @@ export async function saveOffer(formData: FormData): Promise<void> {
   refresh();
 }
 
+export async function saveFormules(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const supabase = await createClient();
+  const ids = formData.getAll("formula_id").map(String);
+  for (const id of ids) {
+    const title = String(formData.get(`formula_title_${id}`) ?? "").trim();
+    const description = String(formData.get(`formula_description_${id}`) ?? "").trim();
+    const price = String(formData.get(`formula_price_${id}`) ?? "").replace(",", ".");
+    const cents = Math.round(Number(price) * 100);
+    if (title.length < 2 || !Number.isFinite(cents) || cents < 0) continue;
+    await supabase
+      .from("vendor_offers")
+      .update({ title, description, price_cents: cents })
+      .eq("id", id)
+      .eq("vendor_id", session.vendor.id);
+  }
+  const optionCount = Number(formData.get("option_count") ?? 0);
+  const options = [];
+  for (let index = 0; index < optionCount; index += 1) {
+    const title = String(formData.get(`option_title_${index}`) ?? "").trim();
+    const description = String(formData.get(`option_description_${index}`) ?? "").trim();
+    const price = String(formData.get(`option_price_${index}`) ?? "").replace(",", ".");
+    const cents = Math.round(Number(price) * 100);
+    if (title.length < 2 || !Number.isFinite(cents) || cents < 0) continue;
+    options.push({ title, description, priceCents: cents });
+  }
+  const { replaceOfferOptions } = await import("@/server/offer-catalog");
+  await replaceOfferOptions(session.vendor.id, options);
+  await saveOfferVat(formData);
+}
+
 export async function saveOfferVat(formData: FormData): Promise<void> {
   const session = await requireSession();
   if (!session.vendor) return;

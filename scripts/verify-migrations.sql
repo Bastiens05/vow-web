@@ -29,6 +29,11 @@ select policyname, qual from pg_policies where tablename = 'vendor_agent_names';
 select relname, relrowsecurity from pg_class where relname = 'ai_monthly_budget';
 select proname from pg_proc where proname = 'consume_ai_budget';
 
+-- Après 20270101170000_rdv_team_options.sql
+select relname, relrowsecurity from pg_class where relname in ('vendor_rdv_answers', 'vendor_offer_options');
+select policyname from pg_policies where tablename in ('vendor_rdv_answers', 'vendor_offer_options');
+select column_name from information_schema.columns where table_name = 'messages' and column_name in ('channel', 'attachment_path');
+
 -- Contrôle RLS général : aucune table publique sans RLS.
 select c.relname
 from pg_class c

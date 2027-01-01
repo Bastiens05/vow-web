@@ -22,7 +22,7 @@ export default async function InboxPage({
     threads.find((thread) => !thread.leadId) ??
     null;
   const team = query.vue === "equipe";
-  const messages = active && !team ? await listMessages(active.weddingId, session.userId, session.userId) : [];
+  const messages = active ? await listMessages(active.weddingId, session.userId, session.userId, team ? "team" : "couple") : [];
   return (
     <div className="mq-messages">
       <div className={`screen${opened ? "" : " is-home"}`}>
@@ -76,31 +76,15 @@ export default async function InboxPage({
                   ) : null}
                 </nav>
               )}
-              {team ? (
-                <>
-                  <div className="msgs">
-                    <p className="empty">Aucun message d&apos;équipe pour l&apos;instant.</p>
-                  </div>
-                  <div className="bottom">
-                    <div className="composer">
-                      <span className="plus" aria-hidden="true">
-                        +
-                      </span>
-                      <div className="entry">
-                        <textarea rows={1} placeholder="Message à l’équipe…" disabled aria-label="Message à l’équipe" />
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <MessageThread
-                  weddingId={active.weddingId}
-                  vendorUserId={session.userId}
-                  messages={messages}
-                  variant="mockup"
-                  placeholder={`Message à ${active.title}…`}
-                />
-              )}
+              <MessageThread
+                weddingId={active.weddingId}
+                vendorUserId={session.userId}
+                messages={messages}
+                variant="mockup"
+                channel={team ? "team" : "couple"}
+                placeholder={team ? "Message à l’équipe…" : `Message à ${active.title}…`}
+                showAuthors={team}
+              />
             </>
           ) : (
             <p className="empty">Choisissez une conversation.</p>

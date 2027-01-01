@@ -64,7 +64,7 @@ export function VendorHomeScreen({
           </div>
         </section>
         <MorningBrief lines={brief} compact />
-        <div className="photo show-photo-change">
+        <div className="photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mockup/couple.jpg" alt="Les mariés" />
           <Link className="photo-change" href="/reglages?v=photo">

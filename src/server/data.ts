@@ -2,6 +2,8 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
 import { formatLongDate, sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
+import { decodeMessageBody } from "@/lib/domain/message-codec";
+import { isOfferOption } from "@/lib/domain/offer-options";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession, type SessionProfile } from "@/server/session";
 
@@ -115,26 +117,46 @@ export type MessageView = {
   authorId: string;
   authorName: string;
   mine: boolean;
+  fileName?: string | null;
+  fileUrl?: string | null;
 };
 
-export async function listMessages(weddingId: string, userId: string, vendorUserId?: string): Promise<MessageView[]> {
+export async function listMessages(
+  weddingId: string,
+  userId: string,
+  vendorUserId?: string,
+  channel: "couple" | "team" = "couple",
+): Promise<MessageView[]> {
   const supabase = await createClient();
   let query = supabase.from("messages").select("*").eq("wedding_id", weddingId).order("created_at", { ascending: true });
   if (vendorUserId) query = query.eq("vendor_user_id", vendorUserId);
   const { data: messages } = await query;
-  const authorIds = [...new Set((messages ?? []).map((message) => message.author_id))];
+  const visible = (messages ?? []).filter((message) => decodeMessageBody(message.body).team === (channel === "team"));
+  const authorIds = [...new Set(visible.map((message) => message.author_id))];
   const { data: profiles } = authorIds.length
     ? await supabase.from("profiles").select("id, full_name").in("id", authorIds)
     : { data: [] };
   const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.full_name]));
-  return (messages ?? []).map((message) => ({
-    id: message.id,
-    body: message.body,
-    createdAt: message.created_at,
-    authorId: message.author_id,
-    authorName: names.get(message.author_id) || "Membre",
-    mine: message.author_id === userId,
-  }));
+  return Promise.all(
+    visible.map(async (message) => {
+      const decoded = decodeMessageBody(message.body);
+      let fileUrl: string | null = null;
+      if (decoded.file) {
+        const signed = await supabase.storage.from("wedding-documents").createSignedUrl(decoded.file.path, 60 * 30);
+        fileUrl = signed.data?.signedUrl ?? null;
+      }
+      return {
+        id: message.id,
+        body: decoded.text || decoded.file?.name || "",
+        createdAt: message.created_at,
+        authorId: message.author_id,
+        authorName: names.get(message.author_id) || "Membre",
+        mine: message.author_id === userId,
+        fileName: decoded.file?.name ?? null,
+        fileUrl,
+      };
+    }),
+  );
 }
 
 export type InboxThread = {
@@ -151,6 +173,11 @@ export type InboxThread = {
   hasTeam: boolean;
   leadId: string | null;
 };
+
+function decodeInboxBody(body: string): string {
+  const decoded = decodeMessageBody(body);
+  return decoded.text || decoded.file?.name || "Pièce jointe";
+}
 
 function coupleInitials(title: string): string {
   const parts = title
@@ -216,7 +243,7 @@ export async function listInbox(userId: string): Promise<InboxThread[]> {
     return {
       weddingId: wedding.id,
       title,
-      body: last?.body ?? "Aucun message pour l'instant.",
+      body: last ? decodeInboxBody(last.body) : "Aucun message pour l'instant.",
       createdAt: last?.created_at ?? wedding.created_at,
       unread: threadMessages.some((message) => message.authorId !== userId && (readIds === null || !readIds.has(message.id))),
       photo: photoByWedding.get(wedding.id) ?? null,
@@ -404,7 +431,7 @@ export async function getVendorEditor(userId: string) {
     supabase.from("vendor_offers").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
     supabase.from("vendor_photos").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
   ]);
-  return { vendor, offers: offers ?? [], photos: photos ?? [] };
+  return { vendor, offers: (offers ?? []).filter((offer) => !isOfferOption(offer)), photos: photos ?? [] };
 }
 
 export type PracticalRow = Tables<"wedding_practical">;
@@ -524,7 +551,7 @@ export async function getPublicVendor(slug: string) {
     supabase.from("vendor_offers").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
     supabase.from("vendor_photos").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
   ]);
-  return { vendor, offers: offers ?? [], photos: photos ?? [] };
+  return { vendor, offers: (offers ?? []).filter((offer) => !isOfferOption(offer)), photos: photos ?? [] };
 }
 
 export type InvitationPreview =

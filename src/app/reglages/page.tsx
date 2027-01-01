@@ -7,6 +7,8 @@ import { CoupleShareSettings } from "@/components/wedding/couple-share-settings"
 import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadVendorCatalog } from "@/server/offer-catalog";
+import { isOfferOption } from "@/lib/domain/offer-options";
 import { AgentRename } from "@/components/studio/agent-rename";
 import { loadAgentNames } from "@/server/agent-names";
 import {
@@ -125,16 +127,24 @@ export default async function SettingsPage({
           />
         );
       } else if (view === "formules" || view === "produits") {
+        const catalog = view === "formules" ? await loadVendorCatalog(session.vendor.id) : null;
         body = (
           <OffersPanel
             kind={view}
             vatFranchise={settings.vatFranchise}
             vatMention={settings.vatMention}
-            offers={(offers ?? []).map((offer) => ({
+            offers={(catalog?.formulas ?? (offers ?? []).filter((offer) => !isOfferOption(offer))).map((offer) => ({
               id: offer.id,
               title: offer.title,
               description: offer.description,
-              price: euros(offer.price_cents),
+              price: "priceCents" in offer ? euros(offer.priceCents) : euros(offer.price_cents),
+              priceValue: "priceCents" in offer ? String((offer.priceCents ?? 0) / 100) : String((offer.price_cents ?? 0) / 100),
+            }))}
+            options={(catalog?.options ?? []).map((option) => ({
+              id: option.id,
+              title: option.title,
+              description: option.description,
+              priceValue: String((option.priceCents ?? 0) / 100),
             }))}
           />
         );

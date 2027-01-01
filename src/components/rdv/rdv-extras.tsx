@@ -1,20 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { savePremierRdvAnswer } from "@/server/actions/rdv";
 
 const UNKNOWN = ["Ne sait pas encore", "Non défini", "Pas concerné"] as const;
 
-export function RdvFallbacks() {
-  const [choice, setChoice] = useState<string | null>(null);
+export function RdvFallbacks({
+  question,
+  initialFallback,
+  initialNote,
+}: {
+  question: number;
+  initialFallback: string;
+  initialNote: string;
+}) {
+  const [choice, setChoice] = useState<string | null>(initialFallback || null);
   return (
     <div className="fallbacks">
+      <input type="hidden" name="question" value={question} form="rdv-extras" />
+      <input type="hidden" name="fallback" value={choice ?? ""} form="rdv-extras" />
+      <input type="hidden" name="note" value={initialNote} form="rdv-extras" id="rdv-note-sync" />
       {UNKNOWN.map((label) => (
         <button
           key={label}
           type="button"
           className={`fallback${choice === label ? " selected" : ""}`}
           aria-pressed={choice === label}
-          onClick={() => setChoice(label)}
+          onClick={() => {
+            const next = choice === label ? null : label;
+            setChoice(next);
+            const form = document.getElementById("rdv-extras") as HTMLFormElement | null;
+            const fallback = form?.elements.namedItem("fallback") as HTMLInputElement | null;
+            const noteField = form?.elements.namedItem("note") as HTMLInputElement | null;
+            const note = document.getElementById("note") as HTMLTextAreaElement | null;
+            if (fallback) fallback.value = next ?? "";
+            if (noteField && note) noteField.value = note.value;
+            form?.requestSubmit();
+          }}
         >
           {label}
         </button>
@@ -33,9 +55,26 @@ type SpeechRecognitionLike = {
   start: () => void;
 };
 
-export function RdvNote() {
-  const [note, setNote] = useState("");
+export function RdvNote({
+  question,
+  initialNote,
+  fallback,
+}: {
+  question: number;
+  initialNote: string;
+  fallback: string;
+}) {
+  const [note, setNote] = useState(initialNote);
   const [listening, setListening] = useState(false);
+
+  function persist(next: string) {
+    const data = new FormData();
+    data.set("question", String(question));
+    const liveFallback = (document.querySelector('#rdv-extras input[name="fallback"]') as HTMLInputElement | null)?.value ?? fallback;
+    data.set("fallback", liveFallback);
+    data.set("note", next);
+    void savePremierRdvAnswer(data);
+  }
 
   function dictate() {
     const speechWindow = window as Window & {
@@ -52,7 +91,12 @@ export function RdvNote() {
         .map((result) => result[0]?.transcript ?? "")
         .join(" ")
         .trim();
-      if (text) setNote((current) => [current, text].filter(Boolean).join(" "));
+      if (!text) return;
+      setNote((current) => {
+        const merged = [current, text].filter(Boolean).join(" ");
+        persist(merged);
+        return merged;
+      });
     };
     recognition.onend = () => setListening(false);
     recognition.onerror = () => setListening(false);
@@ -72,6 +116,7 @@ export function RdvNote() {
         placeholder="Ajouter une note…"
         value={note}
         onChange={(event) => setNote(event.target.value)}
+        onBlur={() => persist(note)}
       />
       <button
         type="button"
@@ -87,4 +132,8 @@ export function RdvNote() {
       </button>
     </div>
   );
+}
+
+export function RdvSaveForm({ question }: { question: number }) {
+  return <form id="rdv-extras" action={savePremierRdvAnswer} hidden aria-hidden="true" data-question={question} />;
 }
