@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
-import { issueQuoteDocument, markInvoicePaid, remindQuote } from "@/server/actions/ledger";
+import { issueQuoteDocument, markInvoicePaid, remindQuote, setQuoteStatus } from "@/server/actions/ledger";
+import { quoteAcceptedForBilling, quoteCanBeSent, quoteStatusLabel } from "@/lib/domain/quotes";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
 
@@ -265,7 +266,7 @@ export default async function DossiersPage({
               {(() => {
                 const focusQuotes = (quotes ?? []).filter((quote) => quote.wedding_id === focus.id);
                 const focusInvoices = (invoices ?? []).filter((invoice) => invoice.wedding_id === focus.id);
-                const accepted = focusQuotes.find((quote) => quote.status === "accepted" || quote.status === "signed");
+                const accepted = focusQuotes.find((quote) => quoteAcceptedForBilling(quote.status));
                 const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
                 const payable = focusInvoices.filter((invoice) => !isAvoir(invoice));
                 const paid = payable.length > 0 && payable.every((invoice) => invoice.status === "paid");
@@ -320,7 +321,13 @@ export default async function DossiersPage({
                         <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
                       </svg>
                       <div>
-                        {accepted ? "Devis accepté." : focusQuotes.length ? "Devis en cours." : "Aucun devis pour l'instant."}
+                        {accepted
+                          ? "Devis accepté."
+                          : focusQuotes.some((quote) => quote.status === "sent")
+                            ? "Devis envoyé, en attente du couple."
+                            : focusQuotes.length
+                              ? "Devis en brouillon. Envoyez-le au couple pour qu'il puisse l'accepter."
+                              : "Aucun devis pour l'instant."}
                         <br />
                         {unpaidInvoice ? "Facture en attente de paiement." : paid ? "Facture payée." : "Aucun paiement reçu pour l'instant."}
                       </div>
@@ -334,7 +341,9 @@ export default async function DossiersPage({
                           </svg>
                           <span className="nm">
                             Devis {quote.title}
-                            <small>{formatEuros(quote.amount_cents)}</small>
+                            <small>
+                              {formatEuros(quote.amount_cents)} · {quoteStatusLabel(quote.status)}
+                            </small>
                             <small>{quoteStatusLine(quote.status, quote.created_at)}</small>
                             {quote.status === "sent" ? (
                               <form action={remindQuote}>
@@ -349,19 +358,33 @@ export default async function DossiersPage({
                           <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
                             PDF
                           </a>
-                          <form action={issueQuoteDocument}>
-                            <input type="hidden" name="id" value={quote.id} />
-                            <input type="hidden" name="wedding_id" value={focus.id} />
-                            <button className="s" name="kind" value="acompte" type="submit">
-                              Acompte
-                            </button>
-                            <button className="s" name="kind" value="facture" type="submit">
-                              Facture
-                            </button>
-                            <button className="s" name="kind" value="avoir" type="submit">
-                              Avoir
-                            </button>
-                          </form>
+                          {quoteCanBeSent(quote.status) ? (
+                            <form action={setQuoteStatus}>
+                              <input type="hidden" name="id" value={quote.id} />
+                              <input type="hidden" name="wedding_id" value={focus.id} />
+                              <input type="hidden" name="status" value="sent" />
+                              <button className="go primary" type="submit">
+                                Envoyer le devis
+                              </button>
+                            </form>
+                          ) : null}
+                          {quoteAcceptedForBilling(quote.status) ? (
+                            <form action={issueQuoteDocument}>
+                              <input type="hidden" name="id" value={quote.id} />
+                              <input type="hidden" name="wedding_id" value={focus.id} />
+                              <button className="s" name="kind" value="acompte" type="submit">
+                                Acompte
+                              </button>
+                              <button className="s" name="kind" value="facture" type="submit">
+                                Facture
+                              </button>
+                              <button className="s" name="kind" value="avoir" type="submit">
+                                Avoir
+                              </button>
+                            </form>
+                          ) : quote.status === "sent" ? (
+                            <span className="s">En attente du couple</span>
+                          ) : null}
                         </div>
                       ))}
                       <Link className="doc" href={`/mariage/${focus.id}/documents`}>
@@ -504,7 +527,7 @@ export default async function DossiersPage({
                           {focusQuotes.map((quote) => (
                             <div className="ln" key={quote.id}>
                               <span>Devis {quote.title}</span>
-                              <span>{quote.status}</span>
+                              <span>{quoteStatusLabel(quote.status)}</span>
                             </div>
                           ))}
                           {focusInvoices.map((invoice) => (
@@ -527,7 +550,7 @@ export default async function DossiersPage({
                           {focusQuotes.map((quote) => (
                             <div className="ln" key={quote.id}>
                               <span>Devis {quote.number ? `n° ${quote.number}` : quote.title}</span>
-                              <span>{quote.status}</span>
+                              <span>{quoteStatusLabel(quote.status)}</span>
                             </div>
                           ))}
                         </div>
