@@ -338,7 +338,7 @@ export function Landing() {
         <div className="rl-open-stage">
           <div className="rl-open-halo" />
           <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
-            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 62vw, 42vw" quality={60} preload />
+            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 52vw, 28vw" quality={60} preload />
           </div>
         </div>
         <div className="rl-open-foot">
@@ -393,7 +393,7 @@ export function Landing() {
                     height={900}
                     sizes="(max-width: 899px) 58vw, 70vw"
                     quality={60}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    loading="lazy"
                   />
                 </picture>
               </figure>
@@ -438,10 +438,11 @@ export function Landing() {
                       src={card.photo}
                       alt={card.photoAlt}
                       fill
-                      quality={85}
+                      quality={60}
                       sizes="(max-width: 899px) 100vw, 52vw"
                       className="rl-card-photo"
                       style={{ objectPosition: card.position }}
+                      loading="lazy"
                     />
                     <div className="rl-card-veil" />
                     <div className="rl-card-copy">
