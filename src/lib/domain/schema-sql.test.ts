@@ -232,6 +232,9 @@ describe("migration", () => {
     expect(extras).toContain("create table if not exists public.vendor_rdv_answers");
     expect(extras).toContain("vendor_offer_options");
     expect(extras).toContain("enable row level security");
+    expect(extras).toContain("insert into public.vendor_offer_options");
+    expect(extras).toContain("__ringlink_option__");
+    expect(extras).not.toContain("delete from public.vendor_offers");
   });
 
   it("does not embed a shared access code", () => {

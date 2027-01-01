@@ -30,15 +30,17 @@ export async function loadVendorCatalog(vendorId: string): Promise<{ formulas: C
     }));
   if (!dedicated.error) {
     const rows = (dedicated.data ?? []) as { id: string; title: string; description: string; price_cents: number }[];
-    return {
-      formulas,
-      options: rows.map((row) => ({
-        id: row.id,
-        title: row.title,
-        description: row.description,
-        priceCents: row.price_cents,
-      })),
-    };
+    if (rows.length > 0) {
+      return {
+        formulas,
+        options: rows.map((row) => ({
+          id: row.id,
+          title: row.title,
+          description: row.description,
+          priceCents: row.price_cents,
+        })),
+      };
+    }
   }
   const stored = (offers ?? []).filter((offer) => isOfferOption(offer));
   const options =

@@ -447,7 +447,10 @@ export function OffersPanel({
   const [adding, setAdding] = useState(false);
   const [vatOpen, setVatOpen] = useState(false);
   const [vat, setVat] = useState(vatFranchise ? "franchise" : "assujetti");
+  const [formulas, setFormulas] = useState(offers);
+  const [editingFormula, setEditingFormula] = useState<string | null>(null);
   const [rows, setRows] = useState(options);
+  const [editingOption, setEditingOption] = useState<number | null>(null);
   return (
     <div className="form">
       {kind === "formules" ? (
@@ -475,13 +478,57 @@ export function OffersPanel({
               </div>
             </div>
           ) : null}
-          {offers.map((offer) => (
-            <div className="offer-edit" key={offer.id}>
+          {formulas.map((offer) => (
+            <div key={offer.id}>
               <input type="hidden" name="formula_id" value={offer.id} />
-              <input name={`formula_title_${offer.id}`} defaultValue={offer.title} aria-label="Nom de la formule" />
-              <input name={`formula_description_${offer.id}`} defaultValue={offer.description} aria-label="Description de la formule" />
-              <input name={`formula_price_${offer.id}`} defaultValue={offer.priceValue ?? ""} inputMode="decimal" aria-label="Prix de la formule" />
-              <span className="end">€</span>
+              {editingFormula === offer.id ? (
+                <div className="offer-edit">
+                  <input
+                    name={`formula_title_${offer.id}`}
+                    value={offer.title}
+                    aria-label="Nom de la formule"
+                    onChange={(event) =>
+                      setFormulas((current) => current.map((row) => (row.id === offer.id ? { ...row, title: event.target.value } : row)))
+                    }
+                  />
+                  <input
+                    name={`formula_description_${offer.id}`}
+                    value={offer.description}
+                    aria-label="Description de la formule"
+                    onChange={(event) =>
+                      setFormulas((current) => current.map((row) => (row.id === offer.id ? { ...row, description: event.target.value } : row)))
+                    }
+                  />
+                  <input
+                    name={`formula_price_${offer.id}`}
+                    value={offer.priceValue ?? ""}
+                    inputMode="decimal"
+                    aria-label="Prix de la formule"
+                    onChange={(event) =>
+                      setFormulas((current) => current.map((row) => (row.id === offer.id ? { ...row, priceValue: event.target.value } : row)))
+                    }
+                  />
+                  <button className="btn ghost" type="button" onClick={() => setEditingFormula(null)}>
+                    Fermer
+                  </button>
+                </div>
+              ) : (
+                <div className="offer-card">
+                  <input type="hidden" name={`formula_title_${offer.id}`} value={offer.title} />
+                  <input type="hidden" name={`formula_description_${offer.id}`} value={offer.description} />
+                  <input type="hidden" name={`formula_price_${offer.id}`} value={offer.priceValue ?? ""} />
+                  <div className="grow">
+                    {offer.title}
+                    {offer.description ? <small>{offer.description}</small> : null}
+                  </div>
+                  <span className="price">{offer.price}</span>
+                  <button className="edit" type="button" aria-label={`Modifier ${offer.title}`} onClick={() => setEditingFormula(offer.id)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />
+                    </svg>
+                  </button>
+                </div>
+              )}
             </div>
           ))}
           {adding ? null : (
@@ -493,43 +540,73 @@ export function OffersPanel({
           )}
           <div className="group">
             <h3>Options</h3>
-            {rows.map((option, index) => (
-              <div className="offer-edit" key={`${option.id}-${index}`}>
-                <input
-                  name={`option_title_${index}`}
-                  value={option.title}
-                  aria-label="Nom de l’option"
-                  onChange={(event) =>
-                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, title: event.target.value } : row)))
-                  }
-                />
-                <input
-                  name={`option_description_${index}`}
-                  value={option.description}
-                  aria-label="Description de l’option"
-                  onChange={(event) =>
-                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, description: event.target.value } : row)))
-                  }
-                />
-                <input
-                  name={`option_price_${index}`}
-                  value={option.priceValue}
-                  inputMode="decimal"
-                  aria-label="Prix de l’option"
-                  onChange={(event) =>
-                    setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, priceValue: event.target.value } : row)))
-                  }
-                />
-                <button className="btn ghost" type="button" onClick={() => setRows((current) => current.filter((_, rowIndex) => rowIndex !== index))}>
-                  Retirer
-                </button>
-              </div>
-            ))}
+            {rows.map((option, index) =>
+              editingOption === index ? (
+                <div className="offer-edit" key={`${option.id}-${index}`}>
+                  <input
+                    name={`option_title_${index}`}
+                    value={option.title}
+                    aria-label="Nom de l’option"
+                    onChange={(event) =>
+                      setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, title: event.target.value } : row)))
+                    }
+                  />
+                  <input
+                    name={`option_description_${index}`}
+                    value={option.description}
+                    aria-label="Description de l’option"
+                    onChange={(event) =>
+                      setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, description: event.target.value } : row)))
+                    }
+                  />
+                  <input
+                    name={`option_price_${index}`}
+                    value={option.priceValue}
+                    inputMode="decimal"
+                    aria-label="Prix de l’option"
+                    onChange={(event) =>
+                      setRows((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, priceValue: event.target.value } : row)))
+                    }
+                  />
+                  <button
+                    className="btn ghost"
+                    type="button"
+                    onClick={() => {
+                      setRows((current) => current.filter((_, rowIndex) => rowIndex !== index));
+                      setEditingOption(null);
+                    }}
+                  >
+                    Retirer
+                  </button>
+                </div>
+              ) : (
+                <div className="offer-card" key={`${option.id}-${index}`}>
+                  <input type="hidden" name={`option_title_${index}`} value={option.title} />
+                  <input type="hidden" name={`option_description_${index}`} value={option.description} />
+                  <input type="hidden" name={`option_price_${index}`} value={option.priceValue} />
+                  <div className="grow">
+                    {option.title || "Nouvelle option"}
+                    {option.description ? <small>{option.description}</small> : null}
+                  </div>
+                  <span className="price">{option.priceValue ? `${option.priceValue} €` : ""}</span>
+                  <button className="edit" type="button" aria-label={`Modifier ${option.title || "l’option"}`} onClick={() => setEditingOption(index)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M15 5l4 4M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16 4 20z" />
+                    </svg>
+                  </button>
+                </div>
+              ),
+            )}
             <div className="savebar">
               <button
                 className="btn"
                 type="button"
-                onClick={() => setRows((current) => [...current, { id: `new-${current.length}`, title: "", description: "", priceValue: "" }])}
+                onClick={() => {
+                  setRows((current) => {
+                    setEditingOption(current.length);
+                    return [...current, { id: `new-${current.length}`, title: "", description: "", priceValue: "" }];
+                  });
+                }}
               >
                 Ajouter une option
               </button>
@@ -544,10 +621,7 @@ export function OffersPanel({
             </a>
           </div>
           <p className="fine legal-foot">
-            {vat === "franchise"
-              ? "Les prix sont indiqués en franchise de TVA. La mention légale figure sur les devis et les factures."
-              : "Les prix des formules s’entendent TVA 20 % incluse."}{" "}
-            Les formules et options sont reprises dans le premier rendez-vous et dans les devis.
+            Album et tirages : vente de marchandises, comptée dans le plafond vente. Rétractation 14 jours, sauf album personnalisé.
           </p>
         </form>
       ) : (

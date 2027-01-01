@@ -32,7 +32,7 @@ export default async function InboxPage({
             <>
               <header className="innerhead">
                 <Link className="back mobileonly" href="/messages" aria-label="Retour aux messages">
-                  ←
+                  ← Messages
                 </Link>
                 <div className="person">
                   {active.photo ? (

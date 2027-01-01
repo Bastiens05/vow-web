@@ -17,8 +17,9 @@ export function InboxSidebar({
   activeId,
   queryBase,
   backHref = "/espace",
-  backLabel = "Messages",
+  backLabel = "Accueil",
   showFilters = true,
+  newHref = "/espace/mariages/nouveau",
 }: {
   threads: InboxThread[];
   filtre: string;
@@ -27,6 +28,7 @@ export function InboxSidebar({
   backHref?: string;
   backLabel?: string;
   showFilters?: boolean;
+  newHref?: string;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -69,7 +71,7 @@ export function InboxSidebar({
       </div>
       <div className="listhead">
         <h1>Messages</h1>
-        <Link className="icon" href="/espace/mariages/nouveau" aria-label="Nouveau message">
+        <Link className="icon" href={newHref} aria-label="Nouveau message">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>

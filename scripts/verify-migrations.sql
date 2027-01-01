@@ -33,6 +33,23 @@ select proname from pg_proc where proname = 'consume_ai_budget';
 select relname, relrowsecurity from pg_class where relname in ('vendor_rdv_answers', 'vendor_offer_options');
 select policyname from pg_policies where tablename in ('vendor_rdv_answers', 'vendor_offer_options');
 select column_name from information_schema.columns where table_name = 'messages' and column_name in ('channel', 'attachment_path');
+-- Chaque option encore stockée dans vendor_offers doit avoir une copie. Le compte d'origine reste inchangé.
+select
+  (select count(*) from public.vendor_offers where description like '__ringlink_option__%') as options_origine,
+  (select count(*) from public.vendor_offer_options) as options_copiees,
+  (
+    select count(*)
+    from public.vendor_offers o
+    where o.description like '__ringlink_option__%'
+      and not exists (
+        select 1
+        from public.vendor_offer_options n
+        where n.vendor_id = o.vendor_id
+          and n.title = o.title
+          and n.price_cents = coalesce(o.price_cents, 0)
+          and n.sort_order = o.sort_order
+      )
+  ) as options_manquantes;
 
 -- Contrôle RLS général : aucune table publique sans RLS.
 select c.relname

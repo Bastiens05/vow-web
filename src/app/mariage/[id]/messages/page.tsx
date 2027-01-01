@@ -15,7 +15,7 @@ export default async function MessagesPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avec?: string; vue?: string; fil?: string }>;
+  searchParams: Promise<{ avec?: string; vue?: string; fil?: string; nouveau?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -34,6 +34,7 @@ export default async function MessagesPage({
   const title = couple ? (team ? "Équipe du mariage" : vendorName) : space.title;
   const placeholder = couple ? `Message à ${team ? "l’équipe" : vendorName.split(" ")[0] || vendorName}…` : `Message à ${space.title}…`;
   const opened = Boolean(query.fil || query.vue || query.avec);
+  const picking = couple && query.nouveau === "1";
   const threads: InboxThread[] = couple
     ? [
         ...vendors.map((person) => ({
@@ -76,7 +77,7 @@ export default async function MessagesPage({
           { table: "message_reads", event: "INSERT" },
         ]}
       />
-      <div className={`screen${couple && !opened ? " is-home" : ""}`}>
+      <div className={`screen${couple && !opened && !picking ? " is-home" : ""}`}>
         {couple ? (
           <InboxSidebar
             threads={threads}
@@ -86,15 +87,42 @@ export default async function MessagesPage({
             backHref="/espace"
             backLabel="Accueil"
             showFilters={false}
+            newHref={`/mariage/${id}/messages?nouveau=1`}
           />
         ) : null}
         <section className="conversation" style={couple ? undefined : { gridColumn: "1 / -1" }}>
+          {picking ? (
+            <div className="picker">
+              <header className="innerhead">
+                <Link className="back" href={`/mariage/${id}/messages`} aria-label="Retour aux messages">
+                  ← Messages
+                </Link>
+              </header>
+              <h1>Nouveau message</h1>
+              <p className="empty">Choisissez un prestataire.</p>
+              <nav className="list" aria-label="Prestataires">
+                {vendors.map((person) => (
+                  <Link
+                    key={person.user_id}
+                    className="convrow"
+                    href={`/mariage/${id}/messages?fil=${person.user_id}&avec=${person.user_id}`}
+                  >
+                    <span className="avatar">{(person.business_name || person.full_name || "P").slice(0, 2).toUpperCase()}</span>
+                    <span className="content">
+                      <span className="name">{person.business_name || person.full_name || "Prestataire"}</span>
+                    </span>
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          ) : (
+          <>
           <header className="innerhead">
-            <Link className="back" href={couple ? `/mariage/${id}/messages` : "/messages"} aria-label="Retour">
+            <Link className="back" href={couple ? `/mariage/${id}/messages` : "/messages"} aria-label="Retour aux messages">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
-              <span>{couple ? "Messages" : "Messages"}</span>
+              <span>Messages</span>
             </Link>
             <div className="person">
               {couple ? null : <span className="avatar">{space.title.slice(0, 1)}</span>}
@@ -133,10 +161,11 @@ export default async function MessagesPage({
               placeholder={placeholder}
               showAuthors={team}
               channel={team ? "team" : "couple"}
-              menuHref={couple ? `/mariage/${id}` : undefined}
             />
           ) : (
             <p className="empty">Aucune conversation pour l&apos;instant.</p>
+          )}
+          </>
           )}
         </section>
       </div>
