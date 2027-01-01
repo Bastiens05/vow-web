@@ -14,7 +14,7 @@ Dans ces conditions, « Ringlink » désigne l'éditeur et « vous » désigne l
 
 ## 2. À qui s'adressent ces conditions
 
-Ringlink est un service en ligne par abonnement destiné aux **professionnels du mariage** : photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs. L'abonnement est réservé aux personnes qui agissent dans le cadre de leur activité professionnelle. L'utilisation de Ringlink par les couples est gratuite et n'est pas régie par ces conditions de vente ; le traitement de leurs données personnelles relève de la [politique de confidentialité](/confidentialite). Ces conditions, disponibles sur [ringlink.fr/cgv](https://ringlink.fr/cgv), constituent les conditions d'utilisation du service par les prestataires.
+Ringlink est un service en ligne par abonnement destiné aux **professionnels du mariage** : photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs. L'abonnement est réservé aux personnes qui agissent dans le cadre de leur activité professionnelle. L'utilisation de Ringlink par les couples est gratuite et n'est pas régie par ces conditions de vente ; le traitement de leurs données personnelles relève de la [politique de confidentialité](politique-confidentialite-final.md). Ces conditions, disponibles sur [ringlink.fr/cgv](https://ringlink.fr/cgv), constituent les conditions d'utilisation du service par les prestataires.
 
 Certains abonnés peuvent toutefois bénéficier de protections prévues pour les consommateurs ou les non-professionnels. C'est le cas, par exemple, d'une association ou d'une autre personne morale qui n'agit pas à des fins professionnelles (article liminaire du Code de la consommation), à laquelle l'article L. 215-3 du même code étend les règles de reconduction et de résiliation. Les articles 8, 13 et 14 précisent les règles qui leur sont applicables, ainsi qu'aux consommateurs. Rien dans ces conditions ne prive un abonné d'une protection à laquelle la loi lui donne droit.
 
@@ -22,7 +22,7 @@ Certains abonnés peuvent toutefois bénéficier de protections prévues pour le
 
 Ces conditions définissent les règles de l'abonnement à Ringlink. En cochant la case d'acceptation lors de la souscription, vous reconnaissez les avoir lues et acceptées. La version acceptée, la date et l'heure sont enregistrées et vous sont envoyées par e-mail, sur un support durable.
 
-Le traitement des données personnelles est décrit dans la [politique de confidentialité](/confidentialite). Lorsque vous utilisez Ringlink pour gérer les données de vos couples, le [contrat de sous-traitance (article 28 du RGPD)](/sous-traitance) s'applique ; il fait partie du contrat. La fonction « bulles de visages » n'est pas active. Avant toute activation, vous en serez informé préalablement, et cette fonction sera soumise à un accord de responsabilité conjointe, que vous devrez accepter séparément si vous choisissez de l'activer.
+Le traitement des données personnelles est décrit dans la [politique de confidentialité](politique-confidentialite-final.md). Lorsque vous utilisez Ringlink pour gérer les données de vos couples, le [contrat de sous-traitance (article 28 du RGPD)](dpa-article-28-final.md) s'applique ; il fait partie du contrat. La fonction « bulles de visages » n'est pas active. Avant toute activation, vous en serez informé préalablement, et cette fonction sera soumise à un accord de responsabilité conjointe, que vous devrez accepter séparément si vous choisissez de l'activer.
 
 ## 4. Le service
 
@@ -48,7 +48,7 @@ Pour vous abonner, vous créez un compte avec des informations exactes et à jou
 
 ## 6. Essai Pro de 14 jours
 
-Vous pouvez essayer la formule Pro (39 €) pendant **14 jours**, sans engagement et sans carte bancaire. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant **30 jours** pour que vous puissiez vous abonner ou les exporter. À l'issue de ces 30 jours, si vous ne vous êtes pas abonné, vos données sont supprimées dans les conditions de la [politique de confidentialité](/confidentialite), sauf obligation légale de conservation.
+Vous pouvez essayer la formule Pro (39 €) pendant **14 jours**, sans engagement et sans carte bancaire. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant **30 jours** pour que vous puissiez vous abonner ou les exporter. À l'issue de ces 30 jours, si vous ne vous êtes pas abonné, vos données sont supprimées dans les conditions de la [politique de confidentialité](politique-confidentialite-final.md), sauf obligation légale de conservation.
 
 L'essai est réservé à un essai par prestataire. L'offre fondateurs (article 7.2) peut être souscrite pendant ou après l'essai, dans la limite des 20 places.
 
@@ -124,7 +124,7 @@ La résiliation prend effet à la fin du mois déjà payé. Vous gardez l'accès
 
 Après la fin de l'abonnement :
 - vous pouvez exporter vos données (clients, devis, contrats, factures, messages, documents et photos) pendant **30 jours** à compter de la fin de l'abonnement ;
-- à l'issue de ces 30 jours, vos données sont supprimées dans les conditions de la [politique de confidentialité](/confidentialite) et du [contrat de sous-traitance](/sous-traitance), sauf obligation légale de conservation, notamment pour les factures ;
+- à l'issue de ces 30 jours, vos données sont supprimées dans les conditions de la [politique de confidentialité](politique-confidentialite-final.md) et du [contrat de sous-traitance](dpa-article-28-final.md), sauf obligation légale de conservation, notamment pour les factures ;
 - l'offre fondateurs est perdue (article 7.2).
 
 Pensez à télécharger vos factures avant la suppression : vous devez pouvoir les conserver pendant la durée légale.
@@ -165,15 +165,15 @@ Vous restez propriétaire de vos contenus et de ceux que vos couples déposent. 
 
 Vous garantissez avoir le droit d'utiliser les contenus que vous déposez, notamment les autorisations nécessaires pour les photos de personnes. Vous ne devez pas déposer de contenu illicite.
 
-La fonction « bulles de visages » n'est actuellement pas active : Ringlink ne réalise aucune analyse faciale. Avant toute activation, vous serez informé préalablement et la [politique de confidentialité](/confidentialite) sera mise à jour.
+La fonction « bulles de visages » n'est actuellement pas active : Ringlink ne réalise aucune analyse faciale. Avant toute activation, vous serez informé préalablement et la [politique de confidentialité](politique-confidentialite-final.md) sera mise à jour.
 
 ## 13. Agent d'intelligence artificielle
 
-L'agent IA propose des textes, des réponses ou des suggestions. Il peut se tromper. Vous devez relire et vérifier tout contenu avant de l'utiliser ou de l'envoyer à un couple. Vous êtes informé que vous interagissez avec une IA lorsque vous utilisez l'agent (article 50 du règlement (UE) 2024/1689). L'utilisation de vos données par l'agent est décrite dans la [politique de confidentialité](/confidentialite).
+L'agent IA propose des textes, des réponses ou des suggestions au moyen de Google Gemini 2.5 Flash, par l'intermédiaire de Vercel AI Gateway (offre payante), avec un acheminement limité à Google et une demande de non-conservation des données. Il peut se tromper. Vous devez relire et vérifier tout contenu avant de l'utiliser ou de l'envoyer à un couple. Vous êtes informé que vous interagissez avec une IA lorsque vous utilisez l'agent (article 50 du règlement (UE) 2024/1689). L'utilisation de vos données par l'agent est décrite dans la [politique de confidentialité](politique-confidentialite-final.md).
 
 ## 14. Disponibilité, maintenance et responsabilité
 
-Ringlink met en œuvre des moyens raisonnables pour que le service soit disponible et sécurisé. Des interruptions peuvent avoir lieu pour maintenance, panne ou incident chez un sous-traitant. Les maintenances programmées sont annoncées si possible à l'avance. Ringlink est tenu à cet égard d'une **obligation de moyens**. Il vise une disponibilité continue du service, sans garantir un taux de disponibilité ni l'absence totale d'interruption.
+Ringlink met en œuvre des moyens raisonnables pour que le service soit disponible et sécurisé. La disponibilité de l'infrastructure, la sécurité physique, le chiffrement des données au repos et les sauvegardes relèvent des hébergeurs, selon les garanties de Supabase, Vercel et Cloudflare. Des interruptions peuvent avoir lieu pour maintenance, panne ou incident chez un sous-traitant. Les maintenances programmées sont annoncées si possible à l'avance. Ringlink est tenu à cet égard d'une **obligation de moyens**. Il vise une disponibilité continue du service, sans garantir un taux de disponibilité ni l'absence totale d'interruption.
 
 Ringlink est responsable des dommages directs causés par un manquement à ses obligations. Sauf faute lourde ou dolosive, dommages corporels, ou disposition légale impérative contraire, la responsabilité totale de Ringlink envers un abonné professionnel est plafonnée aux sommes payées par cet abonné au titre de son abonnement au cours des **12 derniers mois** précédant le fait générateur. Ringlink n'est pas responsable des pertes indirectes, comme une perte de chance ou d'image, ni des contenus et engagements de l'abonné envers ses couples.
 
@@ -183,7 +183,7 @@ Vous êtes responsable de conserver vos propres copies des documents importants,
 
 ## 15. Données personnelles
 
-Ringlink traite les données de ses abonnés en tant que responsable du traitement, et les données que les prestataires gèrent pour leurs couples en tant que sous-traitant. Les détails figurent dans la [politique de confidentialité](/confidentialite) et le [contrat de sous-traitance](/sous-traitance).
+Ringlink traite les données de ses abonnés en tant que responsable du traitement, et les données que les prestataires gèrent pour leurs couples en tant que sous-traitant. Les détails figurent dans la [politique de confidentialité](politique-confidentialite-final.md) et le [contrat de sous-traitance](dpa-article-28-final.md).
 
 ## 16. Suspension pour sécurité
 
