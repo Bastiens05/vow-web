@@ -4,7 +4,7 @@
 
 ## 1. Éditeur et champ d'application
 
-Ringlink, accessible à l'adresse [https://ringlink.fr](https://ringlink.fr), est une application web destinée aux prestataires de mariage : photographes, vidéastes, DJ, fleuristes et autres professionnels. Elle est éditée par Bastien Sellier EI, entrepreneur individuel sous le régime de la micro-entreprise, SIRET [SIRET], [adresse], Arcins (33460), France (« Ringlink »). Contact : [contact@ringlink.fr](mailto:contact@ringlink.fr). Les autres informations figurent dans les [mentions légales](https://ringlink.fr/mentions-legales).
+Ringlink, accessible à l'adresse [https://ringlink.fr](https://ringlink.fr), est une application web destinée aux prestataires de mariage : photographes, vidéastes, DJ, fleuristes et autres professionnels. Elle est éditée par Bastien Sellier EI, entrepreneur individuel sous le régime de la micro-entreprise, SIRET [SIRET], [adresse] (« Ringlink »). Contact : [contact@ringlink.fr](mailto:contact@ringlink.fr). Les autres informations figurent dans les [mentions légales](https://ringlink.fr/mentions-legales).
 
 Ces conditions générales de vente (« CGV ») régissent les abonnements payants souscrits par les prestataires. L'application est gratuite pour les couples, auxquels ces CGV ne s'appliquent pas. Ringlink ne prélève aucune commission sur les prestations convenues entre un couple et un prestataire.
 

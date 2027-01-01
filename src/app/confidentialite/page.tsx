@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { LEGAL_SIRET } from "@/lib/legal-config";
+import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
@@ -11,19 +13,15 @@ export default function PrivacyPage() {
       <p>Version du 6 décembre 2026, mise à jour le 1er janvier 2027.</p>
       <p>
         Cette politique décrit comment les données personnelles sont traitées sur Ringlink. Elle complète les{" "}
-        <Link href="/cgu">conditions générales d&apos;utilisation</Link>. Pendant la bêta, aucune adresse postale ni
-        aucun numéro de téléphone n&apos;est publié. Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+        <Link href="/cgu">conditions générales d&apos;utilisation</Link>. Contact :{" "}
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
 
       <h2>1. Responsable de traitement</h2>
       <p>
         Le responsable de traitement des données liées à la fourniture du service, comptes et fonctionnement de
-        l&apos;application, est Bastien Sellier, personne physique. Contact :{" "}
+        l&apos;application, est Bastien Sellier EI, SIRET {LEGAL_SIRET}, {legalAddressLine()}. Contact :{" "}
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
-      </p>
-      <p>
-        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur a choisi de préserver son anonymat pendant la
-        bêta ; ses coordonnées ont été communiquées à l&apos;hébergeur.
       </p>
       <p>
         Pour les données d&apos;un mariage saisies par un couple ou un prestataire, le couple ou le prestataire est en

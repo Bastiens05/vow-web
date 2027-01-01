@@ -69,6 +69,8 @@ Le fichier `supabase/seed.sql` est volontairement vide : le seed passe par l'API
 npm run seed
 ```
 
+Adresse légale publiée : Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris (SIREN 934 683 624, SIRET 934 683 624 00019). Elle figure sur les mentions légales, les CGV, la confidentialité et les PDF de devis et de facture. `LEGAL_SHOW_ADDRESS` vaut true par défaut. L'adresse personnelle d'Arcins n'est jamais affichée. Le médiateur reste masqué (`LEGAL_MEDIATOR_CONFIRMED=false`).
+
 L'Agent (`/api/agent/chat` et `/api/assistant`) utilise `google/gemini-2.5-flash`. Les brouillons courts (demandes, devis) utilisent `google/gemini-2.5-flash-lite`. Le compteur mensuel applique le tarif de chaque modèle. Le plafond par défaut est `AI_MONTHLY_BUDGET_EUR=5`.
 
 Comptes de démonstration (mot de passe `DemoVow2026!`) :

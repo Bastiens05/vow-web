@@ -60,7 +60,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = invoice.seller_siret || identity?.siret || "";
   const siren = siret.replace(/\s/g, "").slice(0, 9);
-  const address = invoice.seller_address || identity?.legal_address || vendor?.city || "";
+  const { publicPostalAddress } = await import("@/server/legal-address");
+  const address = publicPostalAddress(invoice.seller_address || identity?.legal_address || vendor?.city || "");
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
   const vat = vatExempt ? vatExemptMention(settings.vatMention) : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);

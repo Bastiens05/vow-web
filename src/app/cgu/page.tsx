@@ -14,7 +14,7 @@ export default function TermsPage() {
       </p>
       <p>
         Ces conditions s&apos;appliquent à la phase de bêta. Elles ne constituent pas un avis juridique. Pendant la bêta,
-        aucune adresse postale ni aucun numéro de téléphone n&apos;est publié. Contact :{" "}
+        l&apos;adresse légale est Bastien Sellier EI, 33 rue de la Chaussée d&apos;Antin, 75009 Paris. Contact :{" "}
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
 
@@ -25,17 +25,18 @@ export default function TermsPage() {
       <p>
         <strong>Éditeur du service</strong>
         <br />
-        Bastien Sellier
+        Bastien Sellier EI
         <br />
-        Personne physique
+        SIRET 934 683 624 00019
+        <br />
+        33 rue de la Chaussée d&apos;Antin, 75009 Paris
         <br />
         Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
         <br />
         Directeur de la publication : Bastien Sellier
       </p>
       <p>
-        Conformément à l&apos;article 6-III-2 de la LCEN, l&apos;éditeur, personne physique, a choisi de préserver son
-        anonymat pendant la bêta ; ses coordonnées ont été communiquées à l&apos;hébergeur.
+        L&apos;adresse publiée est l&apos;adresse de domiciliation. Aucun numéro de téléphone n&apos;est publié.
       </p>
       <p>
         <strong>Hébergeur</strong>

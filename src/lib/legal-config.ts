@@ -1,5 +1,7 @@
-/** Identité légale publique. L'adresse postale n'est pas ici : elle vient de LEGAL_ADDRESS, côté serveur seulement. */
+/** Identité légale publique. L'adresse de domiciliation est publique. L'adresse personnelle d'Arcins ne doit jamais apparaître. */
 export const LEGAL_SIRET = "934 683 624 00019";
+export const LEGAL_SIREN = "934 683 624";
+export const LEGAL_ADDRESS_DEFAULT = "Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris";
 export const LEGAL_MEDIATOR_NAME = "Société Médiation Professionnelle";
 export const LEGAL_MEDIATOR_URL = "https://www.mediateur-consommation-smp.fr";
 export const LEGAL_MEDIATOR = `${LEGAL_MEDIATOR_NAME}, ${LEGAL_MEDIATOR_URL}`;

@@ -48,7 +48,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const legalName = (identity as { legal_name?: string } | null)?.legal_name || profile?.full_name || brand;
   const siret = identity?.siret || "";
   const siren = siret.replace(/\s/g, "").slice(0, 9);
-  const address = identity?.legal_address || vendor?.city || "";
+  const { publicPostalAddress } = await import("@/server/legal-address");
+  const address = publicPostalAddress(identity?.legal_address || vendor?.city || "");
   const amount = quote.amount_cents;
   const deposit = depositCents(amount);
   const rest = amount - deposit;
