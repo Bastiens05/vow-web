@@ -129,7 +129,7 @@ export function CompanyForm(props: {
               </button>
             </div>
             <p className="fine" style={{ marginTop: 8 }}>
-              En franchise : « TVA non applicable, art. 293 B du CGI », avec la référence CIBS sur les documents.
+              En franchise : « TVA non applicable, art. L.233-3 du CIBS ». La mention « art. 293 B du CGI » reste disponible dans Documents.
             </p>
           </div>
         </div>
@@ -225,9 +225,16 @@ export function DocumentsForm({
         </div>
         <div className="row">
           <div className="grow">
-            Franchise en base de TVA<small>« TVA non applicable, art. 293 B du CGI »</small>
+            Franchise en base de TVA<small>« TVA non applicable, art. L.233-3 du CIBS »</small>
           </div>
           <Switch name="vat_franchise" checked={settings.vatFranchise} label="Franchise TVA" />
+        </div>
+        <div className="field">
+          <label htmlFor="vat_mention">Mention de TVA</label>
+          <select id="vat_mention" name="vat_mention" defaultValue={settings.vatMention}>
+            <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
+            <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
+          </select>
         </div>
         <div className="field">
           <label htmlFor="insurance">Assurance professionnelle</label>

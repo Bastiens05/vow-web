@@ -4,6 +4,7 @@ export type DocumentSettings = {
   legalForm: "ei" | "micro" | "societe";
   showEi: boolean;
   vatFranchise: boolean;
+  vatMention: "cibs" | "cgi";
   insurance: string;
   eSign: boolean;
   openTracking: boolean;
@@ -18,6 +19,7 @@ export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = {
   legalForm: "micro",
   showEi: true,
   vatFranchise: true,
+  vatMention: "cibs",
   insurance: "",
   eSign: true,
   openTracking: true,
@@ -39,6 +41,7 @@ export function parseDocumentSettings(raw: string | null | undefined): DocumentS
       showGuarantee: parsed.showGuarantee !== false,
       depositPercent: [20, 30, 40].includes(Number(parsed.depositPercent)) ? Number(parsed.depositPercent) : 30,
       legalForm: parsed.legalForm === "ei" || parsed.legalForm === "societe" ? parsed.legalForm : "micro",
+      vatMention: parsed.vatMention === "cgi" ? "cgi" : "cibs",
     };
   } catch {
     return { ...DEFAULT_DOCUMENT_SETTINGS };

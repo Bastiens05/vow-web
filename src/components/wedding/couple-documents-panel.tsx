@@ -1,14 +1,22 @@
 import { QuoteResponse } from "@/components/wedding/quote-response";
+import { vatExemptMention } from "@/lib/domain/finance";
 import { CGV_TEXT, WITHDRAWAL_FORM } from "@/lib/domain/legal-docs";
 import { formatEuros } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
+import { loadDocumentSettings } from "@/server/document-settings";
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
   const [{ data: quotes }, { data: invoices }] = await Promise.all([
     supabase.from("quotes").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId).neq("status", "draft"),
-    supabase.from("invoices").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId),
+    supabase.from("invoices").select("id, title, amount_cents, status, number, vendor_id, vat_exempt").eq("wedding_id", weddingId),
   ]);
+  const vendorIds = [...new Set((invoices ?? []).map((invoice) => invoice.vendor_id))];
+  const mentions = Object.fromEntries(
+    await Promise.all(
+      vendorIds.map(async (vendorId) => [vendorId, vatExemptMention((await loadDocumentSettings(vendorId)).vatMention)] as const),
+    ),
+  );
   return (
     <section className="mk-page" style={{ paddingTop: 0 }}>
       <h2 style={{ fontWeight: 300, fontSize: "1.6rem" }}>Devis, signature et paiement</h2>
@@ -27,6 +35,7 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
         <p key={invoice.id} className="mk-line">
           <span style={{ flex: 1 }}>
             Facture {invoice.title} · {formatEuros(invoice.amount_cents)} · {invoice.status}
+            {invoice.vat_exempt === false ? "" : ` · ${mentions[invoice.vendor_id] ?? vatExemptMention()}`}
           </span>
           <a className="mk-btn-outline" href={`/api/invoices/${invoice.id}/pdf`}>
             PDF

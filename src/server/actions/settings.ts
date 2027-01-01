@@ -81,6 +81,7 @@ export async function saveDocumentPrefs(_prev: ActionState, formData: FormData):
   const next: DocumentSettings = {
     ...current,
     vatFranchise: formData.get("vat_franchise") === "on",
+    vatMention: formData.get("vat_mention") === "cgi" ? "cgi" : "cibs",
     insurance: String(formData.get("insurance") ?? "").trim().slice(0, 180),
     eSign: formData.get("e_sign") === "on",
     openTracking: formData.get("open_tracking") === "on",

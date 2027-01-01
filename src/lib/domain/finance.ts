@@ -1,4 +1,9 @@
-export const VAT_EXEMPT_MENTION = "TVA non applicable, art. 293 B du CGI";
+export const VAT_EXEMPT_MENTION = "TVA non applicable, art. L.233-3 du CIBS";
+export const VAT_EXEMPT_MENTION_CGI = "TVA non applicable, art. 293 B du CGI";
+
+export function vatExemptMention(kind: "cibs" | "cgi" = "cibs"): string {
+  return kind === "cgi" ? VAT_EXEMPT_MENTION_CGI : VAT_EXEMPT_MENTION;
+}
 export const LATE_PENALTY_MENTION =
   "Pénalités de retard : trois fois le taux d'intérêt légal. Indemnité forfaitaire de recouvrement : 40 €.";
 export const NO_DISCOUNT_MENTION = "Escompte pour paiement anticipé : néant.";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
-import { LEGAL_SIRET, legalPublishedAt } from "@/lib/legal-config";
+import { LEGAL_MEDIATOR, LEGAL_SIRET, legalMediatorConfirmed, legalPublishedAt } from "@/lib/legal-config";
 import { legalAddressLine } from "@/server/legal-address";
 
 export const metadata: Metadata = { title: "Mentions légales" };
@@ -46,6 +46,12 @@ export default function LegalNoticePage() {
         Les photographies restent la propriété de leur auteur. Ringlink n&apos;acquiert aucun droit sur les images des
         mariages.
       </p>
+      {legalMediatorConfirmed() ? (
+        <>
+          <h2>Médiateur</h2>
+          <p>{LEGAL_MEDIATOR}</p>
+        </>
+      ) : null}
       <h2>Droit applicable</h2>
       <p>
         Le service est soumis au droit français. À défaut d&apos;accord amiable, les tribunaux compétents sont déterminés

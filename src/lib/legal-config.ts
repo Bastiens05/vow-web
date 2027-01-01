@@ -27,8 +27,21 @@ export function legalPublishedAt(env: Record<string, string | undefined> = proce
   return frenchDate(now);
 }
 
+export function legalMediatorConfirmed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.LEGAL_MEDIATOR_CONFIRMED === "true";
+}
+
 export function legalPlaceholderOpen(env: Record<string, string | undefined> = process.env): boolean {
-  return !LEGAL_SIRET.trim() || !LEGAL_MEDIATOR.trim() || !legalPublishedAt(env).trim();
+  const mediatorMissing = legalMediatorConfirmed(env) && !LEGAL_MEDIATOR.trim();
+  return !LEGAL_SIRET.trim() || mediatorMissing || !legalPublishedAt(env).trim();
+}
+
+export function withoutUnconfirmedMediator(text: string, env: Record<string, string | undefined> = process.env): string {
+  if (legalMediatorConfirmed(env)) return text;
+  return text
+    .split("\n")
+    .filter((line) => !line.includes("[médiateur]"))
+    .join("\n");
 }
 
 export function fillLegalPlaceholders(

@@ -5,10 +5,9 @@ import {
   formatPdfEuros,
   longFr,
   shortFr,
-  VAT_CIBS,
   type DocumentKind,
 } from "@/lib/domain/document-pdf";
-import { invoiceSettled, remainingCents } from "@/lib/domain/finance";
+import { invoiceSettled, remainingCents, vatExemptMention } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
@@ -63,7 +62,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const siren = siret.replace(/\s/g, "").slice(0, 9);
   const address = invoice.seller_address || identity?.legal_address || vendor?.city || "";
   const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
-  const vat = vatExempt ? "TVA non applicable, art. 293 B du CGI" : "TVA 20 % incluse dans le total TTC.";
+  const vat = vatExempt ? vatExemptMention(settings.vatMention) : "TVA 20 % incluse dans le total TTC.";
   const kind = invoiceKind(invoice.title, invoice.amount_cents);
   const numberLabel = documentNumber(kind === "avoir" ? "A" : "F", year, invoice.number);
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;

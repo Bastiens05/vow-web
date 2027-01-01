@@ -9,6 +9,8 @@ import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
 import { issueQuoteDocument } from "@/server/actions/ledger";
+import { loadDocumentSettings } from "@/server/document-settings";
+import { vatExemptMention } from "@/lib/domain/finance";
 
 export const metadata: Metadata = { title: "Dossiers" };
 
@@ -25,12 +27,13 @@ export default async function DossiersPage({
   const ids = weddings.map((wedding) => wedding.id);
   const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
     ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
-    ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number, vat_exempt").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     session.vendor
       ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const siretMissing = !(identity?.siret ?? "").replace(/\s/g, "");
+  const vatLine = vatExemptMention(session.vendor ? (await loadDocumentSettings(session.vendor.id)).vatMention : "cibs");
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
   const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid");
   const todos = [
@@ -240,7 +243,10 @@ export default async function DossiersPage({
                     <div className="doc" key={invoice.id}>
                       <span className="nm">
                         Facture {invoice.title}
-                        <small>{formatEuros(invoice.amount_cents)}</small>
+                        <small>
+                          {formatEuros(invoice.amount_cents)}
+                          {invoice.vat_exempt === false ? "" : ` · ${vatLine}`}
+                        </small>
                       </span>
                       <a className="s" href={`/api/invoices/${invoice.id}/pdf`}>
                         PDF
