@@ -4237,7 +4237,6 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-home .brief.compact{margin-top:8px}
  .mq-home .brief.compact + .photo,
  .mq-home .photo{margin-top:10px;height:110px;border-radius:12px}
- .mq-home .photo img{object-position:center 18%}
  .mq-home .quick,.mq-home .upcoming+.quick{margin-top:12px}
  .mq-home .quick-icon{width:42px;height:42px}
  .mq-home .sections{margin-top:10px}
