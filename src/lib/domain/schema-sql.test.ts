@@ -120,6 +120,7 @@ describe("migration", () => {
       "gallery_proofs",
       "wedding_shared_facts",
       "privacy_requests",
+      "vendor_agent_names",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -207,6 +208,10 @@ describe("migration", () => {
     const gallery = readFileSync("supabase/migrations/20270101100000_gallery_photographer_only.sql", "utf8");
     expect(gallery).toContain("v.category = 'photographer'");
     expect(gallery).toContain("can_read_gallery");
+    const names = readFileSync("supabase/migrations/20270101120000_vendor_agent_names.sql", "utf8");
+    expect(names).toContain("create table if not exists public.vendor_agent_names");
+    expect(names).toContain("enable row level security");
+    expect(names).toContain("owns_vendor(vendor_id)");
   });
 
   it("does not embed a shared access code", () => {

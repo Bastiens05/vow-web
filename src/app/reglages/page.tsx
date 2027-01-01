@@ -7,6 +7,8 @@ import { CoupleShareSettings } from "@/components/wedding/couple-share-settings"
 import { effectiveVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { AgentRename } from "@/components/studio/agent-rename";
+import { loadAgentNames } from "@/server/agent-names";
 import {
   CompanyForm,
   DocumentsForm,
@@ -32,6 +34,7 @@ const ROWS = [
   { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures Ringlink", detail: "" },
   { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
   { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
+  { group: "Compte", href: "/reglages?v=agent", label: "Agent", detail: "Prénoms des assistantes IA" },
 ];
 
 function euros(cents: number | null) {
@@ -145,6 +148,9 @@ export default async function SettingsPage({
           reminders={session.profile.notify_reminders}
         />
       );
+    } else if (view === "agent" && session.vendor) {
+      const assistants = await loadAgentNames(session.vendor.id);
+      body = <AgentRename names={assistants.names} ready={assistants.ready} />;
     } else if (view === "securite") {
       body = <SecurityForm />;
     } else if (view === "abonnement") {
