@@ -2023,6 +2023,7 @@ body.chatmode{overflow:hidden}
 .mq-reglages .formules-bar{display:flex;justify-content:flex-end;margin:-8px 0 8px}
 .mq-reglages .offer-card{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);min-width:0}
 .mq-reglages .offer-card .grow{flex:1;min-width:0}
+.mq-reglages .offer-card .grow small{display:block;font-size:13.5px;color:var(--sub);margin-top:3px;line-height:1.45}
 .mq-reglages .offer-card .price{flex:none;color:var(--sub);font-size:15px}
 .mq-reglages .offer-card .edit{flex:none;width:36px;height:36px;border:0;background:none;color:var(--sub);display:grid;place-items:center}
 .mq-reglages .offer-card .edit svg{width:16px;height:16px}
