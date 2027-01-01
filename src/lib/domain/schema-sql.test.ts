@@ -239,6 +239,16 @@ describe("migration", () => {
     expect(extras).toContain("__ringlink_option__");
     expect(extras).not.toContain("delete from public.vendor_offers");
     expect(extras).not.toContain("like '__ringlink_option__%'");
+    const journey = readFileSync("supabase/migrations/20270101200000_create_manual_lead.sql", "utf8");
+    expect(journey).toContain("create_manual_lead");
+    expect(journey).toContain("security definer");
+    expect(journey).not.toContain("start_vendor_trial");
+    expect(journey).not.toContain("interval '14 days'");
+    const invite = readFileSync("supabase/migrations/20270101210000_accept_invitation_no_merge.sql", "utf8");
+    expect(invite).toContain("create or replace function public.accept_invitation");
+    expect(invite).not.toContain("merge_weddings");
+    const notice = readFileSync("supabase/migrations/20270101211000_notify_couple_quote.sql", "utf8");
+    expect(notice).toContain("Nouveau devis à accepter");
   });
 
   it("does not embed a shared access code", () => {

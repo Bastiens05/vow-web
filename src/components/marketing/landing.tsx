@@ -338,7 +338,7 @@ export function Landing() {
         <div className="rl-open-stage">
           <div className="rl-open-halo" />
           <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
-            <img src={object.src} srcSet={object.srcSet} sizes="(max-width: 899px) 62vw, 42vw" alt="" />
+            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 52vw, 28vw" quality={60} preload />
           </div>
         </div>
         <div className="rl-open-foot">
@@ -386,12 +386,14 @@ export function Landing() {
               >
                 <picture>
                   {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                  <img
+                  <Image
                     src={item.src}
-                    srcSet={item.srcSet}
-                    sizes="(max-width: 899px) 58vw, 70vw"
                     alt={item.alt}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    width={1440}
+                    height={900}
+                    sizes="(max-width: 899px) 58vw, 70vw"
+                    quality={60}
+                    loading="lazy"
                   />
                 </picture>
               </figure>
@@ -411,7 +413,7 @@ export function Landing() {
               <p>{item.text}</p>
               <picture>
                 {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                <img src={item.src} srcSet={item.srcSet} sizes="100vw" alt={item.alt} loading="lazy" />
+                <Image src={item.src} alt={item.alt} width={780} height={520} sizes="100vw" quality={60} loading="lazy" />
               </picture>
             </article>
           ))}
@@ -436,10 +438,11 @@ export function Landing() {
                       src={card.photo}
                       alt={card.photoAlt}
                       fill
-                      quality={85}
+                      quality={60}
                       sizes="(max-width: 899px) 100vw, 52vw"
                       className="rl-card-photo"
                       style={{ objectPosition: card.position }}
+                      loading="lazy"
                     />
                     <div className="rl-card-veil" />
                     <div className="rl-card-copy">

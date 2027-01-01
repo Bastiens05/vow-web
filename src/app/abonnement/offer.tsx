@@ -89,7 +89,7 @@ export function SubscribeButton({ enabled }: { enabled: boolean }) {
   if (!enabled) {
     return (
       <Button type="button" disabled className="w-full sm:w-auto">
-        Paiement bientôt disponible
+        Le paiement en ligne reste fermé
       </Button>
     );
   }
@@ -108,7 +108,7 @@ export function BillingControls({
   if (!enabled) {
     return (
       <Button type="button" disabled className="w-full sm:w-auto">
-        Paiement bientôt disponible
+        Le paiement en ligne reste fermé
       </Button>
     );
   }

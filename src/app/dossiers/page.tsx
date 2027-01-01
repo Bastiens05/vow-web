@@ -4,14 +4,22 @@ import { redirect } from "next/navigation";
 import { QuoteForm } from "@/components/wedding/ledger-forms";
 import { documentNumber, formatEuros } from "@/lib/domain/money";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { dossierMatchesQuery, dossierSearchHaystack } from "@/lib/domain/dossier-search";
+import { contractStatusLabel } from "@/lib/domain/contract-status";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
 import { issueQuoteDocument, markInvoicePaid, setQuoteStatus } from "@/server/actions/ledger";
-import { quoteAcceptedForBilling, quoteCanBeSent, quoteStatusLabel } from "@/lib/domain/quotes";
+import { quoteAcceptedForBilling, quoteCanBeSent, quoteDossierSummary, quoteStatusLabel } from "@/lib/domain/quotes";
 import { loadDocumentSettings } from "@/server/document-settings";
-import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
+import { invoiceDueCents, invoiceScheduleDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
+import {
+  photographerFilePaymentSummary,
+  vendorPaymentProgress,
+  weddingLedgerPaidCents,
+  weddingLedgerTotalCents,
+} from "@/lib/domain/couple-ledger";
 
 export const metadata: Metadata = { title: "Dossiers" };
 
@@ -22,7 +30,7 @@ function isAvoir(invoice: { title: string; amount_cents: number }) {
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; mariage?: string; q?: string; nouveau?: string }>;
+  searchParams: Promise<{ vue?: string; mariage?: string; q?: string; nouveau?: string; devis?: string }>;
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
@@ -30,12 +38,13 @@ export default async function DossiersPage({
   const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
   const supabase = await createClient();
   const ids = weddings.map((wedding) => wedding.id);
-  const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
+  const [{ data: quotes }, { data: invoices }, { data: identity }, { data: signatures }] = await Promise.all([
     ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     ids.length ? supabase.from("invoices").select("id, wedding_id, quote_id, status, amount_cents, title, number, vat_exempt, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     session.vendor
       ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    ids.length ? supabase.from("signature_requests").select("wedding_id, status").in("wedding_id", ids) : Promise.resolve({ data: [] }),
   ]);
   const invoiceIds = (invoices ?? []).map((invoice) => invoice.id);
   const { data: payments } = invoiceIds.length
@@ -45,10 +54,13 @@ export default async function DossiersPage({
   const vatLine = vatExemptMention(session.vendor ? (await loadDocumentSettings(session.vendor.id)).vatMention : "cibs");
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
   const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
+  function invoiceDue(invoice: (typeof unpaid)[number]): number {
+    return invoiceScheduleDueCents(invoice, invoices ?? [], payments ?? []);
+  }
   const todos = [
     ...unpaid.map((invoice) => ({
       href: `/dossiers?mariage=${invoice.wedding_id}`,
-      label: `Relancer la facture · ${formatEuros(invoice.amount_cents)}`,
+      label: `Relancer la facture · ${formatEuros(invoiceDue(invoice))}`,
     })),
     ...pendingQuotes.map((quote) => ({
       href: `/dossiers?mariage=${quote.wedding_id}`,
@@ -57,16 +69,28 @@ export default async function DossiersPage({
   ];
   const needle = (query.q ?? "").trim().toLowerCase();
   const visible = needle
-    ? weddings.filter((wedding) => {
-        const title = weddingTitle(wedding.partner_one_name, wedding.partner_two_name).toLowerCase();
-        const invoiceHit = (invoices ?? []).some(
-          (invoice) => invoice.wedding_id === wedding.id && `${invoice.title} ${invoice.number}`.toLowerCase().includes(needle),
-        );
-        return title.includes(needle) || invoiceHit;
-      })
+    ? weddings.filter((wedding) =>
+        dossierMatchesQuery(
+          dossierSearchHaystack({
+            partnerOne: wedding.partner_one_name,
+            partnerTwo: wedding.partner_two_name,
+            partnerOneLast: wedding.partner_one_last_name,
+            partnerTwoLast: wedding.partner_two_last_name,
+            invoices: (invoices ?? [])
+              .filter((invoice) => invoice.wedding_id === wedding.id)
+              .map((invoice) => ({
+                title: invoice.title,
+                number: invoice.number,
+                createdAt: invoice.created_at,
+                amountCents: invoice.amount_cents,
+              })),
+          }),
+          needle,
+        ),
+      )
     : weddings;
   const focus = weddings.find((wedding) => wedding.id === query.mariage) ?? null;
-  const vue = query.vue === "archives" ? "archives" : query.vue === "couples" || query.mariage || query.nouveau ? "couples" : "afaire";
+  const vue = query.vue === "archives" ? "archives" : query.vue === "couples" || query.mariage || query.nouveau || needle ? "couples" : "afaire";
   const archives = visible.filter((wedding) => wedding.wedding_date < new Date().toISOString().slice(0, 10));
   const current = visible.filter((wedding) => wedding.wedding_date >= new Date().toISOString().slice(0, 10));
 
@@ -115,6 +139,7 @@ export default async function DossiersPage({
           <h1>Dossiers</h1>
           <div className="head-r">
             <form className="search" action="/dossiers">
+              <input type="hidden" name="vue" value="couples" />
               <svg viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="M20 20l-4.2-4.2" />
@@ -210,8 +235,9 @@ export default async function DossiersPage({
             ))}
           </div>
         ) : null}
-        {vue !== "afaire" || focus ? (
+        {vue !== "afaire" || focus || todos.length === 0 ? (
           <div className="couples">
+            {needle && visible.length === 0 ? <div className="empty">Aucun dossier ne correspond à cette recherche.</div> : null}
             {(vue === "archives" ? archives : current).map((wedding) => (
               <Link key={wedding.id} className="cp" href={`/dossiers?mariage=${wedding.id}`}>
                 <div className="who">
@@ -253,13 +279,19 @@ export default async function DossiersPage({
               {(() => {
                 const focusQuotes = (quotes ?? []).filter((quote) => quote.wedding_id === focus.id);
                 const focusInvoices = (invoices ?? []).filter((invoice) => invoice.wedding_id === focus.id);
-                const accepted = focusQuotes.find((quote) => quoteAcceptedForBilling(quote.status));
+                const focusSignatures = (signatures ?? []).filter((row) => row.wedding_id === focus.id);
+                const contractLabel = contractStatusLabel({
+                  signed: focusSignatures.filter((row) => row.status === "signed").length,
+                  pending: focusSignatures.filter((row) => row.status !== "signed").length,
+                });
                 const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
                 const payable = focusInvoices.filter((invoice) => !isAvoir(invoice));
-                const paid = payable.length > 0 && payable.every((invoice) => invoice.status === "paid");
+                const paidCents = weddingLedgerPaidCents(payable, payments ?? []);
+                const totalCents = weddingLedgerTotalCents(focusQuotes, payable);
+                const paid = vendorPaymentProgress(paidCents, totalCents) === "paid";
                 const steps = [
                   { label: "Devis", on: focusQuotes.length > 0 },
-                  { label: "Contrat", on: Boolean(accepted) },
+                  { label: "Contrat", on: contractLabel === "Signé" },
                   { label: "Acompte", on: focusInvoices.some((invoice) => /acompte/i.test(invoice.title)) },
                   { label: "Facture", on: focusInvoices.length > 0 },
                   { label: "Payé", on: paid },
@@ -308,15 +340,13 @@ export default async function DossiersPage({
                         <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
                       </svg>
                       <div>
-                        {accepted
-                          ? "Devis accepté."
-                          : focusQuotes.some((quote) => quote.status === "sent")
-                            ? "Devis envoyé, en attente du couple."
-                            : focusQuotes.length
-                              ? "Devis en brouillon. Envoyez-le au couple pour qu'il puisse l'accepter."
-                              : "Aucun devis pour l'instant."}
+                        {quoteDossierSummary(focusQuotes.map((quote) => quote.status))}
                         <br />
-                        {unpaidInvoice ? "Facture en attente de paiement." : paid ? "Facture payée." : "Aucun paiement reçu pour l'instant."}
+                        {photographerFilePaymentSummary({
+                          paidCents,
+                          totalCents,
+                          hasUnpaidInvoice: Boolean(unpaidInvoice),
+                        })}
                       </div>
                     </div>
                     <div className="docs">
@@ -345,6 +375,12 @@ export default async function DossiersPage({
                               </button>
                             </form>
                           ) : null}
+                          {query.devis === "couple-manquant" && quoteCanBeSent(quote.status) ? (
+                            <p className="s">
+                              Invitez d&apos;abord le couple. Le devis reste en brouillon tant qu&apos;aucun couple n&apos;est invité.{" "}
+                              <Link href={`/mariage/${focus.id}/inviter`}>Inviter le couple</Link>
+                            </p>
+                          ) : null}
                           {quoteAcceptedForBilling(quote.status) ? (
                             <form action={issueQuoteDocument}>
                               <input type="hidden" name="id" value={quote.id} />
@@ -360,17 +396,28 @@ export default async function DossiersPage({
                               </button>
                             </form>
                           ) : quote.status === "sent" ? (
-                            <span className="s">En attente du couple</span>
+                            <span className="s">{quoteStatusLabel(quote.status)}</span>
                           ) : null}
                         </div>
                       ))}
+                      {focus.coupleJoined ? null : (
+                      <Link className="doc" href={`/mariage/${focus.id}/inviter`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <div className="nm">Inviter le couple</div>
+                        <span className="s">Ouvrir</span>
+                      </Link>
+                      )}
                       <Link className="doc" href={`/mariage/${focus.id}/documents`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M6 3h9l4 4v14H6z" />
                           <path d="M9 15c1.5-2 3-2 4.5 0s2 .5 2.5-.5" />
                         </svg>
                         <div className="nm">Contrat</div>
-                        <span className="s">{accepted ? "À suivre" : "—"}</span>
+                        <span className="s">{contractLabel}</span>
                       </Link>
                       {focusInvoices.map((invoice) => {
                         const avoir = isAvoir(invoice);
@@ -489,7 +536,13 @@ export default async function DossiersPage({
                             <div className="ln" key={invoice.id}>
                               <span>{isAvoir(invoice) ? `Avoir n° ${documentNumber("A", new Date(invoice.created_at).getFullYear(), invoice.number)}` : invoice.title}</span>
                               <span>
-                                {formatEuros(isAvoir(invoice) ? -Math.abs(invoice.amount_cents) : invoice.amount_cents)} ·{" "}
+                                {formatEuros(
+                                  isAvoir(invoice)
+                                    ? -Math.abs(invoice.amount_cents)
+                                    : invoice.status === "paid"
+                                      ? invoice.amount_cents
+                                      : invoiceScheduleDueCents(invoice, focusInvoices, payments ?? []),
+                                )} ·{" "}
                                 {isAvoir(invoice) ? "émis" : invoice.status === "paid" ? "payée" : "à encaisser"}
                               </span>
                             </div>

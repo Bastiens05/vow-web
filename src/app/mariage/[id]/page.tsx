@@ -39,6 +39,8 @@ export default async function WeddingOverviewPage({
   const { data: crew } = space.session.vendor
     ? await supabase.from("crew_members").select("name, role, phone").eq("vendor_id", space.session.vendor.id).eq("active", true)
     : { data: [] };
+  const { data: quotes } = await supabase.from("quotes").select("status").eq("wedding_id", id);
+  const signed = (quotes ?? []).some((quote) => quote.status === "accepted" || quote.status === "signed" || quote.status === "invoiced");
   const contacts = [
     ...(directory ?? [])
       .filter((person) => person.user_id !== space.session.userId)
@@ -59,6 +61,8 @@ export default async function WeddingOverviewPage({
       category={space.session.vendor?.category && isVendorCategory(space.session.vendor.category) ? space.session.vendor.category : null}
       contacts={contacts}
       calendarHref={feed?.token && !feed.revoked_at ? `/api/calendar/${feed.token}` : "/reglages?v=agenda"}
+      signed={signed}
+      coupleJoined={space.members.some((member) => member.role === "couple")}
     />
   );
 }

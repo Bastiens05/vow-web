@@ -27,7 +27,7 @@ export async function loadMorningBrief(userId: string, vendorId: string): Promis
   ).length;
   const overdueDeposits = (deposits ?? []).filter((deposit) => deposit.status !== "paid" && deposit.due_on < today).length;
   const waitingRequests = inbox.filter((thread) => thread.unread).length;
-  const quotesWaiting = (quotes ?? []).filter((quote) => quote.status === "sent" || quote.status === "draft").length;
+  const quotesWaiting = (quotes ?? []).filter((quote) => quote.status === "sent").length;
   const next = weddings
     .filter((wedding) => wedding.wedding_date >= today)
     .sort((a, b) => a.wedding_date.localeCompare(b.wedding_date))[0];

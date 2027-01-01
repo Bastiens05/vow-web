@@ -8,11 +8,25 @@ export function canInviteMembers(role: AppRole | null): boolean {
   return role === "vendor" || role === "couple";
 }
 
-export function preferredCoupleWedding<T extends { memberRole: string; created_by: string; is_demo: boolean }>(
-  weddings: T[],
-  userId: string,
-): T | null {
-  const mine = weddings.filter((wedding) => wedding.memberRole === "couple" && !wedding.is_demo);
+export const COUPLE_WEDDING_COOKIE = "vow-couple-wedding";
+
+export function coupleWeddings<T extends { memberRole: string; is_demo: boolean }>(weddings: T[]): T[] {
+  return weddings.filter((wedding) => wedding.memberRole === "couple" && !wedding.is_demo);
+}
+
+export function preferredCoupleWedding<
+  T extends { id: string; memberRole: string; created_by: string; is_demo: boolean; wedding_date?: string | null },
+>(weddings: T[], userId: string, rememberedId?: string | null, today?: string): T | null {
+  const mine = coupleWeddings(weddings);
+  if (rememberedId) {
+    const remembered = mine.find((wedding) => wedding.id === rememberedId);
+    if (remembered) return remembered;
+  }
+  const day = today ?? "";
+  const upcoming = mine
+    .filter((wedding) => !wedding.wedding_date || !day || wedding.wedding_date >= day)
+    .sort((a, b) => (a.wedding_date ?? "9999-12-31").localeCompare(b.wedding_date ?? "9999-12-31"));
+  if (upcoming[0]) return upcoming[0];
   return mine.find((wedding) => wedding.created_by !== userId) ?? mine[0] ?? null;
 }
 

@@ -60,10 +60,16 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
             Préparer la livraison
           </Link>
         </div>
-        {shown[0] ? (
+        {shown[0] && (shown[0].state.proofs.length > 0 || shown[0].state.selections.some((selection) => selection.fileIds.length > 0)) ? (
           <div className="under">
             <Link href={`/mariage/${shown[0].wedding.id}/galerie`}>
               Aperçu de {weddingTitle(shown[0].wedding.partner_one_name, shown[0].wedding.partner_two_name)} prêt
+            </Link>
+          </div>
+        ) : shown[0] ? (
+          <div className="under">
+            <Link href={`/mariage/${shown[0].wedding.id}/galerie`}>
+              Préparer la galerie de {weddingTitle(shown[0].wedding.partner_one_name, shown[0].wedding.partner_two_name)}
             </Link>
           </div>
         ) : null}
