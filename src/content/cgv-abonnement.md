@@ -1,10 +1,10 @@
 # Conditions générales de vente et d'abonnement Ringlink
 
-*Projet de relecture, version 0.1 du 1er janvier 2027. Ne pas publier avant validation par Bastien Sellier. Les mentions entre crochets [ ] sont à compléter. Les choix signalés « proposition » sont repris dans la [checklist de relecture](checklist-relecture.md).*
+*Version du 1er janvier 2027.*
 
 ## 1. Qui édite Ringlink
 
-Ringlink est édité par **Bastien Sellier**, entrepreneur individuel (micro-entrepreneur), immatriculé sous le numéro SIREN 934 683 624, SIRET SIREN 934 683 624, dont le siège est situé Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris.
+Ringlink est édité par **Bastien Sellier**, entrepreneur individuel (micro-entrepreneur), immatriculé sous le numéro SIREN 934 683 624, dont le siège est situé c/o MONTORNI SAS (Legal Centre), 33 rue de la Chaussée d'Antin, 75009 Paris.
 
 - Contact et support : contact@ringlink.fr
 - Site : https://ringlink.fr
@@ -14,7 +14,7 @@ Dans ces conditions, « Ringlink » désigne l'éditeur et « vous » désigne l
 
 ## 2. À qui s'adressent ces conditions
 
-Ringlink est un service en ligne par abonnement destiné aux **professionnels du mariage** : photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs. L'abonnement est réservé aux personnes qui agissent dans le cadre de leur activité professionnelle. L'utilisation de Ringlink par les couples est gratuite et n'est pas régie par ces conditions de vente ; elle relève des [conditions d'utilisation] et de la [politique de confidentialité](politique-confidentialite.md).
+Ringlink est un service en ligne par abonnement destiné aux **professionnels du mariage** : photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs. L'abonnement est réservé aux personnes qui agissent dans le cadre de leur activité professionnelle. L'utilisation de Ringlink par les couples est gratuite et n'est pas régie par ces conditions de vente ; le traitement de leurs données personnelles relève de la [politique de confidentialité](/confidentialite). Ces conditions, disponibles sur [ringlink.fr/cgv](https://ringlink.fr/cgv), constituent les conditions d'utilisation du service par les prestataires.
 
 Certains abonnés peuvent toutefois bénéficier de protections prévues pour les consommateurs ou les non-professionnels. C'est le cas, par exemple, d'une association ou d'une autre personne morale qui n'agit pas à des fins professionnelles (article liminaire du Code de la consommation), à laquelle l'article L. 215-3 du même code étend les règles de reconduction et de résiliation. Les articles 8, 13 et 14 précisent les règles qui leur sont applicables, ainsi qu'aux consommateurs. Rien dans ces conditions ne prive un abonné d'une protection à laquelle la loi lui donne droit.
 
@@ -22,7 +22,7 @@ Certains abonnés peuvent toutefois bénéficier de protections prévues pour le
 
 Ces conditions définissent les règles de l'abonnement à Ringlink. En cochant la case d'acceptation lors de la souscription, vous reconnaissez les avoir lues et acceptées. La version acceptée, la date et l'heure sont enregistrées et vous sont envoyées par e-mail, sur un support durable.
 
-Le traitement des données personnelles est décrit dans la [politique de confidentialité](politique-confidentialite.md). Lorsque vous utilisez Ringlink pour gérer les données de vos couples, le [contrat de sous-traitance (article 28 du RGPD)](dpa-article-28.md) s'applique ; il fait partie du contrat. La fonction « bulles de visages » est soumise à l'[accord de responsabilité conjointe](accord-responsabilite-conjointe-bulles-visages.md), que vous acceptez séparément si vous l'activez.
+Le traitement des données personnelles est décrit dans la [politique de confidentialité](/confidentialite). Lorsque vous utilisez Ringlink pour gérer les données de vos couples, le [contrat de sous-traitance (article 28 du RGPD)](/sous-traitance) s'applique ; il fait partie du contrat. La fonction « bulles de visages » n'est pas active. Avant toute activation, vous en serez informé préalablement, et cette fonction sera soumise à un accord de responsabilité conjointe, que vous devrez accepter séparément si vous choisissez de l'activer.
 
 ## 4. Le service
 
@@ -38,7 +38,7 @@ Selon la formule choisie, Ringlink permet notamment de :
 - livrer des galeries photo, stockées chez Cloudflare R2 dans l'Union européenne ;
 - utiliser un agent d'intelligence artificielle qui vous aide dans votre travail.
 
-Les prix des formules sont indiqués à l'article 7. Le détail de chaque formule (fonctions incluses, limites de stockage, nombre d'utilisateurs) figure sur la page [Tarifs] de ringlink.fr, qui fait partie du contrat.
+Les prix des formules sont indiqués à l'article 7. Le détail de chaque formule (fonctions incluses, limites de stockage, nombre d'utilisateurs) figure sur [la page Tarifs de ringlink.fr](https://ringlink.fr/tarifs), qui fait partie du contrat.
 
 Ringlink est un outil. Vous restez seul responsable de vos relations avec vos couples : contenu de vos devis, contrats, factures et messages, prix, respect de vos obligations professionnelles, fiscales et de protection des données. Les modèles de documents proposés par Ringlink, notamment les [modèles pour photographes](modeles-photographe/), sont des aides à personnaliser et ne constituent pas un conseil juridique.
 
@@ -48,7 +48,7 @@ Pour vous abonner, vous créez un compte avec des informations exactes et à jou
 
 ## 6. Essai Pro de 14 jours
 
-Vous pouvez essayer la formule Pro (39 €) pendant **14 jours**, sans engagement et sans carte bancaire. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant [30] jours pour que vous puissiez vous abonner ou les exporter.
+Vous pouvez essayer la formule Pro (39 €) pendant **14 jours**, sans engagement et sans carte bancaire. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant **30 jours** pour que vous puissiez vous abonner ou les exporter. À l'issue de ces 30 jours, si vous ne vous êtes pas abonné, vos données sont supprimées dans les conditions de la [politique de confidentialité](/confidentialite), sauf obligation légale de conservation.
 
 L'essai est réservé à un essai par prestataire. L'offre fondateurs (article 7.2) peut être souscrite pendant ou après l'essai, dans la limite des 20 places.
 
@@ -85,7 +85,7 @@ Règles de l'offre :
 
 ### 7.3 Parrainage
 
-Pour chaque filleul qui devient **abonné payant** grâce à votre lien ou code de parrainage, vous recevez **1 mois d'abonnement offert**. [À préciser : le mois offert est-il accordé après le premier paiement du filleul ? Est-il perdu si le filleul se rétracte ou se fait rembourser ? Un filleul déjà client ou un compte créé par la même personne est-il exclu ? Les mois offerts sont-ils cumulables et plafonnés ?] Le mois offert n'est pas remboursable en argent. Le parrainage ne prolonge pas l'offre fondateurs au-delà de ses propres règles.
+Pour chaque filleul qui devient **abonné payant** grâce à votre lien ou code de parrainage, vous recevez **1 mois d'abonnement offert**. Ce mois vous est crédité à l'issue du premier mois payé par le filleul et s'applique à une prochaine échéance de votre abonnement. Aucun mois n'est crédité si le filleul s'est rétracté ou a été remboursé au titre de son premier mois. Le filleul doit être un nouveau client : le parrainage d'un client existant, de soi-même ou d'un compte créé par la même personne est exclu. Ringlink peut annuler un avantage obtenu de manière frauduleuse. Les mois offerts sont cumulables, sans plafond, et sont personnels : ils ne sont ni cessibles ni transférables, y compris à un autre utilisateur ou à un autre compte. Le mois offert n'est pas remboursable en argent. Si votre abonnement prend fin avant l'utilisation d'un mois offert, celui-ci est perdu. Le parrainage ne prolonge pas l'offre fondateurs au-delà de ses propres règles.
 
 ### 7.4 Extension Portrait & famille
 
@@ -93,7 +93,7 @@ L'extension Portrait & famille coûte **49 €**, payés une seule fois. Elle re
 
 ### 7.5 Changement de prix
 
-Ringlink peut modifier ses prix pour l'avenir. Vous êtes prévenu par e-mail au moins [30] jours avant l'entrée en vigueur du nouveau prix. Si vous le refusez, vous pouvez résilier avant cette date, sans frais. Un changement de prix ne s'applique pas à une période déjà payée. [À confirmer : l'offre fondateurs conserve-t-elle la réduction de 30 % sur le nouveau prix ?]
+Ringlink peut modifier ses prix pour l'avenir. Vous êtes prévenu par e-mail au moins 30 jours avant l'entrée en vigueur du nouveau prix. Si vous le refusez, vous pouvez résilier avant cette date, sans frais. Un changement de prix ne s'applique pas à une période déjà payée. Les abonnés fondateurs conservent leur réduction de 30 %, qui s'applique également au nouveau prix, tant qu'ils bénéficient de l'offre fondateurs.
 
 ## 8. Souscription, durée et paiement
 
@@ -101,7 +101,7 @@ L'abonnement est mensuel, sans durée minimale d'engagement. Il commence au jour
 
 Le paiement se fait par carte bancaire, par l'intermédiaire de Stripe. Le montant est prélevé au début de chaque période mensuelle. Une facture est mise à votre disposition dans votre compte après chaque paiement.
 
-En cas d'échec du paiement, nous vous prévenons et vous pouvez mettre à jour votre moyen de paiement. Après [deux] relances restées sans effet pendant [15] jours, Ringlink peut suspendre l'accès aux fonctions payantes, sans supprimer vos données, jusqu'à régularisation. Pour les abonnés fondateurs, la réduction est perdue si l'impayé n'est pas régularisé sous 30 jours (article 7.2).
+En cas d'échec du paiement, nous vous prévenons par e-mail et vous pouvez mettre à jour votre moyen de paiement. Ringlink effectue jusqu'à **trois nouvelles tentatives** de paiement, accompagnées de relances, pendant les **15 jours** suivant le premier échec. Si l'impayé n'est toujours pas régularisé à l'issue de ces 15 jours, Ringlink peut, après vous en avoir prévenu par e-mail, suspendre l'accès aux fonctions payantes, sans supprimer vos données, jusqu'à régularisation. Pour les abonnés fondateurs, la réduction est perdue seulement si l'impayé n'est pas régularisé dans les **30 jours** suivant le premier échec de paiement (article 7.2). La suspension est levée dès la régularisation de l'impayé.
 
 **Abonnés consommateurs ou non-professionnels.** Si votre abonnement est un contrat à durée déterminée avec reconduction tacite, l'article L. 215-1 du Code de la consommation vous donne droit à une information écrite, par lettre ou e-mail dédié, au plus tôt trois mois et au plus tard un mois avant la date limite pour refuser la reconduction. À défaut, vous pouvez mettre fin gratuitement au contrat à tout moment à compter de la reconduction, et les sommes versées d'avance après celle-ci vous sont remboursées sous trente jours, déduction faite de la période déjà exécutée. Ringlink offre de toute façon à tous ses abonnés la résiliation à tout moment décrite à l'article 9.
 
@@ -124,20 +124,20 @@ La résiliation prend effet à la fin du mois déjà payé. Vous gardez l'accès
 
 Après la fin de l'abonnement :
 - vous pouvez exporter vos données (clients, devis, contrats, factures, messages, documents et photos) pendant **30 jours** à compter de la fin de l'abonnement ;
-- à l'issue de ces 30 jours, vos données sont supprimées dans les conditions de la [politique de confidentialité](politique-confidentialite.md) et du [contrat de sous-traitance](dpa-article-28.md), sauf obligation légale de conservation, notamment pour les factures ;
+- à l'issue de ces 30 jours, vos données sont supprimées dans les conditions de la [politique de confidentialité](/confidentialite) et du [contrat de sous-traitance](/sous-traitance), sauf obligation légale de conservation, notamment pour les factures ;
 - l'offre fondateurs est perdue (article 7.2).
 
 Pensez à télécharger vos factures avant la suppression : vous devez pouvoir les conserver pendant la durée légale.
 
 ### 9.3 Résiliation par Ringlink
 
-Ringlink peut résilier l'abonnement en cas de manquement grave de votre part (par exemple utilisation frauduleuse, atteinte à la sécurité du service, contenus illicites), après vous avoir mis en demeure par e-mail d'y remédier sous [15] jours, sauf si le manquement est grave au point de justifier un arrêt immédiat (atteinte à la sécurité ou à des tiers). Ringlink peut aussi arrêter le service moyennant un préavis de [3] mois ; dans ce cas, les sommes correspondant à la période non utilisée vous sont remboursées.
+Ringlink peut résilier l'abonnement en cas de manquement grave de votre part (par exemple utilisation frauduleuse, atteinte à la sécurité du service, contenus illicites), après vous avoir mis en demeure par e-mail d'y remédier sous 15 jours, sauf si le manquement est grave au point de justifier un arrêt immédiat (atteinte à la sécurité ou à des tiers). Ringlink peut aussi arrêter le service moyennant un préavis de 3 mois ; dans ce cas, les sommes correspondant à la période non utilisée vous sont remboursées.
 
 ## 10. Droit de rétractation et garantie commerciale de remboursement
 
 L'abonnement est destiné à des professionnels pour leur activité. Lorsqu'un abonné est un consommateur, ou lorsqu'une règle légale lui étend ce droit, il dispose d'un délai de **14 jours** à compter de la conclusion du contrat pour se rétracter, sans motif (article L. 221-18 du Code de la consommation).
 
-Pour exercer ce droit, il suffit d'envoyer une déclaration dénuée d'ambiguïté à contact@ringlink.fr, par exemple : « Je soussigné(e) [nom] vous notifie ma rétractation du contrat d'abonnement Ringlink souscrit le [date]. Date : [date]. » Vous pouvez aussi utiliser le formulaire ci-dessous.
+Pour exercer ce droit, il suffit d'envoyer une déclaration dénuée d'ambiguïté à contact@ringlink.fr, par exemple : « Je soussigné(e) ________ vous notifie ma rétractation du contrat d'abonnement Ringlink souscrit le ________. Date : ________. » Vous pouvez aussi utiliser le formulaire ci-dessous.
 
 Si vous avez demandé que l'abonnement commence avant la fin du délai de 14 jours, et que vous vous rétractez ensuite, vous payez un montant proportionnel au service fourni jusqu'à votre demande, dans les conditions de l'article L. 221-25 du Code de la consommation. Les sommes dues vous sont remboursées sous 14 jours.
 
@@ -145,17 +145,17 @@ Si vous avez demandé que l'abonnement commence avant la fin du délai de 14 jou
 
 **Formulaire de rétractation**
 
-> À l'attention de Bastien Sellier (Ringlink), Bastien Sellier EI, 33 rue de la Chaussée d'Antin, 75009 Paris, contact@ringlink.fr :
+> À l'attention de Bastien Sellier (Ringlink), 33 rue de la Chaussée d'Antin, 75009 Paris, contact@ringlink.fr :
 > Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur l'abonnement Ringlink ci-dessous.
-> Souscrit le : [date]
-> Nom : [nom]
-> Adresse : [adresse]
-> Date : [date]
+> Souscrit le : ________
+> Nom : ________
+> Adresse : ________
+> Date : ________
 > (*) Rayer la mention inutile.
 
 ## 11. Paiements des couples et Stripe
 
-Si vous encaissez des acomptes ou d'autres paiements de vos couples via Ringlink, ces paiements sont traités par Stripe. Vous devez créer et faire valider votre propre compte Stripe et accepter les conditions de Stripe. Vous êtes le vendeur vis-à-vis de vos couples : vous fixez vos prix, vous émettez vos factures et vous gérez les remboursements et les litiges avec eux. [À confirmer : Ringlink prélève-t-il une commission sur ces paiements ? Si oui, laquelle ?]
+Si vous encaissez des acomptes ou d'autres paiements de vos couples via Ringlink, ces paiements sont traités par Stripe. Vous devez créer et faire valider votre propre compte Stripe et accepter les conditions de Stripe. Vous êtes le vendeur vis-à-vis de vos couples : vous fixez vos prix, vous émettez vos factures et vous gérez les remboursements et les litiges avec eux. Ringlink ne prélève **aucune commission** sur les paiements que vos couples vous versent. Les frais propres à Stripe restent à votre charge, selon la grille tarifaire de Stripe.
 
 Ringlink n'est pas un établissement de paiement et ne détient pas les fonds de vos couples.
 
@@ -165,15 +165,15 @@ Vous restez propriétaire de vos contenus et de ceux que vos couples déposent. 
 
 Vous garantissez avoir le droit d'utiliser les contenus que vous déposez, notamment les autorisations nécessaires pour les photos de personnes. Vous ne devez pas déposer de contenu illicite.
 
-Les données des visages traitées par la fonction « bulles de visages » obéissent à des règles particulières, décrites dans l'[AIPD](aipd-bulles-visages.md) et l'[accord de responsabilité conjointe](accord-responsabilite-conjointe-bulles-visages.md).
+La fonction « bulles de visages » n'est actuellement pas active : Ringlink ne réalise aucune analyse faciale. Avant toute activation, vous serez informé préalablement et la [politique de confidentialité](/confidentialite) sera mise à jour.
 
 ## 13. Agent d'intelligence artificielle
 
-L'agent IA propose des textes, des réponses ou des suggestions. Il peut se tromper. Vous devez relire et vérifier tout contenu avant de l'utiliser ou de l'envoyer à un couple. Vous êtes informé que vous interagissez avec une IA lorsque vous utilisez l'agent (article 50 du règlement (UE) 2024/1689). L'utilisation de vos données par l'agent est décrite dans la [politique de confidentialité](politique-confidentialite.md).
+L'agent IA propose des textes, des réponses ou des suggestions. Il peut se tromper. Vous devez relire et vérifier tout contenu avant de l'utiliser ou de l'envoyer à un couple. Vous êtes informé que vous interagissez avec une IA lorsque vous utilisez l'agent (article 50 du règlement (UE) 2024/1689). L'utilisation de vos données par l'agent est décrite dans la [politique de confidentialité](/confidentialite).
 
 ## 14. Disponibilité, maintenance et responsabilité
 
-Ringlink met en œuvre des moyens raisonnables pour que le service soit disponible et sécurisé. Des interruptions peuvent avoir lieu pour maintenance, panne ou incident chez un sous-traitant. Les maintenances programmées sont annoncées si possible à l'avance. [À décider : engagement de disponibilité chiffré ou non.]
+Ringlink met en œuvre des moyens raisonnables pour que le service soit disponible et sécurisé. Des interruptions peuvent avoir lieu pour maintenance, panne ou incident chez un sous-traitant. Les maintenances programmées sont annoncées si possible à l'avance. Ringlink est tenu à cet égard d'une **obligation de moyens**. Il vise une disponibilité continue du service, sans garantir un taux de disponibilité ni l'absence totale d'interruption.
 
 Ringlink est responsable des dommages directs causés par un manquement à ses obligations. Sauf faute lourde ou dolosive, dommages corporels, ou disposition légale impérative contraire, la responsabilité totale de Ringlink envers un abonné professionnel est plafonnée aux sommes payées par cet abonné au titre de son abonnement au cours des **12 derniers mois** précédant le fait générateur. Ringlink n'est pas responsable des pertes indirectes, comme une perte de chance ou d'image, ni des contenus et engagements de l'abonné envers ses couples.
 
@@ -183,7 +183,7 @@ Vous êtes responsable de conserver vos propres copies des documents importants,
 
 ## 15. Données personnelles
 
-Ringlink traite les données de ses abonnés en tant que responsable du traitement, et les données que les prestataires gèrent pour leurs couples en tant que sous-traitant. Les détails figurent dans la [politique de confidentialité](politique-confidentialite.md) et le [contrat de sous-traitance](dpa-article-28.md).
+Ringlink traite les données de ses abonnés en tant que responsable du traitement, et les données que les prestataires gèrent pour leurs couples en tant que sous-traitant. Les détails figurent dans la [politique de confidentialité](/confidentialite) et le [contrat de sous-traitance](/sous-traitance).
 
 ## 16. Suspension pour sécurité
 
@@ -191,7 +191,7 @@ Ringlink peut suspendre immédiatement un compte en cas d'atteinte à la sécuri
 
 ## 17. Modification des conditions
 
-Ringlink peut modifier ces conditions. Vous êtes prévenu par e-mail au moins [30] jours avant l'entrée en vigueur. Si vous refusez la modification, vous pouvez résilier avant cette date. La poursuite de l'abonnement après cette date vaut acceptation, sauf pour un abonné consommateur ou non-professionnel, pour qui une modification défavorable nécessite son accord.
+Ringlink peut modifier ces conditions. Vous êtes prévenu par e-mail au moins 30 jours avant l'entrée en vigueur. Si vous refusez la modification, vous pouvez résilier avant cette date. La poursuite de l'abonnement après cette date vaut acceptation, sauf pour un abonné consommateur ou non-professionnel, pour qui une modification défavorable nécessite son accord.
 
 ## 18. Médiation et litiges
 
@@ -206,7 +206,7 @@ Site : https://www.mediateur-consommation-smp.fr
 
 La médiation est facultative : vous pouvez toujours saisir un tribunal.
 
-Ces conditions sont soumises au **droit français**. En cas de litige avec un abonné professionnel, et à défaut d'accord amiable, compétence est attribuée aux tribunaux compétents de [ville], sous réserve des règles impératives. Un abonné consommateur peut saisir, à son choix, la juridiction du lieu où il demeurait au moment de la conclusion du contrat ou de la survenance du fait dommageable, ou toute autre juridiction compétente selon les règles de procédure civile.
+Ces conditions sont soumises au **droit français**. En cas de litige avec un abonné professionnel, et à défaut d'accord amiable, compétence est attribuée aux **tribunaux de Paris**, sous réserve des règles impératives. Un abonné consommateur peut saisir la juridiction du lieu où il réside ou, à son choix, la juridiction du lieu où il demeurait au moment de la conclusion du contrat ou de la survenance du fait dommageable, ou toute autre juridiction compétente selon les règles de procédure civile.
 
 ## 19. Dispositions diverses
 

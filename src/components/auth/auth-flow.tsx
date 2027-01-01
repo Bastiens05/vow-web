@@ -11,7 +11,7 @@ import type { LegalStatus } from "@/lib/domain/activity-profile";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import type { UrssafNature } from "@/lib/domain/urssaf";
 import { PLAN_OFFERS, isVendorPlan, planLabel, type VendorPlan } from "@/lib/domain/plans";
-import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { formatPriceEuros } from "@/lib/domain/founders";
 import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
@@ -362,6 +362,8 @@ export function AuthFlow({
             {" · "}
             <Link href="/confidentialite">Confidentialité</Link>
             {" · "}
+            <Link href="/sous-traitance">Sous-traitance</Link>
+            {" · "}
             <Link href="/mentions-legales">Mentions légales</Link>
           </p>
     </RinglinkAuthShell>
@@ -504,9 +506,9 @@ function ChosenPlan({ plan }: { plan: VendorPlan }) {
   if (!offer) return null;
   return (
     <p className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-      Formule choisie : {planLabel(plan)}, {formatPriceEuros(offer.cents)} / mois. Tarif fondateur {formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois.
+      Formule choisie : {planLabel(plan)}, {formatPriceEuros(offer.cents)} / mois.
       {" "}
-      {FOUNDERS_OPENING_NOTE}. Essai Pro 14 jours, sans carte. L&apos;abonnement reprendra cette formule.
+      Tarif fondateurs −30 % à vie à l&apos;ouverture du paiement (20 places). TVA non applicable, art. L.233-3 du CIBS.
     </p>
   );
 }

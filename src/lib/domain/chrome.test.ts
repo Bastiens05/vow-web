@@ -9,6 +9,7 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/demande/atelier-lumiere")).toBe(true);
     expect(isPublicPath("/p/atelier-lumiere")).toBe(true);
     expect(isPublicPath("/contact")).toBe(true);
+    expect(isPublicPath("/sous-traitance")).toBe(true);
     expect(isPublicPath("/espace")).toBe(false);
     expect(isPublicPath("/mariages")).toBe(false);
   });

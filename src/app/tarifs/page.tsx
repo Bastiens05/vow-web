@@ -60,6 +60,7 @@ export default async function TarifsPage({
         <p className="mt-6 max-w-2xl text-sm leading-6 text-muted">Le compteur des places fondateurs s&apos;affiche dès que le décompte serveur est disponible.</p>
       )}
       <p className="mt-3 max-w-2xl text-sm leading-6">Vous perdez la remise fondateurs de −30 % si vous résiliez.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-6">{FOUNDERS_OPENING_NOTE}.</p>
       {referral ? (
         <p className="mt-3 max-w-2xl text-sm leading-6">Parrainage : code {referral}. Un mois est offert au parrain dès votre premier abonnement.</p>
       ) : (
@@ -87,7 +88,6 @@ export default async function TarifsPage({
                 Tarif fondateur {formatPriceEuros(foundersPriceCents(list, true))}
                 {yearly ? " / an" : " / mois"}.
               </p>
-              <p className="mt-1 text-sm text-muted">{FOUNDERS_OPENING_NOTE}.</p>
               <ul className="mt-4 space-y-1 text-sm leading-6">
                 {planCardFeatures(plan.id).map((item) => (
                   <li key={item}>{item}</li>

@@ -57,6 +57,7 @@ const OPEN = [
   "/cgv",
   "/tarifs",
   "/confidentialite",
+  "/sous-traitance",
   "/mentions-legales",
   "/contact",
 ];
