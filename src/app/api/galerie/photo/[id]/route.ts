@@ -54,12 +54,14 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!catalog) return new NextResponse("Galerie indisponible", { status: 503 });
   const photo = catalog.photos.find((item) => item.id === id);
   if (!photo) return new NextResponse("Introuvable", { status: 404 });
-  if ((variant === "hd" || download) && !canDownloadFromGallery({ photographer, couple, guest, guestDownload: catalog.guestDownload })) {
+  const hdAllowed = canDownloadFromGallery({ photographer, couple, guest, guestDownload: catalog.guestDownload });
+  if (variant === "hd" && download && !hdAllowed) {
     return new NextResponse("Téléchargement fermé", { status: 403 });
   }
-  const key = variant === "hd" ? photo.hdKey : variant === "thumb" ? photo.thumbKey : photo.webKey;
-  if (download || variant === "hd") {
-    await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${variant === "hd" ? "HD" : "web"}`, vendorId);
+  const served = variant === "hd" && !hdAllowed ? "web" : variant;
+  const key = served === "hd" ? photo.hdKey : served === "thumb" ? photo.thumbKey : photo.webKey;
+  if (download || served === "hd") {
+    await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${served === "hd" ? "HD" : "web"}`, vendorId);
   }
   const store = createObjectStore(storeClient);
   if (store.backend === "r2") {

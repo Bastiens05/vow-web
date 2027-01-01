@@ -72,7 +72,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       photos={photos}
       photographer={photographer}
       couple={couple}
+      guestDownload={catalog.guestDownload}
       guestZip={catalog.guestZip}
+      shareActive={Boolean(catalog.guestToken)}
       guestFavorites={catalog.guestFavorites}
       quotaLabel={photographer ? galleryQuotaLabel(quotaPlan, usedBytes, Math.max(weddings.length, 1)) : ""}
       downloads={catalog.downloads}

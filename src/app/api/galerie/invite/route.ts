@@ -14,6 +14,7 @@ export async function GET(request: Request) {
   const opened = await loadGuestGallery(token);
   if (!opened.ok) return new NextResponse(opened.error, { status: opened.status });
   if (!opened.catalog.guestZip) return new NextResponse("Téléchargement fermé", { status: 403 });
+  const zipKey = opened.catalog.guestDownload ? "hd" : "web";
   const admin = serviceClient();
   if (!admin && !r2Configured()) return new NextResponse("Stockage invité indisponible", { status: 503 });
   const section = url.searchParams.get("section");
@@ -29,10 +30,10 @@ export async function GET(request: Request) {
     for (const photo of batch) {
       const object =
         store.backend === "r2"
-          ? await fetch(await store.presignGet(photo.webKey, 120)).then(async (response) =>
+          ? await fetch(await store.presignGet(zipKey === "hd" ? photo.hdKey : photo.webKey, 120)).then(async (response) =>
               response.ok ? { body: new Uint8Array(await response.arrayBuffer()) } : null,
             )
-          : await store.get(photo.webKey);
+          : await store.get(zipKey === "hd" ? photo.hdKey : photo.webKey);
       if (!object) continue;
       yield { name: uniqueZipName(`${photo.section}/${photo.name}`, used), data: object.body };
     }

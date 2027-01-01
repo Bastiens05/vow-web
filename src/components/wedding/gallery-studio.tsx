@@ -12,6 +12,7 @@ import {
   type GalleryPhoto,
   type GalleryPresentation,
 } from "@/lib/domain/gallery-catalog";
+import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -47,6 +48,7 @@ export function GalleryStudio({
   guestDownload = true,
   guestZip = true,
   guestFavorites = true,
+  shareActive = false,
   quotaLabel,
   downloads,
   coverId,
@@ -65,6 +67,7 @@ export function GalleryStudio({
   guestDownload?: boolean;
   guestZip?: boolean;
   guestFavorites?: boolean;
+  shareActive?: boolean;
   quotaLabel: string;
   downloads: { at: string; who: string; what: string }[];
   coverId?: string | null;
@@ -97,8 +100,8 @@ export function GalleryStudio({
     return sectionFilter ? list.filter((photo) => photo.section === sectionFilter) : list;
   }, [items, sectionFilter]);
   const sections = useMemo(() => [...new Set(items.map((photo) => photo.section))], [items]);
-  const canDownload = photographer || couple || guestDownload || guestZip;
-  const canZip = photographer || couple || guestZip;
+  const canDownload = photographer || ((couple || guest) && guestDownload);
+  const canZip = photographer || ((couple || guest) && guestZip);
   const names = title.split(" & ");
   const media = (id: string, variant: "thumb" | "web" | "hd", download = false) => {
     const params = new URLSearchParams({ mariage: weddingId, v: variant });
@@ -215,8 +218,10 @@ export function GalleryStudio({
 
   function takeFiles(list: FileList | null, fromFolder = false) {
     const files = list ? Array.from(list) : [];
+    const rejected = files.map((file) => galleryUploadRejectReason(file)).filter((reason): reason is string => Boolean(reason));
+    setError(rejected.length > 0 ? rejected.join(" ") : null);
     const items = files
-      .filter((file) => file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name))
+      .filter((file) => !galleryUploadRejectReason(file))
       .map((file) => ({
         file,
         name: file.name,
@@ -445,7 +450,7 @@ export function GalleryStudio({
         {photographer ? (
           <div className="head">
             <div>
-              <p className="fine">Galerie privée · connexion obligatoire</p>
+              <p className="fine">{shareActive ? "Accessible par lien" : "Galerie privée · connexion obligatoire"}</p>
               <h1>{title}</h1>
               {quotaLabel ? <p className="fine">{quotaLabel}</p> : null}
             </div>
@@ -747,14 +752,14 @@ export function GalleryStudio({
                 }}
               >
                 <h3>Déposer des photos</h3>
-                <p>Glissez-les ici ou choisissez des fichiers. JPEG.</p>
+                <p>Glissez-les ici ou choisissez des fichiers. JPG, PNG. Taille max : 40 Mo.</p>
                 <label className="galerie-btn">
                   Choisir des photos
-                  <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden onChange={(event) => takeFiles(event.target.files)} />
+                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden onChange={(event) => takeFiles(event.target.files)} />
                 </label>
                 <label className="galerie-btn">
                   Dossier local
-                  <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
+                  <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
                 </label>
                 <label className="galerie-btn">
                   Export Pixieset
@@ -991,10 +996,10 @@ export function GalleryStudio({
             }}
           />
           <div className="galerie-viewer-bar" onClick={(event) => event.stopPropagation()}>
-            {canDownload ? (
+            {photographer || couple || guest ? (
               <>
                 <a href={media(current.id, "web", true)}>Télécharger web</a>
-                <a href={media(current.id, "hd", true)}>Télécharger HD</a>
+                {canDownload ? <a href={media(current.id, "hd", true)}>Télécharger HD</a> : null}
               </>
             ) : null}
             {photographer ? (

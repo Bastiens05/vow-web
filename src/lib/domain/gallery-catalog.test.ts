@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   canAccessPrivateGallery,
   canDownloadFromGallery,
+  canZipFromGallery,
+  galleryUploadRejectReason,
   galleryExpired,
   guestPasswordMatches,
   parseGuestToken,
@@ -109,7 +111,12 @@ describe("gallery access", () => {
     expect(galleryExpired("2020-01-01T00:00:00.000Z", Date.parse("2027-01-01"))).toBe(true);
     expect(galleryExpired(null)).toBe(false);
     expect(canDownloadFromGallery({ photographer: false, couple: false, guest: true, guestDownload: false })).toBe(false);
-    expect(canDownloadFromGallery({ photographer: false, couple: true, guest: false, guestDownload: false })).toBe(true);
+    expect(canDownloadFromGallery({ photographer: false, couple: true, guest: false, guestDownload: false })).toBe(false);
+    expect(canDownloadFromGallery({ photographer: true, couple: false, guest: false, guestDownload: false })).toBe(true);
+    expect(canZipFromGallery({ photographer: false, couple: true, guest: false, guestZip: false })).toBe(false);
+    expect(galleryUploadRejectReason({ name: "photo.heic", size: 1200, type: "image/heic" })).toBe(
+      "photo.heic : format non accepté. Formats acceptés : JPG, PNG. Taille max : 40 Mo",
+    );
     const token = "5f9d0058-8035-4468-b308-72c96c6d8bfe.abcdef0123456789abcd";
     expect(parseGuestToken(token)?.weddingId).toBe("5f9d0058-8035-4468-b308-72c96c6d8bfe");
     const hash = hashGalleryPassword(token, "secret");
