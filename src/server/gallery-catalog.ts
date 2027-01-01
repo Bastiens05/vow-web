@@ -2,6 +2,8 @@ import {
   CATALOG_TRACK_PREFIX,
   asCatalog,
   emptyCatalog,
+  nextSectionPosition,
+  sortSectionPhotos,
   type GalleryCatalog,
   type GalleryPhoto,
 } from "@/lib/domain/gallery-catalog";
@@ -121,6 +123,66 @@ export async function loadGalleryCatalog(weddingId: string, client?: SupabaseCli
   }
   if (!stored.coverId) stored.coverId = stored.photos[0]?.id ?? null;
   return stored;
+}
+
+export async function appendGalleryPhoto(
+  weddingId: string,
+  photo: GalleryPhoto,
+  options: { vendorId: string; importOrder?: "exif" | "pixieset" },
+): Promise<GalleryCatalog> {
+  const supabase = await createClient();
+  const probe = await supabase.from("gallery_photos" as never).select("id").eq("wedding_id", weddingId).limit(1);
+  if (!probe.error) {
+    await supabase.from("gallery_photos" as never).upsert({
+      id: photo.id,
+      wedding_id: weddingId,
+      file_name: photo.name,
+      size_bytes: photo.size,
+      section: photo.section,
+      hd_key: photo.hdKey,
+      thumb_key: photo.thumbKey,
+      web_key: photo.webKey,
+      taken_at: photo.takenAt,
+      favorite: photo.favorite,
+      position: photo.position ?? 0,
+    } as never);
+  }
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const existing = await supabase
+      .from("delivery_tracks")
+      .select("file_url")
+      .eq("wedding_id", weddingId)
+      .eq("vendor_id", options.vendorId)
+      .maybeSingle();
+    const catalog = (await readTrackCatalog(supabase, weddingId)) ?? emptyCatalog();
+    if (!catalog.photos.some((item) => item.id === photo.id)) {
+      catalog.photos.push({ ...photo, position: photo.position ?? nextSectionPosition(catalog.photos, photo.section) });
+      if (options.importOrder !== "pixieset") catalog.photos = sortSectionPhotos(catalog.photos, photo.section, "exif");
+    }
+    if (!catalog.coverId) catalog.coverId = photo.id;
+    const fileUrl = `${CATALOG_TRACK_PREFIX}${JSON.stringify(catalog)}`;
+    if (!existing.data) {
+      const inserted = await supabase.from("delivery_tracks").insert({
+        wedding_id: weddingId,
+        vendor_id: options.vendorId,
+        promised_on: new Date().toISOString().slice(0, 10),
+        note: "",
+        file_url: fileUrl,
+      });
+      if (!inserted.error) return catalog;
+      continue;
+    }
+    const updated = await supabase
+      .from("delivery_tracks")
+      .update({ file_url: fileUrl })
+      .eq("wedding_id", weddingId)
+      .eq("vendor_id", options.vendorId)
+      .eq("file_url", existing.data.file_url)
+      .select("file_url");
+    if ((updated.data ?? []).length > 0) return catalog;
+  }
+  throw new Error("Le catalogue n'a pas pu être enregistré.");
 }
 
 export async function saveGalleryCatalog(

@@ -26,6 +26,7 @@ export async function loadGuestGallery(
   } else {
     const session = await getSession();
     if (session) catalog = await loadGalleryCatalog(parsed.weddingId);
+    else return { ok: false, status: 503, error: "Le lien invité s'ouvre dès que le stockage serveur est configuré." };
   }
   if (!catalog || catalog.guestToken !== token) return { ok: false, status: 404, error: "Lien introuvable." };
   if (galleryExpired(catalog.expiresAt)) return { ok: false, status: 410, error: "Ce lien a expiré." };

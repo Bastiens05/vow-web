@@ -22,6 +22,7 @@ import {
 } from "./gallery-catalog";
 import { zipBatchCount, zipStream } from "./zip-stream";
 import { zipStore } from "./zip-store";
+import { appendPhotosConcurrently } from "./gallery-catalog-cas";
 import { createMemoryStore } from "@/lib/gallery-storage/memory-store";
 import { r2Configured, r2Endpoint } from "@/lib/gallery-storage/object-store";
 import { readZipJpegs } from "@/lib/gallery/zip-read";
@@ -97,6 +98,30 @@ describe("gallery access", () => {
     const hash = hashGalleryPassword(token, "secret");
     expect(guestPasswordMatches(hash, hashGalleryPassword(token, "secret"))).toBe(true);
     expect(guestPasswordMatches(hash, hashGalleryPassword(token, "autre"))).toBe(false);
+  });
+});
+
+describe("gallery catalog writes", () => {
+  it("keeps each original when three photos are appended in parallel", async () => {
+    const photos = [1, 2, 3].map((index) => ({
+      id: `p${index}`,
+      name: `photo-${index}.jpg`,
+      size: 10 + index,
+      section: "Cérémonie",
+      hdKey: `original/p${index}.jpg`,
+      thumbKey: `thumb/p${index}.jpg`,
+      webKey: `web/p${index}.jpg`,
+      takenAt: `2027-06-01T10:0${index}:00`,
+      favorite: false,
+      position: index,
+    }));
+    const catalog = await appendPhotosConcurrently(photos);
+    expect(catalog.photos).toHaveLength(3);
+    for (const photo of photos) {
+      const saved = catalog.photos.find((item) => item.id === photo.id);
+      expect(saved?.hdKey).toBe(photo.hdKey);
+      expect(saved?.hdKey).not.toBe(saved?.webKey);
+    }
   });
 });
 

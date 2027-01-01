@@ -476,6 +476,19 @@ export function GalleryStudio({
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={media(photo.id, "thumb")} alt="" loading="lazy" />
+                      {photographer ? (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setCover(photo.id);
+                            void saveShare({ coverId: photo.id });
+                          }}
+                        >
+                          {cover === photo.id ? "Couverture" : "Définir en couverture"}
+                        </span>
+                      ) : null}
                       {!guest ? (
                         <span
                           role="button"
@@ -529,10 +542,40 @@ export function GalleryStudio({
           <p className="fine">Le téléchargement est fermé pour les invités.</p>
         )}
         {photographer && tab === "presentation" ? (
-          <section className="galerie-share">
+          <section className="galerie-share pres-layout">
             <h2>Présentation</h2>
-            <p className="fine">La couverture ouvre la galerie. Le titre du couple s&apos;affiche sur la photo.</p>
-            <p>{coverPhoto ? coverPhoto.name : "Aucune couverture"}</p>
+            <fieldset>
+              <legend>Couverture</legend>
+              <label><input type="radio" name="cover-style" defaultChecked /> Plein écran centré</label>
+              <label><input type="radio" name="cover-style" /> Titre en bas à gauche</label>
+              <label><input type="radio" name="cover-style" /> Image et texte côte à côte</label>
+              <label><input type="radio" name="cover-style" /> Minimal sans photo</label>
+            </fieldset>
+            <fieldset>
+              <legend>Disposition des photos</legend>
+              <label><input type="radio" name="grid" defaultChecked /> Mosaïque</label>
+              <label><input type="radio" name="grid" /> Colonnes</label>
+              <label><input type="radio" name="grid" /> Rangées</label>
+            </fieldset>
+            <fieldset>
+              <legend>Police du titre</legend>
+              <label><input type="radio" name="font" defaultChecked /> Cormorant Garamond</label>
+              <label><input type="radio" name="font" /> Playfair Display</label>
+              <label><input type="radio" name="font" /> Jost</label>
+            </fieldset>
+            <fieldset>
+              <legend>Thème</legend>
+              <label><input type="radio" name="theme" defaultChecked /> Clair</label>
+              <label><input type="radio" name="theme" /> Sombre</label>
+            </fieldset>
+            <div className="galerie-cover">
+              {coverPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={media(coverPhoto.id, "web")} alt="" />
+              ) : null}
+              <h1 className="galerie-cover-title">{title}</h1>
+            </div>
+            <p className="fine">Aperçu en direct</p>
           </section>
         ) : null}
         {photographer && tab === "bulles" ? (
