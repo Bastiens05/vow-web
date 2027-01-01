@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_OFFERS, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, hasFeature, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
+import { PLAN_LIMITS, PLAN_OFFERS, PLAN_SUMMARIES, coupleIsFree, discountedMonthlyCents, featurePlanLabel, featuresIncludedIn, featuresIntroducedIn, formatMonthlyEuros, galleryQuotaPlan, hasFeature, planCardFeatures, planIncludes, planLabel, testerInviteHref, testerOfferLabel, vendorSignupHref } from "./plans";
 
 describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
     expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 3900, 6900]);
     expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
+    expect(PLAN_LIMITS.essentiel.weddingsPerYear).toBeNull();
+    expect(PLAN_LIMITS.pro.storageGb).toBe(400);
+    expect(PLAN_LIMITS.studio.users).toBe(5);
+    expect(PLAN_OFFERS.map((plan) => plan.storageGb)).toEqual([150, 400, 1000]);
+    expect(PLAN_SUMMARIES.essentiel).toBe("Mariages illimités, 150 Go, 1 utilisateur.");
+    expect(PLAN_SUMMARIES.studio).toBe("Mariages illimités, 1 To, 5 utilisateurs.");
+    expect(planCardFeatures("essentiel")).toEqual([
+      "Mariages illimités",
+      "Galerie privée 150 Go",
+      "Devis et factures inclus",
+      "1 utilisateur",
+    ]);
+    expect(planCardFeatures("essentiel").join(" ")).not.toMatch(/stockage illimité/i);
+    expect(galleryQuotaPlan({ status: "trialing", plan: null })).toBe("pro");
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {

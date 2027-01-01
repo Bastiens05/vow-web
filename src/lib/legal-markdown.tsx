@@ -1,33 +1,36 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+function linkNode(label: string, rawHref: string, key: number): ReactNode {
+  const href = (rawHref === "politique-confidentialite.md" ? "/confidentialite" : rawHref).replace("https://ringlink.fr", "");
+  if (href.startsWith("/")) {
+    return (
+      <Link key={key} href={href}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <a key={key} href={rawHref}>
+      {label}
+    </a>
+  );
+}
+
 function inline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
+  const pattern = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let key = 0;
   while ((match = pattern.exec(text))) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
+    if (match.index > last) nodes.push(...inline(text.slice(last, match.index)));
     const token = match[0];
-    if (token.startsWith("**")) nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
-    else {
-      const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      if (link) {
-        const href = link[2].replace("https://ringlink.fr", "");
-        nodes.push(
-          href.startsWith("/") ? (
-            <Link key={key} href={href}>
-              {link[1]}
-            </Link>
-          ) : (
-            <a key={key} href={link[2]}>
-              {link[1]}
-            </a>
-          ),
-        );
-      }
-    }
+    const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+    if (link) nodes.push(linkNode(link[1], link[2], key));
+    else if (token.startsWith("**")) nodes.push(<strong key={key}>{inline(token.slice(2, -2))}</strong>);
+    else if (token.startsWith("*") && token.includes("[")) nodes.push(<em key={key}>{inline(token.slice(1, -1))}</em>);
+    else if (token.startsWith("*")) nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
     key += 1;
     last = match.index + token.length;
   }

@@ -3,7 +3,7 @@ import { canAccessPrivateGallery } from "@/lib/domain/gallery-access";
 import { galleryObjectKeys } from "@/lib/domain/gallery-catalog";
 import { createObjectStore } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
-import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
+import { galleryUploadBlocked, loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog";
 import { getWeddingSpace } from "@/server/data";
 
 export async function POST(request: Request) {
@@ -30,6 +30,10 @@ export async function POST(request: Request) {
     await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
   }
   const catalog = await loadGalleryCatalog(weddingId);
+  if (!catalog.photos.some((photo) => photo.id === id)) {
+    const quota = await galleryUploadBlocked(space.session, Number(body.size ?? 0));
+    if (quota.blocked) return NextResponse.json({ error: quota.message, upgrade: quota.plan !== "studio" }, { status: 409 });
+  }
   const store = createObjectStore(supabase);
   const keys = galleryObjectKeys({
     backend: store.backend,

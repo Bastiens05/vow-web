@@ -31,20 +31,83 @@ const MINIMUM: Record<FeatureKey, VendorPlan | "couple"> = {
   vocal_briefing: "pro",
 };
 
-export const PLAN_OFFERS = [
-  { id: "essentiel" as const, cents: 2900, yearlyCents: 29000, weddings: 15, storageGb: 150, users: 1, label: "Essentiel", price: "29 €/mois" },
-  { id: "pro" as const, cents: 3900, yearlyCents: 39000, weddings: null, storageGb: 400, users: 2, label: "Pro", price: "39 €/mois" },
-  { id: "studio" as const, cents: 6900, yearlyCents: 69000, weddings: null, storageGb: 1000, users: 5, label: "Studio", price: "69 €/mois" },
-];
-
-export const FREE_PLAN = { id: "gratuit" as const, label: "Gratuit", price: "0 €", weddings: 1 };
-
+/** Source unique des plafonds. Mariages illimités sur les offres payantes. */
 export const PLAN_LIMITS = {
   gratuit: { weddingsTotal: 1, weddingsPerYear: null, storageGb: 3, users: 1 },
-  essentiel: { weddingsTotal: null, weddingsPerYear: 15, storageGb: 150, users: 1 },
+  essentiel: { weddingsTotal: null, weddingsPerYear: null, storageGb: 150, users: 1 },
   pro: { weddingsTotal: null, weddingsPerYear: null, storageGb: 400, users: 2 },
   studio: { weddingsTotal: null, weddingsPerYear: null, storageGb: 1000, users: 5 },
 } as const;
+
+export const PLAN_OFFERS = [
+  {
+    id: "essentiel" as const,
+    cents: 2900,
+    yearlyCents: 29000,
+    weddings: PLAN_LIMITS.essentiel.weddingsPerYear,
+    storageGb: PLAN_LIMITS.essentiel.storageGb,
+    users: PLAN_LIMITS.essentiel.users,
+    label: "Essentiel",
+    price: "29 €/mois",
+  },
+  {
+    id: "pro" as const,
+    cents: 3900,
+    yearlyCents: 39000,
+    weddings: PLAN_LIMITS.pro.weddingsPerYear,
+    storageGb: PLAN_LIMITS.pro.storageGb,
+    users: PLAN_LIMITS.pro.users,
+    label: "Pro",
+    price: "39 €/mois",
+  },
+  {
+    id: "studio" as const,
+    cents: 6900,
+    yearlyCents: 69000,
+    weddings: PLAN_LIMITS.studio.weddingsPerYear,
+    storageGb: PLAN_LIMITS.studio.storageGb,
+    users: PLAN_LIMITS.studio.users,
+    label: "Studio",
+    price: "69 €/mois",
+  },
+];
+
+export const FREE_PLAN = { id: "gratuit" as const, label: "Gratuit", price: "0 €", weddings: PLAN_LIMITS.gratuit.weddingsTotal };
+
+export function storageQuotaLabel(storageGb: number): string {
+  return storageGb === 1000 ? "1 To" : `${storageGb} Go`;
+}
+
+export function userQuotaLabel(users: number): string {
+  return users === 1 ? "1 utilisateur" : `${users} utilisateurs`;
+}
+
+export function planLimitSummary(plan: VendorPlan): string {
+  const limits = PLAN_LIMITS[plan];
+  return `Mariages illimités, ${storageQuotaLabel(limits.storageGb)}, ${userQuotaLabel(limits.users)}.`;
+}
+
+/** Fonctions réellement ouvertes sur l'offre. Les devis et factures ne sont pas plafonnés par formule. */
+export function planCardFeatures(plan: VendorPlan): string[] {
+  const limits = PLAN_LIMITS[plan];
+  const items = [
+    "Mariages illimités",
+    `Galerie privée ${storageQuotaLabel(limits.storageGb)}`,
+    "Devis et factures inclus",
+    userQuotaLabel(limits.users),
+  ];
+  if (planIncludes(plan, "pro")) {
+    items.push("Références prouvées", "Relance d'anniversaire", "Briefing vocal", "Sous-titres");
+  }
+  if (planIncludes(plan, "studio")) items.push("Équipe volante");
+  return items;
+}
+
+export function galleryQuotaPlan(billing: { plan?: string | null; status?: string | null } | null | undefined): VendorPlan | "gratuit" {
+  if (billing?.status === "trialing") return "pro";
+  if (billing?.plan && isVendorPlan(billing.plan)) return billing.plan;
+  return "gratuit";
+}
 
 export const PUBLIC_PLAN = PLAN_OFFERS[0];
 
@@ -139,9 +202,9 @@ export const FEATURE_SUMMARIES: Record<Exclude<FeatureKey, "core" | "guest_live"
 };
 
 export const PLAN_SUMMARIES: Record<VendorPlan, string> = {
-  essentiel: "15 mariages par an, 150 Go, 1 utilisateur.",
-  pro: "Mariages illimités, 400 Go, 2 utilisateurs.",
-  studio: "1 To, 5 utilisateurs.",
+  essentiel: planLimitSummary("essentiel"),
+  pro: planLimitSummary("pro"),
+  studio: planLimitSummary("studio"),
 };
 
 export type PlanFeatureSummary = { key: Exclude<FeatureKey, "core" | "guest_live">; title: string; text: string };

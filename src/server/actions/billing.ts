@@ -67,7 +67,7 @@ export async function startPaymentSetup(): Promise<void> {
 export async function startSubscriptionCheckout(formData: FormData): Promise<void> {
   const session = await requireSession();
   const returnTo = String(formData.get("retour") ?? "") === "tarifs" ? "/tarifs" : "/abonnement";
-  if (!session.vendor || !stripeEnabled()) redirect(returnTo);
+  if (!session.vendor || !stripeEnabled()) redirect(`${returnTo}?paiement=bientot`);
   refuseLiveCheckoutWithoutAddress();
   if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
   const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { PLAN_OFFERS, PLAN_SUMMARIES } from "@/lib/domain/plans";
 import { legalRegistrationLine } from "@/lib/legal-config";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
@@ -78,9 +79,11 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>Gratuit : 1 mariage au total.</li>
-        <li>Essentiel : 29 € par mois ou 290 € par an, 15 mariages par an, 150 Go, 1 utilisateur.</li>
-        <li>Pro : 39 € par mois ou 390 € par an, mariages illimités, 400 Go, 2 utilisateurs.</li>
-        <li>Studio : 69 € par mois ou 690 € par an, 1 To, 5 utilisateurs.</li>
+        {PLAN_OFFERS.map((plan) => (
+          <li key={plan.id}>
+            {plan.label} : {plan.cents / 100} € par mois ou {plan.yearlyCents / 100} € par an, {PLAN_SUMMARIES[plan.id].replace(/\.$/, "")}.
+          </li>
+        ))}
       </ul>
       <p>
         Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de

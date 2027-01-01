@@ -36,6 +36,9 @@ export function GalleryStudio({
   guest = false,
   guestDownload = true,
   quotaLabel,
+  quotaWarn = false,
+  quotaBlocked = false,
+  quotaPlan = null,
   downloads,
   coverId,
   guestToken,
@@ -50,6 +53,9 @@ export function GalleryStudio({
   guest?: boolean;
   guestDownload?: boolean;
   quotaLabel: string;
+  quotaWarn?: boolean;
+  quotaBlocked?: boolean;
+  quotaPlan?: string | null;
   downloads: { at: string; who: string; what: string }[];
   coverId?: string | null;
   guestToken?: string | null;
@@ -250,6 +256,19 @@ export function GalleryStudio({
             <p className="fine">{guest ? "Galerie invitée · lecture" : "Galerie privée · connexion obligatoire"}</p>
             <h1>{title}</h1>
             {quotaLabel ? <p className="fine">{quotaLabel}</p> : null}
+            {quotaWarn && !quotaBlocked ? (
+              <p className="fine">Vous avez utilisé au moins 80 % du stockage galerie de votre offre.</p>
+            ) : null}
+            {quotaBlocked ? (
+              <p>
+                Les nouveaux envois sont bloqués. Aucune photo n&apos;est supprimée automatiquement.{" "}
+                {quotaPlan === "studio" ? (
+                  "Vous pouvez supprimer des photos de votre choix."
+                ) : (
+                  <Link href="/tarifs">Passer à une offre supérieure</Link>
+                )}
+              </p>
+            ) : null}
           </div>
         </div>
         {coverPhoto ? (
@@ -262,17 +281,17 @@ export function GalleryStudio({
           <div className="upload galerie-upload">
             <label>
               Photos JPEG
-              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple onChange={(event) => takeFiles(event.target.files)} />
+              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple disabled={quotaBlocked} onChange={(event) => takeFiles(event.target.files)} />
             </label>
             <label>
               Dossier local
-              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
+              <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple disabled={quotaBlocked} {...{ webkitdirectory: "", directory: "" }} onChange={(event) => takeFiles(event.target.files, true)} />
             </label>
             <label>
-              Export Pixieset · Gallery Download (.zip)
-              <input type="file" accept=".zip,application/zip" onChange={(event) => void takeZip(event.target.files?.[0])} />
+              Export zip de galerie
+              <input type="file" accept=".zip,application/zip" disabled={quotaBlocked} onChange={(event) => void takeZip(event.target.files?.[0])} />
             </label>
-            <p className="fine">Drive reste fermé. Le zip visiteur Pixieset est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés.</p>
+            <p className="fine">Drive reste fermé. Le zip visiteur est lu photo par photo, sans charger toute la galerie. JPEG jusqu&apos;à 40 Mo. Les doublons nom + taille sont ignorés.</p>
             {queue.length > 0 ? (
               <>
                 <p>

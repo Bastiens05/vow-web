@@ -397,6 +397,127 @@
   }
 }
 
+.rl-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-benefits li {
+  color: var(--land-muted);
+  font-size: 0.78rem;
+}
+
+.rl-open-benefits,
+.rl-card-benefits {
+  justify-content: center;
+}
+
+.rl-pricing {
+  padding: 4.5rem 1.2rem 3rem;
+}
+
+.rl-pricing-head {
+  display: grid;
+  gap: 1rem;
+  max-width: 68rem;
+  margin: 0 auto 1.6rem;
+}
+
+.rl-pricing-head h2,
+.rl-plan h3 {
+  margin: 0.35rem 0 0;
+  font-weight: 400;
+}
+
+.rl-pricing-head p,
+.rl-founder-intro p,
+.rl-pricing-vat,
+.rl-plan-summary {
+  margin: 0;
+  color: var(--land-muted);
+  line-height: 1.5;
+}
+
+.rl-founder-intro {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 68rem;
+  margin: 0 auto 1.6rem;
+}
+
+.rl-plans {
+  display: grid;
+  gap: 1rem;
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.rl-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.3rem 1.2rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--land-line) 35%, transparent);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--land-card) 88%, transparent);
+}
+
+.rl-plan-price {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 300;
+}
+
+.rl-plan-price span {
+  color: var(--land-muted);
+  font-size: 0.95rem;
+}
+
+.rl-plan-founder {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: var(--land-ink);
+  font-size: 0.92rem;
+}
+
+.rl-plan-benefits {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0;
+}
+
+.rl-plan-benefits li {
+  color: var(--land-ink);
+  font-size: 0.9rem;
+}
+
+.rl-choose {
+  align-self: start;
+  margin-top: auto;
+}
+
+.rl-pricing-vat {
+  max-width: 68rem;
+  margin: 1.2rem auto 0;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 900px) {
+  .rl-pricing-head {
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: end;
+  }
+
+  .rl-plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .rl-landing-legal {
   padding: 1.4rem 1.2rem 2rem;
   text-align: center;
@@ -404,6 +525,7 @@
   color: var(--land-muted);
 }
 
-.rl-landing-legal a {
+.rl-landing-legal a,
+.rl-landing-legal .cookie-manage {
   color: var(--land-ink);
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLAN_OFFERS, PLAN_SUMMARIES, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
+import { PLAN_OFFERS, PLAN_SUMMARIES, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
 import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
@@ -24,8 +24,8 @@ export default async function TarifsPage({
   const session = await getSession().catch(() => null);
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
-  const open = Boolean(founders?.open) && !forfeited;
   const stripeReady = stripeEnabled();
+  const open = stripeReady && Boolean(founders?.open) && !forfeited;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12">
@@ -48,7 +48,9 @@ export default async function TarifsPage({
           Annuel
         </Link>
       </div>
-      {founders ? (
+      {!stripeReady ? (
+        <p className="mt-6 max-w-2xl text-sm leading-6">L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
+      ) : founders ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">
           {founders.open
             ? `Offre fondateurs : −30 % à vie pour les 20 premiers prestataires payants, tant que l'abonnement continue. ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
@@ -66,10 +68,10 @@ export default async function TarifsPage({
         </p>
       )}
       {query.cgv === "1" ? <p className="mt-3 text-sm">Acceptez les CGV avant le paiement.</p> : null}
-      {query.paiement === "indisponible" ? <p className="mt-3 text-sm">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez, ou écrivez-nous depuis Contact.</p> : null}
+      {query.paiement === "indisponible" || query.paiement === "bientot" ? <p className="mt-3 text-sm">Paiement bientôt disponible.</p> : null}
       {query.regle === "1" ? <p className="mt-3 text-sm">Abonnement enregistré.</p> : null}
-      {vendor && !stripeReady ? (
-        <p className="mt-4 max-w-2xl text-sm leading-6">Paiement indisponible pour le moment. L&apos;abonnement en ligne n&apos;est pas ouvert.</p>
+      {!stripeReady ? (
+        <p className="mt-4 max-w-2xl text-sm leading-6">Paiement bientôt disponible. Aucun paiement n&apos;est prélevé. L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
       ) : null}
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {PLAN_OFFERS.map((plan) => {
@@ -89,6 +91,11 @@ export default async function TarifsPage({
                 </p>
               ) : null}
               <p className="mt-4 text-sm leading-6 text-muted">{PLAN_SUMMARIES[plan.id]}</p>
+              <ul className="mt-3 space-y-1 text-sm leading-6">
+                {planCardFeatures(plan.id).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
               {vendor ? (
                 vendor.billing?.comped ? (
                   <button type="button" disabled className={`${SAGE_BUTTON} cursor-not-allowed opacity-60`}>
@@ -98,7 +105,7 @@ export default async function TarifsPage({
                   <SubscribePlan plan={plan.id} yearly={yearly} />
                 ) : (
                   <button type="button" disabled className={`${SAGE_BUTTON} cursor-not-allowed opacity-60`}>
-                    Paiement indisponible
+                    Paiement bientôt disponible
                   </button>
                 )
               ) : (

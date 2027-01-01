@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { Camera, Flower2, Headphones, Users, Utensils } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { CookieManageButton } from "@/components/consent/cookie-consent";
 import { isValidEmail } from "@/lib/domain/auth-routing";
+import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { PLAN_OFFERS, PLAN_SUMMARIES, planCardFeatures, vendorSignupHref } from "@/lib/domain/plans";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import "./landing-immersive.css";
 
 type Role = "vendor" | "couple";
@@ -20,11 +24,13 @@ const CARDS: Record<
     photo: string;
     photoAlt: string;
     position: string;
+    benefits: string[];
   }
 > = {
   vendor: {
     title: "Je suis prestataire",
-    text: "Gérez vos mariages, vos clients et votre activité.",
+    text: "Suivez vos demandes, vos dossiers et votre facturation.",
+    benefits: ["Demandes", "Devis et factures", "Agenda"],
     prompt: "Entrez votre e-mail pour créer votre espace prestataire.",
     photo: "/hero/photographe-action.jpg",
     photoAlt: "Photographe de mariage en action",
@@ -32,7 +38,8 @@ const CARDS: Record<
   },
   couple: {
     title: "Je suis un couple",
-    text: "Organisez votre mariage.",
+    text: "Préparez votre mariage gratuitement avec vos prestataires.",
+    benefits: ["Messages", "Documents", "Galerie"],
     prompt: "Entrez votre e-mail pour créer votre espace mariage.",
     photo: "/hero/couple-card.jpg",
     photoAlt: "Couple de mariés",
@@ -45,7 +52,8 @@ const OBJECTS = [
     id: "maries",
     label: "Mariés",
     name: "Les alliances",
-    benefit: "Tout le mariage au même endroit.",
+    benefit: "Votre espace gratuit pour préparer le mariage avec vos prestataires.",
+    benefits: ["Déroulé du jour J", "Documents", "Galerie privée"],
     icon: Users,
     src: "/landing/objets/maries-880.webp",
     srcSet: "/landing/objets/maries-605.webp 605w, /landing/objets/maries-880.webp 880w, /landing/objets/maries-1100.webp 1100w",
@@ -54,7 +62,8 @@ const OBJECTS = [
     id: "photo",
     label: "Photo & vidéo",
     name: "L'appareil",
-    benefit: "Les galeries sont livrées en un clic.",
+    benefit: "Suivez chaque mariage, de la première demande à la livraison.",
+    benefits: ["Demandes et prospects", "Devis et acomptes", "Galerie privée"],
     icon: Camera,
     src: "/landing/objets/photographe-880.webp",
     srcSet: "/landing/objets/photographe-605.webp 605w, /landing/objets/photographe-880.webp 880w, /landing/objets/photographe-1100.webp 1100w",
@@ -63,7 +72,8 @@ const OBJECTS = [
     id: "dj",
     label: "DJ",
     name: "Le casque",
-    benefit: "Musique, première danse et playlist partagées avec les mariés.",
+    benefit: "Retrouvez les choix musicaux et les informations de chaque mariage.",
+    benefits: ["Première danse et playlist", "Agenda", "Devis et factures PDF"],
     icon: Headphones,
     src: "/landing/objets/dj-716.webp",
     srcSet: "/landing/objets/dj-492.webp 492w, /landing/objets/dj-716.webp 716w, /landing/objets/dj-895.webp 895w",
@@ -72,7 +82,8 @@ const OBJECTS = [
     id: "traiteur",
     label: "Traiteur",
     name: "Le service",
-    benefit: "Menu, nombre d'invités et régimes.",
+    benefit: "Préparez chaque réception avec les informations partagées par les mariés.",
+    benefits: ["Invités, tables et régimes", "Devis et acomptes", "Messages"],
     icon: Utensils,
     src: "/landing/objets/traiteur-720.webp",
     srcSet: "/landing/objets/traiteur-480.webp 480w, /landing/objets/traiteur-720.webp 720w, /landing/objets/traiteur-960.webp 960w",
@@ -81,7 +92,8 @@ const OBJECTS = [
     id: "fleurs",
     label: "Fleurs",
     name: "Le bouquet",
-    benefit: "Choix floraux, devis et livraison le jour J.",
+    benefit: "Suivez les choix floraux et la préparation de chaque mariage.",
+    benefits: ["Choix floraux", "Devis et factures PDF", "Agenda"],
     icon: Flower2,
     src: "/landing/objets/fleuriste-895.webp",
     srcSet: "/landing/objets/fleuriste-615.webp 615w, /landing/objets/fleuriste-895.webp 895w, /landing/objets/fleuriste-1119.webp 1119w",
@@ -92,94 +104,102 @@ const SCREENS = [
   {
     id: "accueil",
     kicker: "Tableau de bord",
-    title: "Tout le mariage, au même endroit",
-    text: "Mariages, dossiers, comptabilité et paiements restent lisibles dès l'ouverture.",
+    title: "Votre activité dès l'ouverture",
+    text: "Retrouvez vos prochains mariages et vos tâches du jour dans un seul tableau de bord.",
+    benefits: ["Prochains mariages", "Tâches à traiter", "Suivi des livraisons"],
     src: "/landing/ecrans/accueil-1440.webp",
     srcSet: "/landing/ecrans/accueil-1440-sm.webp 780w, /landing/ecrans/accueil-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/accueil-390.webp",
     mobileSrcSet: "/landing/ecrans/accueil-390-sm.webp 390w, /landing/ecrans/accueil-390.webp 780w",
-    alt: "Exemple d'accueil de l'espace photographe Ringlink",
+    alt: "Interface Ringlink — Tableau de bord (données de démonstration)",
   },
   {
     id: "agent",
-    kicker: "Agent",
+    kicker: "Agent IA",
     title: "L'agent prépare. Vous validez.",
-    text: "Devis, factures, contrats et déclaration URSSAF restent en préparation. Rien ne part sans votre accord.",
+    text: "L'agent IA rédige des brouillons et répond à vos questions sur votre activité.",
+    benefits: ["Brouillons signalés IA", "Questions sur vos finances", "Validation avant envoi"],
     src: "/landing/ecrans/agent-1440.webp",
     srcSet: "/landing/ecrans/agent-1440-sm.webp 780w, /landing/ecrans/agent-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/agent-390.webp",
     mobileSrcSet: "/landing/ecrans/agent-390-sm.webp 390w, /landing/ecrans/agent-390.webp 780w",
-    alt: "Exemple d'écran Agent de l'espace prestataire",
+    alt: "Interface Ringlink — Agent IA (données de démonstration)",
   },
   {
     id: "dossiers",
     kicker: "Dossiers",
     title: "Devis, factures et documents",
-    text: "Mails, contrats, devis et factures restent dans le dossier du mariage.",
+    text: "Chaque mariage dispose d'un dossier pour suivre sa préparation et sa facturation.",
+    benefits: ["Devis et factures PDF", "Suivi des acomptes", "Documents partagés"],
     src: "/landing/ecrans/dossiers-1440.webp",
     srcSet: "/landing/ecrans/dossiers-1440-sm.webp 780w, /landing/ecrans/dossiers-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/dossiers-390.webp",
     mobileSrcSet: "/landing/ecrans/dossiers-390-sm.webp 390w, /landing/ecrans/dossiers-390.webp 780w",
-    alt: "Exemple de devis signé et de factures Ringlink",
+    alt: "Interface Ringlink — Dossiers (données de démonstration)",
   },
   {
     id: "compta",
     kicker: "Comptabilité",
-    title: "Pièces, rapprochement et URSSAF",
-    text: "Le dossier du mois se prépare ici. La déclaration reste une préparation, sans transmission.",
+    title: "Encaissements, dépenses et URSSAF",
+    text: "Suivez les finances de votre activité et préparez vos déclarations sans les transmettre.",
+    benefits: ["Encaissements", "Dépenses", "Préparation URSSAF"],
     src: "/landing/ecrans/compta-1440.webp",
     srcSet: "/landing/ecrans/compta-1440-sm.webp 780w, /landing/ecrans/compta-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/compta-390.webp",
     mobileSrcSet: "/landing/ecrans/compta-390-sm.webp 390w, /landing/ecrans/compta-390.webp 780w",
-    alt: "Exemple d'écran Comptabilité Ringlink",
+    alt: "Interface Ringlink — Comptabilité (données de démonstration)",
   },
   {
     id: "galerie",
     kicker: "Galerie",
-    title: "La livraison se fait en un clic",
-    text: "Le travail terminé arrive dans l'espace des mariés. Les fichiers restent en haute définition.",
+    title: "Vos photos dans une galerie privée",
+    text: "Préparez et suivez la livraison de vos photos dans un espace réservé aux mariés.",
+    benefits: ["Galerie privée", "Contrôle de l'accès", "Sélection des photos"],
     src: "/landing/ecrans/galerie-1440.webp",
     srcSet: "/landing/ecrans/galerie-1440-sm.webp 780w, /landing/ecrans/galerie-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/galerie-390.webp",
     mobileSrcSet: "/landing/ecrans/galerie-390-sm.webp 390w, /landing/ecrans/galerie-390.webp 780w",
-    alt: "Exemple de galerie Ringlink avec photos",
+    alt: "Interface Ringlink — Galerie (données de démonstration)",
   },
   {
     id: "marketing",
     kicker: "Marketing",
     title: "Les contenus restent en brouillon",
-    text: "L'agent prépare les publications. Rien n'est publié avant votre validation.",
+    text: "Centralisez les demandes de contact et suivez les avis et les publications de votre activité.",
+    benefits: ["Demandes de contact", "Publications en brouillon", "Avis des mariés"],
     src: "/landing/ecrans/marketing-1440.webp",
     srcSet: "/landing/ecrans/marketing-1440-sm.webp 780w, /landing/ecrans/marketing-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/marketing-390.webp",
     mobileSrcSet: "/landing/ecrans/marketing-390-sm.webp 390w, /landing/ecrans/marketing-390.webp 780w",
-    alt: "Exemple d'écran Marketing de l'espace prestataire",
+    alt: "Interface Ringlink — Marketing (données de démonstration)",
   },
   {
     id: "messages",
     kicker: "Messages",
     title: "Les échanges restent avec le mariage",
-    text: "Mariés et prestataires se répondent dans le même espace, avec les documents utiles.",
+    text: "Échangez avec les mariés et votre équipe dans les conversations de chaque mariage.",
+    benefits: ["Messages avec les mariés", "Messages d'équipe", "Pièces jointes"],
     src: "/landing/ecrans/messages-1440.webp",
     srcSet: "/landing/ecrans/messages-1440-sm.webp 780w, /landing/ecrans/messages-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/messages-390.webp",
     mobileSrcSet: "/landing/ecrans/messages-390-sm.webp 390w, /landing/ecrans/messages-390.webp 780w",
-    alt: "Exemple de conversation Messages entre Camille, Hugo et Atelier Lumière",
+    alt: "Interface Ringlink — Messages (données de démonstration)",
   },
   {
     id: "couple",
     kicker: "Espace couple",
-    title: "Le jour J et les prestataires",
-    text: "Déroulé, devis, lieux, coffre et galerie restent accessibles aux mariés.",
+    title: "Un espace gratuit pour les mariés",
+    text: "Les mariés retrouvent gratuitement leurs prestataires et les informations de leur mariage.",
+    benefits: ["Déroulé du jour J", "Devis et documents", "Galerie privée"],
     src: "/landing/ecrans/couple-1440.webp",
     srcSet: "/landing/ecrans/couple-1440-sm.webp 780w, /landing/ecrans/couple-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/couple-390.webp",
     mobileSrcSet: "/landing/ecrans/couple-390-sm.webp 390w, /landing/ecrans/couple-390.webp 780w",
-    alt: "Exemple de déroulé du jour J dans l'espace couple",
+    alt: "Interface Ringlink — Espace couple (données de démonstration)",
   },
 ] as const;
 
-export function Landing() {
+export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Role | null>(null);
   const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
@@ -346,6 +366,11 @@ export function Landing() {
             <p className="rl-open-name">{object.name}</p>
             <span className="rl-open-rule" />
             <p className="rl-open-benefit">{object.benefit}</p>
+            <ul className="rl-benefits rl-open-benefits">
+              {object.benefits.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
           <div className="rl-open-pills" role="tablist" aria-label="Objets du mariage">
             {OBJECTS.map((item, index) => {
@@ -401,6 +426,11 @@ export function Landing() {
             <p className="rl-journey-kicker">{screen.kicker}</p>
             <h2>{screen.title}</h2>
             <p>{screen.text}</p>
+            <ul className="rl-benefits">
+              {screen.benefits.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
         </div>
         <div className="rl-journey-static">
@@ -409,6 +439,11 @@ export function Landing() {
               <p className="rl-journey-kicker">{item.kicker}</p>
               <h2>{item.title}</h2>
               <p>{item.text}</p>
+              <ul className="rl-benefits">
+                {item.benefits.map((benefit) => (
+                  <li key={benefit}>{benefit}</li>
+                ))}
+              </ul>
               <picture>
                 {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
                 <img src={item.src} srcSet={item.srcSet} sizes="100vw" alt={item.alt} loading="lazy" />
@@ -416,6 +451,57 @@ export function Landing() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="rl-pricing" id="tarifs" aria-labelledby="tarifs-title">
+        <div className="rl-pricing-head">
+          <div>
+            <p className="rl-journey-kicker">Tarifs prestataires</p>
+            <h2 id="tarifs-title">Choisissez votre formule.</h2>
+          </div>
+          <p>
+            Commencez par 14 jours d&apos;essai gratuit sur Pro.
+            <br />
+            Ringlink reste gratuit pour les couples.
+          </p>
+        </div>
+        {foundersOpen ? (
+          <div className="rl-founder-intro">
+            <p>
+              <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 premiers prestataires, tant que l&apos;abonnement continue.
+            </p>
+            <p>La remise est perdue en cas de résiliation.</p>
+          </div>
+        ) : (
+          <p className="rl-founder-intro">Paiement bientôt disponible. L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
+        )}
+        <div className="rl-plans">
+          {PLAN_OFFERS.map((plan) => (
+            <article key={plan.id} className="rl-plan">
+              <h3>{plan.label}</h3>
+              <p className="rl-plan-price">
+                {formatPriceEuros(plan.cents)}
+                <span> / mois</span>
+              </p>
+              {foundersOpen ? (
+                <div className="rl-plan-founder">
+                  <span>Tarif fondateur</span>
+                  <strong>{formatPriceEuros(foundersPriceCents(plan.cents, true))} / mois</strong>
+                </div>
+              ) : null}
+              <p className="rl-plan-summary">{PLAN_SUMMARIES[plan.id]}</p>
+              <ul className="rl-benefits rl-plan-benefits">
+                {planCardFeatures(plan.id).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <Link className="rl-bubble rl-choose" href={vendorSignupHref(plan.id)} aria-label={`Choisir ${plan.label}`}>
+                Choisir
+              </Link>
+            </article>
+          ))}
+        </div>
+        <p className="rl-pricing-vat">TVA non applicable, art. L.233-3 du CIBS</p>
       </section>
 
       <section className="rl-landing-enter" id="entrer">
@@ -445,6 +531,11 @@ export function Landing() {
                     <div className="rl-card-copy">
                       <h2>{card.title}</h2>
                       <p>{card.text}</p>
+                      <ul className="rl-benefits rl-card-benefits">
+                        {card.benefits.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
                       {open ? null : (
                         <button type="button" className="rl-bubble rl-card-select-mobile" onClick={() => choose(role)}>
                           Sélectionner
@@ -498,21 +589,22 @@ export function Landing() {
           </div>
         </div>
       </section>
-      <p className="rl-landing-legal">
-        <Link href="/tarifs">Voir les tarifs prestataires</Link>
-      </p>
       <footer className="rl-landing-legal">
         <Link href="/cgu">CGU</Link>
         {" · "}
         <Link href="/cgv">CGV</Link>
         {" · "}
-        <Link href="/tarifs">Tarifs</Link>
+        <Link href="#tarifs">Tarifs</Link>
         {" · "}
         <Link href="/confidentialite">Confidentialité</Link>
         {" · "}
         <Link href="/mentions-legales">Mentions légales</Link>
         {" · "}
         <Link href="/contact">Contact</Link>
+        {" · "}
+        <CookieManageButton />
+        {" · "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </footer>
     </div>
   );

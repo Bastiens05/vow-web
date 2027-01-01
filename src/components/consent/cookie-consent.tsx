@@ -61,11 +61,12 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
   useEffect(() => {
     const choice = readChoice();
     if (!choice) {
+      if (!measurementId) return;
       const timer = window.setTimeout(() => setOpen(true), 0);
       return () => window.clearTimeout(timer);
     }
     updateConsent(choice);
-    if (choice === "accepted") loadAnalytics(measurementId);
+    if (choice === "accepted" && measurementId) loadAnalytics(measurementId);
     else unloadAnalytics();
   }, [measurementId]);
 
@@ -82,7 +83,7 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
   function choose(choice: Choice) {
     writeChoice(choice);
     updateConsent(choice);
-    if (choice === "accepted") loadAnalytics(measurementId);
+    if (choice === "accepted" && measurementId) loadAnalytics(measurementId);
     else unloadAnalytics();
     setOpen(false);
   }
@@ -90,7 +91,11 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
   return (
     <div className="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-modal="false">
       <p id="cookie-title">Mesure d’audience</p>
-      <p>Ringlink utilise Google Analytics uniquement si vous l’acceptez. Aucun cookie publicitaire.</p>
+      <p>
+        {measurementId
+          ? "Ringlink utilise Google Analytics uniquement si vous l’acceptez. Aucun cookie publicitaire."
+          : "Aucun cookie de mesure n’est actif pour le moment. Vous pouvez tout de même enregistrer votre choix."}
+      </p>
       <div className="cookie-actions">
         <button type="button" onClick={() => choose("refused")}>
           Tout refuser

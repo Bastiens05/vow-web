@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import {
   PLAN_OFFERS,
   PLAN_SUMMARIES,
-  featuresIntroducedIn,
+  planCardFeatures,
   vendorSignupHref,
   type VendorPlan,
 } from "@/lib/domain/plans";
@@ -47,7 +47,7 @@ export function Pricing() {
 function PlanCard({ plan, featured }: { plan: VendorPlan; featured: boolean }) {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
   if (!offer) return null;
-  const items = featuresIntroducedIn(plan);
+  const items = planCardFeatures(plan);
   return (
     <li
       className={cn(
@@ -69,9 +69,8 @@ function PlanCard({ plan, featured }: { plan: VendorPlan; featured: boolean }) {
       <p className={cn("mt-4 text-sm leading-6", featured ? "text-ivory/75" : "text-muted")}>{PLAN_SUMMARIES[plan]}</p>
       <ul className="mt-6 flex-1 space-y-3">
         {items.map((item) => (
-          <li key={item.key}>
-            <p className="text-sm font-medium tracking-tight">{item.title}</p>
-            <p className={cn("mt-0.5 text-sm leading-6", featured ? "text-ivory/70" : "text-muted")}>{item.text}</p>
+          <li key={item}>
+            <p className="text-sm font-medium tracking-tight">{item}</p>
           </li>
         ))}
       </ul>

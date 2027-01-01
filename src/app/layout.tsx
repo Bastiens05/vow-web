@@ -102,13 +102,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               {children}
             </ChromeFrame>
+            <CookieConsent measurementId={measurementId} />
             {measurementId ? (
-              <>
-                <CookieConsent measurementId={measurementId} />
-                <footer className="cookie-foot">
-                  <CookieManageButton />
-                </footer>
-              </>
+              <footer className="cookie-foot">
+                <CookieManageButton />
+              </footer>
             ) : null}
           </BillingGate>
           </BackNavProvider>
