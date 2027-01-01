@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MqBack } from "@/components/studio/mq-back";
 import { AgentChat } from "@/components/studio/agent-chat";
+import { MorningBrief } from "@/components/studio/morning-brief";
 import { requireSession } from "@/server/session";
 import { loadAgentDrafts } from "@/server/agent-drafts";
 import { loadAgentNames } from "@/server/agent-names";
+import { loadMorningBrief } from "@/server/morning-brief";
 import { decideAgentDraft } from "@/server/actions/agent-drafts";
 
 export const metadata: Metadata = { title: "Agent" };
@@ -14,7 +16,11 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
   const session = await requireSession();
   if (session.profile.role !== "vendor" || !session.vendor) redirect("/espace");
   const view = (await searchParams).v ?? "accueil";
-  const [drafts, assistants] = await Promise.all([loadAgentDrafts(session.vendor.id), loadAgentNames(session.vendor.id)]);
+  const [drafts, assistants, brief] = await Promise.all([
+    loadAgentDrafts(session.vendor.id),
+    loadAgentNames(session.vendor.id),
+    loadMorningBrief(session.userId, session.vendor.id),
+  ]);
   const pending = drafts.filter((draft) => draft.status === "a_valider");
 
   return (
@@ -30,6 +36,7 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
             Réservé aux prestataires
           </span>
         </header>
+        <MorningBrief lines={brief} />
         {view === "accueil" || view === "avalider" ? (
           <section className="center">
             <div className="big">

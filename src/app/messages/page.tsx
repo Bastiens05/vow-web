@@ -32,7 +32,7 @@ export default async function InboxPage({
             <>
               <header className="innerhead">
                 <Link className="back mobileonly" href="/messages" aria-label="Retour aux messages">
-                  ← <span>Messages</span>
+                  ←
                 </Link>
                 <div className="person">
                   {active.photo ? (
@@ -53,7 +53,7 @@ export default async function InboxPage({
                   <span className="dots">···</span>
                 </Link>
               </header>
-              {active.prospect ? null : (
+              {active.leadId ? null : (
                 <nav className={`tabs${team ? " teamtab" : ""}`} aria-label="Conversations du mariage">
                   <Link className={team ? "" : "on"} href={`/messages?fil=${active.weddingId}`} aria-current={team ? undefined : "page"}>
                     Couple

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { QuoteForm } from "@/components/wedding/ledger-forms";
-import { formatEuros } from "@/lib/domain/money";
+import { documentNumber, formatEuros } from "@/lib/domain/money";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
@@ -13,6 +13,10 @@ import { loadDocumentSettings } from "@/server/document-settings";
 import { vatExemptMention } from "@/lib/domain/finance";
 
 export const metadata: Metadata = { title: "Dossiers" };
+
+function isAvoir(invoice: { title: string; amount_cents: number }) {
+  return invoice.amount_cents < 0 || /avoir/i.test(invoice.title);
+}
 
 export default async function DossiersPage({
   searchParams,
@@ -27,7 +31,7 @@ export default async function DossiersPage({
   const ids = weddings.map((wedding) => wedding.id);
   const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
     ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
-    ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number, vat_exempt").in("wedding_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number, vat_exempt, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     session.vendor
       ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -35,7 +39,7 @@ export default async function DossiersPage({
   const siretMissing = !(identity?.siret ?? "").replace(/\s/g, "");
   const vatLine = vatExemptMention(session.vendor ? (await loadDocumentSettings(session.vendor.id)).vatMention : "cibs");
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
-  const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid");
+  const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
   const todos = [
     ...unpaid.map((invoice) => ({
       href: `/dossiers?mariage=${invoice.wedding_id}`,
@@ -215,11 +219,18 @@ export default async function DossiersPage({
             <aside className="panel" aria-label="Dossier du couple">
               <div className="p-top">
                 <span>Couple</span>
-                <Link className="x" href="/dossiers?vue=couples" aria-label="Fermer">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </Link>
+                <span className="p-tools">
+                  <Link className="msg" href={`/mariage/${focus.id}/messages`} aria-label="Messages du couple">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.4A8.5 8.5 0 1 1 21 11.5z" />
+                    </svg>
+                  </Link>
+                  <Link className="x" href="/dossiers?vue=couples" aria-label="Fermer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </Link>
+                </span>
               </div>
               <div className="p-who">
                 <span className="ph" />
@@ -232,8 +243,9 @@ export default async function DossiersPage({
                 const focusQuotes = (quotes ?? []).filter((quote) => quote.wedding_id === focus.id);
                 const focusInvoices = (invoices ?? []).filter((invoice) => invoice.wedding_id === focus.id);
                 const accepted = focusQuotes.find((quote) => quote.status === "accepted" || quote.status === "signed");
-                const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid");
-                const paid = focusInvoices.length > 0 && focusInvoices.every((invoice) => invoice.status === "paid");
+                const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
+                const payable = focusInvoices.filter((invoice) => !isAvoir(invoice));
+                const paid = payable.length > 0 && payable.every((invoice) => invoice.status === "paid");
                 const steps = [
                   { label: "Devis", on: focusQuotes.length > 0 },
                   { label: "Contrat", on: Boolean(accepted) },
@@ -241,7 +253,7 @@ export default async function DossiersPage({
                   { label: "Facture", on: focusInvoices.length > 0 },
                   { label: "Payé", on: paid },
                 ];
-                const preview = unpaidInvoice ?? focusInvoices[0] ?? null;
+                const preview = unpaidInvoice ?? payable[0] ?? null;
                 return (
                   <>
                     <div className="p-bar">
@@ -303,22 +315,27 @@ export default async function DossiersPage({
                         <div className="nm">Contrat</div>
                         <span className="s">{accepted ? "À suivre" : "—"}</span>
                       </Link>
-                      {focusInvoices.map((invoice) => (
-                        <div className="doc" key={invoice.id}>
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="4" y="4" width="16" height="16" rx="2" />
-                            <path d="M8 9h8M8 13h8M8 17h4" />
-                          </svg>
-                          <span className="nm">
-                            Facture {invoice.title}
-                            <small>
-                              {formatEuros(invoice.amount_cents)}
-                              {invoice.vat_exempt === false ? "" : ` · ${vatLine}`}
-                            </small>
-                          </span>
-                          <span className="s">{invoice.status === "paid" ? "Payée" : "Impayée"}</span>
-                        </div>
-                      ))}
+                      {focusInvoices.map((invoice) => {
+                        const avoir = isAvoir(invoice);
+                        const year = new Date(invoice.created_at).getFullYear();
+                        const amount = avoir ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
+                        return (
+                          <div className="doc" key={invoice.id}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <rect x="4" y="4" width="16" height="16" rx="2" />
+                              <path d="M8 9h8M8 13h8M8 17h4" />
+                            </svg>
+                            <span className="nm">
+                              {avoir ? `Avoir n° ${documentNumber("A", year, invoice.number)}` : `Facture ${invoice.title}`}
+                              <small>
+                                {formatEuros(amount)}
+                                {invoice.vat_exempt === false ? "" : ` · ${vatLine}`}
+                              </small>
+                            </span>
+                            <span className="s">{avoir ? "Émis" : invoice.status === "paid" ? "Payée" : "Impayée"}</span>
+                          </div>
+                        );
+                      })}
                       <Link className="doc" href={`/mariage/${focus.id}/messages`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -407,9 +424,10 @@ export default async function DossiersPage({
                           {focusInvoices.length === 0 ? <div className="ln"><span>Aucune échéance facturée</span></div> : null}
                           {focusInvoices.map((invoice) => (
                             <div className="ln" key={invoice.id}>
-                              <span>{invoice.title}</span>
+                              <span>{isAvoir(invoice) ? `Avoir n° ${documentNumber("A", new Date(invoice.created_at).getFullYear(), invoice.number)}` : invoice.title}</span>
                               <span>
-                                {formatEuros(invoice.amount_cents)} · {invoice.status === "paid" ? "payée" : "à encaisser"}
+                                {formatEuros(isAvoir(invoice) ? -Math.abs(invoice.amount_cents) : invoice.amount_cents)} ·{" "}
+                                {isAvoir(invoice) ? "émis" : invoice.status === "paid" ? "payée" : "à encaisser"}
                               </span>
                             </div>
                           ))}
@@ -428,8 +446,12 @@ export default async function DossiersPage({
                           ))}
                           {focusInvoices.map((invoice) => (
                             <div className="ln" key={invoice.id}>
-                              <span>Facture {invoice.title}</span>
-                              <span>{invoice.status === "paid" ? "Payée" : "Envoyée"}</span>
+                              <span>
+                                {isAvoir(invoice)
+                                  ? `Avoir n° ${documentNumber("A", new Date(invoice.created_at).getFullYear(), invoice.number)}`
+                                  : `Facture ${invoice.title}`}
+                              </span>
+                              <span>{isAvoir(invoice) ? "Émis" : invoice.status === "paid" ? "Payée" : "Envoyée"}</span>
                             </div>
                           ))}
                         </div>

@@ -128,6 +128,8 @@ export default async function SettingsPage({
         body = (
           <OffersPanel
             kind={view}
+            vatFranchise={settings.vatFranchise}
+            vatMention={settings.vatMention}
             offers={(offers ?? []).map((offer) => ({
               id: offer.id,
               title: offer.title,

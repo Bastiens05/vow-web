@@ -137,6 +137,21 @@ export async function saveOffer(formData: FormData): Promise<void> {
   refresh();
 }
 
+export async function saveOfferVat(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (!session.vendor) return;
+  const current = await loadDocumentSettings(session.vendor.id);
+  const vatFranchise = String(formData.get("vat") ?? "franchise") !== "assujetti";
+  const vatMention = formData.get("vat_mention") === "cgi" ? "cgi" : "cibs";
+  await saveDocumentSettings(session.vendor.id, { ...current, vatFranchise, vatMention });
+  const supabase = await createClient();
+  await supabase.from("vendor_billing_identity").upsert(
+    { vendor_id: session.vendor.id, vat_exempt: vatFranchise },
+    { onConflict: "vendor_id" },
+  );
+  refresh();
+}
+
 export async function savePaymentPrefs(formData: FormData): Promise<void> {
   const session = await requireSession();
   if (!session.vendor) return;

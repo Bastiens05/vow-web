@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/server/session";
+import { RdvFallbacks, RdvNote } from "@/components/rdv/rdv-extras";
 
 export const metadata: Metadata = { title: "Premier rendez-vous" };
 
@@ -148,6 +149,8 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
               ))}
             </div>
           )}
+          <RdvFallbacks />
+          <RdvNote />
           <div className="nav">
             <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
               <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>
@@ -166,6 +169,11 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
                 {index === QUESTIONS.length - 1 ? "Terminer" : "Suivant"}
               </Link>
             )}
+          </div>
+          <div className="footer-mini">
+            <Link className="link underline" href="/confidentialite">
+              Informations sur les données
+            </Link>
           </div>
         </section>
       </div>

@@ -6,15 +6,15 @@ import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
 import { changePassword, closeOtherSessions } from "@/server/actions/account";
 import { openBillingPortal } from "@/server/actions/billing";
-import { choosePlan } from "@/server/actions/settings";
 import {
   saveCompanyProfile,
   saveDocumentPrefs,
   saveNotifyPrefs,
   saveOffer,
+  saveOfferVat,
   savePaymentPrefs,
 } from "@/server/actions/settings";
-import { PLAN_OFFERS, planLabel, type VendorPlan } from "@/lib/domain/plans";
+import { planLabel, type VendorPlan } from "@/lib/domain/plans";
 import type { DocumentSettings } from "@/lib/domain/document-settings";
 import { NextInvoiceForm } from "@/components/settings/next-invoice-form";
 
@@ -238,7 +238,7 @@ export function DocumentsForm({
             <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
         </div>
-        <div className="row">
+        <div className="row insurance">
           <div className="grow">
             Assurance professionnelle<small>Assureur et couverture géographique, si vous en avez une</small>
           </div>
@@ -424,21 +424,6 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
         <h3>Factures Ringlink</h3>
         <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
       </div>
-      <div className="group">
-        <h3>Formules</h3>
-        {PLAN_OFFERS.map((offer) => (
-          <form action={choosePlan} key={offer.id}>
-            <input type="hidden" name="plan" value={offer.id} />
-            <button className="row" type="submit">
-              <div className="grow">
-                {offer.label}
-                <small>{offer.price}</small>
-              </div>
-              <span className="end">{offer.id === plan ? "Actuelle" : "Choisir"}</span>
-            </button>
-          </form>
-        ))}
-      </div>
       <p className="fine" style={{ marginTop: 18 }}>
         En cas de résiliation, vos mariages et documents restent consultables et exportables jusqu’à la fin de la période payée.
       </p>
@@ -449,10 +434,16 @@ export function SubscriptionPanel({ plan, price }: { plan: VendorPlan; price: st
 export function OffersPanel({
   offers,
   kind,
+  vatFranchise = true,
+  vatMention = "cibs",
 }: {
   offers: { id: string; title: string; description: string; price: string }[];
   kind: "formules" | "produits";
+  vatFranchise?: boolean;
+  vatMention?: "cibs" | "cgi";
 }) {
+  const [adding, setAdding] = useState(false);
+  const [vat, setVat] = useState(vatFranchise ? "franchise" : "assujetti");
   return (
     <div className="form">
       {offers.map((offer) => (
@@ -464,13 +455,79 @@ export function OffersPanel({
           <span className="end">{offer.price}</span>
         </div>
       ))}
-      <form action={saveOffer} className="savebar">
-        <input name="title" placeholder={kind === "formules" ? "Nouvelle formule" : "Nouveau produit"} />
-        <input name="price" placeholder="Prix €" inputMode="decimal" />
-        <button className="btn primary" type="submit">
-          {kind === "formules" ? "Ajouter une formule" : "Ajouter un produit"}
-        </button>
-      </form>
+      {adding ? (
+        <form action={saveOffer} className="savebar offer-add">
+          <input name="title" placeholder={kind === "formules" ? "Nouvelle formule" : "Nouveau produit"} />
+          <input name="description" placeholder="Description" />
+          <input name="price" placeholder="Prix €" inputMode="decimal" />
+          <button className="btn primary" type="submit">
+            {kind === "formules" ? "Ajouter une formule" : "Ajouter un produit"}
+          </button>
+        </form>
+      ) : (
+        <div className="savebar">
+          <button className="btn primary" type="button" onClick={() => setAdding(true)}>
+            {kind === "formules" ? "Ajouter une formule" : "Ajouter un produit"}
+          </button>
+        </div>
+      )}
+      {kind === "formules" ? (
+        <form action={saveOfferVat}>
+          <div className="group">
+            <h3>TVA</h3>
+            <div className="field">
+              <label>Régime de TVA</label>
+              <input type="hidden" name="vat" value={vat} />
+              <div className="choice">
+                <button type="button" className={vat === "franchise" ? "on" : ""} onClick={() => setVat("franchise")}>
+                  Franchise en base de TVA
+                </button>
+                <button type="button" className={vat === "assujetti" ? "on" : ""} onClick={() => setVat("assujetti")}>
+                  Assujetti à la TVA
+                </button>
+              </div>
+              <p className="fine" style={{ marginTop: 8 }}>
+                {vat === "franchise"
+                  ? "En franchise : « TVA non applicable, art. 293 B du CGI », avec la référence CIBS sur les documents."
+                  : "Les prix des formules s’entendent TVA 20 % incluse."}
+              </p>
+            </div>
+            <div className="field">
+              <label htmlFor="offer_vat_mention">Mention de TVA</label>
+              <select id="offer_vat_mention" name="vat_mention" defaultValue={vatMention}>
+                <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
+                <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
+              </select>
+            </div>
+          </div>
+          <div className="group">
+            <h3>Options</h3>
+            <div className="row">
+              <div className="grow">
+                Album 30 × 30 supplémentaire<small>Ajouté à une formule ou commandé après la livraison</small>
+              </div>
+              <span className="end">650 €</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Page d’album en plus<small>Option proposée avec la formule</small>
+              </div>
+              <span className="end">24 €</span>
+            </div>
+            <div className="row">
+              <div className="grow">
+                Coffret de tirages<small>Option proposée avec la formule</small>
+              </div>
+              <span className="end">320 €</span>
+            </div>
+          </div>
+          <div className="savebar">
+            <button className="btn primary" type="submit">
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      ) : null}
     </div>
   );
 }
