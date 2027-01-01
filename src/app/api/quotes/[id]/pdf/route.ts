@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
-import { coupleFullNames } from "@/lib/domain/format";
-import { documentNumber, formatEuros, textPdf } from "@/lib/domain/money";
+import {
+  addDaysIso,
+  buildDocumentPdf,
+  depositCents,
+  formatPdfEuros,
+  longFr,
+  shortFr,
+  VAT_CIBS,
+} from "@/lib/domain/document-pdf";
+import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { documentNumber } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
@@ -9,22 +18,127 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { data: quote } = await supabase.from("quotes").select("*").eq("id", id).maybeSingle();
   if (!quote) return new NextResponse("Introuvable", { status: 404 });
   const year = new Date(quote.created_at).getFullYear();
-  const { data: wedding } = await supabase
-    .from("weddings")
-    .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name")
-    .eq("id", quote.wedding_id)
-    .maybeSingle();
-  const names = wedding
-    ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name)
-    : "";
-  const pdf = textPdf([
-    "RINGLINK",
-    `Devis ${documentNumber("D", year, quote.number)}`,
-    names,
-    quote.title,
-    formatEuros(quote.amount_cents),
-    quote.status === "draft" ? "Brouillon" : quote.status === "sent" ? "Envoyé" : quote.status === "accepted" ? "Accepté" : "Facturé",
+  const numberLabel = documentNumber("D", year, quote.number);
+  const [{ data: wedding }, { data: vendor }, { data: identity }] = await Promise.all([
+    supabase
+      .from("weddings")
+      .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
+      .eq("id", quote.wedding_id)
+      .maybeSingle(),
+    supabase
+      .from("vendor_profiles")
+      .select("business_name, city, contact_email, contact_phone, category")
+      .eq("id", quote.vendor_id)
+      .maybeSingle(),
+    supabase.from("vendor_billing_identity").select("*").eq("vendor_id", quote.vendor_id).maybeSingle(),
   ]);
+  const names = wedding
+    ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
+      weddingTitle(wedding.partner_one_name, wedding.partner_two_name)
+    : "Couple";
+  const brand = vendor?.business_name || "Prestataire";
+  const legalName = (identity as { legal_name?: string } | null)?.legal_name || brand;
+  const siret = identity?.siret || "";
+  const siren = siret.replace(/\s/g, "").slice(0, 9);
+  const address = identity?.legal_address || vendor?.city || "";
+  const amount = quote.amount_cents;
+  const deposit = depositCents(amount);
+  const rest = amount - deposit;
+  const validUntil = shortFr(addDaysIso(quote.created_at, 31));
+  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer";
+  const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
+  const vat = identity?.vat_exempt === false ? "TVA 20 % incluse dans le total TTC." : VAT_CIBS;
+  const pdf = await buildDocumentPdf({
+    kind: "devis",
+    brand,
+    docTitle: "Devis",
+    numberLabel,
+    issuedLong: longFr(quote.created_at),
+    sellerLines: [
+      `${legalName}${legalName.includes("EI") ? "" : ", EI"} — ${brand}`,
+      address || "Adresse à compléter",
+      `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
+      [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
+    ],
+    clientLines: [names, "Facturation à l’adresse du couple", "Coordonnées dans l’espace Ringlink"],
+    weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
+    datesLine: `Lieu : ${venue} · ${quote.title}`,
+    items: [
+      {
+        title: quote.title,
+        amount: formatPdfEuros(amount),
+        detail: `1 × ${formatPdfEuros(amount)} · ${quote.title}`,
+      },
+    ],
+    totalCaption: "Total TTC",
+    totalAmount: formatPdfEuros(amount),
+    vatMention: vat,
+    payments: [
+      { label: "Acompte de 30 % à la signature", amount: formatPdfEuros(deposit) },
+      { label: `Reste à payer`, amount: formatPdfEuros(rest) },
+    ],
+    footerLines: [
+      `Devis gratuit, valable jusqu’au ${validUntil} · Rétractation sous 14 jours à distance`,
+      `Bon pour accord — signature électronique · Date : … / … / ……`,
+    ],
+    legalSections: [
+      {
+        title: "Prestation et livraison",
+        paragraphs: [
+          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(0)}.`,
+        ],
+      },
+      {
+        title: "Paiement",
+        paragraphs: [
+          `L’acompte de 30 %, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          `Solde de ${formatPdfEuros(rest)}. Paiement par carte bancaire ou virement. En cas de retard, intérêts au taux d’intérêt légal en vigueur à compter du lendemain de l’échéance. Escompte pour paiement anticipé : néant.`,
+          vat,
+        ],
+      },
+      {
+        title: "Annulation et report",
+        paragraphs: [
+          "Annulation écrite du couple : jusqu’à 90 jours avant le mariage, retenue de 10 % du prix total ; de 89 à 30 jours, retenue de 30 % ; à moins de 30 jours, retenue de 50 %. Le surplus versé est remboursé. Un report gratuit sous 12 mois, si le prestataire est disponible. Si le prestataire annule : remplacement accepté par le couple ou remboursement intégral.",
+        ],
+      },
+      {
+        title: "Droit à l’image et droits d’usage",
+        paragraphs: [
+          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
+        ],
+      },
+      {
+        title: "Force majeure",
+        paragraphs: [
+          "En cas de force majeure (article 1218 du Code civil), la partie empêchée informe l’autre sans délai et un report est convenu. Si l’empêchement est définitif, le contrat est résolu et les sommes correspondant aux prestations non réalisées sont remboursées, sans pénalité.",
+        ],
+      },
+      {
+        title: "Médiation de la consommation",
+        paragraphs: ["Le client peut recourir au médiateur de la consommation indiqué dans les réglages Documents du prestataire."],
+      },
+      {
+        title: "Droit de rétractation",
+        paragraphs: [
+          "En cas de signature à distance ou hors établissement, vous disposez de 14 jours à compter de la conclusion du contrat pour vous rétracter, sans motif (article L221-18 du Code de la consommation). Ce droit s’applique à toute la commande. Notifiez votre décision par le formulaire ci-dessous ou tout autre écrit dénué d’ambiguïté avant l’expiration du délai. Vous pouvez aussi vous rétracter en ligne dans Ringlink.",
+          "Remboursement intégral sans retard, au plus tard 14 jours après notification, avec le même moyen de paiement sauf accord contraire. Aucune exécution anticipée n’est demandée. La rétractation prime sur les conditions d’annulation.",
+        ],
+      },
+      {
+        title: "Formulaire de rétractation",
+        paragraphs: [
+          "À compléter et renvoyer uniquement si vous souhaitez vous rétracter du contrat.",
+          `À l’attention de : ${brand} — ${legalName}, ${address || "adresse à compléter"}${vendor?.contact_email ? ` · ${vendor.contact_email}` : ""}.`,
+          `Je vous notifie / Nous vous notifions (*) par la présente ma / notre (*) rétractation du contrat portant sur la vente du bien / la prestation de service (*) ci-dessous : ${quote.title} — devis ${numberLabel}.`,
+          "Commandé le / reçu le (*) : …………… Nom du / des consommateur(s) : …………… Adresse du / des consommateur(s) : ………………………………………… Date : …………… Signature du / des consommateur(s), uniquement sur papier : …………… (*) Rayez la mention inutile.",
+          `Pour ${brand} : devis établi le ${shortFr(quote.created_at)}. En signant, le client reconnaît avoir reçu les CGV et le formulaire de rétractation.`,
+        ],
+      },
+    ],
+    showWarranty: true,
+    page2Footer: `Devis ${numberLabel}`,
+  });
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",

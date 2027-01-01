@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MqBack } from "@/components/studio/mq-back";
 import { formatEuros } from "@/lib/domain/money";
 import { formatShortDay, todayIso, weddingTitle } from "@/lib/domain/format";
 import { urssafContribution, isUrssafNature } from "@/lib/domain/urssaf";
@@ -61,9 +60,15 @@ export default async function ComptabilitePage({ searchParams }: { searchParams:
   return (
     <div className="mq-compta">
       <div className="wrap">
-        <header className="top">
-          <MqBack href="/espace" label="Comptabilité" />
-          <Link href="/comptabilite?vue=declarations" aria-label="Plus">
+        <header className="head">
+          <Link className="back" href="/espace" aria-label="Retour à l’accueil">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+          </Link>
+          <h1>Comptabilité</h1>
+          <Link className="more" href="/comptabilite?vue=declarations" aria-label="Plus">
             …
           </Link>
         </header>

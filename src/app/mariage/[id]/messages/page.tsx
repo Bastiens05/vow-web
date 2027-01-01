@@ -45,7 +45,10 @@ export default async function MessagesPage({
         <section className="conversation" style={{ gridColumn: "1 / -1" }}>
           <header className="innerhead">
             <Link className="back" href={couple ? "/espace" : "/messages"} aria-label="Retour">
-              ← <span>{couple ? "Accueil" : "Messages"}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>{couple ? "Accueil" : "Messages"}</span>
             </Link>
             <div className="person">
               {couple ? null : <span className="avatar">{space.title.slice(0, 1)}</span>}
@@ -62,16 +65,7 @@ export default async function MessagesPage({
               <span className="dots">···</span>
             </Link>
           </header>
-          {couple ? (
-            <nav className={`tabs${team ? " teamtab" : ""}`} aria-label="Conversations du mariage">
-              <Link className={team ? "" : "on"} href={`/mariage/${id}/messages`}>
-                {vendorName.split(" ")[0] || "Prestataire"}
-              </Link>
-              <Link className={team ? "on" : ""} href={`/mariage/${id}/messages?vue=equipe`}>
-                Équipe
-              </Link>
-            </nav>
-          ) : (
+          {couple ? null : (
             <nav className={`tabs${team ? " teamtab" : ""}`} aria-label="Conversations du mariage">
               <Link className={team ? "" : "on"} href={`/mariage/${id}/messages`}>
                 Couple

@@ -1,14 +1,23 @@
 import { NextResponse } from "next/server";
 import {
-  invoiceDocumentLines,
-  invoiceSettled,
-  paymentKindLabel,
-  paymentMethodLabel,
-  remainingCents,
-} from "@/lib/domain/finance";
-import { coupleFullNames, formatLongDate } from "@/lib/domain/format";
-import { documentNumber, formatEuros, textPdf } from "@/lib/domain/money";
+  buildDocumentPdf,
+  depositCents,
+  formatPdfEuros,
+  longFr,
+  shortFr,
+  VAT_CIBS,
+  type DocumentKind,
+} from "@/lib/domain/document-pdf";
+import { invoiceSettled, remainingCents } from "@/lib/domain/finance";
+import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
+import { documentNumber } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
+
+function invoiceKind(title: string, amountCents: number): DocumentKind {
+  if (amountCents < 0 || /avoir/i.test(title)) return "avoir";
+  if (/acompte/i.test(title)) return "acompte";
+  return "facture";
+}
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -16,52 +25,166 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { data: invoice } = await supabase.from("invoices").select("*").eq("id", id).maybeSingle();
   if (!invoice) return new NextResponse("Introuvable", { status: 404 });
   const year = new Date(invoice.created_at).getFullYear();
-  const [{ data: wedding }, { data: payments }] = await Promise.all([
+  const numberLabel = documentNumber("F", year, invoice.number);
+  const [{ data: wedding }, { data: payments }, { data: vendor }, { data: identity }, { data: quote }] = await Promise.all([
     supabase
       .from("weddings")
-      .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name")
+      .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
       .eq("id", invoice.wedding_id)
       .maybeSingle(),
     supabase.from("invoice_payments").select("kind, method, amount_cents, paid_on").eq("invoice_id", invoice.id).order("paid_on"),
+    supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone").eq("id", invoice.vendor_id).maybeSingle(),
+    supabase.from("vendor_billing_identity").select("*").eq("vendor_id", invoice.vendor_id).maybeSingle(),
+    invoice.quote_id
+      ? supabase.from("quotes").select("number, created_at, amount_cents, title").eq("id", invoice.quote_id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
-  const names = wedding
-    ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name)
-    : "";
-  let sellerName = invoice.seller_name;
-  let sellerSiret = invoice.seller_siret;
-  let sellerAddress = invoice.seller_address;
-  let vatExempt = invoice.vat_exempt;
-  let paymentTerms = invoice.payment_terms;
-  if (!sellerName) {
-    const [{ data: vendor }, { data: identity }] = await Promise.all([
-      supabase.from("vendor_profiles").select("business_name").eq("id", invoice.vendor_id).maybeSingle(),
-      supabase.from("vendor_billing_identity").select("siret, legal_address, vat_exempt, payment_terms").eq("vendor_id", invoice.vendor_id).maybeSingle(),
-    ]);
-    sellerName = vendor?.business_name ?? "";
-    sellerSiret = identity?.siret ?? "";
-    sellerAddress = identity?.legal_address ?? "";
-    vatExempt = identity?.vat_exempt ?? true;
-    paymentTerms = identity?.payment_terms ?? "";
-  }
+  const names =
+    invoice.client_name ||
+    (wedding
+      ? coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
+        weddingTitle(wedding.partner_one_name, wedding.partner_two_name)
+      : "Client");
+  const brand = invoice.seller_name || vendor?.business_name || "Prestataire";
+  const legalName = (identity as { legal_name?: string } | null)?.legal_name || brand;
+  const siret = invoice.seller_siret || identity?.siret || "";
+  const siren = siret.replace(/\s/g, "").slice(0, 9);
+  const address = invoice.seller_address || identity?.legal_address || vendor?.city || "";
+  const vatExempt = invoice.vat_exempt ?? identity?.vat_exempt ?? true;
+  const vat = vatExempt ? VAT_CIBS : "TVA 20 % incluse dans le total TTC.";
+  const kind = invoiceKind(invoice.title, invoice.amount_cents);
   const paid = (payments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0);
+  const remaining = remainingCents(invoice.amount_cents, paid);
   const settled = invoice.status === "paid" || invoiceSettled(invoice.amount_cents, paid);
-  const pdf = textPdf(invoiceDocumentLines({
-    numberLabel: documentNumber("F", year, invoice.number),
-    issuedOn: formatLongDate(invoice.created_at),
-    sellerName,
-    sellerSiret,
-    sellerAddress,
-    clientName: invoice.client_name || names,
-    title: invoice.title,
-    amountLabel: formatEuros(invoice.amount_cents),
-    vatExempt,
-    paymentTerms,
-    payments: (payments ?? []).map((payment) => ({
-      label: `${formatLongDate(payment.paid_on)} · ${paymentKindLabel(payment.kind)} · ${paymentMethodLabel(payment.method)} · ${formatEuros(payment.amount_cents)}`,
-    })),
-    remainingLabel: formatEuros(remainingCents(invoice.amount_cents, paid)),
-    settled,
-  }));
+  const orderTotal = quote?.amount_cents ?? (kind === "acompte" ? Math.round(invoice.amount_cents / 0.3) : Math.abs(invoice.amount_cents));
+  const deposit = kind === "acompte" ? invoice.amount_cents : depositCents(orderTotal);
+  const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à confirmer";
+  const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
+  const due = invoice.due_on ? shortFr(`${invoice.due_on}T00:00:00Z`) : shortFr(invoice.created_at);
+  const quoteLabel = quote ? documentNumber("D", new Date(quote.created_at).getFullYear(), quote.number) : "";
+  const docTitle = kind === "avoir" ? "Avoir" : kind === "acompte" ? "Facture d’acompte" : "Facture";
+  const acomptePayment = (payments ?? []).find((payment) => payment.kind === "acompte");
+
+  const items =
+    kind === "avoir"
+      ? [
+          {
+            title: invoice.title,
+            amount: formatPdfEuros(invoice.amount_cents),
+            detail: `1 × ${formatPdfEuros(invoice.amount_cents)} · ${invoice.title}`,
+          },
+        ]
+      : kind === "acompte"
+        ? [
+            {
+              title: invoice.title,
+              amount: formatPdfEuros(invoice.amount_cents),
+              detail: `Acompte · ${quote?.title || invoice.title}`,
+            },
+          ]
+        : [
+            {
+              title: invoice.title,
+              amount: formatPdfEuros(invoice.amount_cents),
+              detail: `1 × ${formatPdfEuros(invoice.amount_cents)} · ${invoice.title}`,
+            },
+          ];
+
+  const paymentRows =
+    kind === "avoir"
+      ? [
+          { label: "Nouveau total de la prestation", amount: formatPdfEuros(Math.max(0, orderTotal + invoice.amount_cents)) },
+          { label: "Acompte déjà versé", amount: formatPdfEuros(-deposit) },
+          { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, orderTotal + invoice.amount_cents - deposit)) },
+        ]
+      : kind === "acompte"
+        ? [
+            { label: "Prix total de la commande TTC", amount: formatPdfEuros(orderTotal) },
+            { label: "Acompte à payer à la signature", amount: formatPdfEuros(invoice.amount_cents) },
+            { label: "Solde", amount: formatPdfEuros(orderTotal - invoice.amount_cents) },
+          ]
+        : [
+            {
+              label: acomptePayment ? "Acompte déjà versé" : "Acompte",
+              amount: formatPdfEuros(-(acomptePayment?.amount_cents ?? 0)),
+            },
+            { label: settled ? "Reste à payer" : "Reste à payer", amount: formatPdfEuros(remaining) },
+          ];
+
+  const pdf = await buildDocumentPdf({
+    kind,
+    brand,
+    docTitle,
+    numberLabel,
+    issuedLong: longFr(invoice.created_at),
+    sellerLines: [
+      `${legalName}${/EI/i.test(legalName) ? "" : ", EI"} — ${brand}`,
+      address || "Adresse à compléter",
+      `SIREN ${siren || "à compléter"} · SIRET ${siret || "à compléter"}`,
+      [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
+    ],
+    clientLines: [names, "Facturation à la même adresse", "Coordonnées dans l’espace Ringlink"],
+    weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
+    datesLine:
+      kind === "avoir"
+        ? `Émission ${shortFr(invoice.created_at)} · Prestation ${wedding?.wedding_date ? shortFr(`${wedding.wedding_date}T00:00:00Z`) : "—"} · ${invoice.title}`
+        : `Émission ${shortFr(invoice.created_at)} · Prestation ${wedding?.wedding_date ? shortFr(`${wedding.wedding_date}T00:00:00Z`) : "—"} · Échéance ${due} · ${invoice.title}`,
+    items,
+    totalCaption: kind === "avoir" ? "Total TTC de l’avoir" : kind === "acompte" ? "Total TTC de l’acompte" : "Total TTC",
+    totalAmount: formatPdfEuros(invoice.amount_cents),
+    vatMention: vat,
+    payments: paymentRows,
+    footerLines:
+      kind === "avoir"
+        ? [
+            `Avoir de ${formatPdfEuros(Math.abs(invoice.amount_cents))} · Aucun paiement demandé au titre de cet avoir · Escompte : néant.`,
+            "Solde : virement ou carte · Retard : intérêt légal · Médiateur de la consommation.",
+          ]
+        : [
+            `${invoice.payment_terms || identity?.payment_terms || "Virement ou carte bancaire"} · Escompte : néant · Retard : intérêt légal dès le lendemain de l’échéance.`,
+            "Médiateur de la consommation : voir les réglages Documents.",
+          ],
+    legalSections: [
+      { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${/album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
+      {
+        title: kind === "avoir" ? "Règlement de l’avoir" : "Paiement",
+        paragraphs: [
+          kind === "avoir"
+            ? `Avoir ${numberLabel} du ${shortFr(invoice.created_at)}. Motif : ${invoice.title}.`
+            : `${docTitle} ${numberLabel} du ${shortFr(invoice.created_at)}${quoteLabel ? `, référence au devis ${quoteLabel}` : ""}. Échéance ${due}.`,
+          `L’acompte de 30 %, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          "Coordonnées de règlement disponibles dans l’espace Ringlink du client. Référence de paiement : numéro du document. Escompte pour paiement anticipé : néant. Remise accordée : néant.",
+          vat,
+        ],
+      },
+      {
+        title: "Pénalités de retard",
+        paragraphs: [
+          "À compter du lendemain de l’échéance, intérêts au taux d’intérêt légal en vigueur, de plein droit. Le client particulier n’est pas redevable de l’indemnité forfaitaire de recouvrement réservée aux professionnels.",
+          `En cas de client professionnel : dès le lendemain de l’échéance et sans rappel, pénalités au taux de refinancement de la BCE majoré de 10 points, et indemnité forfaitaire de ${formatPdfEuros(4000)} pour frais de recouvrement, ainsi que les frais supplémentaires justifiés.`,
+        ],
+      },
+      {
+        title: "Prestation et livraison",
+        paragraphs: [`Lieu de la prestation : ${venue}. Date : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(0)}.`],
+      },
+      {
+        title: "Droit à l’image et droits d’usage",
+        paragraphs: [
+          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
+        ],
+      },
+      { title: "Médiation de la consommation", paragraphs: ["Le client peut recourir au médiateur de la consommation indiqué dans les réglages Documents."] },
+      {
+        title: "Rétractation",
+        paragraphs: [
+          `En cas de conclusion à distance ou hors établissement, le couple dispose de 14 jours à compter de la conclusion du contrat pour se rétracter, sans motif.${quoteLabel ? ` Le formulaire a été remis avec le devis ${quoteLabel}.` : ""}`,
+        ],
+      },
+    ],
+    showWarranty: kind !== "avoir",
+    page2Footer: `${docTitle} ${numberLabel}`,
+  });
   const filename = settled ? `facture-${invoice.number}-acquittee.pdf` : `facture-${invoice.number}.pdf`;
   return new NextResponse(Buffer.from(pdf), {
     headers: {

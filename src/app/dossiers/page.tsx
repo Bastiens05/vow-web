@@ -22,10 +22,14 @@ export default async function DossiersPage({
   const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
   const supabase = await createClient();
   const ids = weddings.map((wedding) => wedding.id);
-  const [{ data: quotes }, { data: invoices }] = await Promise.all([
+  const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
     ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
+    session.vendor
+      ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const siretMissing = !(identity?.siret ?? "").replace(/\s/g, "");
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
   const unpaid = (invoices ?? []).filter((invoice) => invoice.status !== "paid");
   const todos = [
@@ -48,7 +52,7 @@ export default async function DossiersPage({
   const current = visible.filter((wedding) => wedding.wedding_date >= new Date().toISOString().slice(0, 10));
 
   return (
-    <div className="mq-dossiers">
+    <div className={`mq-dossiers${focus ? " sheet-open" : ""}`}>
       <div className="wrap">
         <header className="top">
           <Link className="logo" href="/espace">
@@ -120,6 +124,17 @@ export default async function DossiersPage({
         <Link className="drawer" href="/dossiers?vue=couples">
           Autres chiffres
         </Link>
+        {siretMissing ? (
+          <div className="miss">
+            <i />
+            <span>
+              SIRET manquant ·{" "}
+              <Link href="/reglages?v=documents">
+                <u>Compléter</u>
+              </Link>
+            </span>
+          </div>
+        ) : null}
         <div className="tabrow">
           <nav className="tabs">
             <Link className={vue === "afaire" ? "on" : ""} href="/dossiers">
@@ -150,8 +165,9 @@ export default async function DossiersPage({
             {todos.map((todo) => (
               <div className="td" key={todo.label}>
                 <div className="t">{todo.label}</div>
-                <Link className="go primary" href={todo.href}>
-                  Ouvrir
+                <Link className="go primary responsive" href={todo.href}>
+                  <span className="md">Préparer une relance</span>
+                  <span className="ms">Relancer</span>
                 </Link>
               </div>
             ))}
@@ -172,20 +188,63 @@ export default async function DossiersPage({
           </div>
         ) : null}
         {focus ? (
-          <section style={{ marginTop: 28 }}>
-            <h2>{weddingTitle(focus.partner_one_name, focus.partner_two_name)}</h2>
-            {(quotes ?? [])
-              .filter((quote) => quote.wedding_id === focus.id)
-              .map((quote) => (
-                <p key={quote.id} className="row">
-                  <span className="grow">
-                    Devis {quote.title} · {formatEuros(quote.amount_cents)}
-                  </span>
-                  <a href={`/api/quotes/${quote.id}/pdf`}>PDF</a>
-                </p>
-              ))}
-            {query.nouveau ? <QuoteForm weddingId={focus.id} category={session.vendor?.category ?? null} /> : null}
-          </section>
+          <>
+            <Link className="dim" href="/dossiers?vue=couples" aria-label="Fermer le dossier" />
+            <aside className="panel" aria-label="Dossier du couple">
+              <div className="p-top">
+                <span>Couple</span>
+                <Link className="x" href="/dossiers?vue=couples" aria-label="Fermer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </Link>
+              </div>
+              <div className="p-who">
+                <span className="ph" />
+                <div>
+                  <h2>{weddingTitle(focus.partner_one_name, focus.partner_two_name)}</h2>
+                  <div className="d">{formatLongDate(focus.wedding_date)}</div>
+                </div>
+              </div>
+              <div className="docs">
+                {(quotes ?? [])
+                  .filter((quote) => quote.wedding_id === focus.id)
+                  .map((quote) => (
+                    <div className="doc" key={quote.id}>
+                      <span className="nm">
+                        Devis {quote.title}
+                        <small>{formatEuros(quote.amount_cents)}</small>
+                      </span>
+                      <a className="s" href={`/api/quotes/${quote.id}/pdf`}>
+                        PDF
+                      </a>
+                    </div>
+                  ))}
+                {(invoices ?? [])
+                  .filter((invoice) => invoice.wedding_id === focus.id)
+                  .map((invoice) => (
+                    <div className="doc" key={invoice.id}>
+                      <span className="nm">
+                        Facture {invoice.title}
+                        <small>{formatEuros(invoice.amount_cents)}</small>
+                      </span>
+                      <a className="s" href={`/api/invoices/${invoice.id}/pdf`}>
+                        PDF
+                      </a>
+                    </div>
+                  ))}
+              </div>
+              <div className="p-acts">
+                <Link className="go primary" href={`/mariage/${focus.id}/messages`}>
+                  Préparer une relance
+                </Link>
+                <Link className="go" href={`/dossiers?mariage=${focus.id}&nouveau=1`}>
+                  Nouveau devis
+                </Link>
+              </div>
+              {query.nouveau ? <QuoteForm weddingId={focus.id} category={session.vendor?.category ?? null} /> : null}
+            </aside>
+          </>
         ) : null}
       </div>
     </div>

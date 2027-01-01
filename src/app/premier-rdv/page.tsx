@@ -26,10 +26,27 @@ const QUESTIONS = [
   { theme: "Photographie", title: "Souhaitez-vous un second photographe ?", choices: ["Oui, toute la journée", "Oui, quelques heures", "Non"] },
   { theme: "Photographie", title: "Quel style de photos aimez-vous ?", choices: ["Reportage spontané", "Portraits posés", "Noir et blanc", "Couleurs douces"] },
   { theme: "Photographie", title: "Qu'aimeriez-vous éviter sur les photos ?", choices: ["Poses trop mises en scène", "Flash trop présent", "Rien en particulier"] },
-  { theme: "Formule envisagée", title: "Quelle formule choisir ?", choices: ["Essentielle", "Journée", "Prestige"] },
+  { theme: "Formule envisagée", title: "Quelle formule choisir ?", formula: true },
 ];
 
 const THEMES = [...new Set(QUESTIONS.map((question) => question.theme))];
+const SHORT: Record<string, string> = {
+  "Les mariés": "Mariés",
+  "Date et lieux": "Lieux",
+  Invités: "Invités",
+  Déroulé: "Déroulé",
+  "Style et envies": "Style",
+  Budget: "Budget",
+  "Autres prestataires": "Prestataires",
+  Photographie: "Photo",
+  "Formule envisagée": "Formule",
+};
+
+const PLANS = [
+  { name: "Essentielle", price: "1 400 €", specs: "4 heures · Env. 150 photos · Livraison : 6 semaines" },
+  { name: "Journée", price: "2 200 €", specs: "8 heures · Env. 350 photos · Livraison : 6 semaines" },
+  { name: "Prestige", price: "3 100 €", specs: "12 heures · Env. 500 photos · Livraison : 8 semaines" },
+];
 
 export default async function FirstMeetingPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const session = await requireSession();
@@ -37,68 +54,117 @@ export default async function FirstMeetingPage({ searchParams }: { searchParams:
   const index = Math.min(QUESTIONS.length - 1, Math.max(0, Number((await searchParams).q ?? "1") - 1));
   const question = QUESTIONS[index]!;
   const next = Math.min(QUESTIONS.length, index + 2);
+  const themeIndex = THEMES.indexOf(question.theme);
+
   return (
-    <div style={{ minHeight: "100dvh", background: "#f5f1e8", color: "#1f2a22" }}>
-      <div style={{ maxWidth: 860, margin: "0 auto", padding: "28px 24px 48px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <Link href="/espace/mariages/nouveau">← Nouveau mariage</Link>
-          <span>Enregistré</span>
+    <div className="mq-rdv">
+      <div className="rdv">
+        <div className="top">
+          <Link className="back" href="/espace/mariages/nouveau">
+            <span className="round">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </span>
+            Nouveau mariage
+          </Link>
+          <span className="saved">Enregistré</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 28, color: "#5f6e65", fontSize: 14 }}>
-          <span>{question.theme}</span>
-          <span>
-            {index + 1} / {QUESTIONS.length}
-          </span>
-        </div>
-        <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-          {THEMES.map((theme) => (
-            <span
-              key={theme}
-              style={{
-                flex: 1,
-                height: 3,
-                borderRadius: 99,
-                background: theme === question.theme ? "#6b7f62" : "rgba(31,42,34,.12)",
-              }}
-            />
-          ))}
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 8, color: "#5f6e65", fontSize: 12 }}>
-          {THEMES.map((theme) => (
-            <span key={theme}>{theme}</span>
-          ))}
-        </div>
-        <h1 style={{ fontWeight: 300, fontSize: 42, lineHeight: 1.15, margin: "28px 0" }}>{question.title}</h1>
-        {question.fields ? (
-          <form action="/premier-rdv" style={{ display: "grid", gap: 12 }}>
-            <input type="hidden" name="q" value={String(next)} />
-            {question.fields.map((field) => (
-              <label key={field} style={{ display: "grid", gap: 6 }}>
-                {field}
-                <input name={field} style={{ minHeight: 52, borderRadius: 14, border: "1px solid rgba(31,42,34,.12)", padding: "0 14px", background: "#fff" }} />
-              </label>
-            ))}
-            <button type="submit" style={{ justifySelf: "end", background: "#6b7f62", color: "#fff", border: 0, borderRadius: 999, padding: "12px 22px" }}>
-              Suivant
-            </button>
-          </form>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            {(question.choices ?? []).map((choice) => (
-              <Link
-                key={choice}
-                href={`/premier-rdv?q=${next}`}
-                style={{ background: "#fff", borderRadius: 16, padding: "18px 16px", minHeight: 64, display: "flex", alignItems: "center" }}
-              >
-                {choice}
-              </Link>
-            ))}
+        <section className={`flow${question.formula ? " formula-flow" : ""}`}>
+          <div className="progress">
+            <div className="progress-line">
+              <span>{question.theme}</span>
+              <span>
+                {index + 1} / {QUESTIONS.length}
+              </span>
+            </div>
+            <nav className="theme-progress" aria-label="Progression par thème">
+              {THEMES.map((theme, themePos) => {
+                const first = QUESTIONS.findIndex((item) => item.theme === theme) + 1;
+                const current = theme === question.theme;
+                const done = themePos < themeIndex ? 100 : current ? 40 : 0;
+                return (
+                  <Link
+                    key={theme}
+                    className={`theme-step${current ? " is-current" : ""}`}
+                    href={`/premier-rdv?q=${first}`}
+                    aria-current={current ? "step" : undefined}
+                  >
+                    <span className="theme-label desktop-theme">{theme}</span>
+                    <span className="theme-label mobile-theme">{SHORT[theme] ?? theme}</span>
+                    <span className="theme-track">
+                      <span style={{ width: `${done}%` }} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
-        )}
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 36 }}>
-          <Link href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>Précédent</Link>
-          <Link href="/premier-rdv?q=21">Résumé</Link>
-        </div>
+          <h1>{question.title}</h1>
+          {question.formula ? (
+            <>
+              <div className="formula-choices">
+                {PLANS.map((plan) => (
+                  <Link key={plan.name} className={`choice formula-choice${plan.name === "Journée" ? " selected" : ""}`} href={`/premier-rdv?q=${next}`}>
+                    <span>{plan.name}</span>
+                    <span className="fp">{plan.price}</span>
+                    <span className="specs">
+                      <small>{plan.specs}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="formula-lower">
+                <div>
+                  <div className="opt-title">Options</div>
+                  <div className="opt">
+                    <span className="oname">Album</span>
+                    <span className="oprice">+ 450 €</span>
+                  </div>
+                </div>
+                <div className="total-box">
+                  <div className="opt-title">Total estimatif</div>
+                  <div className="amount">2 650 €</div>
+                  <div className="tax">TVA non applicable, art. 293 B du CGI</div>
+                </div>
+              </div>
+            </>
+          ) : question.fields ? (
+            <form action="/premier-rdv" className="fields">
+              <input type="hidden" name="q" value={String(next)} />
+              {question.fields.map((field) => (
+                <label key={field} className="field">
+                  {field}
+                  <input name={field} />
+                </label>
+              ))}
+              <button className="btn" type="submit">
+                Suivant
+              </button>
+            </form>
+          ) : (
+            <div className="choices">
+              {(question.choices ?? []).map((choice) => (
+                <Link key={choice} className="choice" href={`/premier-rdv?q=${next}`}>
+                  {choice}
+                </Link>
+              ))}
+            </div>
+          )}
+          <div className="nav">
+            <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+              <Link className="link" href={index === 0 ? "/espace/mariages/nouveau" : `/premier-rdv?q=${index}`}>
+                Précédent
+              </Link>
+              <Link className="link" href="/premier-rdv?q=21">
+                Résumé
+              </Link>
+            </div>
+            <Link className="btn" href={`/premier-rdv?q=${next}`}>
+              {index === QUESTIONS.length - 1 ? "Terminer" : "Suivant"}
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

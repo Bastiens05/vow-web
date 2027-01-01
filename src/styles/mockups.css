@@ -797,6 +797,11 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-dossiers .lg2,.mq-dossiers .go .ms{display:none}
 .mq-dossiers .panel{width:580px;padding:30px 40px 36px;overflow-y:auto;z-index:5}
 .mq-dossiers .dim{z-index:4}
+@media (max-width:600px){
+  .mq-dossiers.sheet-open .wrap > :not(.panel):not(.dim){display:none}
+  .mq-dossiers.sheet-open .panel{position:fixed;inset:0;width:100%;background:#fff}
+}
+.mq-dossiers .dim{z-index:4}
 .mq-dossiers .p-top{font-size:15px;font-weight:300}
 .mq-dossiers .p-top .x{display:flex;gap:4px}
 .mq-dossiers .p-top svg{width:18px;height:18px}
@@ -946,7 +951,10 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-compta .back{width:40px;height:40px;border-radius:50%;border:1px solid rgba(31,42,34,.16);display:grid;place-items:center}
 .mq-compta .back svg{width:18px;height:18px}
 .mq-compta .backrow .l{font-size:15px;color:var(--sub)}
-.mq-compta .head{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:26px;position:relative}
+.mq-compta .head{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin-top:18px;position:relative}
+.mq-compta .head .back{display:grid;place-items:center;flex:none}
+.mq-compta .head h1{flex:1}
+.mq-compta .head .more{margin-left:auto}
 .mq-compta h1{font-size:52px;font-weight:300;letter-spacing:-.015em;line-height:1}
 .mq-compta .more{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
 .mq-compta .more svg{width:22px;height:22px}
@@ -2610,7 +2618,8 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 }
 
 
-.mq-rdv .theme-progress{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.mq-rdv .theme-progress{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.mq-rdv .theme-progress::-webkit-scrollbar{display:none}
 .mq-rdv .theme-step{min-width:0;border:0;background:none;padding:8px 0 4px;margin:-8px 0 0;cursor:pointer;text-align:left;font:inherit;color:var(--sub);display:flex;flex-direction:column;gap:8px}
 .mq-rdv .theme-track{display:block;width:100%;height:3px;background:rgba(31,42,34,.12);border-radius:3px;overflow:hidden;transition:height .15s}
 .mq-rdv .theme-track>span{display:block;height:100%;background:var(--sage);border-radius:3px}
@@ -3898,6 +3907,10 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-messages :focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 .mq-messages .screen{height:100%;min-height:100dvh;display:grid;grid-template-columns:440px minmax(0,1fr);overflow:hidden;position:relative}
 .mq-messages.coupleview .screen{grid-template-columns:minmax(0,1fr)}
+.mq-messages.coupleview .tabs{display:none}
+.mq-messages.coupleview .person .avatar{display:none}
+.mq-messages.coupleview .innerhead{display:flex}
+.mq-messages .bubble .meta,.mq-messages .bubble time{display:none}
 .mq-messages .sidebar{background:#efeae0;padding:28px 20px 24px;display:flex;flex-direction:column;min-width:0;min-height:0}
 .mq-messages .top{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:12px;flex:none}
 .mq-messages .back{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink);white-space:nowrap}

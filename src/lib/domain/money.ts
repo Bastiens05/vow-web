@@ -15,12 +15,21 @@ export function formatEuros(cents: number): string {
 }
 
 const EXTRA: Record<string, number> = {
-  "é": 0xe9, "è": 0xe8, "ê": 0xea, "à": 0xe0, "ù": 0xf9, "ç": 0xe7, "É": 0xc9, "€": 0x80,
+  é: 0xe9, è: 0xe8, ê: 0xea, ë: 0xeb, à: 0xe0, â: 0xe2, ù: 0xf9, û: 0xfb, ç: 0xe7, ô: 0xf4, î: 0xee, ï: 0xef,
+  É: 0xc9, È: 0xc8, À: 0xc0, Ç: 0xc7, "€": 0x80, "–": 0x96, "—": 0x97, "’": 0x27, "‘": 0x27, "œ": 0x9c, "Œ": 0x8c,
 };
+
+export function normalizePdfText(value: string): string {
+  return value
+    .replace(/[\u202f\u00a0\u2009\u2007]/g, " ")
+    .replace(/[’‘]/g, "'")
+    .replace(/œ/g, "oe")
+    .replace(/Œ/g, "OE");
+}
 
 function pdfText(value: string): string {
   let out = "";
-  for (const char of value) {
+  for (const char of normalizePdfText(value)) {
     const code = EXTRA[char] ?? char.charCodeAt(0);
     if (code === 0x28 || code === 0x29 || code === 0x5c) out += `\\${String.fromCharCode(code)}`;
     else if (code >= 32 && code <= 126) out += String.fromCharCode(code);
