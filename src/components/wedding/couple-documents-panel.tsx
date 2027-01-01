@@ -1,5 +1,6 @@
 import { QuoteResponse } from "@/components/wedding/quote-response";
 import { vatExemptMention } from "@/lib/domain/finance";
+import { quoteStatusLabel } from "@/lib/domain/quotes";
 import { CGV_TEXT, WITHDRAWAL_FORM } from "@/lib/domain/legal-docs";
 import { formatEuros } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
@@ -7,11 +8,9 @@ import { loadDocumentSettings } from "@/server/document-settings";
 
 function frenchStatus(status: string): string {
   if (status === "paid") return "Payée";
-  if (status === "invoiced") return "Facturé";
-  if (status === "pending" || status === "sent") return "En attente";
-  if (status === "accepted" || status === "signed") return "Accepté";
-  if (status === "draft") return "Brouillon";
-  return "En cours";
+  if (status === "pending") return "En attente";
+  if (status === "sent") return "À accepter";
+  return quoteStatusLabel(status);
 }
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
