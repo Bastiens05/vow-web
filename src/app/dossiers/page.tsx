@@ -15,6 +15,12 @@ import { issueQuoteDocument, markInvoicePaid, remindQuote, setQuoteStatus } from
 import { quoteAcceptedForBilling, quoteCanBeSent, quoteDossierSummary, quoteStatusLabel } from "@/lib/domain/quotes";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
+import {
+  photographerFilePaymentSummary,
+  vendorPaymentProgress,
+  weddingLedgerPaidCents,
+  weddingLedgerTotalCents,
+} from "@/lib/domain/couple-ledger";
 
 export const metadata: Metadata = { title: "Dossiers" };
 
@@ -311,7 +317,9 @@ export default async function DossiersPage({
                 });
                 const unpaidInvoice = focusInvoices.find((invoice) => invoice.status !== "paid" && !isAvoir(invoice));
                 const payable = focusInvoices.filter((invoice) => !isAvoir(invoice));
-                const paid = payable.length > 0 && payable.every((invoice) => invoice.status === "paid");
+                const paidCents = weddingLedgerPaidCents(payable, payments ?? []);
+                const totalCents = weddingLedgerTotalCents(focusQuotes, payable);
+                const paid = vendorPaymentProgress(paidCents, totalCents) === "paid";
                 const steps = [
                   { label: "Devis", on: focusQuotes.length > 0 },
                   { label: "Contrat", on: contractLabel === "Signé" },
@@ -365,7 +373,11 @@ export default async function DossiersPage({
                       <div>
                         {quoteDossierSummary(focusQuotes.map((quote) => quote.status))}
                         <br />
-                        {unpaidInvoice ? "Facture en attente de paiement." : paid ? "Facture payée." : "Aucun paiement reçu pour l'instant."}
+                        {photographerFilePaymentSummary({
+                          paidCents,
+                          totalCents,
+                          hasUnpaidInvoice: Boolean(unpaidInvoice),
+                        })}
                       </div>
                     </div>
                     <div className="docs">

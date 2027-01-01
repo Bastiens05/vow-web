@@ -1,7 +1,7 @@
 import { BudgetBoard, type BudgetRow } from "@/components/wedding/budget-board";
 import { Card } from "@/components/ui/card";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-import { invoicePaidCents, vendorUserIdForLedger } from "@/lib/domain/couple-ledger";
+import { invoicePaidCents, vendorPaymentProgress, vendorUserIdForLedger } from "@/lib/domain/couple-ledger";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 
@@ -80,7 +80,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       label: person.business_name || person.full_name || trade,
       trade,
       euros: (line?.amount_cents ?? quoted.get(person.user_id) ?? 0) / 100,
-      paid: Boolean(line?.paid) || paidCents > 0,
+      paid: vendorPaymentProgress(paidCents, line?.amount_cents ?? quoted.get(person.user_id) ?? 0) === "paid" || (Boolean(line?.paid) && paidCents <= 0),
       paidCents,
       vendorUserId: person.user_id,
     });

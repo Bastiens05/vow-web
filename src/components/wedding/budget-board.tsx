@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { removeBudgetLine, saveBudgetLine, saveBudgetTotal } from "@/server/actions/budget";
+import { coupleBudgetPaymentLabel } from "@/lib/domain/couple-ledger";
 import { formatEuros } from "@/lib/domain/money";
 
 export type BudgetRow = {
@@ -142,7 +143,13 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
         ))}
       </div>
       <ul className="grid gap-2">
-        {lines.map((line) => (
+        {lines.map((line) => {
+          const paymentLabel = coupleBudgetPaymentLabel({
+            paidCents: line.paidCents ?? (line.paid ? Math.round(line.euros * 100) : 0),
+            totalCents: Math.round(line.euros * 100),
+            markedPaid: line.paid,
+          });
+          return (
           <li key={line.key} className="flex items-center gap-3 rounded-2xl border border-line bg-paper px-3 py-2">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-medium">
               {line.label.slice(0, 1)}
@@ -164,10 +171,10 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
             />
             <button
               type="button"
-              className={`min-h-11 rounded-full px-3 text-xs ${line.paid ? "bg-ok/15 text-ink" : "border border-line text-muted"}`}
+              className={`min-h-11 rounded-full px-3 text-xs ${paymentLabel === "Payé" ? "bg-ok/15 text-ink" : "border border-line text-muted"}`}
               onClick={() => update(line.key, { paid: !line.paid })}
             >
-              {line.paid ? "Payé" : "Reste"}
+              {paymentLabel}
             </button>
             {line.id ? (
               <button
@@ -182,7 +189,8 @@ export function BudgetBoard({ weddingId, totalCents, rows }: { weddingId: string
               </button>
             ) : null}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );
