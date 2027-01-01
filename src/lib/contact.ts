@@ -1,7 +1,7 @@
 /** Adresses publiques. Le support est un alias de la boîte de contact. */
 export const CONTACT = {
   contact: "contact@ringlink.fr",
-  support: "support@ringlink.fr",
+  support: "contact@ringlink.fr",
 } as const;
 
 export const CONTACT_EMAIL = CONTACT.contact;

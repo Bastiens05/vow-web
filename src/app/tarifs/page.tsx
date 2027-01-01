@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLAN_OFFERS, PLAN_SUMMARIES, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
+import { PLAN_OFFERS, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
 import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
@@ -10,7 +10,7 @@ import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/b
 
 export const metadata: Metadata = { title: "Tarifs" };
 
-const SAGE_BUTTON = "mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white";
+const SAGE_BUTTON = "mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white";
 
 export default async function TarifsPage({
   searchParams,
@@ -25,7 +25,7 @@ export default async function TarifsPage({
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
   const stripeReady = stripeEnabled();
-  const open = stripeReady && Boolean(founders?.open) && !forfeited;
+  const open = Boolean(founders?.open) && !forfeited;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12">
@@ -52,7 +52,7 @@ export default async function TarifsPage({
         <p className="mt-6 max-w-2xl text-sm leading-6">L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
       ) : founders ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">
-          {founders.open
+          {open
             ? `Offre fondateurs : −30 % à vie pour les 20 premiers prestataires payants, tant que l'abonnement continue. ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
             : "L'offre fondateurs est close. Les 20 places sont prises."}
         </p>
@@ -76,22 +76,18 @@ export default async function TarifsPage({
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {PLAN_OFFERS.map((plan) => {
           const list = yearly ? plan.yearlyCents : plan.cents;
-          const pay = foundersPriceCents(list, open);
           return (
             <li key={plan.id} className="rounded-3xl border border-line bg-paper p-6">
               <p className="text-sm text-muted">{plan.label}</p>
               <p className="mt-3 text-3xl font-light tracking-tight">
-                {formatPriceEuros(pay)}
+                {formatPriceEuros(list)}
                 <span className="text-base text-muted">{yearly ? " / an" : " / mois"}</span>
               </p>
-              {open ? (
-                <p className="mt-2 text-sm text-muted">
-                  Tarif public {formatPriceEuros(list)}
-                  {yearly ? " / an" : " / mois"}.
-                </p>
-              ) : null}
-              <p className="mt-4 text-sm leading-6 text-muted">{PLAN_SUMMARIES[plan.id]}</p>
-              <ul className="mt-3 space-y-1 text-sm leading-6">
+              <p className="mt-2 text-sm text-muted">
+                Tarif fondateur {formatPriceEuros(foundersPriceCents(list, true))}
+                {yearly ? " / an" : " / mois"}.
+              </p>
+              <ul className="mt-4 space-y-1 text-sm leading-6">
                 {planCardFeatures(plan.id).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -113,7 +109,7 @@ export default async function TarifsPage({
                   href={referral ? referralSignupHref(referral, plan.id) : vendorSignupHref(plan.id)}
                   className={SAGE_BUTTON}
                 >
-                  Commencer
+                  Choisir
                 </Link>
               )}
             </li>

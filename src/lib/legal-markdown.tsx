@@ -70,17 +70,19 @@ export function LegalMarkdown({ source }: { source: string }) {
         index += 1;
       }
       blocks.push(
-        <table key={`t${index}`}>
-          <tbody>
-            {rows.map((row, rowIndex) => (
-              <tr key={rowIndex}>
-                {row.map((cell, cellIndex) =>
-                  rowIndex === 0 ? <th key={cellIndex}>{inline(cell)}</th> : <td key={cellIndex}>{inline(cell)}</td>,
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>,
+        <div key={`t${index}`} className="rl-legal-table">
+          <table>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) =>
+                    rowIndex === 0 ? <th key={cellIndex}>{inline(cell)}</th> : <td key={cellIndex}>{inline(cell)}</td>,
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
       );
       continue;
     }

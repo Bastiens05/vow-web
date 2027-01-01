@@ -4,9 +4,7 @@ import { redirect } from "next/navigation";
 import { Landing } from "@/components/marketing/landing";
 import { landingFor } from "@/lib/domain/auth-routing";
 import { listMyWeddings } from "@/server/data";
-import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
-import { stripeEnabled } from "@/server/stripe";
 
 export const metadata: Metadata = {
   title: { absolute: "RINGLINK" },
@@ -35,6 +33,5 @@ export default async function HomePage() {
       }),
     );
   }
-  const founders = await loadFoundersOffer().catch(() => null);
-  return <Landing foundersOpen={stripeEnabled() && Boolean(founders?.open)} />;
+  return <Landing />;
 }

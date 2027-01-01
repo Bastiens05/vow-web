@@ -9,7 +9,7 @@ import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { CookieManageButton } from "@/components/consent/cookie-consent";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
-import { PLAN_OFFERS, PLAN_SUMMARIES, planCardFeatures, vendorSignupHref } from "@/lib/domain/plans";
+import { PLAN_OFFERS, planCardFeatures } from "@/lib/domain/plans";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import "./landing-immersive.css";
 
@@ -199,11 +199,13 @@ const SCREENS = [
   },
 ] as const;
 
-export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
+export function Landing() {
   const router = useRouter();
   const [selected, setSelected] = useState<Role | null>(null);
   const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
   const [error, setError] = useState<string | null>(null);
+  const [plan, setPlan] = useState("");
+  const [consent, setConsent] = useState(false);
   const [objectIndex, setObjectIndex] = useState(0);
   const [swap, setSwap] = useState(false);
   const [held, setHeld] = useState(false);
@@ -336,7 +338,20 @@ export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
       setError("Indiquez un e-mail valide.");
       return;
     }
-    router.push(`/inscription?role=${role}&email=${encodeURIComponent(email)}`);
+    if (role === "vendor" && !consent) {
+      setError("Acceptez les CGV et la politique de confidentialité.");
+      return;
+    }
+    const params = new URLSearchParams({ role, email });
+    if (role === "vendor" && plan) params.set("plan", plan);
+    router.push(`/inscription?${params.toString()}`);
+  }
+
+  function choosePlan(next: string) {
+    setPlan(next);
+    setSelected("vendor");
+    setError(null);
+    document.getElementById("entrer")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }
 
   const object = OBJECTS[objectIndex];
@@ -465,16 +480,12 @@ export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
             Ringlink reste gratuit pour les couples.
           </p>
         </div>
-        {foundersOpen ? (
-          <div className="rl-founder-intro">
-            <p>
-              <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 premiers prestataires, tant que l&apos;abonnement continue.
-            </p>
-            <p>La remise est perdue en cas de résiliation.</p>
-          </div>
-        ) : (
-          <p className="rl-founder-intro">Paiement bientôt disponible. L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
-        )}
+        <div className="rl-founder-intro">
+          <p>
+            <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 premiers prestataires, tant que l&apos;abonnement continue.
+          </p>
+          <p>La remise est perdue en cas de résiliation.</p>
+        </div>
         <div className="rl-plans">
           {PLAN_OFFERS.map((plan) => (
             <article key={plan.id} className="rl-plan">
@@ -483,21 +494,18 @@ export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
                 {formatPriceEuros(plan.cents)}
                 <span> / mois</span>
               </p>
-              {foundersOpen ? (
-                <div className="rl-plan-founder">
-                  <span>Tarif fondateur</span>
+              <div className="rl-plan-founder">
+                <span>Tarif fondateur</span>
                   <strong>{formatPriceEuros(foundersPriceCents(plan.cents, true))} / mois</strong>
-                </div>
-              ) : null}
-              <p className="rl-plan-summary">{PLAN_SUMMARIES[plan.id]}</p>
+              </div>
               <ul className="rl-benefits rl-plan-benefits">
                 {planCardFeatures(plan.id).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <Link className="rl-bubble rl-choose" href={vendorSignupHref(plan.id)} aria-label={`Choisir ${plan.label}`}>
+              <button type="button" className="rl-bubble rl-choose" aria-label={`Choisir ${plan.label}`} onClick={() => choosePlan(plan.id)}>
                 Choisir
-              </Link>
+              </button>
             </article>
           ))}
         </div>
@@ -554,6 +562,24 @@ export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
                   {open ? (
                     <form className="rl-card-form" onSubmit={(event) => continueSignup(role, event)}>
                       <p>{card.prompt}</p>
+                      {role === "vendor" ? (
+                        <div className="rl-selected-plan">
+                          <label htmlFor="selected-plan">Formule choisie</label>
+                          <select id="selected-plan" name="plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
+                            <option value="">Essai gratuit de 14 jours sur Pro</option>
+                            {PLAN_OFFERS.map((offer) => (
+                              <option key={offer.id} value={offer.id}>
+                                {offer.label} — {formatPriceEuros(offer.cents)} / mois
+                              </option>
+                            ))}
+                          </select>
+                          <p>
+                            {plan && PLAN_OFFERS.some((offer) => offer.id === plan)
+                              ? `${formatPriceEuros(PLAN_OFFERS.find((offer) => offer.id === plan)?.cents ?? 0)} / mois. Tarif fondateur ${formatPriceEuros(foundersPriceCents(PLAN_OFFERS.find((offer) => offer.id === plan)?.cents ?? 0, true))} / mois. Essai Pro 14 jours, sans carte.`
+                              : "Commencez par l’essai gratuit de Pro pendant 14 jours, ou choisissez votre formule."}
+                          </p>
+                        </div>
+                      ) : null}
                       <div className="rl-card-form-row">
                         <label className="sr-only" htmlFor={`email-${role}`}>
                           Votre e-mail
@@ -576,6 +602,20 @@ export function Landing({ foundersOpen = true }: { foundersOpen?: boolean }) {
                           Continuer
                         </button>
                       </div>
+                      {role === "vendor" ? (
+                        <div className="rl-signup-legal">
+                          <label className="rl-consent">
+                            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
+                            <span>
+                              J’accepte les <Link href="/cgv">CGV</Link> et la <Link href="/confidentialite">politique de confidentialité</Link>
+                            </span>
+                          </label>
+                          <p className="rl-gdpr">
+                            Bastien Sellier EI, éditeur de Ringlink, traite vos données pour créer et gérer votre compte. Consultez la{" "}
+                            <Link href="/confidentialite">politique de confidentialité</Link> pour en savoir plus et exercer vos droits.
+                          </p>
+                        </div>
+                      ) : null}
                       {error ? (
                         <p className="rl-card-error" role="alert">
                           {error}

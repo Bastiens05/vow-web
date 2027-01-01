@@ -10,7 +10,8 @@ import { Alert } from "@/components/ui/alert";
 import type { LegalStatus } from "@/lib/domain/activity-profile";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import type { UrssafNature } from "@/lib/domain/urssaf";
-import { isVendorPlan, planLabel, type VendorPlan } from "@/lib/domain/plans";
+import { PLAN_OFFERS, isVendorPlan, planLabel, type VendorPlan } from "@/lib/domain/plans";
+import { formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
@@ -139,11 +140,7 @@ export function AuthFlow({
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
               {initialReferral ? <input type="hidden" name="parrain" value={initialReferral} /> : null}
               <RoleChoice selected="vendor" />
-              {initialPlan && isVendorPlan(initialPlan) ? (
-                <p className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-                  Formule choisie : {planLabel(initialPlan)}. Essai Pro 14 jours, sans carte. L&apos;abonnement reprendra cette formule.
-                </p>
-              ) : null}
+              {initialPlan && isVendorPlan(initialPlan) ? <ChosenPlan plan={initialPlan} /> : null}
               <input type="hidden" name="category" value={category ?? ""} />
               <input type="hidden" name="legal_status" value={legalStatus} />
               <input type="hidden" name="urssaf_nature" value={urssafNature} />
@@ -351,6 +348,8 @@ export function AuthFlow({
           <p className="rl-login-legal">
             <Link href="/cgu">CGU</Link>
             {" · "}
+            <Link href="/cgv">CGV</Link>
+            {" · "}
             <Link href="/confidentialite">Confidentialité</Link>
             {" · "}
             <Link href="/mentions-legales">Mentions légales</Link>
@@ -487,6 +486,17 @@ function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function ChosenPlan({ plan }: { plan: VendorPlan }) {
+  const offer = PLAN_OFFERS.find((item) => item.id === plan);
+  if (!offer) return null;
+  return (
+    <p className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
+      Formule choisie : {planLabel(plan)}, {formatPriceEuros(offer.cents)} / mois. Tarif fondateur {formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois.
+      Essai Pro 14 jours, sans carte. L&apos;abonnement reprendra cette formule.
+    </p>
   );
 }
 

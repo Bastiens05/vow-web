@@ -74,13 +74,11 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
           Essai en cours · 13 jours restants. <span className="text-ink underline">Voir l&apos;offre</span>
         </p>
       )}
-      <div className="rl-app-header">
+      {screen === "accueil" ? null : <div className="rl-app-header">
         <div className="rl-app-header-start">
-          {screen === "accueil" ? null : (
-            <span className="rl-app-header-back">
-              <span className="rl-space-back">←</span>
-            </span>
-          )}
+          <span className="rl-app-header-back">
+            <span className="rl-space-back">←</span>
+          </span>
           <span className="rl-wordmark">RINGLINK</span>
         </div>
         <div className="rl-app-header-actions">
@@ -92,7 +90,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
             </button>
           </span>
         </div>
-      </div>
+      </div>}
       {screen === "accueil" ? (
         <VendorHomeScreen name="Camille" upcomingCount={1} weddingId="exemple-camille-hugo" category="photographer" />
       ) : null}
@@ -113,15 +111,15 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
         </StudioShell>
       ) : null}
       {screen === "dossiers" ? (
-        <div className="mx-auto grid w-full max-w-3xl gap-4 px-5 py-8">
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8">
           <Card>
-            <h2 className="text-3xl font-semibold tracking-tight">Devis et factures</h2>
-            <p className="mt-1 text-sm text-muted">Camille Bernard et Hugo Bernard</p>
+            <h2 className="text-3xl font-semibold tracking-tight">Léa & Hugo</h2>
+            <p className="mt-1 text-sm text-muted">Dossier du mariage · devis et factures</p>
             <p className="mt-1 text-sm text-muted">Un numéro par prestataire. Le couple voit les montants, pas ceux des autres métiers.</p>
           </Card>
           <Card className="space-y-3">
             <p className="text-xs text-muted">D-2026-014</p>
-            <h3 className="text-xl font-semibold">Reportage Camille & Hugo</h3>
+            <h3 className="text-xl font-semibold">Reportage Léa & Hugo</h3>
             <p>{formatEuros(240000)} · Accepté</p>
             <p className="text-sm text-muted">Devis signé le 12 mars 2026. Atelier Lumière.</p>
           </Card>
@@ -130,14 +128,14 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
             <h3 className="text-xl font-semibold">Acompte reportage</h3>
             <p>{formatEuros(80000)} · Acquittée</p>
             <p className="text-sm">Reste à payer {formatEuros(0)}</p>
-            <p className="text-sm text-muted">Client · Camille & Hugo</p>
+            <p className="text-sm text-muted">Client · Léa & Hugo</p>
           </Card>
           <Card className="space-y-2">
             <p className="text-xs text-muted">F-2026-028</p>
             <h3 className="text-xl font-semibold">Solde reportage</h3>
             <p>{formatEuros(160000)} · En attente</p>
             <p className="text-sm">Reste à payer {formatEuros(160000)}</p>
-            <p className="text-sm text-muted">Client · Camille & Hugo</p>
+            <p className="text-sm text-muted">Client · Léa & Hugo</p>
           </Card>
         </div>
       ) : null}
@@ -159,7 +157,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
         </StudioShell>
       ) : null}
       {screen === "galerie" ? (
-        <div className="mx-auto grid w-full max-w-3xl gap-4 px-5 py-8">
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8">
           <Card>
             <h2 className="text-3xl font-semibold tracking-tight">Galerie</h2>
             <p className="mt-1 text-sm leading-6 text-muted">
@@ -168,7 +166,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
             <p className="mt-4 text-sm">Tout télécharger · 4 fichiers</p>
           </Card>
           <Card className="space-y-3">
-            <h3 className="text-xl font-semibold">Reportage Camille & Hugo</h3>
+            <h3 className="text-xl font-semibold">Reportage Léa & Hugo</h3>
             <p className="text-sm text-muted">19 juin 2027 · Publié aux mariés</p>
             <ul className="grid grid-cols-2 gap-3">
               {[
@@ -267,7 +265,7 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
         </div>
       ) : null}
       {screen === "couple" ? (
-        <div className="mx-auto grid w-full max-w-3xl gap-4 px-5 py-8">
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 py-8">
           <div>
             <p className="text-sm text-muted">Camille & Hugo · 19 juin 2027</p>
             <h1 className="mt-1 text-4xl font-semibold tracking-tight">Jour J</h1>
