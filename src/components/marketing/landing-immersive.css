@@ -437,10 +437,10 @@
 .rl-plan h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 1.45rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-transform: none;
 }
 
 .rl-pricing-head p,
@@ -490,16 +490,18 @@
 
 .rl-plan-price {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 3vw, 2.8rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 3.4vw, 3.3rem);
   font-weight: 400;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
 
 .rl-plan-price span {
+  margin-left: 0.45rem;
   color: var(--land-muted);
   font-size: 0.95rem;
+  letter-spacing: 0;
 }
 
 .rl-plan-founder {

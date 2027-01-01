@@ -2,7 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 function linkNode(label: string, rawHref: string, key: number): ReactNode {
-  const href = (rawHref === "politique-confidentialite.md" ? "/confidentialite" : rawHref).replace("https://ringlink.fr", "");
+  const mapped =
+    rawHref === "politique-confidentialite.md" || rawHref === "politique-confidentialite-final.md"
+      ? "/confidentialite"
+      : rawHref === "dpa-article-28.md" || rawHref === "dpa-article-28-final.md"
+        ? "/sous-traitance"
+        : rawHref === "cgv-abonnement.md" || rawHref === "cgv-abonnement-final.md"
+          ? "/cgv"
+          : rawHref;
+  const href = mapped.replace("https://ringlink.fr", "");
   if (href.startsWith("/")) {
     return (
       <Link key={key} href={href}>

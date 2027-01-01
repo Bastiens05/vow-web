@@ -568,10 +568,7 @@ export function Landing() {
                             ))}
                           </select>
                           <p>
-                            {(() => {
-                              const offer = PLAN_OFFERS.find((item) => item.id === plan) ?? PLAN_OFFERS[1];
-                              return `${formatPriceEuros(offer.cents)} / mois. Tarif fondateur ${formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois. ${FOUNDERS_OPENING_NOTE}. Offre fondateurs : −30 % à vie pour les 20 premiers prestataires, tant que l’abonnement continue. La remise est perdue en cas de résiliation. Essai Pro 14 jours, sans carte. TVA non applicable, art. L.233-3 du CIBS.`;
-                            })()}
+                            Tarif fondateurs −30 % à vie à l&apos;ouverture du paiement (20 places). TVA non applicable, art. L.233-3 du CIBS.
                           </p>
                         </div>
                       ) : null}
@@ -632,6 +629,8 @@ export function Landing() {
         <Link href="#tarifs">Tarifs</Link>
         {" · "}
         <Link href="/confidentialite">Confidentialité</Link>
+        {" · "}
+        <Link href="/sous-traitance">Sous-traitance</Link>
         {" · "}
         <Link href="/mentions-legales">Mentions légales</Link>
         {" · "}
