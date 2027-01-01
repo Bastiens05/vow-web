@@ -21,6 +21,7 @@ import {
   SecurityForm,
   SubscriptionPanel,
 } from "@/components/settings/reglages-forms";
+import { TeamInviteForm } from "@/app/reglages/extras";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -328,11 +329,7 @@ export default async function SettingsPage({
       body = (
         <div className="form">
           <p className="fine">Invitez un assistant depuis cette page. Les devis et les factures restent chez vous.</p>
-          <div className="savebar">
-            <Link className="btn primary" href="/equipe-volante">
-              Inviter
-            </Link>
-          </div>
+          <TeamInviteForm />
         </div>
       );
     }

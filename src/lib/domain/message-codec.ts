@@ -72,7 +72,6 @@ export function publicNoticeBody(body: string): string {
     text = text.slice(0, marker);
   }
   const cleaned = text
-    .replace(/\bequipe\b/gi, " ")
     .replace(/(?:^|\s)(?:[\w.-]+\/)+[\w./%-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();

@@ -9,6 +9,7 @@ import {
   invoiceSequenceHasGap,
   invoiceSettled,
   nextDocumentSequence,
+  invoiceDueCents,
   paidDepositCents,
   remainingCents,
 } from "@/lib/domain/finance";
@@ -204,6 +205,28 @@ describe("invoice balance and pdf", () => {
         recordedOnDocumentCents: 72000,
       }),
     ).toBe(72000);
+    expect(
+      invoiceDueCents({
+        invoiceAmountCents: 240000,
+        invoicePaidCents: 0,
+        acompteRecordedOnInvoice: false,
+        depositAmountCents: 72000,
+        depositStatus: "paid",
+        depositPaymentsCents: 72000,
+        recordedOnDocumentCents: 0,
+      }),
+    ).toBe(168000);
+    expect(
+      invoiceDueCents({
+        invoiceAmountCents: 240000,
+        invoicePaidCents: 0,
+        acompteRecordedOnInvoice: false,
+        depositAmountCents: 72000,
+        depositStatus: "sent",
+        depositPaymentsCents: 0,
+        recordedOnDocumentCents: 0,
+      }),
+    ).toBe(240000);
     expect(nextDocumentSequence([1, 3, 2])).toBe(4);
     expect(nextDocumentSequence([])).toBe(1);
   });

@@ -7,7 +7,7 @@ import {
   shortFr,
   type DocumentKind,
 } from "@/lib/domain/document-pdf";
-import { invoiceSettled, paidDepositCents, remainingCents } from "@/lib/domain/finance";
+import { invoiceDueCents, invoiceSettled, paidDepositCents } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
@@ -68,7 +68,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const numberLabel = documentNumber(kind === "avoir" ? "A" : "F", year, invoice.number);
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
   const paid = (payments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0);
-  const remaining = remainingCents(invoice.amount_cents, paid);
   const settled = invoice.status === "paid" || invoiceSettled(invoice.amount_cents, paid);
   const orderTotal = quote?.amount_cents ?? (kind === "acompte" ? Math.round(invoice.amount_cents / 0.3) : Math.abs(invoice.amount_cents));
   const deposit = kind === "acompte" ? invoice.amount_cents : depositCents(orderTotal);
@@ -128,7 +127,20 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           ]
         : [
             ...(acompteDeduction > 0 ? [{ label: "Acompte déjà versé", amount: formatPdfEuros(-acompteDeduction) }] : []),
-            { label: "Reste à payer", amount: formatPdfEuros(Math.max(0, remaining - (acomptePayment ? 0 : acompteDeduction))) },
+            {
+              label: "Reste à payer",
+              amount: formatPdfEuros(
+                invoiceDueCents({
+                  invoiceAmountCents: invoice.amount_cents,
+                  invoicePaidCents: paid,
+                  acompteRecordedOnInvoice: Boolean(acomptePayment),
+                  depositAmountCents: acompteInvoice?.amount_cents ?? 0,
+                  depositStatus: acompteInvoice?.status ?? "",
+                  depositPaymentsCents: (acomptePayments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0),
+                  recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
+                }),
+              ),
+            },
           ];
 
   const pdf = await buildDocumentPdf({

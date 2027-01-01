@@ -164,6 +164,26 @@ export function invoiceSettled(invoiceCents: number, paidCents: number): boolean
   return invoiceCents > 0 && paidCents >= invoiceCents;
 }
 
+/** Montant encore dû sur une facture, acompte payé déduit comme sur le PDF. */
+export function invoiceDueCents(input: {
+  invoiceAmountCents: number;
+  invoicePaidCents: number;
+  acompteRecordedOnInvoice: boolean;
+  depositAmountCents: number;
+  depositStatus: string;
+  depositPaymentsCents: number;
+  recordedOnDocumentCents: number;
+}): number {
+  const remaining = remainingCents(input.invoiceAmountCents, input.invoicePaidCents);
+  const deduction = paidDepositCents({
+    depositAmountCents: input.depositAmountCents,
+    depositStatus: input.depositStatus,
+    depositPaymentsCents: input.depositPaymentsCents,
+    recordedOnDocumentCents: input.recordedOnDocumentCents,
+  });
+  return Math.max(0, remaining - (input.acompteRecordedOnInvoice ? 0 : deduction));
+}
+
 export function invoiceDocumentLines(input: {
   numberLabel: string;
   issuedOn: string;

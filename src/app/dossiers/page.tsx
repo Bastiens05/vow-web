@@ -10,7 +10,7 @@ import { requireSession } from "@/server/session";
 import { signOut } from "@/server/actions/auth";
 import { issueQuoteDocument, markInvoicePaid } from "@/server/actions/ledger";
 import { loadDocumentSettings } from "@/server/document-settings";
-import { vatExemptMention } from "@/lib/domain/finance";
+import { invoiceDueCents, paidDepositCents, vatExemptMention } from "@/lib/domain/finance";
 
 export const metadata: Metadata = { title: "Dossiers" };
 
@@ -31,11 +31,15 @@ export default async function DossiersPage({
   const ids = weddings.map((wedding) => wedding.id);
   const [{ data: quotes }, { data: invoices }, { data: identity }] = await Promise.all([
     ids.length ? supabase.from("quotes").select("id, wedding_id, status, amount_cents, title, number").in("wedding_id", ids) : Promise.resolve({ data: [] }),
-    ids.length ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, number, vat_exempt, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("invoices").select("id, wedding_id, quote_id, status, amount_cents, title, number, vat_exempt, created_at").in("wedding_id", ids) : Promise.resolve({ data: [] }),
     session.vendor
       ? supabase.from("vendor_billing_identity").select("siret").eq("vendor_id", session.vendor.id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  const invoiceIds = (invoices ?? []).map((invoice) => invoice.id);
+  const { data: payments } = invoiceIds.length
+    ? await supabase.from("invoice_payments").select("invoice_id, kind, amount_cents").in("invoice_id", invoiceIds)
+    : { data: [] };
   const siretMissing = !(identity?.siret ?? "").replace(/\s/g, "");
   const vatLine = vatExemptMention(session.vendor ? (await loadDocumentSettings(session.vendor.id)).vatMention : "cibs");
   const pendingQuotes = (quotes ?? []).filter((quote) => quote.status === "sent");
@@ -260,6 +264,30 @@ export default async function DossiersPage({
                   { label: "Payé", on: paid },
                 ];
                 const preview = unpaidInvoice ?? payable[0] ?? null;
+                const previewPayments = (payments ?? []).filter((payment) => payment.invoice_id === preview?.id);
+                const previewPaid = previewPayments.reduce((sum, payment) => sum + payment.amount_cents, 0);
+                const acomptePayment = previewPayments.find((payment) => payment.kind === "acompte");
+                const acompteInvoice = preview?.quote_id
+                  ? focusInvoices.find((invoice) => invoice.id !== preview.id && invoice.quote_id === preview.quote_id && /acompte/i.test(invoice.title))
+                  : undefined;
+                const acomptePaid = (payments ?? [])
+                  .filter((payment) => payment.invoice_id === acompteInvoice?.id)
+                  .reduce((sum, payment) => sum + payment.amount_cents, 0);
+                const depositInput = {
+                  depositAmountCents: acompteInvoice?.amount_cents ?? 0,
+                  depositStatus: acompteInvoice?.status ?? "",
+                  depositPaymentsCents: acomptePaid,
+                  recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
+                };
+                const depositDeduction = preview ? paidDepositCents(depositInput) : 0;
+                const previewDue = preview
+                  ? invoiceDueCents({
+                      invoiceAmountCents: preview.amount_cents,
+                      invoicePaidCents: previewPaid,
+                      acompteRecordedOnInvoice: Boolean(acomptePayment),
+                      ...depositInput,
+                    })
+                  : 0;
                 return (
                   <>
                     <div className="p-bar">
@@ -391,9 +419,15 @@ export default async function DossiersPage({
                                 <td>{preview.title}</td>
                                 <td>{formatEuros(preview.amount_cents)}</td>
                               </tr>
+                              {depositDeduction > 0 && !acomptePayment ? (
+                                <tr>
+                                  <td>Acompte déjà versé</td>
+                                  <td>{formatEuros(-depositDeduction)}</td>
+                                </tr>
+                              ) : null}
                               <tr className="tot">
                                 <td>Total à payer</td>
-                                <td>{formatEuros(preview.amount_cents)}</td>
+                                <td>{formatEuros(previewDue)}</td>
                               </tr>
                             </tbody>
                           </table>

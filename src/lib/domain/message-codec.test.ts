@@ -21,4 +21,10 @@ describe("notification text", () => {
     ).toBe("Camille : Test V4 avec piece jointe · Pièce jointe");
     expect(publicNoticeBody("fichier:e7abc1d4-%2Fdoc.pdf|contrat.pdf|application/pdf")).toBe("contrat.pdf");
   });
+
+  it("keeps the word equipe when a person writes it", () => {
+    expect(publicNoticeBody("L'equipe arrive à 14 h")).toBe("L'equipe arrive à 14 h");
+    expect(publicNoticeBody(`${TEAM_MARK}L'equipe arrive à 14 h`)).toBe("L'equipe arrive à 14 h");
+    expect(publicNoticeBody(`${TEAM_MARK}L'equipe arrive à 14 h`)).not.toContain(TEAM_MARK);
+  });
 });
