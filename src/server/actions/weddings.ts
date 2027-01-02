@@ -71,7 +71,17 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
     const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
     const fallback = `${await requestSiteUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
-    await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
+    const { recordInvitationMail } = await import("@/server/couple-notify");
+    const recorded = await recordInvitationMail({
+      email: coupleEmail,
+      title,
+      url,
+      role: "couple",
+      weddingId: data,
+      token,
+      vendorUserId: session.userId,
+    });
+    if (!recorded) await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
   }
   redirect(`/mariage/${data}`, RedirectType.replace);
 }
@@ -108,7 +118,17 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
   const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
   const fallback = `${await requestSiteUrl()}/invitation/${token}`;
   const url = await magicInvitationUrl({ email, role, token, fallback });
-  await sendInvitationEmail({ to: email, title, url, role });
+  const { recordInvitationMail } = await import("@/server/couple-notify");
+  const recorded = await recordInvitationMail({
+    email,
+    title,
+    url,
+    role,
+    weddingId,
+    token,
+    vendorUserId: session.userId,
+  });
+  if (!recorded) await sendInvitationEmail({ to: email, title, url, role });
   revalidatePath(`/mariage/${weddingId}`, "layout");
   revalidatePath("/espace");
   revalidatePath(`/mariage/${weddingId}/inviter`);
@@ -160,7 +180,9 @@ export async function acceptInvitation(formData: FormData) {
     href: `/mariage/${data}`,
   });
   revalidatePath("/nouveautes");
-  redirect(`/mariage/${data}`);
+  const { invitationFollowPath } = await import("@/lib/domain/couple-notify");
+  const next = String(formData.get("next") ?? "");
+  redirect(invitationFollowPath(`/invitation/${token}?next=${encodeURIComponent(next)}`, String(data)));
 }
 
 export async function declineInvitation(_prev: ActionState, formData: FormData): Promise<ActionState> {
