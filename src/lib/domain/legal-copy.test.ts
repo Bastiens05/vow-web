@@ -20,8 +20,8 @@ describe("textes légaux Jojo", () => {
 
   it("rétablit l'essai et les tarifs à l'inscription", () => {
     const flow = readFileSync("src/components/auth/auth-flow.tsx", "utf8");
-    expect(flow).toContain("Essayez Ringlink Pro pendant 14 jours");
-    expect(flow).toContain("Commencer mon essai gratuit de 14 jours");
+    expect(flow).toContain("Essayez Ringlink Pro pendant 1 mois");
+    expect(flow).toContain("Commencer mon essai gratuit d'un mois");
     expect(flow).toContain("Les couples utilisent Ringlink gratuitement.");
     expect(flow).toContain("Créer mon espace gratuit");
   });

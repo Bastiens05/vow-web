@@ -466,7 +466,7 @@ export function Landing() {
         </div>
         <div className="rl-founder-intro">
           <p>
-            <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 premiers prestataires, tant que l&apos;abonnement continue.
+            <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 testeurs du programme, tant que l&apos;abonnement continue.
           </p>
           <p>La remise est perdue en cas de résiliation.</p>
         </div>

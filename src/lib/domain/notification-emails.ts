@@ -55,13 +55,13 @@ export const notificationEmails = {
   trialJ3: (input: { firstName: string; date: string }) => ({
     subject: "Votre essai Ringlink Pro se termine dans 3 jours",
     heading: "Votre essai Ringlink Pro se termine dans 3 jours",
-    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
+    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle ou annuelle : Essentiel à 29 € par mois ou 290 € par an, Pro à 39 € par mois ou 390 € par an, Studio à 69 € par mois ou 690 € par an (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Choisir une formule",
   }),
   trialJ1: (input: { firstName: string; date: string }) => ({
     subject: "Votre essai Ringlink Pro se termine demain",
     heading: "Votre essai Ringlink Pro se termine demain",
-    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine demain, le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
+    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine demain, le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle ou annuelle : Essentiel à 29 € par mois ou 290 € par an, Pro à 39 € par mois ou 390 € par an, Studio à 69 € par mois ou 690 € par an (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Choisir une formule",
   }),
   trialJ0: (input: { firstName: string; limit: string }) => ({

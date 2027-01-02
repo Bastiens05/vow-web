@@ -134,7 +134,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           assignments.length > 0
             ? assignments.map((row) => row.clause_text)
             : [
-                "Le prestataire reste auteur des photographies. L'usage privé et familial des photos livrées est inclus gratuitement, conformément au contrat existant. Toute extension (réseaux sociaux, usage commercial) nécessite un écrit distinct.",
+                "Le prestataire reste auteur des photographies. Après paiement intégral, l'usage privé des photos livrées est inclus. Les extensions, notamment tirages, albums et usages supplémentaires, sont facturées à part. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
               ],
       },
       {
