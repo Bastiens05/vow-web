@@ -4,7 +4,7 @@ import { documentNumber, formatEuros } from "@/lib/domain/money";
 import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import { listMyWeddings } from "@/server/data";
+import { countUnreadMessages, listMyWeddings } from "@/server/data";
 import type { SessionProfile } from "@/server/session";
 import { partitionWeddings } from "@/lib/domain/access";
 import { weddingPaymentSummary } from "@/lib/domain/wedding-payments";
@@ -50,6 +50,8 @@ export async function countUnreadAlerts(userId: string): Promise<number> {
 export type VendorDeskHome = {
   trial: string | null;
   unread: number;
+  messagesUnread: number;
+  dossiersPending: number;
   roleLabel: string;
   firstName: string;
   photoSrc: string | null;
@@ -76,7 +78,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   const ids = weddings.filter((wedding) => !wedding.is_demo).map((wedding) => wedding.id);
   const vendorId = session.vendor?.id ?? null;
 
-  const [photos, invoices, payments, requests, deliveries, leads, quotes, deposits, unread] = await Promise.all([
+  const [photos, invoices, payments, requests, deliveries, leads, quotes, deposits, unread, messagesUnread] = await Promise.all([
     vendorId
       ? supabase
           .from("vendor_photos")
@@ -104,6 +106,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
       ? supabase.from("deposits").select("wedding_id, amount_cents, status, due_on").eq("vendor_id", vendorId).in("wedding_id", ids)
       : Promise.resolve({ data: [] }),
     countUnreadAlerts(session.userId),
+    countUnreadMessages(session.userId),
   ]);
 
   const photoPath = photos.data?.[0]?.storage_path;
@@ -152,6 +155,8 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   return {
     trial: trialBanner(session),
     unread,
+    messagesUnread,
+    dossiersPending: (quotes.data ?? []).filter((quote) => quote.status === "sent").length,
     roleLabel,
     firstName,
     photoSrc: photoUrl,

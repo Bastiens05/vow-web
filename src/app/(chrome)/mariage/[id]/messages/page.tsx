@@ -5,6 +5,7 @@ import { InboxSidebar } from "@/components/messages/inbox-sidebar";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMessages, type InboxThread } from "@/server/data";
 
@@ -24,6 +25,7 @@ export default async function MessagesPage({
   const supabase = await createClient();
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
+  const logos = await vendorLogos(vendors.map((person) => person.user_id));
   const team = query.vue === "equipe" || query.fil === "equipe";
   const requestedVendor = query.avec || (query.fil && query.fil !== "equipe" ? query.fil : "");
   const host = vendors.find((person) => person.user_id === requestedVendor) ?? vendors[0] ?? null;
@@ -43,7 +45,7 @@ export default async function MessagesPage({
           body: person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire",
           createdAt: new Date().toISOString(),
           unread: false,
-          photo: null,
+          photo: logos.get(person.user_id) ?? null,
           initials: (person.business_name || person.full_name || "P").slice(0, 2).toUpperCase(),
           dateLabel: "",
           place: "",
@@ -104,7 +106,12 @@ export default async function MessagesPage({
                     className="convrow"
                     href={`/mariage/${id}/messages?fil=${person.user_id}&avec=${person.user_id}`}
                   >
-                    <span className="avatar">{(person.business_name || person.full_name || "P").slice(0, 2).toUpperCase()}</span>
+                    {logos.get(person.user_id) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="avatar" src={logos.get(person.user_id) ?? ""} alt="" />
+                    ) : (
+                      <span className="avatar">{(person.business_name || person.full_name || "P").slice(0, 2).toUpperCase()}</span>
+                    )}
                     <span className="content">
                       <span className="name">{person.business_name || person.full_name || "Prestataire"}</span>
                     </span>
@@ -169,4 +176,17 @@ export default async function MessagesPage({
       </div>
     </div>
   );
+}
+
+async function vendorLogos(userIds: string[]) {
+  const map = new Map<string, string>();
+  if (userIds.length === 0) return map;
+  const supabase = await createClient();
+  const { data } = await supabase.from("vendor_profiles").select("user_id, logo_path").in("user_id", userIds);
+  for (const row of data ?? []) {
+    if (!row.logo_path) continue;
+    const url = publicObjectUrl("vendor-media", row.logo_path);
+    if (url) map.set(row.user_id, url);
+  }
+  return map;
 }

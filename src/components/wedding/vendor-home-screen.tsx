@@ -4,11 +4,13 @@ import { HeroPhotoControl } from "@/components/vendor/hero-photo-control";
 import { ChevronIcon, ShortcutIcon } from "@/components/vendor/desk-icons";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { positiveBadgeCount } from "@/lib/domain/badge-count";
+import { vendorHomeCaption } from "@/lib/domain/vendor-home-caption";
 
-const SHORTCUTS: ReadonlyArray<{ href: string; label: string; icon: string; primary?: boolean }> = [
-  { href: "/mariages", label: "Mariages", icon: "calendar", primary: true },
-  { href: "/dossiers", label: "Devis & factures", icon: "invoice" },
-  { href: "/messages", label: "Messages", icon: "message" },
+const SHORTCUTS: ReadonlyArray<{ href: string; label: string; icon: string; badge?: "messages" | "dossiers" }> = [
+  { href: "/mariages", label: "Mariages", icon: "calendar" },
+  { href: "/dossiers", label: "Devis & factures", icon: "invoice", badge: "dossiers" },
+  { href: "/messages", label: "Messages", icon: "message", badge: "messages" },
   { href: "/espace/rendez-vous", label: "Agenda", icon: "clock" },
   { href: "/galerie", label: "Galerie", icon: "image" },
 ];
@@ -18,6 +20,8 @@ export function VendorHomeScreen({
   category,
   trial = null,
   unread = 0,
+  messagesUnread = 0,
+  dossiersPending = 0,
   photoSrc = null,
   photoAlt = "Photo du prestataire",
   vendorId = null,
@@ -45,6 +49,8 @@ export function VendorHomeScreen({
   brief?: string[];
   trial?: string | null;
   unread?: number;
+  messagesUnread?: number;
+  dossiersPending?: number;
   photoSrc?: string | null;
   photoAlt?: string;
   vendorId?: string | null;
@@ -60,14 +66,15 @@ export function VendorHomeScreen({
     { href: "/marketing", label: "Marketing", detail: marketingInfo, icon: "marketing" },
     { href: "/reglages", label: "Réglages", detail: settingsInfo, icon: "settings" },
   ] as const;
+  const badges = { messages: messagesUnread, dossiers: dossiersPending };
 
   return (
     <div className="mqv mqv-home">
       <DeskTrial text={trial} />
       <div className="mqv-shell">
         <DeskTop unread={unread} />
-        <p className="mqv-kicker">{role}</p>
         <h1 className="mqv-hello">Bonjour {name}</h1>
+        <p className="mqv-caption">{vendorHomeCaption(role)}</p>
         <div className="mqv-main">
           <section className="mqv-hero">
             <HeroPhotoControl
@@ -79,14 +86,23 @@ export function VendorHomeScreen({
               writesLocked={writesLocked}
             />
             <nav className="mqv-shortcuts" aria-label="Raccourcis">
-              {SHORTCUTS.map((item) => (
-                <Link key={item.label} className={`mqv-shortcut${item.primary ? " is-primary" : ""}`} href={item.href}>
-                  <span className="mqv-shortcut-icon">
-                    <ShortcutIcon name={item.icon} />
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
-              ))}
+              {SHORTCUTS.map((item) => {
+                const count = item.badge ? positiveBadgeCount(badges[item.badge]) : null;
+                return (
+                  <Link
+                    key={item.label}
+                    className="mqv-shortcut"
+                    href={item.href}
+                    aria-label={count ? `${item.label}, ${count} en attente` : item.label}
+                  >
+                    <span className="mqv-shortcut-icon">
+                      <ShortcutIcon name={item.icon} />
+                      {count ? <span className="mqv-shortcut-badge">{count > 9 ? "9+" : count}</span> : null}
+                    </span>
+                    <span className="mqv-shortcut-label">{item.label}</span>
+                  </Link>
+                );
+              })}
             </nav>
           </section>
           <div className="mqv-col">

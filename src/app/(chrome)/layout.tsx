@@ -4,6 +4,7 @@ import { HelpContactLink } from "@/components/layout/help-contact-link";
 import { LegalFoot } from "@/components/layout/legal-foot";
 import { isPublicPath } from "@/lib/domain/chrome";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { NotifySlot } from "@/components/alerts/notify-slot";
 import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
@@ -74,12 +75,12 @@ export default async function ChromeLayout({ children }: { children: React.React
           >
             {children}
           </ChromeFrame>
-          {session && mockupChrome && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
-            <div className="rl-notify-slot">
+          {session && mockupChrome && !isPublicPath(path) ? (
+            <NotifySlot role={session.profile.role === "vendor" || session.profile.role === "couple" ? session.profile.role : null}>
               <Suspense fallback={null}>
                 <AlertSlot />
               </Suspense>
-            </div>
+            </NotifySlot>
           ) : null}
           {session && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
             <footer className="help-foot">
@@ -122,7 +123,6 @@ async function AlertSlot() {
           ]}
         />
         <AlertDock
-          calm
           inApp={session.profile.notify_in_app}
           initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
           initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
