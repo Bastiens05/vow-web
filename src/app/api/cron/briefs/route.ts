@@ -1,17 +1,15 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/database.types";
-import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
 import { siteUrl } from "@/lib/env";
 import { sendProductEmail } from "@/server/mail";
 import { notifyWedding } from "@/server/push";
+import { cronAuthorized, cronUnauthorized } from "@/server/cron-auth";
+import { serviceClient } from "@/server/service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const url = publicSupabaseUrl();
-  const key = publicSupabaseKey();
-  if (!url || !key) return Response.json({ ok: false }, { status: 500 });
-  const supabase = createClient<Database>(url, key, { auth: { persistSession: false } });
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronUnauthorized();
+  const supabase = serviceClient();
+  if (!supabase) return Response.json({ ok: false }, { status: 500 });
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   const { data, error } = await supabase.rpc("due_day_briefs", { p_day: tomorrow });
   if (error) return Response.json({ ok: false }, { status: 500 });

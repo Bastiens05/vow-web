@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FrenchValidity />
         <RinglinkAppClass />
         {children}
-        {measurementId ? <CookieConsent measurementId={measurementId} /> : null}
+        <CookieConsent measurementId={measurementId} />
       </body>
     </html>
   );

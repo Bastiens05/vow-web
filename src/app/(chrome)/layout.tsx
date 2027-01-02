@@ -15,6 +15,7 @@ import { BackNavProvider } from "@/components/layout/back-nav";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
+import { DossierSheetClose } from "@/components/alerts/dossier-sheet-close";
 import { VendorAvatar } from "@/components/vendor/vendor-avatar";
 import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -124,6 +125,9 @@ async function AlertSlot() {
           </VaultButton>
         ) : null}
         {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
+        <Suspense fallback={null}>
+          <DossierSheetClose />
+        </Suspense>
         <RealtimeRefresh
           channel="message-badges"
           subscriptions={[
