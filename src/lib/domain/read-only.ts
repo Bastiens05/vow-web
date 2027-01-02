@@ -44,6 +44,8 @@ export const READ_ONLY_ALLOWED_RPC = new Set([
   "mark_beta_feedback_notices_seen",
   "founder_offer_taken",
   "beta_tester_places_taken",
+  "tester_places_remaining",
+  "submit_tester_application",
   "record_reco_click",
   "unsubscribe_reminders",
   "unsubscribe_marketing",

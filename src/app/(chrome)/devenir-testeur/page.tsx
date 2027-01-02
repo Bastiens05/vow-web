@@ -10,8 +10,12 @@ export default async function BecomeTesterPage() {
   let remaining = 20;
   if (hasPublicSupabaseEnv()) {
     const supabase = await createClient();
-    const rpc = (await supabase.rpc("tester_places_remaining" as never)) as { data: number | null };
-    if (typeof rpc.data === "number") remaining = rpc.data;
+    try {
+      const rpc = (await supabase.rpc("tester_places_remaining" as never)) as { data: number | null; error: unknown };
+      if (typeof rpc.data === "number") remaining = rpc.data;
+    } catch {
+      remaining = 20;
+    }
   }
   const closed = testerApplicationsClosed(20 - remaining) || remaining <= 0;
   return (

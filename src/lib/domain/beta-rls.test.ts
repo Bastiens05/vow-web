@@ -19,4 +19,15 @@ describe("RLS programme testeurs", () => {
     expect(sql).toContain("status = 'created'");
     expect(sql).toContain("for update");
   });
+
+  it("garde le texte légal de candidature et la case non précochée", () => {
+    const form = readFileSync("src/components/marketing/tester-application-form.tsx", "utf8");
+    expect(form).toContain("Vos données servent uniquement à étudier votre candidature au programme testeurs Ringlink.");
+    expect(form).toContain("Elles sont supprimées 6 mois après la fin du programme si vous n&apos;êtes pas retenu.");
+    expect(form).toContain("Politique de confidentialité");
+    expect(form).not.toContain("defaultChecked");
+    expect(form).not.toContain("newsletter");
+    const cron = readFileSync("src/app/api/cron/trial/route.ts", "utf8");
+    expect(cron).toContain("purgeExpiredTesterApplications");
+  });
 });
