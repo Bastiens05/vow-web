@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
-import { QUOTE_LINE_KINDS, formatQuoteLineAmount, quoteLineKindLabel, quoteTotals, type QuoteLineInput } from "@/lib/domain/quote-lines";
+import { QUOTE_LINE_KINDS, formatLineDiscountNote, formatQuoteLineAmount, quoteLineKindLabel, quoteTotals, type QuoteLineInput } from "@/lib/domain/quote-lines";
 import { formatEuros } from "@/lib/domain/money";
 import { saveQuoteDraft } from "@/server/actions/quote-cycle";
 
@@ -114,6 +114,9 @@ export function QuoteEditor({
                 />
               </Field>
               <p className="text-sm text-muted">{formatQuoteLineAmount(line, formatEuros)}</p>
+              {formatLineDiscountNote(line, formatEuros) ? (
+                <p className="text-sm text-muted">{formatLineDiscountNote(line, formatEuros)}</p>
+              ) : null}
               <input type="hidden" name="line_optional" value={line.optional || line.kind === "option" ? "1" : "0"} />
               <input type="hidden" name="line_catalog" value={line.catalogItemId ?? ""} />
               <label className="flex items-center gap-2 text-sm">

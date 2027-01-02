@@ -16,7 +16,7 @@ Date :
 export const CGV_TEXT = `Conditions générales de vente — Ringlink
 
 1. Objet. Les présentes conditions s'appliquent à la prestation photographique et, le cas échéant, à la fourniture d'un album ou d'autres biens.
-2. Prix. Les prix sont indiqués en euros TTC. L'acompte, distinct des arrhes, engage les deux parties.
+2. Prix. Les prix sont indiqués en euros TTC. L'acompte engage les deux parties.
 3. Rétractation. Pour un contrat conclu à distance, le client particulier dispose de 14 jours pour se rétracter, sauf exception légale. Le formulaire type est joint.
 4. Droit à l'image. L'autorisation de diffusion est distincte des droits d'auteur et se donne par cases séparées, non précochées.
 5. Données. Les données du mariage servent à exécuter la prestation. Export et suppression sont proposés dans les réglages.

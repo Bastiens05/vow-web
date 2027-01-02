@@ -220,3 +220,25 @@ export function legacyQuoteLine(title: string, amountCents: number): QuoteLineIn
     selected: true,
   };
 }
+
+/** Ancien devis sans lignes : le montant unique devient une ligne. */
+export function linesOrLegacy(lines: readonly QuoteLineInput[], title: string, amountCents: number): QuoteLineInput[] {
+  return lines.length > 0 ? [...lines] : [legacyQuoteLine(title, amountCents)];
+}
+
+/** Validité affichée : date saisie, sinon 30 jours après l'émission. */
+export function quoteValidUntil(validUntil: string | null | undefined, issuedOn: string): string {
+  const stored = validUntil?.slice(0, 10) ?? "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(stored)) return stored;
+  return validityDate(issuedOn, 30);
+}
+
+export function formatLineDiscountNote(
+  line: Pick<QuoteLineInput, "discountPercent"> & { discountCents?: number },
+  format: (cents: number) => string,
+): string | null {
+  const parts: string[] = [];
+  if (line.discountPercent) parts.push(`−${line.discountPercent} %`);
+  if (line.discountCents) parts.push(`−${format(line.discountCents)}`);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}

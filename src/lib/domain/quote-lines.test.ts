@@ -3,8 +3,12 @@ import {
   balanceDueOn,
   defaultQuoteSchedule,
   depositCentsFromQuote,
+  formatLineDiscountNote,
   formatQuoteLineAmount,
+  legacyQuoteLine,
   lineNetCents,
+  linesOrLegacy,
+  quoteValidUntil,
   parseQuoteLinesFromForm,
   quoteLinesSubtotalCents,
   quoteTotals,
@@ -149,5 +153,18 @@ describe("lignes de devis", () => {
     expect(amount.discountCents).toBe(5000);
     expect(amount.totalCents).toBe(20000);
     expect(depositCentsFromQuote({ totalCents: amount.totalCents, depositKind: "percent", depositValue: 30 })).toBe(6000);
+  });
+
+  it("reprend le montant d'un ancien devis et une validité de 30 jours", () => {
+    const lines = linesOrLegacy([], "Reportage", 180000);
+    expect(lines).toEqual([legacyQuoteLine("Reportage", 180000)]);
+    expect(quoteTotals(lines).totalCents).toBe(180000);
+    expect(quoteValidUntil(null, "2027-01-02T10:00:00Z")).toBe("2027-02-01");
+    expect(quoteValidUntil("2027-03-15", "2027-01-02")).toBe("2027-03-15");
+  });
+
+  it("explique la remise d'une ligne sous son total", () => {
+    expect(formatLineDiscountNote({ discountPercent: 10, discountCents: 0 }, formatEuros)).toBe("−10 %");
+    expect(formatLineDiscountNote({ discountPercent: 0, discountCents: 5000 }, formatEuros)).toBe(`−${formatEuros(5000)}`);
   });
 });

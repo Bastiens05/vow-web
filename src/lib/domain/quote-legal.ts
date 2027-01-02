@@ -17,7 +17,7 @@ export function copyrightAssignmentQuoteLine(input: { weddingDate: string; quote
 } {
   return {
     title: "Cession de droits d'auteur",
-    detail: `Cession de droits d'auteur — usage privé et familial, mariage du ${input.weddingDate}, selon devis n° ${input.quoteLabel} — incluse dans le prix du reportage.\n${copyrightAssignmentQuoteText()}`,
+    detail: `Cession de droits d'auteur — usage privé inclus, extensions facturées, mariage du ${input.weddingDate}, selon devis n° ${input.quoteLabel}.\n${copyrightAssignmentQuoteText()}`,
   };
 }
 
@@ -46,11 +46,11 @@ export function contractAnnexes(): string {
 }
 
 export function mentionsArrhes(text: string): boolean {
-  return /\barrhes\b/i.test(text) && !/n'est pas des arrhes|distinct des arrhes|pas d'arrhes|ne s'agit pas d'arrhes/i.test(text);
+  return /\barrhes\b/i.test(text);
 }
 
 export function assertDepositWording(text: string): void {
-  if (/\barrhes\b/i.test(text) && !/pas des arrhes|distinct des arrhes|pas d'arrhes|ne s'agit pas d'arrhes/i.test(text)) {
-    throw new Error("Le texte appelle l'acompte des arrhes.");
+  if (/\barrhes\b/i.test(text)) {
+    throw new Error("Le texte ne doit pas employer le mot arrhes.");
   }
 }

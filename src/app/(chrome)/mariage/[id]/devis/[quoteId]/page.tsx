@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { QuoteEditor } from "@/components/wedding/quote-editor";
 import { contractStatusLabel } from "@/lib/domain/contract-sign";
 import { formatEuros } from "@/lib/domain/money";
-import { formatQuoteLineAmount, quoteTotals } from "@/lib/domain/quote-lines";
+import { formatLineDiscountNote, formatQuoteLineAmount, linesOrLegacy, quoteTotals, quoteValidUntil } from "@/lib/domain/quote-lines";
 import { quoteStatusLabel } from "@/lib/domain/quotes";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -25,11 +25,15 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     loadQuoteLines(quoteId),
     supabase.from("wedding_contracts").select("id, status").eq("quote_id", quoteId).maybeSingle(),
   ]);
+  const displayLines = linesOrLegacy(lines, quote.title, quote.amount_cents);
+  const validUntil = quoteValidUntil(quote.valid_until, quote.created_at);
+  const totals = quoteTotals(displayLines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 });
+  const shownTotal = lines.length ? totals.totalCents : quote.amount_cents;
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4">
       <p className="text-sm text-muted">
-        {quoteStatusLabel(quote.status)} · {formatEuros(quote.amount_cents)}
-        {quote.valid_until ? ` · valable jusqu'au ${quote.valid_until}` : ""}
+        {quoteStatusLabel(quote.status)} · {formatEuros(shownTotal)}
+        {` · valable jusqu'au ${validUntil}`}
       </p>
       {quote.status === "draft" ? (
         <QuoteEditor
@@ -43,25 +47,26 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             depositValue: quote.deposit_value ?? 30,
             discountKind: quote.discount_kind === "amount" ? "amount" : "percent",
             discountValue: quote.discount_value ?? 0,
-            validUntil: quote.valid_until ?? "",
-            lines,
+            validUntil,
+            lines: displayLines,
           }}
         />
       ) : (
         <section className="rounded-3xl border border-line bg-paper p-6">
           <h2 className="text-lg font-semibold">{quote.title}</h2>
           <ul className="mt-3 grid gap-2 text-sm">
-            {lines.map((line) => (
+            {displayLines.map((line) => (
               <li key={line.id ?? line.title}>
                 {line.title} · {formatQuoteLineAmount(line, formatEuros)}
+                {formatLineDiscountNote(line, formatEuros) ? ` · ${formatLineDiscountNote(line, formatEuros)}` : ""}
                 {line.optional ? " · option" : ""}
               </li>
             ))}
           </ul>
           <p className="mt-3 text-sm">
-            Remise : {formatEuros(quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 }).discountCents)}
+            Remise : {formatEuros(lines.length ? totals.discountCents : 0)}
             {" · "}
-            Total : {formatEuros(quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 }).totalCents)}
+            Total : {formatEuros(shownTotal)}
           </p>
         </section>
       )}

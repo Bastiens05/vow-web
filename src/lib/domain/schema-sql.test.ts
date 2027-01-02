@@ -317,6 +317,13 @@ describe("migration", () => {
     expect(discounts).toContain("discount_cents");
     expect(discounts).toContain("discount_kind");
     expect(discounts).toContain("quote_line_net_cents");
+    const draft = readFileSync("supabase/migrations/20270102232000_contract_draft_on_accept.sql", "utf8");
+    expect(draft).toContain("create_contract_draft_on_accept");
+    expect(draft).toContain("security definer");
+    expect(draft).toContain("perform public.create_contract_draft_on_accept");
+    expect(draft).toContain("grant execute on function public.respond_to_quote(uuid, boolean, text) to authenticated, service_role");
+    expect(draft).toContain("grant execute on function public.create_contract_draft_on_accept(uuid) to authenticated, service_role");
+    expect(draft).toContain("if line_count > 0 then");
   });
 
   it("does not embed a shared access code", () => {

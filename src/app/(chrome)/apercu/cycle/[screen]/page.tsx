@@ -36,7 +36,7 @@ export default async function CyclePreviewPage({ params }: { params: Promise<{ s
                 description: "Du matin à la soirée",
                 quantity: 1,
                 unitPriceCents: 180000,
-                discountPercent: 0,
+                discountPercent: 10,
                 discountCents: 0,
                 optional: false,
                 selected: true,
@@ -44,7 +44,7 @@ export default async function CyclePreviewPage({ params }: { params: Promise<{ s
               {
                 kind: "copyright",
                 title: "Cession de droits d'auteur",
-                description: "Usage privé, incluse",
+                description: "Usage privé inclus, extensions facturées",
                 quantity: 1,
                 unitPriceCents: 0,
                 discountPercent: 0,

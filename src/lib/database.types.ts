@@ -2057,6 +2057,7 @@ export type Database = {
       };
       submit_document_request: { Args: { p_id: string; p_path: string; p_name: string }; Returns: undefined };
       review_document_request: { Args: { p_id: string; p_status: string; p_note: string }; Returns: undefined };
+      create_contract_draft_on_accept: { Args: { p_quote_id: string }; Returns: string };
       respond_to_quote: { Args: { p_id: string; p_accept: boolean; p_reason: string }; Returns: undefined };
       respond_to_quote_with_options: { Args: { p_id: string; p_accept: boolean; p_reason: string; p_selected: string[] }; Returns: undefined };
       record_contract_signature: { Args: { p_contract_id: string; p_name: string; p_ip: string; p_user_agent: string; p_withdrawal_waiver?: boolean }; Returns: string };

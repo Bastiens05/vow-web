@@ -28,8 +28,9 @@ describe("mentions légales du devis et du contrat", () => {
     expect(mentions.join("\n")).toContain("Cession de droits d'auteur");
     expect(copyrightAssignmentQuoteText()).toBe(readFileSync("src/content/cession-droits-devis.md", "utf8").trim());
     expect(copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" }).detail).toContain(
-      "incluse dans le prix du reportage",
+      "usage privé inclus, extensions facturées",
     );
+    expect(copyrightAssignmentQuoteText()).toContain("extensions de droits sont facturées");
   });
 
   it("joint le formulaire de rétractation et la clause d'annulation", () => {
@@ -43,20 +44,19 @@ describe("mentions légales du devis et du contrat", () => {
     expect(CANCELLATION_CLAUSE).toContain("remboursement intégral");
   });
 
-  it("interdit d'appeler l'acompte des arrhes", () => {
+  it("n'emploie jamais le mot arrhes", () => {
     expect(() => assertDepositWording("Acompte de 30 % à la signature")).not.toThrow();
-    expect(() => assertDepositWording("L'acompte n'est pas des arrhes")).not.toThrow();
     expect(() => assertDepositWording("Versement d'arrhes à la commande")).toThrow(/arrhes/);
     const sources = [
-      "src/lib/domain/quote-legal.ts",
+      "src/lib/domain/quote-legal-copy.ts",
+      "src/lib/domain/legal-docs.ts",
       "src/lib/domain/contract-merge.ts",
+      "src/content/cession-droits-devis.md",
       "src/app/api/quotes/[id]/pdf/route.ts",
+      "src/app/api/invoices/[id]/pdf/route.ts",
     ];
     for (const file of sources) {
-      const text = readFileSync(file, "utf8");
-      if (/\barrhes\b/i.test(text)) {
-        expect(text).toMatch(/pas des arrhes|distinct des arrhes|pas d['’]arrhes|ne s['’]agit pas d['’]arrhes/i);
-      }
+      expect(readFileSync(file, "utf8")).not.toMatch(/\barrhes\b/i);
     }
   });
 });

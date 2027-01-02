@@ -5,7 +5,7 @@ import {
   longFr,
   shortFr,
 } from "@/lib/domain/document-pdf";
-import { depositCentsFromQuote, formatQuoteLineAmount, lineNetCents, quoteTotals } from "@/lib/domain/quote-lines";
+import { depositCentsFromQuote, formatQuoteLineAmount, lineNetCents, linesOrLegacy, quoteTotals, quoteValidUntil } from "@/lib/domain/quote-lines";
 import { copyrightAssignmentQuoteLine, quoteLegalMentions } from "@/lib/domain/quote-legal";
 import { loadQuoteLines } from "@/server/quote-cycle";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
@@ -51,19 +51,18 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const siret = identity?.siret || "";
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(identity?.legal_address || vendor?.city || "");
-  const lines = await loadQuoteLines(quote.id);
-  const totals = lines.length
-    ? quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 })
-    : null;
-  const amount = totals ? totals.totalCents : quote.amount_cents;
-  const discountTotal = totals ? totals.discountCents : 0;
+  const storedLines = await loadQuoteLines(quote.id);
+  const lines = linesOrLegacy(storedLines, quote.title, quote.amount_cents);
+  const totals = quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 });
+  const amount = storedLines.length ? totals.totalCents : quote.amount_cents;
+  const discountTotal = storedLines.length ? totals.discountCents : 0;
   const deposit = depositCentsFromQuote({
     totalCents: amount,
     depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
     depositValue: quote.deposit_value ?? settings.depositPercent,
   });
   const rest = amount - deposit;
-  const validUntil = quote.valid_until ? shortFr(quote.valid_until) : shortFr(quote.created_at);
+  const validUntil = shortFr(`${quoteValidUntil(quote.valid_until, quote.created_at)}T00:00:00Z`);
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const vatExempt = quote.vat_exempt ?? identity?.vat_exempt !== false;
@@ -78,13 +77,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   })[1] ?? quoteVatMention(vatExempt);
   const copyright = vendor?.category === "photographer" ? copyrightAssignmentQuoteLine({ weddingDate, quoteLabel: numberLabel }) : null;
   const items = [
-    ...(lines.length
-      ? lines.map((line) => ({
-          title: line.title,
-          amount: formatPdfEuros(lineNetCents(line)),
-          detail: `${formatQuoteLineAmount(line, formatPdfEuros)}${line.discountPercent ? ` · remise ${line.discountPercent} %` : ""}${line.discountCents ? ` · remise ${formatPdfEuros(line.discountCents)}` : ""}${line.description ? ` · ${line.description}` : ""}${line.optional ? " · option" : ""}`,
-        }))
-      : [{ title: quote.title, amount: formatPdfEuros(amount), detail: `1 × ${formatPdfEuros(amount)} · ${quote.title}` }]),
+    ...lines.map((line) => ({
+      title: line.title,
+      amount: formatPdfEuros(lineNetCents(line)),
+      detail: `${formatQuoteLineAmount(line, formatPdfEuros)}${line.discountPercent ? ` · remise ${line.discountPercent} %` : ""}${line.discountCents ? ` · remise ${formatPdfEuros(line.discountCents)}` : ""}${line.description ? ` · ${line.description}` : ""}${line.optional ? " · option" : ""}`,
+    })),
     ...(copyright ? [{ title: copyright.title, amount: "Incluse", detail: copyright.detail }] : []),
   ];
   const pdf = await buildDocumentPdf({
@@ -125,7 +122,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Paiement",
         paragraphs: [
-          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il engage les deux parties. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
           `Solde de ${formatPdfEuros(rest)}. Paiement par carte bancaire ou virement. En cas de retard, intérêts au taux d’intérêt légal en vigueur à compter du lendemain de l’échéance. Escompte pour paiement anticipé : néant.`,
           vat,
         ],

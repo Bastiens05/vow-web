@@ -198,7 +198,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           kind === "avoir"
             ? `Avoir ${numberLabel} du ${shortFr(invoice.created_at)}, lié à la facture ${linkedFacture ? documentNumber("F", new Date(linkedFacture.created_at).getFullYear(), linkedFacture.number) : "d'origine"}. Motif : ${invoice.title}.`
             : `${docTitle} ${numberLabel} du ${shortFr(invoice.created_at)}${quoteLabel ? `, référence au devis ${quoteLabel}` : ""}. Échéance ${due}.`,
-          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il engage les deux parties. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
           "Coordonnées de règlement disponibles dans l’espace Ringlink du client. Référence de paiement : numéro du document. Escompte pour paiement anticipé : néant. Remise accordée : néant.",
           vat,
         ],

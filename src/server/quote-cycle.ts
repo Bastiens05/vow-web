@@ -11,6 +11,7 @@ import {
   depositCentsFromQuote,
   legacyQuoteLine,
   lineNetCents,
+  linesOrLegacy,
   quoteTotals,
   validityDate,
   type QuoteDiscount,
@@ -20,14 +21,39 @@ import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/form
 import { contractAnnexes } from "@/lib/domain/quote-legal";
 import { CANCELLATION_CLAUSE, WITHDRAWAL_NOTICE } from "@/lib/domain/quote-legal-copy";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/server/service";
 
 export function relationMissing(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
   return error.code === "PGRST202" || error.code === "PGRST205" || error.code === "42P01" || /schema cache|does not exist|Could not find/i.test(error.message ?? "");
 }
 
-export async function loadQuoteLines(quoteId: string): Promise<QuoteLineInput[]> {
-  const supabase = await createClient();
+type QuoteLineReader = {
+  from: (table: "quote_lines") => {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => {
+        order: (column: string) => PromiseLike<{
+          data: Array<{
+            id: string;
+            kind: string;
+            title: string;
+            description: string;
+            quantity: number;
+            unit_price_cents: number;
+            discount_percent: number;
+            discount_cents: number | null;
+            optional: boolean;
+            selected: boolean;
+            catalog_item_id: string | null;
+          }> | null;
+          error: { message?: string } | null;
+        }>;
+      };
+    };
+  };
+};
+
+async function loadQuoteLinesWith(supabase: QuoteLineReader, quoteId: string): Promise<QuoteLineInput[]> {
   const { data, error } = await supabase
     .from("quote_lines")
     .select("id, kind, title, description, quantity, unit_price_cents, discount_percent, discount_cents, optional, selected, catalog_item_id, sort_order")
@@ -47,6 +73,11 @@ export async function loadQuoteLines(quoteId: string): Promise<QuoteLineInput[]>
     selected: row.selected,
     catalogItemId: row.catalog_item_id,
   }));
+}
+
+export async function loadQuoteLines(quoteId: string): Promise<QuoteLineInput[]> {
+  const supabase = await createClient();
+  return loadQuoteLinesWith(supabase as unknown as QuoteLineReader, quoteId);
 }
 
 export async function replaceQuoteLines(quoteId: string, lines: QuoteLineInput[]): Promise<string | null> {
@@ -110,27 +141,32 @@ export async function ensureLegacyLine(quoteId: string, title: string, amountCen
 }
 
 export async function generateContractDraft(quoteId: string): Promise<string | null> {
-  const supabase = await createClient();
-  const { data: quote } = await supabase.from("quotes").select("*").eq("id", quoteId).maybeSingle();
-  if (!quote) return null;
-  const existing = await supabase.from("wedding_contracts").select("id").eq("quote_id", quoteId).maybeSingle();
-  if (existing.data?.id) return existing.data.id;
+  const session = await createClient();
+  const ensured = await session.rpc("create_contract_draft_on_accept", { p_quote_id: quoteId });
+  const admin = serviceClient();
+  const reader = admin ?? session;
+  const { data: quote } = await reader.from("quotes").select("*").eq("id", quoteId).maybeSingle();
+  if (!quote) return ensured.data ?? null;
+  const existing = await reader.from("wedding_contracts").select("id, status, body").eq("quote_id", quoteId).maybeSingle();
+  const contractId = existing.data?.id ?? ensured.data ?? null;
+  if (!admin) return contractId;
+  if (existing.data && existing.data.status !== "draft") return existing.data.id;
   const [{ data: wedding }, { data: vendor }, { data: template }, lines] = await Promise.all([
-    supabase
+    admin
       .from("weddings")
       .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
       .eq("id", quote.wedding_id)
       .maybeSingle(),
-    supabase.from("vendor_profiles").select("business_name, user_id").eq("id", quote.vendor_id).maybeSingle(),
-    supabase.from("vendor_contract_templates").select("title, body").eq("vendor_id", quote.vendor_id).maybeSingle(),
-    loadQuoteLines(quoteId),
+    admin.from("vendor_profiles").select("business_name, user_id").eq("id", quote.vendor_id).maybeSingle(),
+    admin.from("vendor_contract_templates").select("title, body").eq("vendor_id", quote.vendor_id).maybeSingle(),
+    loadQuoteLinesWith(admin as unknown as QuoteLineReader, quoteId),
   ]);
   const couple =
     (wedding &&
       (coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
         weddingTitle(wedding.partner_one_name, wedding.partner_two_name))) ||
     "Couple";
-  const sourceLines = lines.length ? lines : [legacyQuoteLine(quote.title, quote.amount_cents)];
+  const sourceLines = linesOrLegacy(lines, quote.title, quote.amount_cents);
   const totals = quoteTotals(sourceLines, {
     kind: quote.discount_kind === "amount" ? "amount" : "percent",
     value: quote.discount_value ?? 0,
@@ -163,14 +199,19 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
     annulation: CANCELLATION_CLAUSE,
     retractation: WITHDRAWAL_NOTICE,
   });
-  const fullBody = `${body}\n\n${contractAnnexes()}`;
-  const inserted = await supabase
+  const fullBody = `${body}\n\n${contractAnnexes()}`.slice(0, 20000);
+  const title = template?.title || "Contrat de prestation";
+  if (contractId) {
+    await admin.from("wedding_contracts").update({ title, body: fullBody, updated_at: new Date().toISOString() }).eq("id", contractId).eq("status", "draft");
+    return contractId;
+  }
+  const inserted = await admin
     .from("wedding_contracts")
     .insert({
       wedding_id: quote.wedding_id,
       vendor_id: quote.vendor_id,
       quote_id: quote.id,
-      title: template?.title || "Contrat de prestation",
+      title,
       body: fullBody,
       status: "draft",
     })
