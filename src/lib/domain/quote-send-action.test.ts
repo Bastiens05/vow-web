@@ -15,4 +15,12 @@ describe("envoi du devis", () => {
     const page = readFileSync("src/app/(chrome)/dossiers/page.tsx", "utf8");
     expect(page).toContain("Le devis n'a pas pu être envoyé");
   });
+
+  it("n'envoie qu'un e-mail au couple : notifyUser dès que la clé service est disponible", () => {
+    const action = readFileSync("src/server/actions/ledger.ts", "utf8");
+    expect(action).toContain("if (!serviceClient())");
+    expect(action).toContain("sendCoupleMail");
+    expect(action).toContain("notifyUser");
+    expect(action).toContain('eventType: "quote_sent"');
+  });
 });

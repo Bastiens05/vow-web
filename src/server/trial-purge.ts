@@ -8,11 +8,12 @@ import {
   type PurgeCandidate,
   type PurgeWarningProof,
 } from "@/lib/domain/trial-purge";
-import { notificationEmails } from "@/lib/domain/notification-emails";
+import { lifecycleNotificationMail } from "@/lib/domain/notification-emails";
+import { warningDeliveryCountsAsSent } from "@/lib/domain/resend-delivery";
 import { formatLongDate } from "@/lib/domain/format";
 import { trialDaysLeft, trialPhase, readonlyUntil } from "@/lib/domain/trial-lifecycle";
 import { notifyUser } from "@/server/notify";
-import { serviceClient } from "@/server/service";
+import { logMissingServiceRoleOnce, serviceClient } from "@/server/service";
 
 type BillingRow = {
   vendor_id: string;
@@ -26,7 +27,10 @@ type BillingRow = {
 
 export async function runTrialLifecycle(now = new Date()): Promise<{ warned: number; purged: number; skipped: number }> {
   const admin = serviceClient();
-  if (!admin) return { warned: 0, purged: 0, skipped: 0 };
+  if (!admin) {
+    logMissingServiceRoleOnce("trial-lifecycle");
+    return { warned: 0, purged: 0, skipped: 0 };
+  }
 
   const { data: bills } = await admin
     .from("vendor_billing")
@@ -134,16 +138,12 @@ async function sendOnce(
   const inserted = await admin.from("trial_lifecycle_sends" as never).insert({ vendor_id: vendorId, kind } as never);
   if (inserted.error && inserted.error.code !== "23505") return 0;
   const limit = formatLongDate(readonlyUntil(bill.trial_ends_at).toISOString().slice(0, 10));
-  const mail =
-    kind === "trial_j3"
-      ? notificationEmails.trialJ3({ firstName, date: formatLongDate(bill.trial_ends_at.slice(0, 10)) })
-      : kind === "trial_j0"
-        ? notificationEmails.trialJ0({ firstName, limit })
-        : kind === "purge_j7"
-          ? notificationEmails.purgeWarning({ firstName, days: 7, limit })
-          : kind === "purge_j1"
-            ? notificationEmails.purgeWarning({ firstName, days: 1, limit })
-            : notificationEmails.trialJ3({ firstName, date: formatLongDate(bill.trial_ends_at.slice(0, 10)) });
+  const mail = lifecycleNotificationMail(kind, {
+    firstName,
+    date: formatLongDate(bill.trial_ends_at.slice(0, 10)),
+    limit,
+  });
+  if (!mail) return 0;
   await notifyUser({
     userId,
     eventType,
@@ -179,11 +179,12 @@ async function warningEmailSent(
       .eq("event_key", `${vendorId}:${kind}`)
       .eq("channel", "email")
       .maybeSingle();
-    return (fallback.data as { status?: string | null } | null)?.status === "sent";
+    const status = (fallback.data as { status?: string | null } | null)?.status;
+    return status === "sent" || status === "delivered";
   }
   if (!data) return false;
   const row = data as { status?: string | null; provider_message_id?: string | null };
-  return row.status === "sent" && Boolean(row.provider_message_id?.trim());
+  return warningDeliveryCountsAsSent(row.status, row.provider_message_id);
 }
 
 async function loadPurgeWarningProofs(

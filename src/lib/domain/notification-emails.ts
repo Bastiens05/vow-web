@@ -58,6 +58,12 @@ export const notificationEmails = {
     body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Choisir une formule",
   }),
+  trialJ1: (input: { firstName: string; date: string }) => ({
+    subject: "Votre essai Ringlink Pro se termine demain",
+    heading: "Votre essai Ringlink Pro se termine demain",
+    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine demain, le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
+    buttonLabel: "Choisir une formule",
+  }),
   trialJ0: (input: { firstName: string; limit: string }) => ({
     subject: "Votre essai Ringlink Pro est terminé",
     heading: "Votre essai Ringlink Pro est terminé",
@@ -70,7 +76,22 @@ export const notificationEmails = {
         ? "Vos données Ringlink seront supprimées dans 7 jours"
         : "Vos données Ringlink seront supprimées demain",
     heading: input.days === 7 ? "Suppression dans 7 jours" : "Suppression demain",
-    body: `Bonjour ${input.firstName},\nVotre période d'accès limité se termine le ${input.limit}. Sans abonnement, le compte prestataire et ses données, photos comprises, seront alors supprimés. Exportez vos données, et en particulier vos factures : vous devez les conserver 10 ans. Les comptes des couples ne sont pas supprimés.\nÀ bientôt,\nRinglink`,
+    body:
+      input.days === 7
+        ? `Bonjour ${input.firstName},\nDans 7 jours, le ${input.limit}, votre période d'accès limité prendra fin. Sans abonnement, le compte prestataire et ses données, photos comprises, seront alors supprimés. Vous pouvez encore vous abonner ou exporter vos données, et en particulier vos factures : vous devez les conserver 10 ans. Les comptes des couples ne sont pas supprimés.\nÀ bientôt,\nRinglink`
+        : `Bonjour ${input.firstName},\nDemain, le ${input.limit}, votre période d'accès limité prendra fin. Sans abonnement, le compte prestataire et ses données, photos comprises, seront alors supprimés. Exportez vos données dès aujourd'hui, et en particulier vos factures : vous devez les conserver 10 ans. Les comptes des couples ne sont pas supprimés.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Exporter mes données",
   }),
 };
+
+export function lifecycleNotificationMail(
+  kind: string,
+  input: { firstName: string; date: string; limit: string },
+): { subject: string; heading: string; body: string; buttonLabel: string } | null {
+  if (kind === "trial_j3") return notificationEmails.trialJ3({ firstName: input.firstName, date: input.date });
+  if (kind === "trial_j1") return notificationEmails.trialJ1({ firstName: input.firstName, date: input.date });
+  if (kind === "trial_j0") return notificationEmails.trialJ0({ firstName: input.firstName, limit: input.limit });
+  if (kind === "purge_j7") return notificationEmails.purgeWarning({ firstName: input.firstName, days: 7, limit: input.limit });
+  if (kind === "purge_j1") return notificationEmails.purgeWarning({ firstName: input.firstName, days: 1, limit: input.limit });
+  return null;
+}
