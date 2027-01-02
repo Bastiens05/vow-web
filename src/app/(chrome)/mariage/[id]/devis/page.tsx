@@ -54,6 +54,7 @@ export default async function WeddingQuotePage({ params }: { params: Promise<{ i
                 <small>{quoteStatusLabel(quote.status)}</small>
               </span>
               <strong>{formatEuros(quote.amount_cents)}</strong>
+              <a href={`/mariage/${id}/devis/${quote.id}`}>Ouvrir</a>
               <a href={`/api/quotes/${quote.id}/pdf`}>PDF</a>
             </li>
           ))}
@@ -74,6 +75,13 @@ export default async function WeddingQuotePage({ params }: { params: Promise<{ i
           <Link href={`/dossiers?mariage=${id}&fiche=1`}>Ouvrir le dossier complet</Link>
         </p>
       </section>
+      <p className="mqv-pay-note">
+        <Link href={`/mariage/${id}/devis/nouveau`}>Créer un devis à plusieurs lignes</Link>
+        {" · "}
+        <Link href={`/mariage/${id}/catalogue`}>Catalogue</Link>
+        {" · "}
+        <Link href="/reglages/contrat">Modèle de contrat</Link>
+      </p>
         <QuoteForm
           weddingId={id}
           category={space.session.vendor?.category ?? null}

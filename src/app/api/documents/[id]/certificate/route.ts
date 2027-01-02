@@ -15,7 +15,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     .maybeSingle();
   if (!request || request.status !== "signed") return new NextResponse("Pas encore signé", { status: 404 });
   const document = Array.isArray(request.documents) ? request.documents[0] : request.documents;
-  const pdf = certificatePdf({
+  const pdf = await certificatePdf({
     documentName: document?.file_name ?? "contrat.pdf",
     sha256: request.document_sha256,
     signerName: request.signer_name,

@@ -299,8 +299,9 @@ export function DocumentsForm({
         </div>
         <div className="field">
           <label htmlFor="vat_mention">Mention de TVA</label>
-          <select id="vat_mention" name="vat_mention" defaultValue="cibs">
+          <select id="vat_mention" name="vat_mention" defaultValue={settings.vatMention}>
             <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
+            <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
         </div>
         <div className="field">

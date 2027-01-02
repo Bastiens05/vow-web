@@ -152,6 +152,14 @@ describe("migration", () => {
       "gallery_activity",
       "copyright_assignments",
       "switch_offers",
+      "quote_catalog_items",
+      "quote_templates",
+      "quote_template_lines",
+      "quote_lines",
+      "vendor_contract_templates",
+      "wedding_contracts",
+      "contract_signers",
+      "signature_proofs",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -337,6 +345,28 @@ describe("migration", () => {
     expect(trace).toContain("'document', 'invitation'");
     expect(trace).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation'");
     expect(trace).toContain("ne pas appliquer");
+    const lines = readFileSync("supabase/migrations/20270102230100_quote_lines_catalog.sql", "utf8");
+    expect(lines).toContain("quote_lines");
+    expect(lines).toContain("copyright");
+    expect(lines).toContain("enable row level security");
+    const proofs = readFileSync("supabase/migrations/20270102230400_signature_proofs.sql", "utf8");
+    expect(proofs).toContain("signature_proofs");
+    expect(proofs).toContain("withdrawal_waiver");
+    expect(proofs).toContain("pdf_sha256");
+    expect(proofs).toContain("'beta_feedback'");
+    expect(proofs).toContain("'contract_sent'");
+    expect(proofs).toContain("'shift', 'alert', 'reminder', 'message'");
+    const discounts = readFileSync("supabase/migrations/20270102230500_quote_discounts.sql", "utf8");
+    expect(discounts).toContain("discount_cents");
+    expect(discounts).toContain("discount_kind");
+    expect(discounts).toContain("quote_line_net_cents");
+    const draft = readFileSync("supabase/migrations/20270102233000_contract_draft_on_accept.sql", "utf8");
+    expect(draft).toContain("create_contract_draft_on_accept");
+    expect(draft).toContain("security definer");
+    expect(draft).toContain("perform public.create_contract_draft_on_accept");
+    expect(draft).toContain("grant execute on function public.respond_to_quote(uuid, boolean, text) to authenticated, service_role");
+    expect(draft).toContain("grant execute on function public.create_contract_draft_on_accept(uuid) to authenticated, service_role");
+    expect(draft).toContain("if line_count > 0 then");
     const trialMonth = readFileSync("supabase/migrations/20270102220000_trial_one_month.sql", "utf8");
     expect(trialMonth).toContain("interval '1 month'");
     expect(trialMonth).toContain("on conflict (vendor_id) do nothing");

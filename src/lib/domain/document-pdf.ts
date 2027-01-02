@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { wrapPdfText } from "@/lib/domain/pdf-wrap";
 
 export const VAT_CIBS = "TVA non applicable, art. L.233-3 du CIBS";
 
@@ -44,6 +45,7 @@ export type DocumentPdfInput = {
   items: DocumentLine[];
   totalCaption: string;
   totalAmount: string;
+  discountLabel?: string;
   vatMention: string;
   payments: { label: string; amount: string }[];
   footerLines: string[];
@@ -83,19 +85,7 @@ export function formatPdfEuros(cents: number): string {
 }
 
 function wrap(font: PDFFont, text: string, size: number, width: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const next = current ? `${current} ${word}` : word;
-    if (font.widthOfTextAtSize(next, size) <= width) current = next;
-    else {
-      if (current) lines.push(current);
-      current = word;
-    }
-  }
-  if (current) lines.push(current);
-  return lines.length ? lines : [""];
+  return wrapPdfText(font, text, size, width);
 }
 
 function drawLogo(page: PDFPage, x: number, y: number) {
@@ -158,9 +148,14 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
   const right = input.clientLines;
   const rows = Math.max(left.length, right.length);
   for (let i = 0; i < rows; i += 1) {
-    if (left[i]) page1.drawText(left[i], { x: MARGIN, y, size: 8.5, font: fonts.light, color: MUTED });
-    if (right[i]) page1.drawText(right[i], { x: MARGIN + colW + 28, y, size: 8.5, font: fonts.light, color: MUTED });
-    y -= 12;
+    const leftLines = left[i] ? wrap(fonts.light, left[i], 8.5, colW) : [];
+    const rightLines = right[i] ? wrap(fonts.light, right[i], 8.5, colW) : [];
+    const block = Math.max(leftLines.length, rightLines.length, 1);
+    for (let row = 0; row < block; row += 1) {
+      if (leftLines[row]) page1.drawText(leftLines[row], { x: MARGIN, y, size: 8.5, font: fonts.light, color: MUTED });
+      if (rightLines[row]) page1.drawText(rightLines[row], { x: MARGIN + colW + 28, y, size: 8.5, font: fonts.light, color: MUTED });
+      y -= 12;
+    }
   }
 
   y -= 36;
@@ -182,6 +177,9 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
 
   y -= 18;
   page1.drawText(input.totalCaption, { x: MARGIN, y, size: 8.5, font: fonts.light, color: MUTED });
+  if (input.discountLabel) {
+    drawRight(page1, fonts.light, input.discountLabel, 11, PAGE_W - MARGIN, y, MUTED);
+  }
   y -= 58;
   page1.drawText(input.totalAmount, { x: MARGIN, y, size: 64, font: fonts.light, color: INK });
   y -= 18;
@@ -205,9 +203,11 @@ export async function buildDocumentPdf(input: DocumentPdfInput): Promise<Uint8Ar
     color: LINE,
   });
   let fy = footerTop + 14;
-  for (const line of input.footerLines) {
-    page1.drawText(line, { x: MARGIN, y: fy, size: 8.5, font: fonts.light, color: MUTED });
-    fy -= 12;
+  for (const source of input.footerLines) {
+    for (const line of wrap(fonts.light, source, 8.5, PAGE_W - MARGIN * 2)) {
+      page1.drawText(line, { x: MARGIN, y: fy, size: 8.5, font: fonts.light, color: MUTED });
+      fy -= 12;
+    }
   }
   page1.drawText("Conditions en pages suivantes", { x: MARGIN, y: 36, size: 8.5, font: fonts.light, color: MUTED });
 
