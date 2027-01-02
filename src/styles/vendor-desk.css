@@ -814,12 +814,13 @@ body:has(.mqv) .cookie-foot {
   .mqv-home .mqv-hero {
     min-height: 0;
     height: 100%;
+    overflow: hidden;
   }
 
   .mqv-home .mqv-photo {
     flex: 1 1 auto;
     height: auto;
-    min-height: 220px;
+    min-height: 0;
     max-height: none;
   }
 
@@ -1238,17 +1239,22 @@ body:has(.mqv-home) .rl-legal-foot {
   display: none !important;
 }
 
+body:has(.mqv-home) .vow-tab-clearance {
+  padding-bottom: 0;
+}
+
 body:has(.mqv) .rl-legal-foot {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .mqv-legal {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 2px 12px;
-  margin-top: 6px;
+  margin-top: 10px;
   font-size: 11px;
   line-height: 1.2;
   color: #5f6e65;

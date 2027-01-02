@@ -12,7 +12,9 @@ describe("vendor home legal line", () => {
     expect(legal).toContain('href="/confidentialite"');
     expect(legal).toContain("CookieManageButton");
     expect(css).toContain("body:has(.mqv-home) .rl-legal-foot");
+    expect(css).toContain("body:has(.mqv-home) .vow-tab-clearance");
     expect(css).not.toContain("body:has(.mqv) .cookie-banner");
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toContain("<CookieConsent measurementId={measurementId} />");
   });
 
   it("marks the inbox conversation read from Messages", () => {
