@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cancelAppointment } from "@/server/actions/suite";
-import { coupleFullNames, todayIso, weddingTitle } from "@/lib/domain/format";
+import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
+import { daysUntil, weddingCountdownLabel } from "@/lib/domain/next-actions";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -49,7 +50,12 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       .order("starts_at", { ascending: true }),
     listMyWeddings(session.userId),
   ]);
+  const today = todayIso();
   const weddingRows = weddings.filter((wedding) => !wedding.is_demo && wedding.wedding_date);
+  const upcoming = weddingRows
+    .filter((wedding) => (wedding.wedding_date as string) >= today)
+    .sort((a, b) => (a.wedding_date ?? "").localeCompare(b.wedding_date ?? ""))
+    .slice(0, 5);
   const byDay = new Map<string, { href: string; label: string; kind: "wedding" | "appointment" }[]>();
   for (const wedding of weddingRows) {
     const day = wedding.wedding_date as string;
@@ -91,7 +97,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             </span>
           ))}
           {monthDays(month).map((day, index) => (
-            <div key={day ?? `pad-${index}`} className={`mqv-agenda-day${day === todayIso() ? " is-today" : ""}`}>
+            <div key={day ?? `pad-${index}`} className={`mqv-agenda-day${day === today ? " is-today" : ""}`}>
               {day ? <span>{Number(day.slice(8))}</span> : null}
               {(day ? byDay.get(day) : undefined)?.map((item) => (
                 <Link key={`${item.kind}-${item.label}`} className={item.kind === "wedding" ? "is-wedding" : "is-rdv"} href={item.href}>
@@ -101,6 +107,39 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
             </div>
           ))}
         </div>
+        <section className="mqv-agenda-next" aria-labelledby="prochains-mariages">
+          <h2 id="prochains-mariages">Prochains mariages</h2>
+          {upcoming.length === 0 ? (
+            <p className="mqv-agenda-empty">Aucun mariage à venir</p>
+          ) : (
+            <ul>
+              {upcoming.map((wedding) => {
+                const names =
+                  coupleFullNames(
+                    wedding.partner_one_name,
+                    wedding.partner_one_last_name,
+                    wedding.partner_two_name,
+                    wedding.partner_two_last_name,
+                  ) || weddingTitle(wedding.partner_one_name, wedding.partner_two_name);
+                const venue = [wedding.venue_name, wedding.venue_city].filter(Boolean).join(" · ") || "Lieu à préciser";
+                const countdown = weddingCountdownLabel(daysUntil(wedding.wedding_date, today));
+                return (
+                  <li key={wedding.id}>
+                    <Link href={`/mariage/${wedding.id}`}>
+                      <span>
+                        <strong>{names}</strong>
+                        <small>
+                          {formatLongDate(wedding.wedding_date)} · {venue}
+                        </small>
+                      </span>
+                      {countdown ? <em>{countdown}</em> : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
         <ul className="mqv-ledger-list">
           {(appointments.data ?? []).map((row) => (
             <li key={row.id}>

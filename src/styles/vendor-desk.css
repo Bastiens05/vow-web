@@ -1165,6 +1165,61 @@ body:has(.mqv) .rl-trial {
   color: #3f4f47;
 }
 
+.mqv-agenda-next {
+  margin-top: 28px;
+}
+
+.mqv-agenda-next h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3f4f47;
+}
+
+.mqv-agenda-next ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.mqv-agenda-next a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: #1f2a22;
+}
+
+.mqv-agenda-next strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.mqv-agenda-next small,
+.mqv-agenda-empty {
+  display: block;
+  margin-top: 3px;
+  color: #3f4f47;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.mqv-agenda-empty {
+  margin: 10px 0 0;
+}
+
+.mqv-agenda-next em {
+  flex: none;
+  font-style: normal;
+  font-size: 13px;
+  color: #3f4f47;
+}
+
 .mqv-tab-menu.is-portal {
   display: grid;
   position: fixed;

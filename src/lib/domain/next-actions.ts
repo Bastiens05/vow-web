@@ -13,6 +13,14 @@ export function daysUntil(weddingDate: string | null, today: string): number | n
   return Math.round((end - start) / 86_400_000);
 }
 
+export function weddingCountdownLabel(days: number | null): string | null {
+  if (days === null) return null;
+  if (days === 0) return "aujourd'hui";
+  if (days < 0) return "passé";
+  if (days === 1) return "dans 1 jour";
+  return `dans ${days} jours`;
+}
+
 export function heroCountdown(days: number | null): { figure: string; caption: string } {
   if (days === null) return { figure: "—", caption: "Date à fixer" };
   if (days > 0) return { figure: `J-${days}`, caption: "avant le grand jour" };
