@@ -10,6 +10,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/cgu" ||
     pathname === "/cgv" ||
     pathname === "/tarifs" ||
+    pathname === "/devenir-testeur" ||
     pathname === "/confidentialite" ||
     pathname === "/sous-traitance" ||
     pathname === "/charte-testeurs" ||

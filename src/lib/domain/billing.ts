@@ -71,6 +71,7 @@ const OPEN = [
   "/cgu",
   "/cgv",
   "/tarifs",
+  "/devenir-testeur",
   "/confidentialite",
   "/sous-traitance",
   "/charte-testeurs",

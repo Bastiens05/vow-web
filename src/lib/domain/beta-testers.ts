@@ -1,4 +1,10 @@
 export const TESTER_PLACE_LIMIT = 20;
+/** Date de fin du programme testeurs. Les candidatures non retenues sont supprimées 6 mois après. */
+export const TESTER_PROGRAM_ENDS_AT = "2027-06-30";
+export const TESTER_APPLICATION_RETENTION_MONTHS = 6;
+export const TESTER_APPLICATION_WHY_MAX = 300;
+export const TESTER_APPLICATION_NOTICE =
+  "Vos données servent uniquement à étudier votre candidature au programme testeurs Ringlink. Elles sont supprimées 6 mois après la fin du programme si vous n'êtes pas retenu. Vous pouvez y accéder ou demander leur suppression à l'adresse contact.";
 export const TESTER_FREE_DAYS = 90;
 export const TESTER_INVITE_DAYS = 30;
 export const TESTER_READONLY_DAYS = 30;
@@ -177,3 +183,26 @@ export const FEEDBACK_SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024;
 export const FEEDBACK_SCREENSHOT_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 export const FEEDBACK_MASK_HINT =
   "Merci de masquer les données personnelles de vos couples avant d'envoyer une capture.";
+
+export function testerPlacesRemaining(taken: number, limit = TESTER_PLACE_LIMIT): number {
+  return Math.max(0, limit - Math.max(0, Math.floor(taken)));
+}
+
+export function testerApplicationsClosed(taken: number, limit = TESTER_PLACE_LIMIT): boolean {
+  return testerPlacesRemaining(taken, limit) <= 0;
+}
+
+export type TesterApplicationStatus = "nouvelle" | "invitee" | "refusee";
+
+export function applicationPurgeDue(input: {
+  status: TesterApplicationStatus | string;
+  programEndsAt?: string;
+  now?: Date;
+}): boolean {
+  if (input.status === "invitee") return false;
+  if (input.status !== "refusee" && input.status !== "nouvelle") return false;
+  const end = new Date(`${input.programEndsAt ?? TESTER_PROGRAM_ENDS_AT}T00:00:00.000Z`);
+  const purgeAt = new Date(end);
+  purgeAt.setUTCMonth(purgeAt.getUTCMonth() + TESTER_APPLICATION_RETENTION_MONTHS);
+  return (input.now ?? new Date()).getTime() >= purgeAt.getTime();
+}

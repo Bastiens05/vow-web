@@ -149,6 +149,9 @@ describe("migration", () => {
       "beta_feedback",
       "beta_feedback_notices",
       "beta_feedback_notice_reads",
+      "tester_applications",
+      "tester_application_notices",
+      "tester_application_notice_reads",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -304,6 +307,10 @@ describe("migration", () => {
     expect(testers).toContain("ne pas appliquer");
     const rollback = readFileSync("supabase/rollbacks/20270102150000_beta_tester_program.sql", "utf8");
     expect(rollback).toContain("drop table if exists public.beta_feedback");
+    const applications = readFileSync("supabase/migrations/20270102160000_tester_applications.sql", "utf8");
+    expect(applications).toContain("tester_applications");
+    expect(applications).toContain("purge_tester_applications");
+    expect(applications).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

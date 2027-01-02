@@ -649,6 +649,8 @@ export function Landing() {
         {" · "}
         <Link href="/contact">Contact</Link>
         {" · "}
+        <Link href="/devenir-testeur">Devenir testeur · 20 places</Link>
+        {" · "}
         <CookieManageButton />
         {" · "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

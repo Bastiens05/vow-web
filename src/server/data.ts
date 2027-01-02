@@ -507,6 +507,7 @@ export const countUnreadAlerts = cache(async (userId: string) => {
     supabase.rpc("my_pending_invitations"),
   ]);
   const { data: feedbackNotices } = await supabase.from("beta_feedback_notices" as never).select("id").order("created_at", { ascending: false }).limit(10);
+  const { data: applicationNotices } = await supabase.from("tester_application_notices" as never).select("id").order("created_at", { ascending: false }).limit(10);
   const others = (notes ?? []).filter(
     (note) =>
       note.recipient_user_id === userId ||
@@ -531,7 +532,13 @@ export const countUnreadAlerts = cache(async (userId: string) => {
     : { data: [] };
   const seenFeedbackIds = new Set(((seenFeedback ?? []) as { notice_id: string }[]).map((row) => row.notice_id));
   const freshFeedback = feedbackIds.filter((id) => !seenFeedbackIds.has(id)).length;
-  return unreadNotes + pendingOffers + freshSignups + freshFeedback + (invites ?? []).length;
+  const applicationIds = ((applicationNotices ?? []) as { id: string }[]).map((notice) => notice.id);
+  const { data: seenApplications } = applicationIds.length
+    ? await supabase.from("tester_application_notice_reads" as never).select("notice_id").in("notice_id", applicationIds)
+    : { data: [] };
+  const seenApplicationIds = new Set(((seenApplications ?? []) as { notice_id: string }[]).map((row) => row.notice_id));
+  const freshApplications = applicationIds.filter((id) => !seenApplicationIds.has(id)).length;
+  return unreadNotes + pendingOffers + freshSignups + freshFeedback + freshApplications + (invites ?? []).length;
 });
 
 export const latestUnreadAlert = cache(async (userId: string) => {
@@ -541,6 +548,24 @@ export const latestUnreadAlert = cache(async (userId: string) => {
     .select("id, body, href")
     .order("created_at", { ascending: false })
     .limit(10);
+  const { data: applicationNotices } = await supabase
+    .from("tester_application_notices" as never)
+    .select("id, body, href")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const applicationRows = (applicationNotices ?? []) as { id: string; body: string; href: string }[];
+  if (applicationRows.length > 0) {
+    const { data: seenApplications } = await supabase
+      .from("tester_application_notice_reads" as never)
+      .select("notice_id")
+      .in(
+        "notice_id",
+        applicationRows.map((notice) => notice.id),
+      );
+    const seenApplicationIds = new Set(((seenApplications ?? []) as { notice_id: string }[]).map((row) => row.notice_id));
+    const freshApplication = applicationRows.find((notice) => !seenApplicationIds.has(notice.id));
+    if (freshApplication) return { id: freshApplication.id, body: freshApplication.body, author_id: "", href: freshApplication.href };
+  }
   const { data: feedbackNotices } = await supabase
     .from("beta_feedback_notices" as never)
     .select("id, body, href")

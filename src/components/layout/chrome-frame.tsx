@@ -42,7 +42,8 @@ export function ChromeFrame({
     path === "/charte-testeurs" ||
     path === "/texte-couples-testeurs" ||
     path === "/mentions-legales" ||
-    path === "/contact";
+    path === "/contact" ||
+    path === "/devenir-testeur";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/inscription/bienvenue" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (bareHome || role) {
     return <main className="min-w-0">{children}</main>;

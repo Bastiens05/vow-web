@@ -18,6 +18,7 @@ import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { revokeBetaTesterInvite } from "@/server/actions/beta-testers";
+import { inviteTesterApplication, refuseTesterApplication } from "@/server/actions/tester-applications";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Testeurs" };
@@ -81,9 +82,29 @@ function InviteList({ invites }: { invites: InviteRow[] }) {
   );
 }
 
-export default async function AdminTestersPage() {
+type ApplicationRow = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  trade: string;
+  city: string;
+  email: string;
+  website: string;
+  weddings_per_year: string;
+  why: string;
+  status: "nouvelle" | "invitee" | "refusee";
+  created_at: string;
+};
+
+export default async function AdminTestersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ onglet?: string; statut?: string }>;
+}) {
   const session = await requireSession();
   if (!session.isAdmin) redirect("/espace");
+  const query = await searchParams;
+  const tab = query.onglet === "candidatures" ? "candidatures" : "invitations";
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("beta_tester_invites" as never)
@@ -95,6 +116,18 @@ export default async function AdminTestersPage() {
   const taken = testerPlacesTaken(testers);
   const lifetimeUsed = lifetimeInviteUsed(offered);
   const missing = Boolean(error);
+  let applications: ApplicationRow[] = [];
+  if (tab === "candidatures") {
+    let request = supabase
+      .from("tester_applications" as never)
+      .select("id, first_name, last_name, trade, city, email, website, weddings_per_year, why, status, created_at")
+      .order("created_at", { ascending: false });
+    if (query.statut === "nouvelle" || query.statut === "invitee" || query.statut === "refusee") {
+      request = request.eq("status", query.statut);
+    }
+    const listed = await request;
+    applications = (listed.data ?? []) as ApplicationRow[];
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8">
@@ -107,6 +140,12 @@ export default async function AdminTestersPage() {
       <p className="mt-3 text-sm font-medium">{testerPlacesLabel(taken)}</p>
       <p className="mt-1 text-sm text-muted">Accès offerts · {lifetimePlacesLabel(lifetimeUsed)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
+        <ButtonLink href="/admin/testeurs" variant="secondary">
+          Invitations
+        </ButtonLink>
+        <ButtonLink href="/admin/testeurs?onglet=candidatures" variant="secondary">
+          Candidatures
+        </ButtonLink>
         <ButtonLink href="/admin/avis" variant="secondary">
           Avis
         </ButtonLink>
@@ -117,6 +156,48 @@ export default async function AdminTestersPage() {
       {missing ? (
         <p className="mt-6 text-sm text-muted">La migration du programme testeurs n&apos;est pas encore appliquée.</p>
       ) : null}
+      {tab === "candidatures" ? (
+        <section className="mt-8 rounded-3xl border border-line bg-paper p-5">
+          <h2 className="text-lg font-semibold tracking-tight">Candidatures</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <ButtonLink href="/admin/testeurs?onglet=candidatures" variant="secondary">Toutes</ButtonLink>
+            <ButtonLink href="/admin/testeurs?onglet=candidatures&statut=nouvelle" variant="secondary">Nouvelles</ButtonLink>
+            <ButtonLink href="/admin/testeurs?onglet=candidatures&statut=invitee" variant="secondary">Invitées</ButtonLink>
+            <ButtonLink href="/admin/testeurs?onglet=candidatures&statut=refusee" variant="secondary">Refusées</ButtonLink>
+          </div>
+          <ul className="mt-4 divide-y divide-line">
+            {applications.length === 0 ? <li className="py-3 text-sm text-muted">Aucune candidature.</li> : null}
+            {applications.map((application) => (
+              <li key={application.id} className="py-3 text-sm">
+                <p className="font-medium">
+                  {application.first_name} {application.last_name}
+                </p>
+                <p className="text-muted">
+                  {[application.status, application.email, application.city, application.trade, application.weddings_per_year, application.website]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {application.why ? <p className="mt-1 leading-6">{application.why}</p> : null}
+                {application.status === "nouvelle" ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <form action={inviteTesterApplication}>
+                      <input type="hidden" name="application_id" value={application.id} />
+                      <Button type="submit">Inviter</Button>
+                    </form>
+                    <form action={refuseTesterApplication}>
+                      <input type="hidden" name="application_id" value={application.id} />
+                      <Button type="submit" variant="danger">
+                        Refuser
+                      </Button>
+                    </form>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+      <>
       <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <section className="rounded-3xl border border-line bg-paper p-5">
           <h2 className="text-lg font-semibold tracking-tight">Nouvelle invitation</h2>
@@ -135,6 +216,8 @@ export default async function AdminTestersPage() {
         <p className="mt-2 text-sm text-muted">Studio offert à vie · {lifetimePlacesLabel(lifetimeUsed)}</p>
         <InviteList invites={offered} />
       </section>
+      </>
+      )}
     </div>
   );
 }

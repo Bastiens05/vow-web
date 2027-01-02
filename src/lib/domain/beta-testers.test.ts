@@ -16,6 +16,10 @@ import {
   directorySubscriptionLabel,
   directoryRankBoost,
   occupiesFoundersPlace,
+  testerPlacesRemaining,
+  testerApplicationsClosed,
+  applicationPurgeDue,
+  TESTER_APPLICATION_NOTICE,
 } from "./beta-testers";
 
 const now = new Date("2027-01-02T12:00:00.000Z");
@@ -86,5 +90,14 @@ describe("programme testeurs", () => {
 
   it("réserve les 20 places fondateurs aux testeurs", () => {
     expect(TESTER_FOUNDERS_RESERVED).toBe(true);
+  });
+
+  it("ferme les candidatures à 0 place et purge les non retenues 6 mois après la fin", () => {
+    expect(testerPlacesRemaining(18)).toBe(2);
+    expect(testerApplicationsClosed(20)).toBe(true);
+    expect(applicationPurgeDue({ status: "refusee", programEndsAt: "2027-06-30", now: new Date("2027-12-30T00:00:00.000Z") })).toBe(true);
+    expect(applicationPurgeDue({ status: "nouvelle", programEndsAt: "2027-06-30", now: new Date("2027-12-29T00:00:00.000Z") })).toBe(false);
+    expect(applicationPurgeDue({ status: "invitee", programEndsAt: "2027-06-30", now: new Date("2028-01-01T00:00:00.000Z") })).toBe(false);
+    expect(TESTER_APPLICATION_NOTICE).toContain("contact");
   });
 });

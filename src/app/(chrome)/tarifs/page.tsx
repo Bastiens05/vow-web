@@ -136,6 +136,10 @@ export default async function TarifsPage({
         <Link href="/inscription?role=vendor&plan=pro" className="underline underline-offset-4">
           Essai Pro 14 jours, sans carte
         </Link>
+        {" · "}
+        <Link href="/devenir-testeur" className="underline underline-offset-4">
+          Devenir testeur · 20 places
+        </Link>
       </p>
     </div>
   );
