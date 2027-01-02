@@ -1197,6 +1197,14 @@ body.rl-app h4 {
   border-color: var(--vow-line) !important;
 }
 
+@media (max-width: 640px) {
+  body:has(.rl-notify-slot) .rl-trial {
+    padding-top: 3.25rem;
+    padding-right: 1rem;
+    text-align: left;
+  }
+}
+
 
 .rl-trial a {
   color: var(--vow-ink) !important;

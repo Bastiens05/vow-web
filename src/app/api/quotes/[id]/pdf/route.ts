@@ -6,10 +6,10 @@ import {
   formatPdfEuros,
   longFr,
   shortFr,
-  VAT_CIBS,
 } from "@/lib/domain/document-pdf";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
+import { legalFormLabel, mediatorMention, quoteVatMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
@@ -56,7 +56,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const validUntil = shortFr(addDaysIso(quote.created_at, 31));
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
-  const vat = identity?.vat_exempt === false ? "TVA 20 % incluse dans le total TTC." : VAT_CIBS;
+  const vat = quoteVatMention(identity?.vat_exempt !== false);
   const pdf = await buildDocumentPdf({
     kind: "devis",
     brand,
@@ -64,10 +64,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     numberLabel,
     issuedLong: longFr(quote.created_at),
     sellerLines: [
-      sellerIdentityLine(legalName, brand, settings.showEi),
+      sellerIdentityLine(legalName, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(siret),
-      [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
+      vatNumberLine(identity?.vat_exempt !== false, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      sellerContactLine(vendor?.contact_email ?? "", vendor?.contact_phone ?? "", address),
     ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
@@ -125,7 +126,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Médiation de la consommation",
-        paragraphs: [settings.mediator ? `En cas de litige non résolu après une réclamation écrite auprès de nous, vous pouvez recourir gratuitement à la médiation de la consommation : ${settings.mediator}${settings.mediatorWebsite ? `, ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
+        paragraphs: [settings.mediator || settings.mediatorWebsite ? `En cas de litige non résolu après une réclamation écrite auprès de nous, vous pouvez recourir gratuitement à la médiation de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."],
       },
       {
         title: "Droit de rétractation",
