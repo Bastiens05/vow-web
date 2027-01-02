@@ -1,3 +1,5 @@
+import { greetingLine } from "@/lib/domain/auth-confirm";
+
 export const EMAIL_TEMPLATE_VERSION = "emails-2027-01-01";
 
 export function emailFooter(settingsUrl: string): string {
@@ -13,7 +15,7 @@ export const notificationEmails = {
   quoteSent: (input: { firstName: string; vendor: string; number: string }) => ({
     subject: `${input.vendor} vous a envoyé un devis`,
     heading: `${input.vendor} vous a envoyé un devis`,
-    body: `Bonjour ${input.firstName},\n${input.vendor} vous a envoyé le devis ${input.number}. Vous pouvez en consulter le détail et l'accepter dans votre espace Ringlink, gratuit pour les couples.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.vendor} vous a envoyé le devis ${input.number}. Vous pouvez en consulter le détail et l'accepter dans votre espace Ringlink, gratuit pour les couples.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Consulter le devis",
   }),
   quoteAccepted: (input: { firstName: string; couple: string; number: string; date: string }) => ({
@@ -28,6 +30,12 @@ export const notificationEmails = {
     body: `Bonjour ${input.firstName},\n${input.couple} a refusé votre devis ${input.number}. Vous le retrouvez dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Voir le devis",
   }),
+  contractSent: (input: { firstName: string; vendor: string }) => ({
+    subject: `${input.vendor} vous a envoyé un contrat à signer`,
+    heading: `${input.vendor} vous a envoyé un contrat à signer`,
+    body: `Bonjour ${input.firstName},\n${input.vendor} vous a envoyé le contrat de votre mariage. Vous pouvez le lire et le signer dans votre espace Ringlink. Le formulaire de rétractation est joint.\nÀ bientôt,\nRinglink`,
+    buttonLabel: "Lire le contrat",
+  }),
   contractSigned: (input: { firstName: string; couple: string; date: string }) => ({
     subject: `Le contrat de ${input.couple} a été signé`,
     heading: `Le contrat de ${input.couple} a été signé`,
@@ -37,13 +45,13 @@ export const notificationEmails = {
   newMessage: (input: { firstName: string; sender: string }) => ({
     subject: `Nouveau message de ${input.sender}`,
     heading: `Nouveau message de ${input.sender}`,
-    body: `Bonjour ${input.firstName},\n${input.sender} vous a envoyé un message dans Ringlink.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.sender} vous a envoyé un message dans Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Lire le message",
   }),
   documentRequested: (input: { firstName: string; vendor: string; document: string }) => ({
     subject: `${input.vendor} vous demande un document`,
     heading: `${input.vendor} vous demande un document`,
-    body: `Bonjour ${input.firstName},\n${input.vendor} vous demande de lui transmettre le document suivant : ${input.document}. Vous pouvez le déposer dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.vendor} vous demande de lui transmettre le document suivant : ${input.document}. Vous pouvez le déposer dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Déposer le document",
   }),
   galleryAvailable: (input: { firstName: string; vendor: string; gallery: string }) => ({
@@ -55,13 +63,13 @@ export const notificationEmails = {
   trialJ3: (input: { firstName: string; date: string }) => ({
     subject: "Votre essai Ringlink Pro se termine dans 3 jours",
     heading: "Votre essai Ringlink Pro se termine dans 3 jours",
-    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
+    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle ou annuelle : Essentiel à 29 € par mois ou 290 € par an, Pro à 39 € par mois ou 390 € par an, Studio à 69 € par mois ou 690 € par an (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Choisir une formule",
   }),
   trialJ1: (input: { firstName: string; date: string }) => ({
     subject: "Votre essai Ringlink Pro se termine demain",
     heading: "Votre essai Ringlink Pro se termine demain",
-    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine demain, le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle : Essentiel à 29 €, Pro à 39 € ou Studio à 69 € (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
+    body: `Bonjour ${input.firstName},\nVotre essai gratuit de Ringlink Pro se termine demain, le ${input.date}. Si vous souhaitez continuer, vous pouvez choisir une formule mensuelle ou annuelle : Essentiel à 29 € par mois ou 290 € par an, Pro à 39 € par mois ou 390 € par an, Studio à 69 € par mois ou 690 € par an (TVA non applicable, art. L.233-3 du CIBS).\nSi vous ne faites rien, aucun paiement ne sera prélevé. Votre compte passera en accès limité et vous aurez 30 jours pour vous abonner ou exporter vos données.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Choisir une formule",
   }),
   trialJ0: (input: { firstName: string; limit: string }) => ({

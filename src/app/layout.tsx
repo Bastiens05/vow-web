@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Instrument_Serif, Inter, Jost, Playfair_Display } from "next/font/google";
-import { CookieConsent, CookieManageButton } from "@/components/consent/cookie-consent";
+import { CookieConsent } from "@/components/consent/cookie-consent";
 import { FrenchValidity } from "@/components/forms/french-validity";
 import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { gaMeasurementId } from "@/lib/analytics";
@@ -45,14 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FrenchValidity />
         <RinglinkAppClass />
         {children}
-        {measurementId ? (
-          <>
-            <CookieConsent measurementId={measurementId} />
-            <footer className="cookie-foot">
-              <CookieManageButton />
-            </footer>
-          </>
-        ) : null}
+        <CookieConsent measurementId={measurementId} />
       </body>
     </html>
   );

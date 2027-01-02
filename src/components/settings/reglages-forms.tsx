@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { publicObjectUrl } from "@/lib/storage";
+import { logoSrcWithVersion } from "@/lib/images/logo-src";
 import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
@@ -39,17 +41,23 @@ export function CompanyForm(props: {
   mediatorWebsite?: string;
   focusSiret: boolean;
 }) {
+  const router = useRouter();
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
+  const [logoToast, setLogoToast] = useState<string | null>(null);
   const nameParts = props.fullName.trim().split(/\s+/).filter(Boolean);
   const [legalForm, setLegalForm] = useState(props.legalForm);
   const [vat, setVat] = useState(props.vatFranchise ? "franchise" : "assujetti");
   const [logoNote, setLogoNote] = useState("");
   const initialLogo = props.logoPath ? publicObjectUrl("vendor-media", props.logoPath) : null;
-  const [logoSrc, setLogoSrc] = useState<string | null>(initialLogo ? `${initialLogo}?v=${encodeURIComponent(props.logoPath ?? "")}` : null);
+  const [logoSrc, setLogoSrc] = useState<string | null>(logoSrcWithVersion(initialLogo, props.logoPath));
   const [logoFailed, setLogoFailed] = useState(false);
+  const toast = logoToast ?? state.success ?? null;
   async function onLogo(file: File | undefined) {
     if (!file || !props.userId) return;
     try {
+      const preview = URL.createObjectURL(file);
+      setLogoFailed(false);
+      setLogoSrc(preview);
       const prepared = await prepareLogoFile(file);
       const check = validateUpload(prepared, "photo");
       if (!check.ok) {
@@ -75,8 +83,10 @@ export function CompanyForm(props: {
       }
       const remote = publicObjectUrl("vendor-media", path);
       setLogoFailed(false);
-      setLogoSrc(remote ? `${remote}?v=${Date.now()}` : URL.createObjectURL(prepared));
+      setLogoSrc(logoSrcWithVersion(remote, Date.now()) ?? URL.createObjectURL(prepared));
       setLogoNote("Logo enregistré.");
+      setLogoToast("Logo enregistré.");
+      router.refresh();
     } catch {
       setLogoNote("Cette image n'a pas pu être préparée.");
     }
@@ -210,6 +220,11 @@ export function CompanyForm(props: {
         {state.error ? <p role="alert">{state.error}</p> : null}
         {state.success ? <p role="status">{state.success}</p> : null}
       </form>
+      {toast ? (
+        <p className="toast" role="status">
+          {toast}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -284,8 +299,9 @@ export function DocumentsForm({
         </div>
         <div className="field">
           <label htmlFor="vat_mention">Mention de TVA</label>
-          <select id="vat_mention" name="vat_mention" defaultValue="cibs">
+          <select id="vat_mention" name="vat_mention" defaultValue={settings.vatMention}>
             <option value="cibs">TVA non applicable, art. L.233-3 du CIBS</option>
+            <option value="cgi">TVA non applicable, art. 293 B du CGI</option>
           </select>
         </div>
         <div className="field">
@@ -472,12 +488,22 @@ export function SubscriptionPanel({
   plan,
   price,
   portalReady,
+  billingOpen = false,
+  testMode = false,
+  cancelAt = null,
+  portalError = false,
+  invoices = [],
   testerNote,
   planName,
 }: {
   plan: VendorPlan;
   price: string;
   portalReady: boolean;
+  billingOpen?: boolean;
+  testMode?: boolean;
+  cancelAt?: string | null;
+  portalError?: boolean;
+  invoices?: { id: string; number: string | null; created: string; amountCents: number; pdfUrl: string | null }[];
   testerNote?: string | null;
   planName?: string;
 }) {
@@ -490,6 +516,12 @@ export function SubscriptionPanel({
         </div>
         <div className="p">{price}</div>
       </div>
+      {cancelAt ? (
+        <p className="fine" role="status">
+          Résiliation prévue le {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(cancelAt))}
+        </p>
+      ) : null}
+      {portalError ? <p className="fine" role="alert">Le portail d&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessayez, ou écrivez à contact@ringlink.fr.</p> : null}
       {testerNote ? (
         <p className="fine" style={{ marginTop: 12 }}>
           <span className="rounded-full border border-line px-2 py-0.5 text-xs">Testeur</span> {testerNote}
@@ -512,6 +544,16 @@ export function SubscriptionPanel({
               </button>
             </form>
           </>
+        ) : billingOpen ? (
+          <>
+            <a className="btn" href="/abonnement">
+              Souscrire
+            </a>
+            <p className="fine">
+              Le portail s&apos;ouvre après le premier abonnement.
+              {testMode ? " Mode test : aucun prélèvement réel." : ""}
+            </p>
+          </>
         ) : (
           <>
             <button className="btn" type="button" disabled>
@@ -529,7 +571,26 @@ export function SubscriptionPanel({
       </div>
       <div className="group">
         <h3>Factures Ringlink</h3>
-        <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
+        {invoices.length === 0 ? (
+          <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
+        ) : (
+          <ul>
+            {invoices.map((invoice) => (
+              <li key={invoice.id} className="fine">
+                {invoice.number ?? "Facture"} · {(invoice.amountCents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €
+                {invoice.created
+                  ? ` · ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(invoice.created))}`
+                  : ""}
+                {invoice.pdfUrl ? (
+                  <>
+                    {" · "}
+                    <a href={invoice.pdfUrl}>PDF</a>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <p className="fine" style={{ marginTop: 18 }}>
         En cas de résiliation, vos mariages et documents restent consultables et exportables jusqu’à la fin de la période payée.

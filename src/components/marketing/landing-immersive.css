@@ -181,9 +181,36 @@
 
 .rl-open-scroll {
   justify-self: end;
-  color: var(--land-muted);
-  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-right: 0.15rem;
+  color: var(--land-ink);
+  font-size: 0.9rem;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.rl-open-chevron {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  animation: rl-chevron 1.8s ease-in-out infinite;
+}
+
+@keyframes rl-chevron {
+  0%,
+  100% {
+    transform: rotate(45deg) translateY(-1px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(45deg) translateY(3px);
+    opacity: 1;
+  }
 }
 
 .rl-journey {
@@ -395,6 +422,14 @@
     border: 1px solid color-mix(in srgb, var(--land-line) 35%, transparent);
     border-radius: 1rem;
   }
+
+  .rl-open-chevron,
+  .rl-choose,
+  .rl-choose:hover {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }
 
 .rl-benefits {
@@ -411,9 +446,19 @@
   font-size: 0.78rem;
 }
 
-.rl-open-benefits,
-.rl-card-benefits {
-  justify-content: center;
+.rl-open-benefits {
+  justify-content: flex-start;
+  gap: 0.45rem;
+}
+
+.rl-open-benefits li {
+  border: 1px solid color-mix(in srgb, var(--land-line) 42%, transparent);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  color: var(--land-ink);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  background: color-mix(in srgb, var(--land-card) 55%, transparent);
 }
 
 .rl-pricing {
@@ -531,6 +576,23 @@
 .rl-choose {
   width: 100%;
   margin-top: auto;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.rl-choose:hover {
+  background: color-mix(in srgb, var(--land-card) 88%, var(--land-accent));
+  border-color: var(--land-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.rl-journey-static picture,
+.rl-journey-screen picture,
+.rl-journey-static img,
+.rl-journey-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .rl-pricing-vat {
@@ -611,4 +673,8 @@
 .rl-landing-legal a,
 .rl-landing-legal .cookie-manage {
   color: var(--land-ink);
+}
+
+.rl-landing-legal .cookie-manage {
+  font-size: 0.85rem;
 }

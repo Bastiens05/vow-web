@@ -34,7 +34,7 @@ export default async function VendorSignupWelcomePage() {
             {metier ? ` · ${metier}` : ""}
           </p>
           <p>
-            Votre essai Pro dure 14 jours, sans carte. La formule retenue pour la suite est {planLabel(plan)}.
+            Votre essai Pro dure un mois, sans carte. La formule retenue pour la suite est {planLabel(plan)}.
           </p>
           <Link className="mi-next" href="/espace">
             Ouvrir mon espace

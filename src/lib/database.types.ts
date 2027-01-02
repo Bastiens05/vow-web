@@ -514,9 +514,9 @@ export type Database = {
         Record<string, never>
       >;
       payment_installments: Table<
-        { id: string; quote_id: string; due_on: string; amount_cents: number; collected_on: string | null },
-        { quote_id: string; due_on: string; amount_cents: number; collected_on?: string | null },
-        { due_on?: string; amount_cents?: number; collected_on?: string | null }
+        { id: string; quote_id: string; due_on: string; amount_cents: number; collected_on: string | null; label: string; kind: string },
+        { quote_id: string; due_on: string; amount_cents: number; collected_on?: string | null; label?: string; kind?: string },
+        { due_on?: string; amount_cents?: number; collected_on?: string | null; label?: string; kind?: string }
       >;
       wedding_time_entries: Table<
         { id: string; wedding_id: string; vendor_id: string; kind: string; minutes: number; note: string },
@@ -634,6 +634,17 @@ export type Database = {
           status: string;
           decline_reason: string;
           created_at: string;
+          valid_until: string | null;
+          notes: string;
+          legal_mentions: string;
+          deposit_kind: string;
+          deposit_value: number;
+          discount_kind: string;
+          discount_value: number;
+          vat_exempt: boolean;
+          vat_rate: number;
+          source_quote_id: string | null;
+          template_id: string | null;
         },
         {
           id?: string;
@@ -644,8 +655,33 @@ export type Database = {
           amount_cents: number;
           status?: string;
           decline_reason?: string;
+          valid_until?: string | null;
+          notes?: string;
+          legal_mentions?: string;
+          deposit_kind?: string;
+          deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
+          vat_exempt?: boolean;
+          vat_rate?: number;
+          source_quote_id?: string | null;
+          template_id?: string | null;
         },
-        { status?: string; amount_cents?: number; decline_reason?: string }
+        {
+          status?: string;
+          amount_cents?: number;
+          decline_reason?: string;
+          valid_until?: string | null;
+          notes?: string;
+          legal_mentions?: string;
+          deposit_kind?: string;
+          deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
+          vat_exempt?: boolean;
+          vat_rate?: number;
+          title?: string;
+        }
       >;
       invoices: Table<
         {
@@ -1116,6 +1152,10 @@ export type Database = {
           tester_until: string | null;
           stripe_customer_id: string | null;
           stripe_subscription_id: string | null;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
+          cancel_at: string | null;
+          billing_interval: "month" | "year" | null;
           plan: "essentiel" | "pro" | "studio";
           comped: boolean;
           free_until: string | null;
@@ -1124,8 +1164,9 @@ export type Database = {
           intended_plan: "essentiel" | "pro" | "studio" | null;
           founder_forfeited: boolean;
           founder_unpaid_since: string | null;
-          beta_tester?: boolean;
+          beta_tester: boolean;
           beta_tester_started_at?: string | null;
+          switch_offer_until: string | null;
           updated_at: string;
         },
         {
@@ -1143,6 +1184,10 @@ export type Database = {
           founder_unpaid_since?: string | null;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          cancel_at?: string | null;
+          billing_interval?: "month" | "year" | null;
         },
         {
           status?: "trialing" | "active" | "expired" | "tester";
@@ -1156,8 +1201,44 @@ export type Database = {
           intended_plan?: "essentiel" | "pro" | "studio" | null;
           founder_forfeited?: boolean;
           founder_unpaid_since?: string | null;
+          beta_tester?: boolean;
+          switch_offer_until?: string | null;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          cancel_at?: string | null;
+          billing_interval?: "month" | "year" | null;
+        }
+      >;
+      stripe_webhook_events: Table<
+        { id: string; received_at: string },
+        { id: string; received_at?: string },
+        { id?: string; received_at?: string }
+      >;
+      switch_offers: Table<
+        {
+          id: string;
+          vendor_id: string;
+          siren: string;
+          plan: "essentiel" | "pro" | "studio";
+          proof_note: string;
+          status: "pending" | "approved" | "rejected";
+          decided_at: string | null;
+          created_at: string;
+        },
+        {
+          vendor_id: string;
+          siren: string;
+          plan: "essentiel" | "pro" | "studio";
+          proof_note: string;
+          status?: "pending" | "approved" | "rejected";
+          decided_at?: string | null;
+        },
+        {
+          status?: "pending" | "approved" | "rejected";
+          decided_at?: string | null;
+          proof_note?: string;
         }
       >;
       tester_grants: Table<
@@ -1511,6 +1592,262 @@ export type Database = {
           variable_travel_cents?: number;
         }
       >;
+
+      quote_catalog_items: Table<
+        {
+          id: string;
+          vendor_id: string;
+          title: string;
+          description: string;
+          unit_price_cents: number;
+          default_quantity: number;
+          kind: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          vendor_id: string;
+          title: string;
+          description?: string;
+          unit_price_cents?: number;
+          default_quantity?: number;
+          kind?: string;
+        },
+        {
+          title?: string;
+          description?: string;
+          unit_price_cents?: number;
+          default_quantity?: number;
+          kind?: string;
+        }
+      >;
+      quote_templates: Table<
+        {
+          id: string;
+          vendor_id: string;
+          title: string;
+          notes: string;
+          legal_mentions: string;
+          deposit_kind: string;
+          deposit_value: number;
+          discount_kind: string;
+          discount_value: number;
+          validity_days: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          vendor_id: string;
+          title: string;
+          notes?: string;
+          legal_mentions?: string;
+          deposit_kind?: string;
+          deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
+          validity_days?: number;
+        },
+        {
+          title?: string;
+          notes?: string;
+          legal_mentions?: string;
+          deposit_kind?: string;
+          deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
+          validity_days?: number;
+        }
+      >;
+      quote_template_lines: Table<
+        {
+          id: string;
+          template_id: string;
+          catalog_item_id: string | null;
+          kind: string;
+          title: string;
+          description: string;
+          quantity: number;
+          unit_price_cents: number;
+          discount_percent: number;
+          discount_cents: number;
+          optional: boolean;
+          sort_order: number;
+        },
+        {
+          id?: string;
+          template_id: string;
+          catalog_item_id?: string | null;
+          kind?: string;
+          title: string;
+          description?: string;
+          quantity?: number;
+          unit_price_cents?: number;
+          discount_percent?: number;
+          discount_cents?: number;
+          optional?: boolean;
+          sort_order?: number;
+        },
+        Record<string, never>
+      >;
+      quote_lines: Table<
+        {
+          id: string;
+          quote_id: string;
+          catalog_item_id: string | null;
+          kind: string;
+          title: string;
+          description: string;
+          quantity: number;
+          unit_price_cents: number;
+          discount_percent: number;
+          discount_cents: number;
+          optional: boolean;
+          selected: boolean;
+          sort_order: number;
+          created_at: string;
+        },
+        {
+          id?: string;
+          quote_id: string;
+          catalog_item_id?: string | null;
+          kind?: string;
+          title: string;
+          description?: string;
+          quantity?: number;
+          unit_price_cents?: number;
+          discount_percent?: number;
+          discount_cents?: number;
+          optional?: boolean;
+          selected?: boolean;
+          sort_order?: number;
+        },
+        { selected?: boolean }
+      >;
+      vendor_contract_templates: Table<
+        { vendor_id: string; title: string; body: string; updated_at: string },
+        { vendor_id: string; title?: string; body?: string; updated_at?: string },
+        { title?: string; body?: string; updated_at?: string }
+      >;
+      wedding_contracts: Table<
+        {
+          id: string;
+          wedding_id: string;
+          vendor_id: string;
+          quote_id: string;
+          title: string;
+          body: string;
+          status: string;
+          document_id: string | null;
+          signed_document_id: string | null;
+          pdf_sha256: string;
+          docuseal_submission_id: string;
+          payment_link: string;
+          sent_at: string | null;
+          signed_at: string | null;
+          created_at: string;
+          updated_at: string;
+          proof_id: string | null;
+        },
+        {
+          id?: string;
+          wedding_id: string;
+          vendor_id: string;
+          quote_id: string;
+          title?: string;
+          body?: string;
+          status?: string;
+          document_id?: string | null;
+          signed_document_id?: string | null;
+          pdf_sha256?: string;
+          docuseal_submission_id?: string;
+          payment_link?: string;
+          sent_at?: string | null;
+          signed_at?: string | null;
+          proof_id?: string | null;
+        },
+        {
+          title?: string;
+          body?: string;
+          status?: string;
+          document_id?: string | null;
+          signed_document_id?: string | null;
+          pdf_sha256?: string;
+          docuseal_submission_id?: string;
+          payment_link?: string;
+          sent_at?: string | null;
+          signed_at?: string | null;
+          updated_at?: string;
+          proof_id?: string | null;
+        }
+      >;
+      contract_signers: Table<
+        {
+          id: string;
+          contract_id: string;
+          wedding_id: string;
+          user_id: string | null;
+          role: string;
+          display_name: string;
+          status: string;
+          signer_name: string;
+          signed_at: string | null;
+          signer_ip: string;
+          signer_user_agent: string;
+          consent_at: string | null;
+          docuseal_submitter_id: string;
+          created_at: string;
+          withdrawal_waiver: boolean;
+        },
+        {
+          id?: string;
+          contract_id: string;
+          wedding_id: string;
+          user_id?: string | null;
+          role: string;
+          display_name?: string;
+          status?: string;
+          signer_name?: string;
+          docuseal_submitter_id?: string;
+        },
+        {
+          status?: string;
+          signer_name?: string;
+          signed_at?: string | null;
+          signer_ip?: string;
+          signer_user_agent?: string;
+          consent_at?: string | null;
+          withdrawal_waiver?: boolean;
+          docuseal_submitter_id?: string;
+        }
+      >;
+      signature_proofs: Table<
+        {
+          id: string;
+          contract_id: string;
+          wedding_id: string;
+          vendor_id: string;
+          method: string;
+          pdf_sha256: string;
+          signed_pdf_path: string;
+          audit_trail: Json;
+          withdrawal_waiver: boolean;
+          events: Json;
+          created_at: string;
+        },
+        {
+          id?: string;
+          contract_id: string;
+          wedding_id: string;
+          vendor_id: string;
+          method: string;
+          pdf_sha256: string;
+          signed_pdf_path: string;
+          audit_trail?: Json;
+          withdrawal_waiver?: boolean;
+          events?: Json;
+        },
+        Record<string, never>
+      >;
     };
     Views: Record<string, never>;
     Functions: {
@@ -1730,6 +2067,7 @@ export type Database = {
       };
       choose_vendor_plan: { Args: { p_plan: string }; Returns: string };
       founder_paying_count: { Args: Record<string, never>; Returns: number };
+      claim_founder_seat: { Args: { p_vendor_id: string }; Returns: boolean };
       ensure_vendor_referral_code: { Args: Record<string, never>; Returns: string };
       lookup_referral_code: { Args: { p_code: string }; Returns: boolean };
       claim_referral_code: { Args: { p_code: string }; Returns: string };
@@ -1771,7 +2109,10 @@ export type Database = {
       };
       submit_document_request: { Args: { p_id: string; p_path: string; p_name: string }; Returns: undefined };
       review_document_request: { Args: { p_id: string; p_status: string; p_note: string }; Returns: undefined };
+      create_contract_draft_on_accept: { Args: { p_quote_id: string }; Returns: string };
       respond_to_quote: { Args: { p_id: string; p_accept: boolean; p_reason: string }; Returns: undefined };
+      respond_to_quote_with_options: { Args: { p_id: string; p_accept: boolean; p_reason: string; p_selected: string[] }; Returns: undefined };
+      record_contract_signature: { Args: { p_contract_id: string; p_name: string; p_ip: string; p_user_agent: string; p_withdrawal_waiver?: boolean }; Returns: string };
       replace_vendor_vault_file: { Args: { p_id: string; p_path: string; p_name: string; p_mime: string }; Returns: undefined };
       share_vendor_vault: { Args: { p_file: string; p_wedding: string; p_couple: boolean; p_users: string[] }; Returns: undefined };
       is_admin: { Args: Record<string, never>; Returns: boolean };

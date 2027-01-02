@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Flower2, Headphones, Users, Utensils } from "lucide-react";
@@ -10,6 +10,7 @@ import { CookieManageButton } from "@/components/consent/cookie-consent";
 import { isValidEmail } from "@/lib/domain/auth-routing";
 import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPlacesLabel, foundersPriceCents } from "@/lib/domain/founders";
 import { PLAN_OFFERS, planCardHighlights, planLimitSummary, vendorSignupHref } from "@/lib/domain/plans";
+import { LANDING_COUPLE_FREE_LINE, LANDING_OPEN_CTA, LANDING_TRIAL_LINE } from "@/lib/domain/landing-copy";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import "./landing-immersive.css";
 
@@ -24,13 +25,11 @@ const CARDS: Record<
     photo: string;
     photoAlt: string;
     position: string;
-    benefits: string[];
   }
 > = {
   vendor: {
     title: "Je suis prestataire",
     text: "Suivez vos demandes, vos dossiers et votre facturation.",
-    benefits: ["Demandes", "Devis et factures", "Agenda"],
     prompt: "Entrez votre e-mail pour créer votre espace prestataire.",
     photo: "/hero/photographe-action.jpg",
     photoAlt: "Photographe de mariage en action",
@@ -39,7 +38,6 @@ const CARDS: Record<
   couple: {
     title: "Je suis un couple",
     text: "Préparez votre mariage gratuitement avec vos prestataires.",
-    benefits: ["Messages", "Documents", "Galerie"],
     prompt: "Entrez votre e-mail pour créer votre espace mariage.",
     photo: "/hero/couple-card.jpg",
     photoAlt: "Couple de mariés",
@@ -51,19 +49,19 @@ const OBJECTS = [
   {
     id: "maries",
     label: "Mariés",
-    name: "Les alliances",
+    name: "Mariés",
     benefit: "Votre espace gratuit pour préparer le mariage avec vos prestataires.",
-    benefits: ["Déroulé du jour J", "Documents", "Galerie privée"],
+    benefits: ["Déroulé du jour J", "Documents partagés", "Galerie privée"],
     icon: Users,
     src: "/landing/objets/maries-880.webp",
     srcSet: "/landing/objets/maries-605.webp 605w, /landing/objets/maries-880.webp 880w, /landing/objets/maries-1100.webp 1100w",
   },
   {
     id: "photo",
-    label: "Photo & vidéo",
-    name: "L'appareil",
+    label: "Photographe",
+    name: "Photographe",
     benefit: "Suivez chaque mariage, de la première demande à la livraison.",
-    benefits: ["Demandes et prospects", "Devis et acomptes", "Galerie privée"],
+    benefits: ["Demandes suivies", "Devis et acomptes", "Galerie privée"],
     icon: Camera,
     src: "/landing/objets/photographe-880.webp",
     srcSet: "/landing/objets/photographe-605.webp 605w, /landing/objets/photographe-880.webp 880w, /landing/objets/photographe-1100.webp 1100w",
@@ -71,9 +69,9 @@ const OBJECTS = [
   {
     id: "dj",
     label: "DJ",
-    name: "Le casque",
+    name: "DJ",
     benefit: "Retrouvez les choix musicaux et les informations de chaque mariage.",
-    benefits: ["Première danse et playlist", "Agenda", "Devis et factures PDF"],
+    benefits: ["Playlist du jour J", "Agenda clair", "Devis en PDF"],
     icon: Headphones,
     src: "/landing/objets/dj-716.webp",
     srcSet: "/landing/objets/dj-492.webp 492w, /landing/objets/dj-716.webp 716w, /landing/objets/dj-895.webp 895w",
@@ -81,19 +79,19 @@ const OBJECTS = [
   {
     id: "traiteur",
     label: "Traiteur",
-    name: "Le service",
+    name: "Traiteur",
     benefit: "Préparez chaque réception avec les informations partagées par les mariés.",
-    benefits: ["Invités, tables et régimes", "Devis et acomptes", "Messages"],
+    benefits: ["Invités et régimes", "Devis et acomptes", "Messages au même endroit"],
     icon: Utensils,
     src: "/landing/objets/traiteur-720.webp",
     srcSet: "/landing/objets/traiteur-480.webp 480w, /landing/objets/traiteur-720.webp 720w, /landing/objets/traiteur-960.webp 960w",
   },
   {
     id: "fleurs",
-    label: "Fleurs",
-    name: "Le bouquet",
+    label: "Fleuriste",
+    name: "Fleuriste",
     benefit: "Suivez les choix floraux et la préparation de chaque mariage.",
-    benefits: ["Choix floraux", "Devis et factures PDF", "Agenda"],
+    benefits: ["Choix floraux", "Devis en PDF", "Agenda de saison"],
     icon: Flower2,
     src: "/landing/objets/fleuriste-895.webp",
     srcSet: "/landing/objets/fleuriste-615.webp 615w, /landing/objets/fleuriste-895.webp 895w, /landing/objets/fleuriste-1119.webp 1119w",
@@ -104,9 +102,9 @@ const SCREENS = [
   {
     id: "accueil",
     kicker: "Tableau de bord",
-    title: "Votre activité dès l'ouverture",
-    text: "Retrouvez vos prochains mariages et vos tâches du jour dans un seul tableau de bord.",
-    benefits: ["Prochains mariages", "Tâches à traiter", "Suivi des livraisons"],
+    title: "Voyez tout de suite ce qui compte",
+    text: "Vos prochains mariages et les tâches du jour s'ouvrent avec vous, sans chercher.",
+    benefits: ["Prochains mariages", "Tâches du jour", "Livraisons suivies"],
     src: "/landing/ecrans/accueil-1440.webp",
     srcSet: "/landing/ecrans/accueil-1440-sm.webp 780w, /landing/ecrans/accueil-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/accueil-390.webp",
@@ -117,8 +115,8 @@ const SCREENS = [
     id: "agent",
     kicker: "Agent IA",
     title: "L'agent prépare. Vous validez.",
-    text: "L'agent IA rédige des brouillons et répond à vos questions sur votre activité.",
-    benefits: ["Brouillons signalés IA", "Questions sur vos finances", "Validation avant envoi"],
+    text: "Des brouillons prêts à relire, et des réponses sur votre activité. Rien ne part sans votre accord.",
+    benefits: ["Brouillons à relire", "Questions sur vos chiffres", "Vous validez l'envoi"],
     src: "/landing/ecrans/agent-1440.webp",
     srcSet: "/landing/ecrans/agent-1440-sm.webp 780w, /landing/ecrans/agent-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/agent-390.webp",
@@ -128,9 +126,9 @@ const SCREENS = [
   {
     id: "dossiers",
     kicker: "Dossiers",
-    title: "Devis, factures et documents",
-    text: "Chaque mariage dispose d'un dossier pour suivre sa préparation et sa facturation.",
-    benefits: ["Devis et factures PDF", "Suivi des acomptes", "Documents partagés"],
+    title: "Chaque mariage a son dossier",
+    text: "Devis, factures et documents restent ensemble, du premier échange jusqu'au solde.",
+    benefits: ["Devis et factures PDF", "Acomptes suivis", "Documents partagés"],
     src: "/landing/ecrans/dossiers-1440.webp",
     srcSet: "/landing/ecrans/dossiers-1440-sm.webp 780w, /landing/ecrans/dossiers-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/dossiers-390.webp",
@@ -140,9 +138,9 @@ const SCREENS = [
   {
     id: "compta",
     kicker: "Comptabilité",
-    title: "Encaissements, dépenses et URSSAF",
-    text: "Suivez les finances de votre activité et préparez vos déclarations sans les transmettre.",
-    benefits: ["Encaissements", "Dépenses", "Préparation URSSAF"],
+    title: "Vos chiffres, prêts pour la déclaration",
+    text: "Encaissements, dépenses et préparation URSSAF restent sous vos yeux. Rien n'est transmis à votre place.",
+    benefits: ["Encaissements clairs", "Dépenses rangées", "URSSAF préparée"],
     src: "/landing/ecrans/compta-1440.webp",
     srcSet: "/landing/ecrans/compta-1440-sm.webp 780w, /landing/ecrans/compta-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/compta-390.webp",
@@ -152,9 +150,9 @@ const SCREENS = [
   {
     id: "galerie",
     kicker: "Galerie",
-    title: "Vos photos dans une galerie privée",
-    text: "Préparez et suivez la livraison de vos photos dans un espace réservé aux mariés.",
-    benefits: ["Galerie privée", "Contrôle de l'accès", "Sélection des photos"],
+    title: "Vos photos, dans un espace privé",
+    text: "Les mariés retrouvent leur galerie. Vous gardez la main sur l'accès et la sélection.",
+    benefits: ["Galerie privée", "Accès maîtrisé", "Sélection des photos"],
     src: "/landing/ecrans/galerie-1440.webp",
     srcSet: "/landing/ecrans/galerie-1440-sm.webp 780w, /landing/ecrans/galerie-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/galerie-390.webp",
@@ -164,9 +162,9 @@ const SCREENS = [
   {
     id: "marketing",
     kicker: "Marketing",
-    title: "Les contenus restent en brouillon",
-    text: "Centralisez les demandes de contact et suivez les avis et les publications de votre activité.",
-    benefits: ["Demandes de contact", "Publications en brouillon", "Avis des mariés"],
+    title: "Rien ne part sans votre accord",
+    text: "Demandes, avis et publications restent en brouillon jusqu'à votre validation.",
+    benefits: ["Demandes centralisées", "Brouillons sous contrôle", "Avis des mariés"],
     src: "/landing/ecrans/marketing-1440.webp",
     srcSet: "/landing/ecrans/marketing-1440-sm.webp 780w, /landing/ecrans/marketing-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/marketing-390.webp",
@@ -176,9 +174,9 @@ const SCREENS = [
   {
     id: "messages",
     kicker: "Messages",
-    title: "Les échanges restent avec le mariage",
-    text: "Échangez avec les mariés et votre équipe dans les conversations de chaque mariage.",
-    benefits: ["Messages avec les mariés", "Messages d'équipe", "Pièces jointes"],
+    title: "Chaque échange reste avec le mariage",
+    text: "Mariés et équipe écrivent au même endroit, avec les pièces jointes du dossier.",
+    benefits: ["Fil avec les mariés", "Messages d'équipe", "Pièces jointes"],
     src: "/landing/ecrans/messages-1440.webp",
     srcSet: "/landing/ecrans/messages-1440-sm.webp 780w, /landing/ecrans/messages-1440.webp 1440w",
     mobileSrc: "/landing/ecrans/messages-390.webp",
@@ -188,8 +186,8 @@ const SCREENS = [
   {
     id: "couple",
     kicker: "Espace couple",
-    title: "Un espace gratuit pour les mariés",
-    text: "Les mariés retrouvent gratuitement leurs prestataires et les informations de leur mariage.",
+    title: "Gratuit pour les mariés, toujours",
+    text: "Les mariés retrouvent leurs prestataires et le déroulé du jour, sans formule à payer.",
     benefits: ["Déroulé du jour J", "Devis et documents", "Galerie privée"],
     src: "/landing/ecrans/couple-1440.webp",
     srcSet: "/landing/ecrans/couple-1440-sm.webp 780w, /landing/ecrans/couple-1440.webp 1440w",
@@ -372,7 +370,7 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
         <div className="rl-open-stage">
           <div className="rl-open-halo" />
           <div className={swap ? "rl-open-object is-swap" : "rl-open-object"}>
-            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 52vw, 28vw" quality={60} preload />
+            <Image src={object.src} alt="" width={880} height={880} sizes="(max-width: 899px) 52vw, 28vw" quality={85} preload />
           </div>
         </div>
         <div className="rl-open-foot">
@@ -407,7 +405,8 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
             })}
           </div>
           <a className="rl-open-scroll" href="#fonctions">
-            Défiler pour entrer ↓
+            {LANDING_OPEN_CTA}
+            <span className="rl-open-chevron" aria-hidden="true" />
           </a>
         </div>
       </section>
@@ -418,23 +417,12 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
             {SCREENS.map((item, index) => (
               <figure
                 key={item.id}
-                className={"mobileSrcSet" in item ? "rl-journey-screen is-phone" : "rl-journey-screen"}
+                className={"mobileSrc" in item ? "rl-journey-screen is-phone" : "rl-journey-screen"}
                 ref={(node) => {
                   screenRefs.current[index] = node;
                 }}
               >
-                <picture>
-                  {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    width={1440}
-                    height={900}
-                    sizes="(max-width: 899px) 58vw, 70vw"
-                    quality={60}
-                    loading="lazy"
-                  />
-                </picture>
+                <ScreenShot item={item} sizes="(max-width: 899px) 58vw, min(70vw, 62rem)" />
               </figure>
             ))}
           </div>
@@ -460,10 +448,7 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
                   <li key={benefit}>{benefit}</li>
                 ))}
               </ul>
-              <picture>
-                {"mobileSrcSet" in item ? <source media="(max-width: 899px)" srcSet={item.mobileSrcSet} /> : null}
-                <Image src={item.src} alt={item.alt} width={780} height={520} sizes="100vw" quality={60} loading="lazy" />
-              </picture>
+              <ScreenShot item={item} sizes="100vw" />
             </article>
           ))}
         </div>
@@ -476,16 +461,16 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
             <h2 id="tarifs-title">Choisissez votre formule.</h2>
           </div>
           <p>
-            Commencez par 14 jours d&apos;essai gratuit sur Pro.
+            {LANDING_TRIAL_LINE}.
             <br />
-            Ringlink reste gratuit pour les couples.
+            {LANDING_COUPLE_FREE_LINE}.
           </p>
         </div>
         {foundersOpen ? (
           <>
             <div className="rl-founder-intro">
               <p>
-                <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 premiers prestataires payants, tant que l&apos;abonnement continue.
+                <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 testeurs du programme, tant que l&apos;abonnement continue.
               </p>
               {placesLabel ? <p>{placesLabel}.</p> : null}
               <p>La remise est perdue en cas de résiliation.</p>
@@ -540,7 +525,7 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
                       src={card.photo}
                       alt={card.photoAlt}
                       fill
-                      quality={60}
+                      quality={85}
                       sizes="(max-width: 899px) 100vw, 52vw"
                       className="rl-card-photo"
                       style={{ objectPosition: card.position }}
@@ -550,11 +535,6 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
                     <div className="rl-card-copy">
                       <h2>{card.title}</h2>
                       <p>{card.text}</p>
-                      <ul className="rl-benefits rl-card-benefits">
-                        {card.benefits.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
                       {open ? null : (
                         <button type="button" className="rl-bubble rl-card-select-mobile" onClick={() => choose(role)}>
                           Sélectionner
@@ -662,10 +642,43 @@ export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number 
         {" · "}
         <Link href="/devenir-testeur">Devenir testeur · 20 places</Link>
         {" · "}
-        <CookieManageButton />
+        <CookieManageButton className="rl-cookie-link" />
         {" · "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </footer>
     </div>
+  );
+}
+
+function ScreenShot({
+  item,
+  sizes,
+}: {
+  item: (typeof SCREENS)[number];
+  sizes: string;
+}) {
+  const common = { alt: item.alt, sizes, quality: 85 };
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({
+    ...common,
+    src: item.src,
+    width: 2880,
+    height: 1800,
+  });
+  const {
+    props: { srcSet: mobileSrcSet, ...mobileImg },
+  } = getImageProps({
+    ...common,
+    src: item.mobileSrc,
+    width: 780,
+    height: 1688,
+  });
+  return (
+    <picture>
+      <source media="(min-width: 900px)" srcSet={desktopSrcSet} sizes={sizes} width={2880} height={1800} />
+      <source media="(max-width: 899px)" srcSet={mobileSrcSet} sizes={sizes} width={780} height={1688} />
+      <img {...mobileImg} alt={item.alt} loading="lazy" />
+    </picture>
   );
 }

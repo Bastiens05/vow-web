@@ -1,12 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { Database } from "@/lib/database.types";
+import { isAuthOtpType, type AuthOtpType } from "@/lib/domain/auth-confirm";
 import { safeNextPath } from "@/lib/domain/paths";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { landingPath } from "@/server/auth-landing";
-
-const OTP_TYPES = ["signup", "invite", "magiclink", "recovery", "email_change", "email"] as const;
-type OtpType = (typeof OTP_TYPES)[number];
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,14 +13,20 @@ export async function GET(request: Request) {
   const next = safeNextPath(url.searchParams.get("next") || readCookie(request, "vow-auth-next"), "/espace");
   const origin = requestOrigin(request, url.origin);
   const failure = NextResponse.redirect(new URL("/connexion?error=lien", origin));
-  if (!tokenHash || !type || !OTP_TYPES.includes(type as OtpType)) return failure;
+  if (!tokenHash || !isAuthOtpType(type)) return failure;
 
-  const { url: supabaseUrl, key } = getPublicSupabaseEnv();
+  let supabaseUrl = "";
+  let key = "";
+  try {
+    ({ url: supabaseUrl, key } = getPublicSupabaseEnv());
+  } catch {
+    return failure;
+  }
   const pending: Array<{ name: string; value: string; options?: Parameters<NextResponse["cookies"]["set"]>[2] }> = [];
   const supabase = createServerClient<Database>(supabaseUrl, key, {
     cookies: {
       getAll() {
-        return [];
+        return parseCookies(request);
       },
       setAll(cookiesToSet) {
         pending.splice(0, pending.length, ...cookiesToSet);
@@ -31,18 +35,31 @@ export async function GET(request: Request) {
   });
 
   const { error } = await supabase.auth.verifyOtp({
-    type: type as OtpType,
+    type: type as AuthOtpType,
     token_hash: tokenHash,
   });
-  if (error) return failure;
-  const destination = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
+  if (error) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      const destination = await landingPath(supabase, next, true);
+      const success = NextResponse.redirect(new URL(destination, origin));
+      pending.forEach(({ name, value, options }) => success.cookies.set(name, value, options));
+      return success;
+    }
+    return failure;
+  }
+  const landed = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
+  const destination =
+    (type === "signup" || type === "invite") && !landed.startsWith("/mariage/") && !landed.startsWith("/invitation/")
+      ? "/mot-de-passe"
+      : landed;
   const success = NextResponse.redirect(new URL(destination, origin));
   pending.forEach(({ name, value, options }) => success.cookies.set(name, value, options));
   success.cookies.set("vow-auth-next", "", { path: "/", maxAge: 0 });
   return success;
 }
 
-function readCookie(request: Request, name: string) {
+function parseCookies(request: Request) {
   return (
     request.headers
       .get("cookie")
@@ -51,9 +68,12 @@ function readCookie(request: Request, name: string) {
         const index = part.indexOf("=");
         if (index === -1) return { name: part.trim(), value: "" };
         return { name: part.slice(0, index).trim(), value: decodeURIComponent(part.slice(index + 1).trim()) };
-      })
-      .find((cookie) => cookie.name === name)?.value ?? ""
+      }) ?? []
   );
+}
+
+function readCookie(request: Request, name: string) {
+  return parseCookies(request).find((cookie) => cookie.name === name)?.value ?? "";
 }
 
 function requestOrigin(request: Request, fallback: string) {

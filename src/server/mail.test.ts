@@ -10,6 +10,25 @@ afterEach(() => {
 });
 
 describe("envoi Resend", () => {
+  it("n'envoie aucun e-mail en preview", async () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.RESEND_API_KEY = "re_test_secret";
+    process.env.EMAIL_FROM = "RINGLINK <bonjour@ringlink.fr>";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      sendEmailResult({
+        to: "couple@example.com",
+        subject: "Devis",
+        heading: "Votre devis",
+        body: "Détail",
+        buttonLabel: "Voir",
+        buttonUrl: "/devis",
+      }),
+    ).resolves.toEqual({ ok: false, id: null });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("accepte EMAIL_FROM avec nom d'affichage et n'appelle pas le réseau sans clé", async () => {
     process.env.RESEND_API_KEY = "";
     process.env.EMAIL_FROM = "RINGLINK <bonjour@ringlink.fr>";
@@ -75,7 +94,7 @@ describe("envoi Resend", () => {
       }),
     ).resolves.toEqual({ ok: true, id: "msg_123" });
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-    expect(body.from).toBe("RINGLINK <bonjour@ringlink.fr>");
+    expect(body.from).toBe("Ringlink <bonjour@ringlink.fr>");
   });
 
   it("journalise aussi un refus sur le courrier produit", async () => {

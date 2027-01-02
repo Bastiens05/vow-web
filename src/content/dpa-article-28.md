@@ -111,7 +111,7 @@ Le prestataire vérifie en priorité le respect de ce contrat sur la base de cet
 ## 12. Sort des données à la fin du contrat
 
 À la fin de l'abonnement, pour quelque cause que ce soit :
-- en cas de résiliation, l'abonnement prend fin à la fin du mois déjà payé, conformément aux [CGV d'abonnement](cgv-abonnement-final.md) ; à compter de la fin de l'abonnement, le prestataire peut exporter ses données pendant **30 jours** ;
+- en cas de résiliation, l'abonnement prend fin à la fin de la période déjà payée, conformément aux [CGV d'abonnement](cgv-abonnement-final.md) ; à compter de la fin de l'abonnement, le prestataire peut exporter ses données pendant **30 jours** ;
 - pendant ces 30 jours, le prestataire peut choisir la suppression ou la restitution de ses données, la restitution s'effectuant au moyen de l'export disponible dans le service ou sur demande à contact@ringlink.fr ; à l'issue de ces 30 jours, Ringlink supprime les données traitées pour le compte du prestataire, sauf obligation légale de conservation ;
 - les éventuelles copies dans les sauvegardes des hébergeurs sont conservées et supprimées selon les garanties de Supabase, Vercel et Cloudflare ;
 - les factures que le prestataire a émises et qu'il doit conserver restent sous sa responsabilité : il doit les exporter avant la suppression.

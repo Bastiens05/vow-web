@@ -113,6 +113,7 @@ describe("migration", () => {
       "vendor_invoice_counters",
       "invoice_payments",
       "vendor_activity",
+      "document_shares",
       "gallery_settings",
       "gallery_locks",
       "gallery_selections",
@@ -143,6 +144,7 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "stripe_webhook_events",
       "beta_tester_settings",
       "beta_tester_invites",
       "beta_tester_acceptances",
@@ -153,6 +155,21 @@ describe("migration", () => {
       "tester_application_notices",
       "tester_application_notice_reads",
       "founder_seats",
+      "vendor_client_imports",
+      "vendor_client_import_rows",
+      "vendor_followup_settings",
+      "vendor_followup_sends",
+      "gallery_activity",
+      "copyright_assignments",
+      "switch_offers",
+      "quote_catalog_items",
+      "quote_templates",
+      "quote_template_lines",
+      "quote_lines",
+      "vendor_contract_templates",
+      "wedding_contracts",
+      "contract_signers",
+      "signature_proofs",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -334,10 +351,139 @@ describe("migration", () => {
     expect(seats).toContain("ne pas appliquer");
     const seatsRollback = readFileSync("supabase/rollbacks/20270102193000_founder_seats.sql", "utf8");
     expect(seatsRollback).toContain("drop table if exists public.founder_seats");
+    const imports = readFileSync("supabase/migrations/20270102210000_client_import.sql", "utf8");
+    expect(imports).toContain("undo_last_client_import");
+    expect(imports).toContain("enable row level security");
+    expect(imports).toContain("ne pas appliquer");
+    const followups = readFileSync("supabase/migrations/20270102211000_vendor_followups.sql", "utf8");
+    expect(followups).toContain("run_vendor_followups");
+    expect(followups).toContain("confirmed_at is not null");
+    expect(followups).toContain("'followup'");
+    expect(followups).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation', 'followup'");
+    const album = readFileSync("supabase/migrations/20270102212000_gallery_album_activity.sql", "utf8");
+    expect(album).toContain("gallery_activity");
+    expect(album).toContain("album_favorite_limit");
+    expect(album).toContain("validate_album_selection");
+    const rights = readFileSync("supabase/migrations/20270102213000_copyright_assignment.sql", "utf8");
+    expect(rights).toContain("copyright_assignments");
+    expect(rights).toContain("enable row level security");
+    expect(rights).toContain("is_wedding_couple");
+    expect(rights).toContain("ne pas appliquer");
+    const filled = readFileSync("supabase/migrations/20270102232000_followup_couple_vars.sql", "utf8");
+    expect(filled).toContain("followup_fill");
+    expect(filled).toContain("{couple}");
+    expect(filled).toContain("ne pas appliquer");
+    const invited = readFileSync("supabase/migrations/20270102170000_invited_couple_mail.sql", "utf8");
+    expect(invited).toContain("idempotency_key");
+    expect(invited).toContain("recipient_email");
+    expect(invited).toContain("add column if not exists");
+    expect(invited).toContain("create unique index if not exists");
+    expect(invited).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message'");
+    expect(invited).not.toContain("drop not null");
+    expect(invited).toContain("ne pas appliquer");
+    const trace = readFileSync("supabase/migrations/20270102231000_invited_couple_mail_trace.sql", "utf8");
+    expect(trace).toContain("alter column user_id drop not null");
+    expect(trace).toContain("'document', 'invitation'");
+    expect(trace).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation'");
+    expect(trace).toContain("ne pas appliquer");
+    const lines = readFileSync("supabase/migrations/20270102230100_quote_lines_catalog.sql", "utf8");
+    expect(lines).toContain("quote_lines");
+    expect(lines).toContain("copyright");
+    expect(lines).toContain("enable row level security");
+    const proofs = readFileSync("supabase/migrations/20270102230400_signature_proofs.sql", "utf8");
+    expect(proofs).toContain("signature_proofs");
+    expect(proofs).toContain("withdrawal_waiver");
+    expect(proofs).toContain("pdf_sha256");
+    expect(proofs).toContain("'beta_feedback'");
+    expect(proofs).toContain("'contract_sent'");
+    expect(proofs).toContain("'shift', 'alert', 'reminder', 'message'");
+    const discounts = readFileSync("supabase/migrations/20270102230500_quote_discounts.sql", "utf8");
+    expect(discounts).toContain("discount_cents");
+    expect(discounts).toContain("discount_kind");
+    expect(discounts).toContain("quote_line_net_cents");
+    const draft = readFileSync("supabase/migrations/20270102233000_contract_draft_on_accept.sql", "utf8");
+    expect(draft).toContain("create_contract_draft_on_accept");
+    expect(draft).toContain("security definer");
+    expect(draft).toContain("perform public.create_contract_draft_on_accept");
+    expect(draft).toContain("grant execute on function public.respond_to_quote(uuid, boolean, text) to authenticated, service_role");
+    expect(draft).toContain("grant execute on function public.create_contract_draft_on_accept(uuid) to authenticated, service_role");
+    expect(draft).toContain("if line_count > 0 then");
+    const trialMonth = readFileSync("supabase/migrations/20270102220000_trial_one_month.sql", "utf8");
+    expect(trialMonth).toContain("interval '1 month'");
+    expect(trialMonth).toContain("on conflict (vendor_id) do nothing");
+    expect(trialMonth).toContain("trial_started_at + interval '1 month'");
+    expect(trialMonth).toContain("trial_ends_at > now()");
+    expect(trialMonth).toContain("ne pas appliquer");
+    expect(trialMonth).toContain("supabase/rollbacks/20270102220000_trial_one_month.sql");
+    const founderSwitch = readFileSync("supabase/migrations/20270102221000_founder_testers_switch_offer.sql", "utf8");
+    expect(founderSwitch).toContain("claim_founder_seat");
+    expect(founderSwitch).toContain("coalesce(bill.beta_tester, false) = false");
+    expect(founderSwitch).toContain("trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    expect(founderSwitch).toContain("service_role");
+    expect(founderSwitch).toContain("switch_offers");
+    expect(founderSwitch).toContain("switch_offer_until");
+    expect(founderSwitch).toContain("ne pas appliquer");
+    expect(founderSwitch).toContain("supabase/rollbacks/20270102221000_founder_testers_switch_offer.sql");
+    const trialRollback = readFileSync("supabase/rollbacks/20270102220000_trial_one_month.sql", "utf8");
+    expect(trialRollback).toContain("interval '14 days'");
+    const switchRollback = readFileSync("supabase/rollbacks/20270102221000_founder_testers_switch_offer.sql", "utf8");
+    expect(switchRollback).toContain("drop table if exists public.switch_offers");
+    expect(switchRollback).toContain("trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    const billingPeriod = readFileSync("supabase/migrations/20270102180000_vendor_billing_period.sql", "utf8");
+    expect(billingPeriod).toContain("drop function if exists public.sync_own_vendor_billing(jsonb)");
+    expect(billingPeriod).not.toContain("create or replace function public.sync_own_vendor_billing");
+    expect(billingPeriod).not.toContain("grant execute on function public.sync_own_vendor_billing");
+    expect(billingPeriod).toContain("revoke insert, update, delete on public.vendor_billing from anon, authenticated");
+    expect(billingPeriod).not.toContain("founder_paying_count");
+    expect(billingPeriod).not.toContain("tester_until");
+    expect(billingPeriod).not.toContain("free_until");
+    expect(billingPeriod).not.toContain("comped");
+    const billingInterval = readFileSync("supabase/migrations/20270102222000_billing_interval.sql", "utf8");
+    expect(billingInterval).toContain("billing_interval");
+    expect(billingInterval).toContain("ne pas appliquer");
+    expect(billingInterval).toContain("supabase/rollbacks/20270102222000_billing_interval.sql");
+    const intervalRollback = readFileSync("supabase/rollbacks/20270102222000_billing_interval.sql", "utf8");
+    expect(intervalRollback).toContain("drop column if exists billing_interval");
+    const billingPolicies = [...sql.matchAll(/create policy (\w+) on public\.vendor_billing\b([\s\S]*?);/g)];
+    expect(billingPolicies.map((match) => match[1])).toEqual(["vendor_billing_select"]);
+    expect(billingPolicies[0]?.[2]).toMatch(/for select/i);
+    expect(billingPolicies[0]?.[2]).not.toMatch(/for (update|insert|delete|all)/i);
+    expect(sql).toContain("grant select on public.vendor_billing to authenticated");
+    expect(sql).not.toMatch(/grant\s+(insert|update|delete|all)[^;]*on public\.vendor_billing to (anon|authenticated)/i);
+  });
+
+  it("keeps vendor billing writes on the service role", () => {
+    const sync = readFileSync("src/server/stripe-sync.ts", "utf8");
+    const webhook = readFileSync("src/app/api/stripe/webhook/route.ts", "utf8");
+    expect(sync).toContain("serviceClient()");
+    expect(sync).not.toContain("sync_own_vendor_billing");
+    expect(sync).not.toContain("@/lib/supabase/server");
+    expect(sync).toContain("vendor === input.vendorId");
+    expect(sync).toContain("sessionCustomer === input.customerId");
+    expect(webhook).toContain("serviceClient()");
+    expect(webhook).toContain('admin.from("vendor_billing").update');
+    expect(webhook).toContain("claimFounderSeatIfNeeded");
+    const page = readFileSync("src/app/(chrome)/abonnement/page.tsx", "utf8");
+    expect(page).not.toContain("revalidatePath");
+    expect(sql).not.toContain("sync_own_vendor_billing(p_patch");
   });
 
   it("does not embed a shared access code", () => {
     expect(sql.toLowerCase()).not.toContain("access_code");
     expect(sql).not.toMatch(/password\s+text/i);
   });
+
+  it("ferme les fonctions cron et le TRUNCATE anon", () => {
+    const isolation = readFileSync("supabase/migrations/20270102200000_isolation_cron_storage.sql", "utf8");
+    expect(isolation).toContain("revoke all on function public.run_due_reminders()");
+    expect(isolation).toContain("grant execute on function public.due_day_briefs(date) to service_role");
+    expect(isolation).toContain("revoke truncate, trigger, references");
+    expect(isolation).toContain("is_wedding_member(public.storage_wedding_id(object_name))");
+    expect(isolation).toContain("vendor_media_authenticated_read");
+    expect(isolation).toContain("drop policy if exists vendor_media_public_read");
+    expect(isolation).toContain("add column if not exists beta_tester boolean not null default false");
+    expect(isolation).toContain("bill.trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    expect(isolation).toContain("current_user in ('postgres', 'service_role', 'supabase_admin')");
+  });
 });
+

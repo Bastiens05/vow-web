@@ -8,12 +8,14 @@ loadEnv(resolve(process.cwd(), ".env.local"));
 loadEnv(resolve(process.cwd(), ".env"));
 
 const key = process.env.STRIPE_SECRET_KEY ?? "";
-if (process.env.STRIPE_MODE && process.env.STRIPE_MODE !== "test") {
-  console.error("Ce script ne s'exécute qu'en STRIPE_MODE=test.");
-  process.exit(1);
-}
-if (!key.startsWith("sk_test_")) {
-  console.error("Ce script ne s'exécute qu'avec une clé de test (sk_test_).");
+const live = process.argv.includes("--live");
+if (live) {
+  if (process.env.STRIPE_MODE !== "live" || !key.startsWith("sk_live_")) {
+    console.error("Le mode live exige STRIPE_MODE=live et une clé sk_live_.");
+    process.exit(1);
+  }
+} else if ((process.env.STRIPE_MODE && process.env.STRIPE_MODE !== "test") || !key.startsWith("sk_test_")) {
+  console.error("Ce script ne s'exécute qu'avec une clé de test (sk_test_), sauf --live.");
   process.exit(1);
 }
 
@@ -99,53 +101,52 @@ async function ensureCoupon(id: string, fields: Record<string, string>, createdL
   console.log(`${id} créé (${createdLabel}).`);
 }
 
-async function ensurePortal(products: { productId: string; priceId: string }[]) {
-  const list = await stripe("billing_portal/configurations?active=true&limit=10", "GET");
+async function ensurePortal(prices: { productId: string; priceId: string }[]) {
+  const { groupPortalProducts, portalConfigurationFields, portalProductsInclude } = await import("../src/lib/domain/stripe-portal");
+  const products = groupPortalProducts(prices);
+  const wanted = prices.map((item) => item.priceId);
+  const list = await stripe("billing_portal/configurations?limit=10", "GET");
   const configs = Array.isArray(list.json.data) ? list.json.data : [];
-  const wanted = new Set(products.map((item) => item.priceId));
-  const already = configs.some((config) => {
-    const features = config as {
-      features?: { subscription_update?: { products?: { prices?: (string | { id?: string })[] }[] } };
-    };
-    const prices =
-      features.features?.subscription_update?.products?.flatMap((product) =>
-        (product.prices ?? []).map((price) => (typeof price === "string" ? price : price.id ?? "")),
-      ) ?? [];
-    return products.every((item) => prices.includes(item.priceId)) && prices.every((price) => wanted.has(price));
-  });
-  if (already) {
-    console.log("Le portail client connaît déjà les trois formules.");
+  const current = (configs.find((config) => (config as { is_default?: boolean }).is_default) ??
+    configs.find((config) => (config as { active?: boolean }).active) ??
+    null) as
+    | {
+        id?: string;
+        features?: { subscription_update?: { products?: { product?: string; prices?: (string | { id?: string })[] }[] } };
+      }
+    | null;
+  const present =
+    current?.features?.subscription_update?.products?.map((product) => ({
+      productId: product.product ?? "",
+      priceIds: (product.prices ?? []).map((price) => (typeof price === "string" ? price : price.id ?? "")),
+    })) ?? [];
+  if (current?.id && portalProductsInclude(present, wanted)) {
+    console.log("Le portail client propose déjà les six prix, mensuels et annuels.");
     return;
   }
-  const body = new URLSearchParams({
-    "features[invoice_history][enabled]": "true",
-    "features[payment_method_update][enabled]": "true",
-    "features[subscription_cancel][enabled]": "true",
-    "features[subscription_cancel][mode]": "at_period_end",
-    "features[subscription_update][enabled]": "true",
-    "features[subscription_update][default_allowed_updates][0]": "price",
-    "features[subscription_update][proration_behavior]": "create_prorations",
-  });
-  products.forEach((item, index) => {
-    body.set(`features[subscription_update][products][${index}][product]`, item.productId);
-    body.set(`features[subscription_update][products][${index}][prices][0]`, item.priceId);
-  });
-  const created = await stripe("billing_portal/configurations", "POST", body);
-  if (created.status >= 400) {
-    console.error("Configuration du portail non créée. Les produits et le coupon sont en place.");
+  const body = portalConfigurationFields(products);
+  const saved = current?.id
+    ? await stripe(`billing_portal/configurations/${encodeURIComponent(current.id)}`, "POST", body)
+    : await stripe("billing_portal/configurations", "POST", body);
+  if (saved.status >= 400) {
+    console.error("Configuration du portail non mise à jour. Les produits et le coupon sont en place.");
     return;
   }
-  console.log("Portail client créé : moyen de paiement, factures, changement de formule, résiliation.");
+  console.log("Portail client : les six prix mensuels et annuels sont proposés.");
 }
 
 async function main() {
   const products = [];
   for (const plan of PLANS) {
     products.push(await ensurePrice(plan.plan, plan.name));
-    await ensurePrice(plan.plan, plan.name, true);
+    products.push(await ensurePrice(plan.plan, plan.name, true));
   }
   await ensureCoupon(TESTER_COUPON_ID, { percent_off: "40", duration: "forever", name: "Testeur RINGLINK −40 %" }, "40 % à vie");
-  await ensureCoupon(FOUNDERS_COUPON_ID, { percent_off: "30", duration: "forever", name: "Fondateurs RINGLINK −30 %" }, "30 % à vie");
+  await ensureCoupon(
+    FOUNDERS_COUPON_ID,
+    { percent_off: "30", duration: "forever", max_redemptions: "20", name: "Fondateurs RINGLINK −30 %" },
+    "30 % à vie, 20 utilisations",
+  );
   await ensureCoupon(REFERRAL_COUPON_ID, { percent_off: "100", duration: "once", name: "Parrainage : un mois offert" }, "100 % une fois");
   await ensurePortal(products);
 }

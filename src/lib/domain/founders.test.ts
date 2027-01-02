@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   claimFounderSeat,
+  founderCheckoutEligible,
   checkoutGetsFoundersCoupon,
   founderDiscountLostAfterUnpaid,
   founderPlacesTaken,
@@ -49,8 +50,11 @@ describe("founders offer", () => {
       now: new Date("2027-01-01"),
     });
     expect(closed.coupon).toBeNull();
-    expect(closed.lookupKey).toBe("vow_pro");
-    expect(closed.interval).toBe("month");
+    expect(closed.lookupKey).toBe("vow_pro_yearly");
+    expect(closed.interval).toBe("year");
+    expect(foundersPriceCents(29000, true)).toBe(20300);
+    expect(foundersPriceCents(39000, true)).toBe(27300);
+    expect(foundersPriceCents(69000, true)).toBe(48300);
   });
 
   it("ne réapplique jamais la remise fondateurs après une résiliation", () => {
@@ -81,6 +85,14 @@ describe("founders offer", () => {
     });
     expect(kept.coupon).toBeNull();
   });
+
+  it("réserve une nouvelle place fondateur aux testeurs", () => {
+    expect(founderCheckoutEligible({ betaTester: false, discountPercent: null, seatsOpen: true })).toBe(false);
+    expect(founderCheckoutEligible({ betaTester: true, discountPercent: null, seatsOpen: true })).toBe(true);
+    expect(founderCheckoutEligible({ betaTester: false, discountPercent: 30, seatsOpen: false })).toBe(true);
+    expect(founderCheckoutEligible({ betaTester: true, discountPercent: 30, forfeited: true, seatsOpen: true })).toBe(false);
+  });
+
 
   it("passe de 19 à 20 puis refuse le 21e paiement", () => {
     let seats: FounderSeat[] = Array.from({ length: 19 }, (_, index) => ({ vendorId: `v${index}` }));

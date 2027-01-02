@@ -1,19 +1,21 @@
 import { NextResponse } from "next/server";
 import {
-  addDaysIso,
   buildDocumentPdf,
-  depositCents,
   formatPdfEuros,
   longFr,
   shortFr,
 } from "@/lib/domain/document-pdf";
+import { depositCentsFromQuote, lineNetCents, linesOrLegacy, quoteLinePdfDetail, quoteTotals, quoteValidUntil, vatMentionForRegime } from "@/lib/domain/quote-lines";
+import { copyrightAssignmentQuoteLine, IMAGE_RIGHTS_CLAUSE } from "@/lib/domain/quote-legal";
+import { loadQuoteLines } from "@/server/quote-cycle";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
-import { legalFormLabel, mediatorMention, quoteVatMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
+import { legalFormLabel, mediatorMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -50,13 +52,39 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const siret = identity?.siret || "";
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(identity?.legal_address || vendor?.city || "");
-  const amount = quote.amount_cents;
-  const deposit = depositCents(amount);
+  const storedLines = await loadQuoteLines(quote.id);
+  const lines = linesOrLegacy(storedLines, quote.title, quote.amount_cents);
+  const totals = quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 });
+  const amount = storedLines.length ? totals.totalCents : quote.amount_cents;
+  const discountTotal = storedLines.length ? totals.discountCents : 0;
+  const deposit = depositCentsFromQuote({
+    totalCents: amount,
+    depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
+    depositValue: quote.deposit_value ?? settings.depositPercent,
+  });
   const rest = amount - deposit;
-  const validUntil = shortFr(addDaysIso(quote.created_at, 31));
+  const validUntil = shortFr(`${quoteValidUntil(quote.valid_until, quote.created_at)}T00:00:00Z`);
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
-  const vat = quoteVatMention(identity?.vat_exempt !== false);
+  const vatExempt = settings.vatFranchise;
+  const vat = vatMentionForRegime({
+    vatExempt,
+    vatRate: vatExempt ? 0 : 20,
+    mention: settings.vatMention,
+  });
+  const copyright = vendor?.category === "photographer" ? copyrightAssignmentQuoteLine({ weddingDate, quoteLabel: numberLabel }) : null;
+  const items = lines.map((line) => ({
+    title: line.title,
+    amount: formatPdfEuros(lineNetCents(line)),
+    detail: [
+      ...quoteLinePdfDetail(line, formatPdfEuros),
+      line.description,
+      line.optional ? "option" : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  }));
+  const assignments = vendor?.category === "photographer" ? await loadQuoteAssignments(quote.id) : [];
   const pdf = await buildDocumentPdf({
     kind: "devis",
     brand,
@@ -67,25 +95,20 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       sellerIdentityLine(legalName, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(siret),
-      vatNumberLine(identity?.vat_exempt !== false, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
       sellerContactLine(vendor?.contact_email ?? "", vendor?.contact_phone ?? "", address),
     ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
     datesLine: `Lieu : ${venue} · ${quote.title}`,
-    items: [
-      {
-        title: quote.title,
-        amount: formatPdfEuros(amount),
-        detail: `1 × ${formatPdfEuros(amount)} · ${quote.title}`,
-      },
-    ],
+    items,
     totalCaption: "Total TTC",
     totalAmount: formatPdfEuros(amount),
+    discountLabel: discountTotal > 0 ? `Remise ${formatPdfEuros(discountTotal)}` : undefined,
     vatMention: vat,
     payments: [
-      { label: "Acompte de 30 % à la signature", amount: formatPdfEuros(deposit) },
-      { label: `Reste à payer`, amount: formatPdfEuros(rest) },
+      { label: quote.deposit_kind === "amount" ? "Acompte à la signature" : `Acompte de ${quote.deposit_value ?? 30} % à la signature`, amount: formatPdfEuros(deposit) },
+      { label: "Solde à J-30", amount: formatPdfEuros(rest) },
     ],
     footerLines: [
       `Devis gratuit, valable jusqu’au ${validUntil} · Rétractation sous 14 jours à distance`,
@@ -95,13 +118,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Prestation et livraison",
         paragraphs: [
-          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(0)}.`,
+          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}.`,
         ],
       },
       {
         title: "Paiement",
         paragraphs: [
-          `L’acompte de 30 %, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il engage les deux parties. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
           `Solde de ${formatPdfEuros(rest)}. Paiement par carte bancaire ou virement. En cas de retard, intérêts au taux d’intérêt légal en vigueur à compter du lendemain de l’échéance. Escompte pour paiement anticipé : néant.`,
           vat,
         ],
@@ -113,10 +136,16 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         ],
       },
       {
+        title: "Cession de droits d'auteur",
+        paragraphs: assignments.length > 0
+          ? assignments.map((row) => row.clause_text)
+          : copyright
+          ? [copyright.detail]
+          : ["Le prestataire reste auteur des photographies. La cession éventuelle des droits d'usage est celle prévue au devis."],
+      },
+      {
         title: "Droit à l’image et droits d’usage",
-        paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
-        ],
+        paragraphs: [IMAGE_RIGHTS_CLAUSE],
       },
       {
         title: "Force majeure",

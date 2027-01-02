@@ -22,8 +22,43 @@ export function stripeEnabled(): boolean {
   return stripeCallsAllowed();
 }
 
-export function stripeTestMode(): boolean {
-  return stripeCallsAllowed() && (stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? ""));
+export function paymentsAllowlisted(email: string | null | undefined, isAdmin: boolean): boolean {
+  if (isAdmin) return true;
+  return (email ?? "").trim().toLowerCase().startsWith("vow-test+");
+}
+
+/**
+ * Checkout et portail. PAYMENTS_ENABLED est fermé par défaut.
+ * En production, tant que Stripe est en mode test, seuls les admins et les comptes vow-test+ passent.
+ */
+export function paymentsOpenFor(
+  viewer: { email?: string | null; isAdmin?: boolean },
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (!stripeCallsAllowed(env)) return false;
+  if (paymentsAllowlisted(viewer.email, Boolean(viewer.isAdmin))) return true;
+  if (env.PAYMENTS_ENABLED !== "true") return false;
+  if (env.VERCEL_ENV === "production" && env.STRIPE_MODE !== "live") return false;
+  return true;
+}
+
+/** Paiement ouvert pour un visiteur sans session : même règle serveur que le checkout, sans liste autorisée. */
+export function stripeBillingEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return paymentsOpenFor({}, env);
+}
+
+/** Sur /tarifs, un visiteur déconnecté voit le paiement ouvert dès que stripeBillingEnabled() l'est. */
+export function tarifsPaymentsOpen(
+  session: { email?: string | null; isAdmin?: boolean } | null,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (!session) return stripeBillingEnabled(env);
+  return paymentsOpenFor(session, env);
+}
+
+/** Mode test effectif, lu à la requête : STRIPE_MODE différent de live, ou clé sk_test_. */
+export function stripeTestMode(env: Record<string, string | undefined> = process.env): boolean {
+  return env.STRIPE_MODE !== "live" || isStripeTestKey(env.STRIPE_SECRET_KEY ?? "");
 }
 
 export function liveWebhookBlocked(livemode: unknown, env: Record<string, string | undefined> = process.env): boolean {
@@ -74,6 +109,7 @@ export async function ensureFoundersCoupon(): Promise<string | null> {
       id: FOUNDERS_COUPON_ID,
       percent_off: "30",
       duration: "forever",
+      max_redemptions: "20",
       name: "Fondateurs -30 % à vie",
     }),
   )) as { id?: string } | null;
@@ -177,11 +213,19 @@ export async function removeFoundersCoupon(subscriptionId: string): Promise<void
 
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
-  const payload = (await stripeRequest(
-    "billing_portal/sessions",
-    new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl }),
-  )) as { url?: string } | null;
+  const { ensureBillingPortalConfiguration } = await import("@/server/stripe-portal");
+  const configuration = await ensureBillingPortalConfiguration();
+  const body = new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl });
+  if (configuration) body.set("configuration", configuration);
+  const payload = (await stripeRequest("billing_portal/sessions", body)) as { url?: string } | null;
   return { url: payload?.url ?? null };
+}
+
+export async function listStripeInvoices(customerId: string): Promise<import("@/lib/domain/stripe-invoices").StripeInvoiceRow[]> {
+  if (!stripeEnabled() || !customerId) return [];
+  const { stripeInvoicesFromList } = await import("@/lib/domain/stripe-invoices");
+  const payload = await stripeRequest(`invoices?customer=${encodeURIComponent(customerId)}&limit=12`);
+  return stripeInvoicesFromList(payload);
 }
 
 export async function createDepositCheckout(input: {

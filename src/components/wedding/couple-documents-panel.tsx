@@ -3,8 +3,10 @@ import { coupleInvoiceDisplayCents, vatExemptMention } from "@/lib/domain/financ
 import { quoteStatusLabel } from "@/lib/domain/quotes";
 import { CGV_TEXT, WITHDRAWAL_FORM } from "@/lib/domain/legal-docs";
 import { formatEuros } from "@/lib/domain/money";
+import { quoteLineDisplayLines, vatMentionForRegime, type QuoteLineInput } from "@/lib/domain/quote-lines";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
 
 function frenchStatus(status: string): string {
   if (status === "paid") return "Payée";
@@ -14,10 +16,34 @@ function frenchStatus(status: string): string {
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
-  const [{ data: quotes }, { data: invoices }] = await Promise.all([
-    supabase.from("quotes").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId).neq("status", "draft"),
+  const [{ data: quotes }, { data: invoices }, { data: contracts }] = await Promise.all([
+    supabase.from("quotes").select("id, title, amount_cents, status, number, vendor_id, vat_exempt, vat_rate").eq("wedding_id", weddingId).neq("status", "draft"),
     supabase.from("invoices").select("id, wedding_id, quote_id, title, amount_cents, status, number, vendor_id, vat_exempt").eq("wedding_id", weddingId),
+    supabase.from("wedding_contracts").select("id, quote_id, title, status").eq("wedding_id", weddingId).neq("status", "draft"),
   ]);
+  const quoteIds = (quotes ?? []).map((quote) => quote.id);
+  const { data: optionLines } = quoteIds.length
+    ? await supabase
+        .from("quote_lines")
+        .select("id, quote_id, title, optional, kind, quantity, unit_price_cents, discount_percent, discount_cents, selected")
+        .in("quote_id", quoteIds)
+    : { data: [] };
+  const quoteVendorIds = [...new Set((quotes ?? []).map((quote) => quote.vendor_id))];
+  const quoteVat = Object.fromEntries(
+    await Promise.all(
+      quoteVendorIds.map(async (vendorId) => {
+        const settings = await loadDocumentSettings(vendorId);
+        return [
+          vendorId,
+          vatMentionForRegime({
+            vatExempt: settings.vatFranchise,
+            vatRate: settings.vatFranchise ? 0 : 20,
+            mention: settings.vatMention,
+          }),
+        ] as const;
+      }),
+    ),
+  );
   const invoiceIds = (invoices ?? []).map((invoice) => invoice.id);
   const { data: payments } = invoiceIds.length
     ? await supabase.from("invoice_payments").select("invoice_id, kind, amount_cents").in("invoice_id", invoiceIds)
@@ -28,6 +54,16 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
       vendorIds.map(async (vendorId) => [vendorId, vatExemptMention((await loadDocumentSettings(vendorId)).vatMention)] as const),
     ),
   );
+  const assignmentsByQuote: Record<string, string> = Object.fromEntries(
+    await Promise.all(
+      (quotes ?? [])
+        .filter((quote) => quote.status === "sent")
+        .map(async (quote) => {
+          const assignments = await loadQuoteAssignments(quote.id);
+          return [quote.id, assignments.map((row) => row.clause_text).join("\n\n")] as const;
+        }),
+    ),
+  );
   return (
     <section className="mk-page" style={{ paddingTop: 0 }}>
       <h2 style={{ fontWeight: 300, fontSize: "1.6rem" }}>Devis, signature et paiement</h2>
@@ -35,11 +71,54 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
         <article key={quote.id} className="mk-line" style={{ display: "grid", gap: "0.6rem" }}>
           <p>
             {quote.title} · {formatEuros(quote.amount_cents)} · {frenchStatus(quote.status)}
+            {quoteVat[quote.vendor_id] ? ` · ${quoteVat[quote.vendor_id]}` : ""}
           </p>
+          <ul className="grid gap-2 text-sm">
+            {(optionLines ?? [])
+              .filter((line) => line.quote_id === quote.id)
+              .map((line) => {
+                const input: QuoteLineInput = {
+                  kind: (line.kind as QuoteLineInput["kind"]) || "service",
+                  title: line.title,
+                  description: "",
+                  quantity: Number(line.quantity),
+                  unitPriceCents: line.unit_price_cents,
+                  discountPercent: Number(line.discount_percent),
+                  discountCents: Number(line.discount_cents ?? 0),
+                  optional: line.optional,
+                  selected: line.selected,
+                };
+                return (
+                  <li key={line.id}>
+                    <p>{line.title}</p>
+                    {quoteLineDisplayLines(input, formatEuros).map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </li>
+                );
+              })}
+          </ul>
           <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
             Télécharger le devis
           </a>
-          {quote.status === "sent" ? <QuoteResponse quoteId={quote.id} weddingId={weddingId} title={quote.title} /> : null}
+          {quote.status === "sent" ? (
+            <QuoteResponse
+              quoteId={quote.id}
+              assignmentText={assignmentsByQuote[quote.id]}
+              weddingId={weddingId}
+              title={quote.title}
+              options={(optionLines ?? [])
+                .filter((line) => line.quote_id === quote.id && (line.optional || line.kind === "option"))
+                .map((line) => ({ id: line.id, title: line.title }))}
+            />
+          ) : null}
+          {(contracts ?? [])
+            .filter((contract) => contract.quote_id === quote.id)
+            .map((contract) => (
+              <a key={contract.id} className="mk-btn-outline" href={`/mariage/${weddingId}/contrat/${contract.id}`}>
+                Contrat · {contract.status === "signed" ? "Signé" : "À signer"}
+              </a>
+            ))}
         </article>
       ))}
       {(invoices ?? []).map((invoice) => (

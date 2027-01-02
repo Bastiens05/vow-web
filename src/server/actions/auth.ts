@@ -100,10 +100,37 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   });
   if (error) {
     const message = messageFromError(error);
+    if (message.includes("existe déjà") || error.message.toLowerCase().includes("already")) {
+      const { recoverUnconfirmedAccount } = await import("@/server/invitation-link");
+      const recovered = await recoverUnconfirmedAccount(email, destination, password);
+      if (recovered === "confirmed") {
+        const signed = await supabase.auth.signInWithPassword({ email, password });
+        if (!signed.error && signed.data.user) {
+          await materializeSignup(supabase, signed.data.user.id, { ...intent, fullName, role });
+          if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) redirect(destination);
+          if (role === "vendor") redirect("/inscription/bienvenue");
+          redirect(await landingPath(supabase, destination, true));
+        }
+      }
+      if (recovered === "mailed") {
+        return { success: "Un compte non confirmé existe déjà. Un nouveau lien vient d'être envoyé pour terminer l'inscription." };
+      }
+    }
     if (role === "vendor" && message.includes("existe déjà")) return { error: "E-mail déjà utilisé." };
     return { error: message };
   }
   if (!data.session || !data.user) {
+    const { recoverUnconfirmedAccount } = await import("@/server/invitation-link");
+    const recovered = await recoverUnconfirmedAccount(email, destination, password);
+    if (recovered === "confirmed") {
+      const signed = await supabase.auth.signInWithPassword({ email, password });
+      if (!signed.error && signed.data.user) {
+        await materializeSignup(supabase, signed.data.user.id, { ...intent, fullName, role });
+        if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) redirect(destination);
+        if (role === "vendor") redirect("/inscription/bienvenue");
+        redirect(await landingPath(supabase, destination, true));
+      }
+    }
     return {
       error: "Le compte est créé, mais Supabase attend encore une confirmation par e-mail. Coupez « Confirm email » pour entrer tout de suite.",
     };

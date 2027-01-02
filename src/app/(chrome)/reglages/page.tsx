@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
@@ -6,7 +7,7 @@ import { requireSession } from "@/server/session";
 import { VendorAvatar } from "@/components/vendor/vendor-avatar";
 import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
-import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
+import { displayedVendorPlan, planLabel } from "@/lib/domain/plans";
 import { testerBadgeText } from "@/lib/domain/beta-testers";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
@@ -29,8 +30,15 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
+import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
+import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
+import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
+import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Réglages" };
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const ROWS = [
   { group: "Entreprise", href: "/reglages?v=entreprise", label: "Profil et entreprise", detail: "Statut, SIREN, TVA, adresse, logo" },
@@ -38,10 +46,11 @@ const ROWS = [
   { group: "Entreprise", href: "/reglages?v=produits", label: "Mes produits", detail: "Albums, tirages, coffrets" },
   { group: "Activité", href: "/reglages?v=documents", label: "Réglages des documents", detail: "Numérotation, mentions, conditions générales" },
   { group: "Activité", href: "/reglages?v=paiements", label: "Paiements", detail: "Stripe, acompte par défaut" },
-  { group: "Activité", href: "/reglages?v=agenda", label: "Agenda", detail: "Synchronisation ICS" },
+  { group: "Activité", href: "/reglages?v=agenda", label: "Synchroniser avec mon agenda", detail: "Lien privé pour Google Agenda, Apple Calendrier et Outlook" },
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
-  { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
+  { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "CSV clients, devis, galeries par lot" },
+  { group: "Activité", href: "/reglages?v=relances", label: "Relances automatiques", detail: "Acompte, solde, questionnaire, galerie" },
   { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures", detail: "Formule Ringlink et factures" },
   { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
   { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
@@ -61,12 +70,36 @@ function priceInput(cents: number | null) {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ v?: string; focus?: string }>;
+  searchParams: Promise<{ v?: string; focus?: string; session_id?: string; portail?: string }>;
 }) {
+  await connection();
   const session = await requireSession();
   const query = await searchParams;
+  let cancelAt: string | null = null;
+  let syncedInterval: "month" | "year" | null = null;
+  let syncedAmount: number | null = null;
+  let syncedDiscount: number | null = null;
+  if (query.v === "abonnement" && session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
+    const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+    const synced = await syncVendorBillingFromStripe({
+      vendorId: session.vendor.id,
+      customerId: session.billing?.stripe_customer_id ?? null,
+      sessionId: query.session_id ?? null,
+      email: session.email ?? session.profile.email,
+    });
+    cancelAt = synced.cancelAt;
+    syncedInterval = synced.interval;
+    syncedAmount = synced.snapshot?.amountCents ?? null;
+    syncedDiscount = synced.snapshot?.discountPercent ?? null;
+    const client = await createClient();
+    const refreshed = await client.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
+    if (refreshed.data) session.billing = refreshed.data;
+  }
   const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
+  if (query.v === "agenda") {
+    await supabase.rpc("ensure_calendar_feed");
+  }
   const { data: feed } = await supabase.from("calendar_feeds").select("token, revoked_at").eq("user_id", session.userId).maybeSingle();
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
@@ -92,7 +125,7 @@ export default async function SettingsPage({
                     : view === "paiements"
                       ? "Encaissement des acomptes et du solde par les couples."
                       : view === "agenda"
-                        ? "Un lien privé, révocable, qui liste vos mariages, les étapes du jour J et vos rendez-vous."
+                        ? ""
                         : view === "equipe"
                           ? "Un assistant voit les mariages de l’activité. Les devis et les factures restent chez vous."
                           : "";
@@ -209,13 +242,23 @@ export default async function SettingsPage({
       body = <SecurityForm />;
     } else if (view === "abonnement") {
       const plan = displayedVendorPlan(session.billing);
-      const offer = PLAN_OFFERS.find((item) => item.id === plan);
+      const { settingsPriceLabel, subscriptionInterval } = await import("@/lib/domain/subscription-summary");
+      const storedInterval = session.billing && "billing_interval" in session.billing ? session.billing.billing_interval : null;
+      const interval = syncedInterval ?? subscriptionInterval(storedInterval);
+      const discount = session.billing?.comped ? null : (syncedDiscount ?? session.billing?.discount_percent ?? null);
+      const { listStripeInvoices } = await import("@/server/stripe");
+      const invoices = session.billing?.stripe_customer_id ? await listStripeInvoices(session.billing.stripe_customer_id) : [];
       body = (
         <>
           <SubscriptionPanel
             plan={plan}
-            price={session.billing?.comped ? "Offert" : `${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
-            portalReady={Boolean(process.env.STRIPE_SECRET_KEY && session.billing?.stripe_customer_id)}
+            price={session.billing?.comped ? "Offert" : settingsPriceLabel(plan, interval, discount, syncedAmount)}
+            portalReady={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && Boolean(session.billing?.stripe_customer_id)}
+            billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
+            testMode={stripeTestMode()}
+            cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
+            portalError={query.portail === "erreur"}
+            invoices={invoices}
             planName={session.billing?.comped ? "Studio offert à vie" : undefined}
             testerNote={
               session.billing && "beta_tester" in session.billing && session.billing.beta_tester && !session.billing.comped
@@ -365,15 +408,30 @@ export default async function SettingsPage({
           <Link href="/reglages/import">Ouvrir l&apos;import</Link>
         </p>
       );
+    } else if (view === "relances") {
+      body = (
+        <p>
+          <Link href="/reglages/relances">Ouvrir les relances automatiques</Link>
+        </p>
+      );
     } else if (view === "agenda") {
       const token = feed?.token && !feed.revoked_at ? feed.token : "";
       body = (
-        <div className="form">
-          <div className="field">
-            <label>Lien ICS</label>
-            <input readOnly value={token ? `/api/calendar/${token}` : "Lien inactif"} />
-          </div>
-        </div>
+        <CalendarSyncPanel
+          url={
+            token
+              ? calendarFeedUrl(
+                  publicCalendarOrigin({
+                    requestOrigin: await requestSiteUrl(),
+                    vercelEnv: process.env.VERCEL_ENV,
+                    vercelUrl: process.env.VERCEL_URL,
+                    siteUrl: siteUrl(),
+                  }),
+                  token,
+                )
+              : null
+          }
+        />
       );
     } else if (view === "equipe") {
       body = (

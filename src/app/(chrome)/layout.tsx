@@ -15,6 +15,7 @@ import { BackNavProvider } from "@/components/layout/back-nav";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
+import { DossierSheetClose } from "@/components/alerts/dossier-sheet-close";
 import { VendorAvatar } from "@/components/vendor/vendor-avatar";
 import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { VaultBoard } from "@/components/wedding/vault-board";
@@ -90,7 +91,7 @@ export default async function ChromeLayout({ children }: { children: React.React
               <HelpContactLink />
             </footer>
           ) : null}
-          {path === "/inscription" || path === "/inscription/bienvenue" || (session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? null : <LegalFoot />}
+          {path === "/" || path === "/inscription" || path === "/inscription/bienvenue" ? null : <LegalFoot />}
           {session && (session.isAdmin || Boolean(session.profile && "beta_tester" in session.profile && session.profile.beta_tester)) ? (
             <TesterFeedback />
           ) : null}
@@ -128,6 +129,9 @@ async function AlertSlot() {
           </VaultButton>
         ) : null}
         {showVendorVault ? <VaultLink href="/coffre-fort" label="Coffre-fort" /> : null}
+        <Suspense fallback={null}>
+          <DossierSheetClose />
+        </Suspense>
         <RealtimeRefresh
           channel="message-badges"
           subscriptions={[

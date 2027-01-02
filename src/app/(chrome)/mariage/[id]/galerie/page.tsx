@@ -12,6 +12,7 @@ import { GALLERY_MOMENTS } from "@/lib/domain/gallery-state";
 import { galleryQuotaPlan } from "@/lib/domain/plans";
 import { laterFeatureEnabled } from "@/lib/domain/release-flags";
 import { createClient } from "@/lib/supabase/server";
+import { loadAlbumSettings, recordGalleryActivity } from "@/server/gallery-activity";
 import { loadGalleryCatalog, signGalleryPhotos, vendorGalleryUsedBytes } from "@/server/gallery-catalog";
 import { loadGalleryState } from "@/server/gallery-state";
 import { getWeddingSpace, listMyWeddings } from "@/server/data";
@@ -60,6 +61,14 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
   }
 
   const catalog = await loadGalleryCatalog(id);
+  const album = await loadAlbumSettings(id);
+  if (couple) {
+    await recordGalleryActivity({
+      weddingId: id,
+      kind: "open",
+      actor: space.session.profile.full_name || "Couple",
+    });
+  }
   const photos = await signGalleryPhotos(sortPhotos(catalog.photos, "position"));
   const quotaPlan = photographer ? galleryQuotaPlan(space.session.billing) : null;
   const [usedBytes, weddings] = photographer
@@ -89,6 +98,8 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       coverId={catalog.coverId}
       presentation={catalog.presentation}
       facesEnabled={faceBubblesEnabled()}
+      albumLimit={album.limit}
+      albumValidated={Boolean(album.validatedAt)}
       invitePath={couple && catalog.guestToken ? `/galerie/${catalog.guestToken}/invitation` : null}
       share={
         photographer

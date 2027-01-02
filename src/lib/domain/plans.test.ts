@@ -5,6 +5,7 @@ describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
     expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 3900, 6900]);
+    expect(PLAN_OFFERS.map((plan) => plan.yearlyCents)).toEqual([29000, 39000, 69000]);
     expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
     expect(PLAN_LIMITS.essentiel.weddingsPerYear).toBeNull();
     expect(PLAN_LIMITS.pro.storageGb).toBe(400);
@@ -24,6 +25,12 @@ describe("plans", () => {
     expect(galleryQuotaPlan({ status: "trialing", plan: null })).toBe("pro");
     expect(displayedVendorPlan({ status: "trialing", plan: "essentiel", trial_ends_at: "2027-01-15T00:00:00.000Z" }, new Date("2027-01-01T00:00:00.000Z"))).toBe("pro");
     expect(displayedVendorPlan({ status: "active", plan: "studio" })).toBe("studio");
+    expect(
+      displayedVendorPlan(
+        { status: "trialing", plan: "studio", trial_ends_at: "2027-01-15T00:00:00.000Z", stripe_subscription_id: "sub_1" },
+        new Date("2027-01-01T00:00:00.000Z"),
+      ),
+    ).toBe("studio");
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {
@@ -53,7 +60,7 @@ describe("plans", () => {
     expect(studio).toContain("crew");
     expect(planLabel("studio", true)).toBe("Studio (offert)");
     expect(planLabel("pro")).toBe("Pro");
-    expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&plan=studio");
+    expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&formule=studio");
   });
 
   it("formats the tester offer and invite link", () => {

@@ -5,6 +5,7 @@ import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { loadGuestGallery } from "@/server/gallery-guest";
 import { GuestPasswordForm } from "@/components/wedding/guest-password-form";
 import { signGalleryPhotos } from "@/server/gallery-catalog";
+import { recordGalleryActivity } from "@/server/gallery-activity";
 import { serviceClient } from "@/server/service";
 
 const GalleryStudio = dynamic(() => import("@/components/wedding/gallery-studio").then((mod) => mod.GalleryStudio));
@@ -34,6 +35,7 @@ export default async function GuestGalleryPage({
     );
   }
   const wedding = opened.wedding;
+  await recordGalleryActivity({ weddingId: opened.weddingId, kind: "open", actor: "Invité" });
   return (
     <GalleryStudio
       weddingId={opened.weddingId}

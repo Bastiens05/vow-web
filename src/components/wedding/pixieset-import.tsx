@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sectionFromPath } from "@/lib/domain/gallery-catalog";
+import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
+import { readApiJson, tooHeavyMessage } from "@/lib/domain/upload-limits";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -20,9 +22,23 @@ type Source = {
   status: "pret" | "envoi" | "ok" | "erreur";
 };
 
+function folderLabel(file: File | undefined): string {
+  const path = (file as File & { webkitRelativePath?: string } | undefined)?.webkitRelativePath || "";
+  return path.split("/").filter(Boolean)[0] || "Dossier";
+}
+
+function matchWedding(label: string, weddings: WeddingOption[]): string {
+  const folded = label.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return weddings.find((wedding) => folded.includes(wedding.title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(" ")[0] ?? ""))?.id ?? "";
+}
+
 async function put(url: string, body: Blob, type: string) {
   const response = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body });
-  if (!response.ok) throw new Error("Envoi interrompu.");
+  if (response.status === 413) throw new Error(tooHeavyMessage(url.startsWith("/api/") ? "4,5 Mo" : "40 Mo"));
+  if (!response.ok) {
+    const payload = await readApiJson<{ error?: string }>(response);
+    throw new Error(payload.error || "Envoi interrompu.");
+  }
 }
 
 async function uploadPhoto(weddingId: string, file: File, section: string) {
@@ -31,7 +47,7 @@ async function uploadPhoto(weddingId: string, file: File, section: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ weddingId, name: file.name, size: file.size, type: file.type || "image/jpeg", section }),
   });
-  const payload = (await presign.json()) as {
+  const payload = await readApiJson<{
     duplicate?: boolean;
     id?: string;
     hd?: { url: string };
@@ -39,7 +55,7 @@ async function uploadPhoto(weddingId: string, file: File, section: string) {
     web?: { url: string };
     multipart?: { key: string; uploadId: string; partSize: number; parts: { partNumber: number; url: string }[] } | null;
     error?: string;
-  };
+  }>(presign);
   if (payload.duplicate) return;
   if (!payload.id || !payload.thumb || !payload.web) throw new Error(payload.error || "Envoi impossible.");
   const thumb = await makeDerivative(file, 400);
@@ -91,6 +107,11 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
 
   async function addFiles(list: FileList | File[]) {
     const files = Array.from(list);
+    const rejected = files
+      .filter((file) => !/\.zip$/i.test(file.name) && file.type !== "application/zip")
+      .map((file) => galleryUploadRejectReason(file))
+      .filter((reason): reason is string => Boolean(reason));
+    if (rejected.length > 0) setError(rejected.join(" "));
     const next: Source[] = [];
     for (const file of files) {
       if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
@@ -98,7 +119,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         next.push({
           id: `${file.name}-${file.size}`,
           label: file.name.replace(/\.zip$/i, ""),
-          weddingId: weddings[0]?.id ?? "",
+          weddingId: matchWedding(file.name.replace(/\.zip$/i, ""), weddings) || weddings[0]?.id || "",
           zip: file,
           expected: entries.length,
           imported: 0,
@@ -107,12 +128,12 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         });
       }
     }
-    const loose = files.filter((file) => file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name));
+    const loose = files.filter((file) => (file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name)) && !galleryUploadRejectReason(file));
     if (loose.length > 0) {
       next.push({
         id: `dossier-${loose.length}-${loose[0]?.name ?? "photos"}`,
-        label: "Dossier",
-        weddingId: weddings[0]?.id ?? "",
+        label: folderLabel(loose[0]),
+        weddingId: matchWedding(folderLabel(loose[0]), weddings) || weddings[0]?.id || "",
         files: loose,
         expected: loose.length,
         imported: 0,
@@ -173,8 +194,8 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         <p className="fine">
           <Link href="/galerie">Galeries</Link>
         </p>
-        <h1>Import</h1>
-        <p className="fine">Source de l’import : Pixieset. L’import se fait par zip, sans connexion à Pixieset.</p>
+        <h1>Import par lot</h1>
+        <p className="fine">Plusieurs dossiers ou fichiers d’un coup, chacun rattaché à un mariage. L’ordre Pixieset est conservé. Aucun e-mail n’est envoyé.</p>
         <ol className="galerie-steps">
           <li className={step === "import" ? "on" : ""}>1. Fichier</li>
           <li className={step === "choix" ? "on" : ""}>2. Choix des galeries</li>
@@ -190,8 +211,8 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               void addFiles(event.dataTransfer.files);
             }}
           >
-            <h2>Déposer les exports Pixieset</h2>
-            <p className="fine">Un zip Gallery Download par galerie, ou un dossier. Les dossiers du zip deviennent les sections. L’ordre Pixieset est conservé.</p>
+            <h2>Déposer plusieurs galeries</h2>
+            <p className="fine">Ajoutez plusieurs zip ou dossiers. Chaque lot se rattache ensuite à un mariage. Les dossiers du zip deviennent les sections.</p>
             <label className="galerie-btn">
               Choisir un zip
               <input type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => void addFiles(event.target.files ?? [])} />
@@ -201,6 +222,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => void addFiles(event.target.files ?? [])} />
             </label>
             {sources.length > 0 ? <p className="fine">{sources.length} fichier{sources.length > 1 ? "s" : ""} prêt{sources.length > 1 ? "s" : ""} · {totalExpected} photos</p> : null}
+            {error ? <p role="alert">{error}</p> : null}
             <button type="button" className="galerie-btn" disabled={sources.length === 0} onClick={() => setStep("choix")}>
               Continuer
             </button>
@@ -245,7 +267,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               </div>
             ))}
             {busy ? <p className="fine">Envoi de l’original, de la version web et de la miniature.</p> : null}
-            {error ? <p>{error}</p> : null}
+            {error ? <p role="alert">{error}</p> : null}
           </section>
         ) : null}
         {step === "verification" ? (

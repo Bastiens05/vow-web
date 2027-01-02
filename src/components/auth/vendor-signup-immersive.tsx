@@ -296,7 +296,7 @@ export function VendorSignupImmersive({
             <section>
               <p className="mi-kicker">Votre formule</p>
               <h1>Choisissez votre offre</h1>
-              <p className="mi-lead">Essai Pro de 14 jours, sans carte bancaire. Les prix sont mensuels.</p>
+              <p className="mi-lead">Essai Pro d&apos;un mois, sans carte bancaire. Les prix sont mensuels ; l&apos;annuel offre deux mois.</p>
               <div className="mi-plans">
                 {PLANS.map((item) => (
                   <button key={item.id} type="button" className={item.id === draft.plan ? "is-on" : ""} onClick={() => patch({ plan: item.id })}>
@@ -316,7 +316,7 @@ export function VendorSignupImmersive({
                 <>
                   <label className="mi-check">
                     <input type="checkbox" checked={draft.founder} onChange={(event) => patch({ founder: event.target.checked })} />
-                    <span>Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</span>
+                    <span>Offre fondateurs : −30 % à vie pour les 20 testeurs du programme.</span>
                   </label>
                   <p className="mi-help">L’essai ne réserve pas une place fondateur. La remise s’applique au premier paiement, tant que l’abonnement reste actif.</p>
                 </>
@@ -393,7 +393,7 @@ export function VendorSignupImmersive({
                 </div>
               ) : (
                 <div className="mi-trial">
-                  <p>Essai Pro de 14 jours, sans carte bancaire. Rien n’est prélevé sans votre accord.</p>
+                  <p>Essai Pro d&apos;un mois, sans carte bancaire. Rien n’est prélevé sans votre accord.</p>
                   <p>
                     À la fin de l’essai, sans abonnement, le compte passe en lecture seule pendant 30 jours. Vous pouvez alors vous abonner ou exporter vos
                     données. Ensuite, le compte peut être supprimé.

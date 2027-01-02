@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/page-header";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
-import { invitationPath } from "@/lib/domain/paths";
-import { acceptInvitation } from "@/server/actions/weddings";
+import { invitationPath, safeNextPath } from "@/lib/domain/paths";
+import { acceptInvitation, resendInvitationAccess } from "@/server/actions/weddings";
 import { previewInvitation } from "@/server/data";
 import { getSession } from "@/server/session";
 
@@ -17,13 +18,20 @@ export default async function InvitationPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { token } = await params;
   const query = await searchParams;
   const preview = await previewInvitation(token);
   const session = await getSession();
-  const next = invitationPath(token);
+  const followPath = safeNextPath(query.next, "");
+  const follow = followPath ? `?next=${encodeURIComponent(followPath)}` : "";
+  const next = `${invitationPath(token)}${follow}`;
+  if (preview.status === "accepted") {
+    const destination = followPath || `/mariage/${preview.weddingId}/messages`;
+    if (session) redirect(destination);
+    redirect(`/connexion?next=${encodeURIComponent(destination)}`);
+  }
 
   return (
     <Container narrow>
@@ -39,18 +47,6 @@ export default async function InvitationPage({
           <>
             <h1 className="mt-2 font-semibold tracking-tight text-4xl">Invitation expirée</h1>
             <p className="mt-3 text-sm text-muted">Demandez un nouveau lien à votre prestataire.</p>
-          </>
-        ) : null}
-        {preview.status === "accepted" ? (
-          <>
-            <h1 className="mt-2 font-semibold tracking-tight text-4xl">Invitation déjà utilisée</h1>
-            {session ? (
-              <div className="mt-4">
-                <ButtonLink href={`/mariage/${preview.weddingId}`}>Ouvrir le mariage</ButtonLink>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-muted">Connectez-vous avec le compte qui a accepté l&apos;invitation.</p>
-            )}
           </>
         ) : null}
         {preview.status === "pending" ? (
@@ -79,6 +75,7 @@ export default async function InvitationPage({
             {session && session.profile.email.toLowerCase() === preview.email.toLowerCase() ? (
               <form action={acceptInvitation} className="mt-6">
                 <input type="hidden" name="token" value={token} />
+                {followPath ? <input type="hidden" name="next" value={followPath} /> : null}
                 <Button type="submit">Rejoindre le mariage</Button>
               </form>
             ) : session ? (
@@ -86,17 +83,26 @@ export default async function InvitationPage({
                 Vous êtes connecté avec une autre adresse. Ouvrez cette invitation avec {preview.email}.
               </p>
             ) : (
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <ButtonLink href={`/connexion?next=${encodeURIComponent(next)}`}>
-                  J&apos;ai déjà un compte
-                </ButtonLink>
-                <ButtonLink
-                  href={`/inscription?next=${encodeURIComponent(next)}&email=${encodeURIComponent(preview.email)}&role=${preview.role}`}
-                  variant="secondary"
-                >
-                  Créer un compte
-                </ButtonLink>
-              </div>
+              <>
+                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                  <ButtonLink href={`/connexion?next=${encodeURIComponent(next)}`}>
+                    J&apos;ai déjà un compte
+                  </ButtonLink>
+                  <ButtonLink
+                    href={`/inscription?next=${encodeURIComponent(next)}&email=${encodeURIComponent(preview.email)}&role=${preview.role}`}
+                    variant="secondary"
+                  >
+                    Créer un compte
+                  </ButtonLink>
+                </div>
+                <form action={resendInvitationAccess} className="mt-4">
+                  <input type="hidden" name="token" value={token} />
+                  {followPath ? <input type="hidden" name="next" value={followPath} /> : null}
+                  <Button type="submit" variant="secondary">
+                    Renvoyer le lien d&apos;accès
+                  </Button>
+                </form>
+              </>
             )}
           </>
         ) : null}

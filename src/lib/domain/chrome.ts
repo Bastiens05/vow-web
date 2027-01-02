@@ -78,6 +78,10 @@ export function backTarget(
       return couple ? { label: "Accueil", href: "/espace" } : { label: "Mariages", href: "/mariages" };
     }
     if (section === "bulle") return { label: "Documents", href: `/mariage/${id}/bulles` };
+    if (section === "devis" && wedding[3]) return { label: "Devis", href: `/mariage/${id}/devis` };
+    if (section === "contrat" && wedding[3] === "modeles") return { label: "Réglages", href: "/reglages?v=documents" };
+    if (section === "contrat" && wedding[3]) return { label: "Documents", href: couple ? `/mariage/${id}/documents` : `/mariage/${id}/devis` };
+    if (section === "catalogue") return { label: "Mariage", href: `/mariage/${id}` };
     return { label: "Mariage", href: `/mariage/${id}` };
   }
   if (pathname.startsWith("/agent/")) return { label: "Agent", href: "/agent" };
@@ -85,6 +89,6 @@ export function backTarget(
     return { label: "Mariages", href: "/mariages" };
   }
   if (pathname.startsWith("/espace/")) return { label: "Accueil", href: "/espace" };
-  if (pathname === "/compte") return { label: "Réglages", href: "/reglages" };
+  if (pathname === "/compte" || pathname.startsWith("/reglages/")) return { label: "Réglages", href: "/reglages" };
   return { label: "Accueil", href: "/espace" };
 }

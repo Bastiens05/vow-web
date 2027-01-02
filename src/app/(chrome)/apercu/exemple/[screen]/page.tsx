@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { DayBoard } from "@/components/wedding/day-board";
 import { VendorHomeScreen } from "@/components/wedding/vendor-home-screen";
+import { ClientImportWizard } from "@/components/settings/client-import-wizard";
+import { FollowupSettings } from "@/components/settings/followup-settings";
+import { PixiesetImport } from "@/components/wedding/pixieset-import";
+import { defaultFollowupSettings } from "@/lib/domain/followups";
+import { CopyrightAssignmentFields } from "@/components/wedding/copyright-assignment-fields";
 import { formatEuros } from "@/lib/domain/money";
 import type { SlotView } from "@/server/data";
 import "@/components/marketing/landing-immersive.css";
 
 export const metadata: Metadata = { title: "Exemple", robots: { index: false, follow: false } };
 
-const SCREENS = ["accueil", "agent", "dossiers", "compta", "galerie", "marketing", "messages", "couple"] as const;
+const SCREENS = ["accueil", "agent", "dossiers", "compta", "galerie", "marketing", "messages", "couple", "import", "relances", "selection", "import-lot", "cession"] as const;
 type Screen = (typeof SCREENS)[number];
 
 const SLOTS: SlotView[] = [
@@ -324,6 +330,41 @@ export default async function LandingExamplePage({ params }: { params: Promise<{
             <p className="mt-2 text-sm leading-6 text-muted">Le déroulé reste partagé avec les prestataires.</p>
           </div>
           <DayBoard weddingId="exemple-camille-hugo" slots={SLOTS} canControl={false} userId="exemple-couple" />
+        </div>
+      ) : null}
+      {screen === "import" ? <ClientImportWizard lastImport={null} /> : null}
+      {screen === "relances" ? <FollowupSettings initial={defaultFollowupSettings()} /> : null}
+      {screen === "import-lot" ? (
+        <PixiesetImport
+          weddings={[
+            { id: "w1", title: "Léa & Hugo" },
+            { id: "w2", title: "Camille & Noé" },
+          ]}
+        />
+      ) : null}
+      {screen === "cession" ? (
+        <div className="mx-auto max-w-2xl px-5 py-8" style={{ background: "#f5f1e8", color: "#1f2a22", fontFamily: "Jost, sans-serif" }}>
+          <h1>Cession de droits d&apos;auteur</h1>
+          <p>L&apos;usage privé est inclus gratuitement. Seules les extensions sont facturées.</p>
+          <CopyrightAssignmentFields
+            authorName="Camille Laurent"
+            companyName="Atelier Lumière"
+            beneficiary="Léa Martin & Hugo Bernard"
+            vatExempt
+            vatNumber=""
+            weddingLabel="leur mariage du 12 juin 2027"
+          />
+        </div>
+      ) : null}
+      {screen === "selection" ? (
+        <div className="mk-page" style={{ background: "#f5f1e8", color: "#1f2a22", fontFamily: "Jost, sans-serif", padding: 32 }}>
+          <p>
+            <Link href="/galerie">Galerie</Link>
+          </p>
+          <h1>Ma sélection</h1>
+          <p>Marquez les photos de l&apos;album. Le photographe fixe la limite. 12 / 40 favoris.</p>
+          <p>Export Lightroom · IMG_1204.jpg · IMG_1218.jpg</p>
+          <button type="button">Valider ma sélection</button>
         </div>
       ) : null}
     </div>

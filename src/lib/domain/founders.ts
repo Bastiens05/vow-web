@@ -1,8 +1,19 @@
 export const FOUNDERS_LIMIT = 20;
 export const FOUNDERS_PERCENT = 30;
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
-export const FOUNDERS_OPENING_NOTE = "Tarif fondateurs (−30 % à vie, 20 premières places) à l'ouverture du paiement";
+export const FOUNDERS_OPENING_NOTE = "Tarif fondateurs (−30 % à vie) réservé aux 20 testeurs du programme";
 export const FOUNDERS_UNPAID_GRACE_DAYS = 30;
+
+export function founderCheckoutEligible(input: {
+  betaTester?: boolean | null;
+  discountPercent?: number | null;
+  forfeited?: boolean | null;
+  seatsOpen?: boolean | null;
+}): boolean {
+  if (input.forfeited) return false;
+  if (input.discountPercent === 30) return true;
+  return Boolean(input.betaTester) && Boolean(input.seatsOpen);
+}
 
 export type FoundersOffer = {
   limit: number;

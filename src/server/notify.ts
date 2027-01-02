@@ -21,6 +21,16 @@ export async function notifyUser(input: {
   }
   if (!isNotificationEvent(input.eventType)) return;
 
+  if (input.weddingId) {
+    const { data: member } = await admin
+      .from("wedding_members")
+      .select("user_id")
+      .eq("wedding_id", input.weddingId)
+      .eq("user_id", input.userId)
+      .maybeSingle();
+    if (!member) return;
+  }
+
   const [{ data: profile }, { data: pref }] = await Promise.all([
     admin.from("profiles").select("notify_in_app, notify_email, email").eq("id", input.userId).maybeSingle(),
     admin
@@ -58,6 +68,16 @@ export async function notifyUser(input: {
 
   const to = input.email?.to || profile?.email;
   if ((emailOn || locked) && input.email && to) {
+    const existing = await admin
+      .from("notification_deliveries" as never)
+      .select("status")
+      .eq("user_id", input.userId)
+      .eq("event_type", input.eventType)
+      .eq("event_key", input.eventKey)
+      .eq("channel", "email")
+      .maybeSingle();
+    const existingStatus = (existing.data as { status?: string | null } | null)?.status;
+    if (existingStatus === "sent" || existingStatus === "delivered" || existingStatus === "pending") return;
     const claimed = await admin.from("notification_deliveries" as never).upsert(
       {
         user_id: input.userId,
@@ -86,7 +106,7 @@ export async function notifyUser(input: {
     const recorded = await admin
       .from("notification_deliveries" as never)
       .update({
-        status: delivered ? "sent" : "logged",
+        status: delivered ? "sent" : "failed",
         provider_message_id: delivered ? sent.id : null,
       } as never)
       .eq("user_id", input.userId)
@@ -96,7 +116,7 @@ export async function notifyUser(input: {
     if (recorded.error) {
       await admin
         .from("notification_deliveries" as never)
-        .update({ status: delivered ? "sent" : "logged" } as never)
+        .update({ status: delivered ? "sent" : "failed" } as never)
         .eq("user_id", input.userId)
         .eq("event_type", input.eventType)
         .eq("event_key", input.eventKey)

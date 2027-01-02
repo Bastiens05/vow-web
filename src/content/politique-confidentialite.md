@@ -93,7 +93,8 @@ Ringlink propose un agent IA qui aide les prestataires, par exemple à rédiger 
 
 | Données | Durée |
 |---|---|
-| Compte prestataire et données de son activité | Pendant la durée d'activité du compte. La résiliation prend effet à la fin du mois déjà payé. Après la fin de l'abonnement, la fin d'un essai non suivi d'un abonnement ou la clôture du compte, les données restent exportables pendant 30 jours, puis sont supprimées, sauf obligation légale de conservation |
+| Compte prestataire et données de son activité | Pendant la durée d'activité du compte. La résiliation prend effet à la fin de la période déjà payée. Après la fin de l'abonnement, la fin d'un essai non suivi d'un abonnement ou la clôture du compte, les données restent exportables pendant 30 jours, puis sont supprimées, sauf obligation légale de conservation |
+| Justificatif de l'offre « 3 mois offerts » | Utilisé uniquement pour vérifier l'éligibilité, puis supprimé dans les 30 jours suivant la décision. Une trace minimale par SIREN est conservée pendant la relation commerciale puis 5 ans |
 | Compte couple | Pendant l'utilisation de l'espace couple, puis suppression après 3 ans sans connexion ; en cas de clôture, export possible pendant 30 jours puis suppression, ou plus tôt sur demande |
 | Données gérées par un prestataire pour ses couples | Selon les instructions du prestataire et le [contrat de sous-traitance](dpa-article-28-final.md) |
 | Factures émises par Ringlink et pièces comptables | 10 ans (article L. 123-22 du Code de commerce) |

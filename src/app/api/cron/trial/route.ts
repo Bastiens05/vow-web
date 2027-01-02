@@ -1,11 +1,13 @@
 import { runTrialLifecycle } from "@/server/trial-purge";
 import { purgeJobEnabled } from "@/lib/domain/trial-purge";
+import { cronAuthorized, cronUnauthorized } from "@/server/cron-auth";
 import { purgeExpiredTesterApplications } from "@/server/tester-application-purge";
 import { serviceClient } from "@/server/service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronUnauthorized();
   const result = await runTrialLifecycle();
   const applicationsPurged = await purgeExpiredTesterApplications();
   const admin = serviceClient();
