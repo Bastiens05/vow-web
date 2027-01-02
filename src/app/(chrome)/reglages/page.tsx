@@ -4,6 +4,7 @@ import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { VendorAvatar } from "@/components/vendor/vendor-avatar";
+import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
@@ -400,7 +401,7 @@ export default async function SettingsPage({
           <VendorAvatar
             className="logo"
             logoPath={vendor ? session.vendor?.logo_path : null}
-            name={session.profile.full_name || "Votre compte"}
+            name={vendor ? vendorAvatarName(session.vendor?.business_name, session.profile.full_name) : session.profile.full_name || "Votre compte"}
           />
           <div>
             <h1>{session.profile.full_name || "Votre compte"}</h1>

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { publicObjectUrl } from "@/lib/storage";
-import { vendorInitials, vendorShowsLogo } from "@/lib/domain/vendor-avatar";
+import { vendorInitials, vendorLogoUrl } from "@/lib/domain/vendor-avatar";
 
 export function VendorAvatar({
   logoPath,
@@ -13,7 +12,7 @@ export function VendorAvatar({
   name: string;
   className?: string;
 }) {
-  const src = vendorShowsLogo(logoPath) ? publicObjectUrl("vendor-media", logoPath!.trim()) : null;
+  const src = vendorLogoUrl(logoPath);
   const [failed, setFailed] = useState(false);
   const showPhoto = Boolean(src) && !failed;
   return (

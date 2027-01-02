@@ -15,6 +15,8 @@ import { BackNavProvider } from "@/components/layout/back-nav";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
+import { VendorAvatar } from "@/components/vendor/vendor-avatar";
+import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { VaultBoard } from "@/components/wedding/vault-board";
 import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
@@ -109,6 +111,13 @@ async function AlertSlot() {
   return (
     <div className="rl-app-header-alerts">
       <div className="flex items-center justify-end gap-0.5">
+        {session.profile.role === "vendor" && session.vendor ? (
+          <VendorAvatar
+            className="rl-header-avatar"
+            logoPath={session.vendor.logo_path}
+            name={vendorAvatarName(session.vendor.business_name, session.profile.full_name)}
+          />
+        ) : null}
         {showCoupleVault && vault ? (
           <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
             <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />

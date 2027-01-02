@@ -81,6 +81,30 @@ body:has(.mqv) .cookie-banner {
   gap: 10px;
 }
 
+.mqv-avatar-link {
+  display: inline-flex;
+}
+
+.mqv-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(107, 127, 98, 0.16);
+  color: #1f2a22;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.mqv-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .mqv-bell {
   position: relative;
   width: 36px;

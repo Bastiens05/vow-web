@@ -1792,6 +1792,13 @@ export type Database = {
           email: string | null;
         }[];
       };
+      wedding_vendor_logos: {
+        Args: { p_wedding_id: string };
+        Returns: {
+          user_id: string;
+          logo_path: string | null;
+        }[];
+      };
     };
   };
 };

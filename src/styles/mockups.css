@@ -3948,7 +3948,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-messages [hidden]{display:none!important}
 .mq-messages :focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 .mq-messages .screen{height:100%;min-height:100dvh;display:grid;grid-template-columns:440px minmax(0,1fr);overflow:hidden;position:relative}
-.mq-messages.coupleview .person .avatar{display:none}
+.mq-messages.coupleview .person .avatar{display:inline-flex}
 .mq-messages.coupleview .innerhead{display:flex}
 .mq-messages .picker{padding:28px 48px}
 .mq-messages .picker h1{font-size:32px;margin-top:18px}
@@ -4128,7 +4128,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-messages .innovation .msg{gap:3px;max-width:90%}
  .mq-messages .innovation .quick{min-height:28px}
  .mq-messages .innovation .suggestcard .quick{min-height:34px;padding:5px 12px}
- .mq-messages.coupleview .person .avatar,.mq-messages .coupleview .person .avatar{display:none}
+ .mq-messages.coupleview .person .avatar,.mq-messages .coupleview .person .avatar{display:inline-flex}
  .mq-messages.coupleview .innerhead>.back span{display:none}
  .mq-messages.coupleview .innerhead>.icon{display:inline-flex}
  .mq-messages .daynotice{margin-top:12px;padding:12px;font-size:14px}
