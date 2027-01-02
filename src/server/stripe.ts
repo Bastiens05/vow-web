@@ -56,8 +56,9 @@ export function tarifsPaymentsOpen(
   return paymentsOpenFor(session, env);
 }
 
-export function stripeTestMode(): boolean {
-  return stripeCallsAllowed() && (stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? ""));
+/** Mode test effectif, lu à la requête : STRIPE_MODE différent de live, ou clé sk_test_. */
+export function stripeTestMode(env: Record<string, string | undefined> = process.env): boolean {
+  return env.STRIPE_MODE !== "live" || isStripeTestKey(env.STRIPE_SECRET_KEY ?? "");
 }
 
 export function liveWebhookBlocked(livemode: unknown, env: Record<string, string | undefined> = process.env): boolean {

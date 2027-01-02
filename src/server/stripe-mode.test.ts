@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { liveWebhookBlocked, paymentsOpenFor, stripeBillingEnabled, stripeCallsAllowed, tarifsPaymentsOpen } from "./stripe";
+import { liveWebhookBlocked, paymentsOpenFor, stripeBillingEnabled, stripeCallsAllowed, stripeTestMode, tarifsPaymentsOpen } from "./stripe";
 
 describe("Stripe hors production", () => {
   it("n'ouvre Stripe qu'avec STRIPE_MODE=test et une clé sk_test_", () => {
@@ -70,6 +70,31 @@ describe("Stripe hors production", () => {
     expect(page).toContain("await connection()");
     expect(page).not.toContain("revalidate = 300");
     expect(page).not.toContain("Boolean(session && paymentsOpenFor");
+    expect(invitation).toContain("/messages");
+  });
+
+  it("n'affiche le mode test que si STRIPE_MODE n'est pas live ou si la clé est sk_test_", () => {
+    expect(stripeTestMode({ STRIPE_MODE: "live", STRIPE_SECRET_KEY: "sk_live_ok" })).toBe(false);
+    expect(stripeTestMode({ STRIPE_MODE: "live", STRIPE_SECRET_KEY: "sk_test_ok" })).toBe(true);
+    expect(stripeTestMode({ STRIPE_MODE: "test", STRIPE_SECRET_KEY: "sk_live_ok" })).toBe(true);
+    expect(stripeTestMode({ STRIPE_SECRET_KEY: "sk_live_ok" })).toBe(true);
+    const reglages = readFileSync("src/app/(chrome)/reglages/page.tsx", "utf8");
+    const panel = readFileSync("src/components/settings/reglages-forms.tsx", "utf8");
+    const abonnement = readFileSync("src/app/(chrome)/abonnement/page.tsx", "utf8");
+    const tarifs = readFileSync("src/app/(chrome)/tarifs/page.tsx", "utf8");
+    const cgu = readFileSync("src/app/(legal)/cgu/page.tsx", "utf8");
+    const mentions = readFileSync("src/app/(legal)/mentions-legales/page.tsx", "utf8");
+    expect(reglages).toContain("stripeTestMode()");
+    expect(reglages).toContain("await connection()");
+    expect(reglages).toContain('export const dynamic = "force-dynamic"');
+    expect(panel).toContain('testMode ? " Mode test : aucun prélèvement réel."');
+    expect(panel).not.toContain("premier abonnement. Mode test");
+    expect(abonnement).toContain("founderCheckoutEligible");
+    expect(abonnement).toContain("stripeTestMode()");
+    expect(abonnement).toContain("await connection()");
+    expect(tarifs).toContain("stripeTestMode() && stripeReady");
+    expect(cgu).toContain("stripeTestMode()");
+    expect(mentions).toContain("stripeTestMode()");
   });
 
   it("refuse un événement livemode hors production", () => {

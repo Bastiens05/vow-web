@@ -489,6 +489,7 @@ export function SubscriptionPanel({
   price,
   portalReady,
   billingOpen = false,
+  testMode = false,
   cancelAt = null,
   portalError = false,
   invoices = [],
@@ -497,6 +498,7 @@ export function SubscriptionPanel({
   price: string;
   portalReady: boolean;
   billingOpen?: boolean;
+  testMode?: boolean;
   cancelAt?: string | null;
   portalError?: boolean;
   invoices?: { id: string; number: string | null; created: string; amountCents: number; pdfUrl: string | null }[];
@@ -538,7 +540,10 @@ export function SubscriptionPanel({
             <a className="btn" href="/abonnement">
               Souscrire
             </a>
-            <p className="fine">Le portail s&apos;ouvre après le premier abonnement. Mode test : aucun prélèvement réel.</p>
+            <p className="fine">
+              Le portail s&apos;ouvre après le premier abonnement.
+              {testMode ? " Mode test : aucun prélèvement réel." : ""}
+            </p>
           </>
         ) : (
           <>

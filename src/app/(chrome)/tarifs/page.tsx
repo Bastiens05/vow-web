@@ -13,6 +13,7 @@ import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 export const metadata: Metadata = { title: "Tarifs" };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 const SAGE_BUTTON = "mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white";
 

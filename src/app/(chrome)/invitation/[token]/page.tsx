@@ -28,7 +28,7 @@ export default async function InvitationPage({
   const follow = followPath ? `?next=${encodeURIComponent(followPath)}` : "";
   const next = `${invitationPath(token)}${follow}`;
   if (preview.status === "accepted") {
-    const destination = followPath || `/mariage/${preview.weddingId}`;
+    const destination = followPath || `/mariage/${preview.weddingId}/messages`;
     if (session) redirect(destination);
     redirect(`/connexion?next=${encodeURIComponent(destination)}`);
   }

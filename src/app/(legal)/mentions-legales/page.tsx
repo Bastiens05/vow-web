@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -12,11 +13,15 @@ import {
   legalRegistrationLine,
 } from "@/lib/legal-config";
 import { legalAddressLine } from "@/server/legal-address";
+import { stripeTestMode } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Mentions légales" };
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-export default function LegalNoticePage() {
+export default async function LegalNoticePage() {
+  await connection();
+  const testMode = stripeTestMode();
   return (
     <LegalScreen title="Mentions légales">
       <p>Dernière mise à jour : {legalPublishedAt()}.</p>
@@ -47,8 +52,8 @@ export default function LegalNoticePage() {
       <h2>Paiement</h2>
       <p>
         Le paiement de l&apos;abonnement, lorsqu&apos;il est ouvert, est traité par Stripe. Ringlink n&apos;encaisse pas
-        les prestations convenues entre le prestataire et les mariés. Le paiement reste en mode test tant que
-        l&apos;ouverture n&apos;est pas annoncée.
+        les prestations convenues entre le prestataire et les mariés.
+        {testMode ? " Le paiement reste en mode test tant que l'ouverture n'est pas annoncée." : ""}
       </p>
       <h2>Propriété</h2>
       <p>
