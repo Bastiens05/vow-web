@@ -9,11 +9,13 @@ export function QuoteResponse({
   quoteId,
   weddingId,
   title,
+  options = [],
   assignmentText = "",
 }: {
   quoteId: string;
   weddingId: string;
   title: string;
+  options?: { id: string; title: string }[];
   assignmentText?: string;
 }) {
   const [mode, setMode] = useState<"accept" | "refuse" | null>(null);
@@ -33,6 +35,12 @@ export function QuoteResponse({
           <input type="hidden" name="wedding_id" value={weddingId} />
           <input type="hidden" name="accept" value="yes" />
           <p className="text-sm leading-6">Confirmer l&apos;acceptation du devis « {title} » ?</p>
+          {options.map((option) => (
+            <label key={option.id} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="option_id" value={option.id} />
+              {option.title}
+            </label>
+          ))}
           {assignmentText ? (
             <>
               <pre className="whitespace-pre-wrap text-sm leading-6">{assignmentText}</pre>

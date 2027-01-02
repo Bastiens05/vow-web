@@ -40,7 +40,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone, user_id").eq("id", invoice.vendor_id).maybeSingle(),
     supabase.from("vendor_billing_identity").select("*").eq("vendor_id", invoice.vendor_id).maybeSingle(),
     invoice.quote_id
-      ? supabase.from("quotes").select("number, created_at, amount_cents, title").eq("id", invoice.quote_id).maybeSingle()
+      ? supabase.from("quotes").select("number, created_at, amount_cents, title, deposit_kind, deposit_value, discount_kind, discount_value").eq("id", invoice.quote_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const { data: siblings } = invoice.quote_id
@@ -72,8 +72,20 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const signedAmount = kind === "avoir" ? -Math.abs(invoice.amount_cents) : invoice.amount_cents;
   const paid = (payments ?? []).reduce((sum, payment) => sum + payment.amount_cents, 0);
   const settled = invoice.status === "paid" || invoiceSettled(invoice.amount_cents, paid);
-  const orderTotal = quote?.amount_cents ?? (kind === "acompte" ? Math.round(invoice.amount_cents / 0.3) : Math.abs(invoice.amount_cents));
-  const deposit = kind === "acompte" ? invoice.amount_cents : depositCents(orderTotal);
+  const { loadQuoteLines, quoteDiscountFromRow } = await import("@/server/quote-cycle");
+  const { depositCentsFromQuote, quoteTotals } = await import("@/lib/domain/quote-lines");
+  const quoteLines = invoice.quote_id ? await loadQuoteLines(invoice.quote_id) : [];
+  const quoteMoney = quoteLines.length && quote ? quoteTotals(quoteLines, quoteDiscountFromRow(quote)) : null;
+  const orderTotal = quoteMoney?.totalCents ?? quote?.amount_cents ?? (kind === "acompte" ? invoice.amount_cents : Math.abs(invoice.amount_cents));
+  const computedDeposit = quote
+    ? depositCentsFromQuote({
+        totalCents: orderTotal,
+        depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
+        depositValue: quote.deposit_value ?? 30,
+      })
+    : depositCents(orderTotal);
+  const deposit = kind === "acompte" ? invoice.amount_cents : computedDeposit;
+  const discountTotal = quoteMoney?.discountCents ?? 0;
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const due = invoice.due_on ? shortFr(`${invoice.due_on}T00:00:00Z`) : shortFr(invoice.created_at);
@@ -196,7 +208,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           kind === "avoir"
             ? `Avoir ${numberLabel} du ${shortFr(invoice.created_at)}, lié à la facture ${linkedFacture ? documentNumber("F", new Date(linkedFacture.created_at).getFullYear(), linkedFacture.number) : "d'origine"}. Motif : ${invoice.title}.`
             : `${docTitle} ${numberLabel} du ${shortFr(invoice.created_at)}${quoteLabel ? `, référence au devis ${quoteLabel}` : ""}. Échéance ${due}.`,
-          `L’acompte de 30 %, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il ne s’agit pas d’arrhes : les deux parties s’engagent définitivement. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
+          `L’acompte, soit ${formatPdfEuros(deposit)}, est dû à la signature. Il engage les deux parties. Il est déduit du prix total, sans préjudice du droit de rétractation.`,
           "Coordonnées de règlement disponibles dans l’espace Ringlink du client. Référence de paiement : numéro du document. Escompte pour paiement anticipé : néant. Remise accordée : néant.",
           vat,
         ],
@@ -210,16 +222,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Prestation et livraison",
-        paragraphs: [`Lieu de la prestation : ${venue}. Date : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(0)}.`],
+        paragraphs: [`Lieu de la prestation : ${venue}. Date : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(discountTotal)}.`],
       },
       {
         title: "Droit à l’image et droits d’usage",
-        paragraphs:
-          assignments.length > 0
-            ? assignments.map((row) => row.clause_text)
-            : [
-                "Le prestataire reste auteur des photographies. L'usage privé et familial des photos livrées est inclus gratuitement. Toute extension nécessite un écrit distinct.",
-              ],
+        paragraphs: [
+          "Le droit à l'image concerne les personnes photographiées. Le prestataire ne publie les photographies dans son portfolio qu'avec l'accord du couple. Les droits d'usage sont ceux de la clause de cession du devis.",
+          ...assignments.map((row) => row.clause_text),
+        ],
       },
       { title: "Médiation de la consommation", paragraphs: [settings.mediator || settings.mediatorWebsite ? `Le client peut recourir au médiateur de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
       {

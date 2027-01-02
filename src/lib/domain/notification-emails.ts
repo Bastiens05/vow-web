@@ -30,6 +30,12 @@ export const notificationEmails = {
     body: `Bonjour ${input.firstName},\n${input.couple} a refusé votre devis ${input.number}. Vous le retrouvez dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Voir le devis",
   }),
+  contractSent: (input: { firstName: string; vendor: string }) => ({
+    subject: `${input.vendor} vous a envoyé un contrat à signer`,
+    heading: `${input.vendor} vous a envoyé un contrat à signer`,
+    body: `Bonjour ${input.firstName},\n${input.vendor} vous a envoyé le contrat de votre mariage. Vous pouvez le lire et le signer dans votre espace Ringlink. Le formulaire de rétractation est joint.\nÀ bientôt,\nRinglink`,
+    buttonLabel: "Lire le contrat",
+  }),
   contractSigned: (input: { firstName: string; couple: string; date: string }) => ({
     subject: `Le contrat de ${input.couple} a été signé`,
     heading: `Le contrat de ${input.couple} a été signé`,
