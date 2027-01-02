@@ -1979,8 +1979,9 @@ body.rl-app .bg-white {
 .cookie-actions button{flex:1;min-height:44px;border-radius:999px;border:1px solid #6b7f62;background:transparent;color:#1f2a22;font:inherit;cursor:pointer}
 .rl-legal-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;padding:18px 16px 28px;font-size:13px;color:#5f6e65}
 .rl-legal-foot a{min-height:44px;display:inline-flex;align-items:center;color:inherit}
-.cookie-foot{padding:20px 16px 28px;text-align:center}
-.cookie-manage{border:0;background:transparent;color:#1f2a22;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cookie-foot{display:none}
+.cookie-manage{border:0;background:transparent;color:#1f2a22;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.rl-legal-foot .cookie-manage{color:inherit}
 .help-foot{padding:0 16px 8px;text-align:center}
 .help-contact{color:#5d6b60;font:inherit;font-size:13px;font-weight:300;letter-spacing:.01em;text-decoration:none}
 .help-contact:hover,.help-contact:focus-visible{color:#1f2a22;text-decoration:underline;text-underline-offset:3px}
