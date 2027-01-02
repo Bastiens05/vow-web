@@ -305,6 +305,9 @@ describe("migration", () => {
     expect(proofs).toContain("signature_proofs");
     expect(proofs).toContain("withdrawal_waiver");
     expect(proofs).toContain("pdf_sha256");
+    expect(proofs).toContain("'beta_feedback'");
+    expect(proofs).toContain("'contract_sent'");
+    expect(proofs).toContain("'shift', 'alert', 'reminder', 'message'");
     const discounts = readFileSync("supabase/migrations/20270102230500_quote_discounts.sql", "utf8");
     expect(discounts).toContain("discount_cents");
     expect(discounts).toContain("discount_kind");

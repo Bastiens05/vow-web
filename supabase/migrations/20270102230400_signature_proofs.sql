@@ -38,6 +38,11 @@ create policy signature_proofs_select on public.signature_proofs
   for select to authenticated
   using (public.owns_vendor(vendor_id) or public.is_wedding_couple(wedding_id));
 
+-- Conserve toutes les valeurs déjà autorisées en production, et ajoute seulement les nouvelles.
+-- wedding_notifications_kind en production : shift, alert, reminder, message.
+-- notification_preferences_event en production : quote_sent, quote_accepted, quote_refused,
+-- new_message, document_requested, document_submitted, invitation_accepted, gallery_available,
+-- trial, billing, beta_feedback.
 alter table public.wedding_notifications drop constraint if exists wedding_notifications_kind;
 alter table public.wedding_notifications
   add constraint wedding_notifications_kind
@@ -46,7 +51,8 @@ alter table public.wedding_notifications
     'quote_sent', 'quote_accepted', 'quote_refused',
     'contract_sent', 'contract_signed',
     'new_message', 'document_requested', 'document_submitted',
-    'invitation_accepted', 'gallery_available', 'trial', 'billing'
+    'invitation_accepted', 'gallery_available', 'trial', 'billing',
+    'beta_feedback'
   ));
 
 alter table public.notification_preferences drop constraint if exists notification_preferences_event;
@@ -63,6 +69,7 @@ alter table public.notification_preferences
       'gallery_available',
       'trial',
       'billing',
+      'beta_feedback',
       'contract_sent',
       'contract_signed'
     )
