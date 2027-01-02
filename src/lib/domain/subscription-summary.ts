@@ -25,22 +25,39 @@ export function syncedSubscriptionPlan(billing: SubscriptionBilling | null | und
   return displayedVendorPlan(billing);
 }
 
+/** Prix affiché : le tarif fondateur est le prix plein × 0,7, même si Stripe renvoie le montant catalogue. */
+export function displayedPaidCents(
+  plan: VendorPlan,
+  interval: "month" | "year" | null,
+  discountPercent: number | null | undefined,
+  amountCents?: number | null,
+): number {
+  const offer = PLAN_OFFERS.find((item) => item.id === plan);
+  const catalog = interval === "year" ? (offer?.yearlyCents ?? 0) : (offer?.cents ?? 0);
+  const discounted = discountPercent && discountPercent > 0 ? discountedMonthlyCents(catalog, discountPercent) : catalog;
+  if (typeof amountCents === "number" && amountCents > 0 && amountCents < catalog) return amountCents;
+  return discounted;
+}
+
 export function subscriptionPriceLabel(
   plan: VendorPlan,
   interval: "month" | "year" | null,
   discountPercent: number | null | undefined,
   amountCents?: number | null,
 ): string {
-  const offer = PLAN_OFFERS.find((item) => item.id === plan);
-  const catalog = interval === "year" ? (offer?.yearlyCents ?? 0) : (offer?.cents ?? 0);
-  const priced =
-    typeof amountCents === "number"
-      ? amountCents
-      : discountPercent && discountPercent > 0
-        ? discountedMonthlyCents(catalog, discountPercent)
-        : catalog;
-  if (interval === "year") return `${formatPriceEuros(priced)} / an`;
+  const priced = displayedPaidCents(plan, interval, discountPercent, amountCents);
+  if (interval === "year") return `${formatPriceEuros(priced)}/an`;
   return formatMonthlyEuros(priced);
+}
+
+export function settingsPriceLabel(
+  plan: VendorPlan,
+  interval: "month" | "year" | null,
+  discountPercent: number | null | undefined,
+  amountCents?: number | null,
+): string {
+  const price = subscriptionPriceLabel(plan, interval, discountPercent, amountCents);
+  return discountPercent === 30 ? `${price} (fondateur)` : price;
 }
 
 export function subscriptionSummary(billing: SubscriptionBilling | null | undefined): {

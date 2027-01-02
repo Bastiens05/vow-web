@@ -78,7 +78,14 @@ export default async function SubscriptionPage({
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        {yearly ? "290 / 390 / 690 € par an, deux mois offerts." : "29 / 39 / 69 € par mois."} TVA non applicable, art. L.233-3 du CIBS. Essai Pro d&apos;un mois, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
+        {founderDiscount === 30
+          ? yearly
+            ? "203 / 273 / 483 € par an, deux mois offerts."
+            : "20,30 / 27,30 / 48,30 € par mois."
+          : yearly
+            ? "290 / 390 / 690 € par an, deux mois offerts."
+            : "29 / 39 / 69 € par mois."}{" "}
+        TVA non applicable, art. L.233-3 du CIBS. Essai Pro d&apos;un mois, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
         {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
         {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
@@ -129,7 +136,7 @@ export default async function SubscriptionPage({
                 <dt className="inline text-muted">Prix : </dt>
                 <dd className="inline">
                   {summary.priceLabel}
-                  {founderDiscount === 30 ? " (−30 % fondateurs)" : founderDiscount ? ` (−${founderDiscount} %)` : ""}
+                  {founderDiscount === 30 ? " (fondateur)" : founderDiscount ? ` (−${founderDiscount} %)` : ""}
                 </dd>
               </div>
             ) : null}

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { subscriptionSummary, syncedSubscriptionPlan } from "./subscription-summary";
+import { settingsPriceLabel, subscriptionSummary, syncedSubscriptionPlan } from "./subscription-summary";
 
 describe("abonnement synchronisé", () => {
   it("affiche la formule du webhook, pas intended_plan", () => {
@@ -17,7 +17,7 @@ describe("abonnement synchronisé", () => {
     const summary = subscriptionSummary(billing);
     expect(summary.planLabel).toBe("Studio");
     expect(summary.intervalLabel).toBe("Annuel");
-    expect(summary.priceLabel).toBe("483 € / an");
+    expect(summary.priceLabel).toBe("483 €/an");
     expect(summary.nextDueLabel).toMatch(/2028/);
   });
 
@@ -57,7 +57,29 @@ describe("abonnement synchronisé", () => {
       discount_percent: 30,
       amount_cents: 27300,
     });
-    expect(summary.priceLabel).toBe("273 € / an");
+    expect(summary.priceLabel).toBe("273 €/an");
     expect(summary.nextDueLabel).toMatch(/2028/);
+  });
+
+  it("affiche le tarif fondateur même si Stripe renvoie le prix plein", () => {
+    const yearly = subscriptionSummary({
+      plan: "pro",
+      status: "active",
+      stripe_subscription_id: "sub_4",
+      billing_interval: "year",
+      discount_percent: 30,
+      amount_cents: 39000,
+    });
+    const studio = subscriptionSummary({
+      plan: "studio",
+      status: "active",
+      stripe_subscription_id: "sub_5",
+      billing_interval: "month",
+      discount_percent: 30,
+      amount_cents: 6900,
+    });
+    expect(yearly.priceLabel).toBe("273 €/an");
+    expect(studio.priceLabel).toBe("48,30 €/mois");
+    expect(settingsPriceLabel("pro", "year", 30, 39000)).toBe("273 €/an (fondateur)");
   });
 });
