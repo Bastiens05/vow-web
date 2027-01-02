@@ -63,6 +63,21 @@ export function coupleMailIdempotencyKey(eventType: string, eventKey: string, em
   return `${eventType}:${eventKey}:${email.trim().toLowerCase()}`;
 }
 
+export function coupleMailDebouncePrefix(eventType: string, weddingId: string): string {
+  return `${eventType}:${weddingId}:`;
+}
+
+export function coupleMailOutboxKind(eventType: string): "quote" | "message" | "document" | "invitation" {
+  if (eventType === "new_message") return "message";
+  if (eventType === "document_requested") return "document";
+  if (eventType === "invitation_sent") return "invitation";
+  return "quote";
+}
+
+export function coupleMailDebouncedEvent(eventType: string): boolean {
+  return eventType === "new_message" || eventType === "document_requested";
+}
+
 export function messageThreadDebounceKey(weddingId: string, vendorUserId: string, email: string): string {
   return `thread:${weddingId}:${vendorUserId}:${email.trim().toLowerCase()}`;
 }

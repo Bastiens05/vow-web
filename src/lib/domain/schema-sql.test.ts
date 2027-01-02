@@ -301,6 +301,11 @@ describe("migration", () => {
     expect(invited).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message'");
     expect(invited).not.toContain("drop not null");
     expect(invited).toContain("ne pas appliquer");
+    const trace = readFileSync("supabase/migrations/20270102231000_invited_couple_mail_trace.sql", "utf8");
+    expect(trace).toContain("alter column user_id drop not null");
+    expect(trace).toContain("'document', 'invitation'");
+    expect(trace).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation'");
+    expect(trace).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

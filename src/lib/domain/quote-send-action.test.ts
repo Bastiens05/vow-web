@@ -29,5 +29,10 @@ describe("envoi du devis", () => {
     const space = readFileSync("src/server/actions/space.ts", "utf8");
     expect(space).toContain("notifyCoupleEvent");
     expect(space).toContain('eventType: "new_message"');
+    const documents = readFileSync("src/server/actions/client-documents.ts", "utf8");
+    expect(documents).toContain("notifyCoupleEvent");
+    expect(documents).toContain('eventType: "document_requested"');
+    const weddings = readFileSync("src/server/actions/weddings.ts", "utf8");
+    expect(weddings).toContain("recordInvitationMail");
   });
 });

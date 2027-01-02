@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  coupleMailDebouncePrefix,
+  coupleMailDebouncedEvent,
   coupleMailIdempotencyKey,
+  coupleMailOutboxKind,
   coupleMessageHref,
   coupleNotifyPlan,
   emailAlreadyDelivered,
@@ -66,6 +69,17 @@ describe("notifications couple invité", () => {
     expect(coupleMailIdempotencyKey("quote_sent", "q1:sent", "Lea@Example.com")).toBe("quote_sent:q1:sent:lea@example.com");
     expect(coupleMessageHref("w1", "vendor-1")).toBe("/mariage/w1/messages?avec=vendor-1&fil=vendor-1");
     expect(messageEmailDebounced(new Date(Date.now() - 60_000).toISOString())).toBe(true);
+    expect(messageEmailDebounced(new Date(Date.now() - 16 * 60_000).toISOString())).toBe(false);
+  });
+
+  it("espace les messages et les documents par mariage, et réarme après 15 minutes", () => {
+    expect(coupleMailDebouncedEvent("new_message")).toBe(true);
+    expect(coupleMailDebouncedEvent("document_requested")).toBe(true);
+    expect(coupleMailDebouncedEvent("quote_sent")).toBe(false);
+    expect(coupleMailDebouncePrefix("new_message", "w1")).toBe("new_message:w1:");
+    expect(coupleMailDebouncePrefix("new_message", "w2")).toBe("new_message:w2:");
+    expect(coupleMailOutboxKind("document_requested")).toBe("document");
+    expect(coupleMailOutboxKind("invitation_sent")).toBe("invitation");
     expect(messageEmailDebounced(new Date(Date.now() - 16 * 60_000).toISOString())).toBe(false);
   });
 });
