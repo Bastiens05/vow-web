@@ -79,6 +79,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { denyVendorWriteResponse } = await import("@/server/vendor-write");
+  const denied = await denyVendorWriteResponse();
+  if (denied) return denied;
   const { id } = await context.params;
   const url = new URL(request.url);
   const weddingId = url.searchParams.get("mariage") ?? "";

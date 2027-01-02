@@ -42,7 +42,7 @@ function isAvoir(invoice: { title: string; amount_cents: number }) {
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; mariage?: string; devis?: string; q?: string; nouveau?: string; fiche?: string }>;
+  searchParams: Promise<{ vue?: string; mariage?: string; devis?: string; q?: string; nouveau?: string; fiche?: string; envoi?: string }>;
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
@@ -133,7 +133,7 @@ export default async function DossiersPage({
                 <path d="M10 20a2 2 0 0 0 4 0" />
               </svg>
             </Link>
-            <form action={signOut}>
+            <form action={signOut} data-allow-readonly="">
               <button className="logout" type="submit">
                 Se déconnecter
               </button>
@@ -399,6 +399,13 @@ export default async function DossiersPage({
                                 Envoyer le devis
                               </button>
                             </form>
+                          ) : null}
+                          {query.envoi && quoteCanBeSent(quote.status) ? (
+                            <p className="s" role="alert">
+                              {query.envoi === "bloque"
+                                ? "Votre essai est terminé. Le devis n'a pas été envoyé. Choisissez une formule pour continuer."
+                                : "Le devis n'a pas pu être envoyé. Réessayez, ou écrivez à contact@ringlink.fr."}
+                            </p>
                           ) : null}
                           {query.devis === "couple-manquant" && quoteCanBeSent(quote.status) ? (
                             <p className="s">

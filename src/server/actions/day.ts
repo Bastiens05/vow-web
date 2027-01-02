@@ -139,10 +139,14 @@ export async function sendDayAlert(weddingId: string, _prev: ActionState, formDa
 export async function markAlertsRead() {
   const session = await requireSession();
   const supabase = await createClient();
-  const { data: notes } = await supabase.from("wedding_notifications").select("id, author_id").limit(80);
+  const { data: notes } = await supabase.from("wedding_notifications").select("id, author_id, recipient_user_id, kind").limit(80);
   await supabase.rpc("mark_grant_notices_seen");
   await supabase.rpc("mark_admin_notices_seen");
-  const unread = (notes ?? []).filter((note) => note.author_id !== session.userId);
+  const unread = (notes ?? []).filter(
+    (note) =>
+      note.recipient_user_id === session.userId ||
+      (note.recipient_user_id == null && note.author_id !== session.userId && note.kind !== "message"),
+  );
   if (unread.length === 0) return;
   await supabase.from("notification_reads").upsert(
     unread.map((note) => ({ notification_id: note.id, user_id: session.userId })),

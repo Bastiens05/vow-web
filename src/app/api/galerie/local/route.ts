@@ -7,6 +7,10 @@ function localEnabled() {
 }
 
 export async function PUT(request: Request) {
+  const { denyVendorWriteResponse } = await import("@/server/vendor-write");
+  const denied = await denyVendorWriteResponse();
+  if (denied) return denied;
+
   if (!localEnabled()) return new NextResponse("Introuvable", { status: 404 });
   const key = new URL(request.url).searchParams.get("key") ?? "";
   if (!key || key.includes("..")) return new NextResponse("Clé invalide", { status: 400 });

@@ -19,6 +19,10 @@ function textMessages(messages: UIMessage[]): UIMessage[] {
 }
 
 export async function POST(request: Request) {
+  const { denyVendorWriteResponse } = await import("@/server/vendor-write");
+  const denied = await denyVendorWriteResponse();
+  if (denied) return denied;
+
   if (!assistantEnabled()) return new Response(ASSISTANT_UNAVAILABLE, { status: 503 });
   const { getSession } = await import("@/server/session");
   const session = await getSession();

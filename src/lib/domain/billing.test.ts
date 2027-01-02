@@ -51,9 +51,23 @@ describe("vendorAccess", () => {
       status: "trialing",
       trialEndsAt: past,
       testerUntil: null,
+      trialStartedAt: "2026-10-18T12:00:00.000Z",
       now,
     });
     expect(decision).toMatchObject({ allowed: true, reason: "readonly" });
+  });
+
+  it("ne bloque jamais un compte sans trial_started_at", () => {
+    const decision = vendorAccess({
+      role: "vendor",
+      isAdmin: false,
+      status: "trialing",
+      trialEndsAt: past,
+      testerUntil: null,
+      trialStartedAt: null,
+      now,
+    });
+    expect(decision).toMatchObject({ allowed: true, reason: "legacy" });
   });
 
   it("keeps a tester with no end date", () => {

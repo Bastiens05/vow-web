@@ -49,7 +49,7 @@ export function VendorHomeScreen({
             RINGLINK
           </Link>
           <div className="home-actions">
-            <form action={signOut}>
+            <form action={signOut} data-allow-readonly="">
               <button className="logout" type="submit">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

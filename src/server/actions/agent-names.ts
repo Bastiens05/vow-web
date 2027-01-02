@@ -5,6 +5,12 @@ import { resolveAssistantNames, sanitizeAssistantName, type AgentDomain } from "
 import { createClient } from "@/lib/supabase/server";
 import { loadAgentNames } from "@/server/agent-names";
 import { requireSession } from "@/server/session";
+import type { ActionState } from "@/server/actions/auth";
+
+export async function renameAgentAssistantState(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await renameAgentAssistant(formData);
+  return { success: "Enregistré" };
+}
 
 export async function renameAgentAssistant(formData: FormData): Promise<void> {
   const session = await requireSession();

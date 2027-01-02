@@ -16,6 +16,10 @@ function wantsDraft(question: string): boolean {
 }
 
 export async function POST(request: Request) {
+  const { denyVendorWriteResponse } = await import("@/server/vendor-write");
+  const denied = await denyVendorWriteResponse();
+  if (denied) return denied;
+
   const session = await getSession();
   const status = agentChatStatus(session?.profile.role);
   if (status !== 200 || !session?.vendor) {

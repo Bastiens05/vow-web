@@ -69,14 +69,21 @@ export async function setQuoteStatus(formData: FormData) {
   const weddingId = String(formData.get("wedding_id") ?? "");
   const status = String(formData.get("status") ?? "");
   if (status !== "sent" || !id || !weddingId) return;
+  const { vendorWriteBlockedMessage } = await import("@/server/vendor-write");
+  const blocked = await vendorWriteBlockedMessage();
+  if (blocked) redirect(`/dossiers?mariage=${weddingId}&envoi=bloque`);
   const supabase = await createClient();
   const { data: quote } = await supabase
     .from("quotes")
     .select("id, title, amount_cents, status, vendor_id, wedding_id, number")
     .eq("id", id)
     .maybeSingle();
-  if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId) return;
-  if (!quoteCanBeSent(quote.status)) return;
+  if (!quote || quote.vendor_id !== session.vendor.id || quote.wedding_id !== weddingId) {
+    redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
+  }
+  if (!quoteCanBeSent(quote.status)) {
+    redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
+  }
   const [{ data: coupleMembers }, { data: pendingInvites }] = await Promise.all([
     supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple").limit(1),
     supabase.from("invitations").select("id").eq("wedding_id", weddingId).eq("invited_role", "couple").is("accepted_at", null).limit(1),
@@ -84,8 +91,10 @@ export async function setQuoteStatus(formData: FormData) {
   if ((coupleMembers ?? []).length === 0 && (pendingInvites ?? []).length === 0) {
     redirect(`/dossiers?mariage=${weddingId}&devis=couple-manquant`);
   }
-  const { error } = await supabase.from("quotes").update({ status: "sent" }).eq("id", id).eq("status", "draft");
-  if (error) return;
+  const updated = await supabase.from("quotes").update({ status: "sent" }).eq("id", id).eq("status", "draft").select("id").maybeSingle();
+  if (updated.error || !updated.data) {
+    redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
+  }
   const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
   await sendCoupleMail(supabase, weddingId, {
     subject: `Devis · ${quote.title}`,
@@ -108,6 +117,7 @@ export async function setQuoteStatus(formData: FormData) {
     });
     await notifyUser({
       userId: member.user_id,
+      authorId: session.userId,
       weddingId,
       eventType: "quote_sent",
       eventKey: `${id}:sent`,

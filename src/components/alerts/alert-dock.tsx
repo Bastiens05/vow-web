@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
 import { publicNoticeBody } from "@/lib/domain/message-codec";
 import { createClient } from "@/lib/supabase/client";
+import { markAlertsRead } from "@/server/actions/day";
 
 export function AlertDock({
   initialToast = null,
@@ -27,6 +28,7 @@ export function AlertDock({
   const [toastHref, setToastHref] = useState<string | null>(inApp ? initialToastHref : null);
   const [open, setOpen] = useState(false);
   const [invites, setInvites] = useState<{ token: string; invited_role: string; title: string }[]>([]);
+  const [notes, setNotes] = useState<{ id: string; body: string; href: string | null }[]>([]);
 
   function showToast(body: string, href: string | null) {
     if (timer.current) window.clearTimeout(timer.current);
@@ -82,8 +84,8 @@ export function AlertDock({
       const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id));
       const others = (notes ?? []).filter(
         (note) =>
-          note.author_id !== currentUserId &&
-          (note.recipient_user_id === currentUserId || (note.recipient_user_id == null && note.kind !== "message")),
+          note.recipient_user_id === currentUserId ||
+          (note.recipient_user_id == null && note.author_id !== currentUserId && note.kind !== "message"),
       );
       const ids = others.map((note) => note.id);
       const { data: reads } = ids.length
@@ -103,6 +105,18 @@ export function AlertDock({
       const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at);
       if (!active) return;
       setUnread(fresh.length + pendingOffers.length + freshSignups.length + (pendingInvites ?? []).length);
+      setNotes(
+        others.slice(0, 8).map((note) => ({
+          id: note.id,
+          body: publicNoticeBody(note.body),
+          href:
+            note.kind === "message" && note.wedding_id
+              ? `/mariage/${note.wedding_id}/messages?avec=${note.author_id ?? ""}`
+              : note.wedding_id
+                ? `/mariage/${note.wedding_id}`
+                : "/nouveautes",
+        })),
+      );
       const latestSignup = freshSignups[0];
       const latestOffer = pendingOffers[0];
       const latestNote = fresh[0];
@@ -136,11 +150,29 @@ export function AlertDock({
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "wedding_notifications" },
           (payload) => {
-            const row = payload.new as { body?: string; author_id?: string; wedding_id?: string; kind?: string };
-            if (!inApp || !row.body || row.author_id === me.current) return;
-            const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
-            showToast(publicNoticeBody(row.body), href);
-            setUnread((count) => count + 1);
+            const row = payload.new as {
+              body?: string;
+              author_id?: string;
+              wedding_id?: string;
+              kind?: string;
+              recipient_user_id?: string | null;
+            };
+            const forMe =
+              row.recipient_user_id === me.current ||
+              (row.recipient_user_id == null && row.author_id !== me.current && row.kind !== "message");
+            if (!forMe || !row.body) return;
+            if (inApp) {
+              const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
+              showToast(publicNoticeBody(row.body), href);
+            }
+            void load(false);
+          },
+        )
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages" },
+          () => {
+            void load(false);
           },
         )
         .on(
@@ -191,8 +223,13 @@ export function AlertDock({
       await load(true);
     })();
 
+    const poll = window.setInterval(() => {
+      void load(false);
+    }, 8000);
+
     return () => {
       active = false;
+      window.clearInterval(poll);
       void supabase.removeChannel(channel);
     };
   }, [inApp]);
@@ -215,14 +252,24 @@ export function AlertDock({
                 : "Alertes"
           }
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            setOpen((value) => {
+              const next = !value;
+              if (next) {
+                void markAlertsRead().then(() => setUnread(0));
+              }
+              return next;
+            });
+          }}
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16Z" />
             <path d="M10 19a2 2 0 0 0 4 0" />
           </svg>
           {unread > 0 ? (
-            <span className={`absolute right-2 top-2 h-2 w-2 rounded-full ${calm ? "bg-ink" : "bg-danger"}`} aria-hidden="true" />
+            <span className="rl-notify-badge" aria-hidden="true">
+              {unread > 9 ? "9+" : unread}
+            </span>
           ) : null}
         </button>
         {open ? (
@@ -234,9 +281,24 @@ export function AlertDock({
                   <InviteDecisionCard key={invite.token} token={invite.token} title={invite.title} role={invite.invited_role} />
                 ))}
               </div>
-            ) : (
+            ) : null}
+            {notes.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {notes.map((note) => (
+                  <li key={note.id}>
+                    {note.href ? (
+                      <Link href={note.href} className="block text-sm leading-5 text-ink" onClick={() => setOpen(false)}>
+                        {note.body}
+                      </Link>
+                    ) : (
+                      <p className="text-sm leading-5">{note.body}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : invites.length === 0 ? (
               <p className="mt-2 text-sm text-muted">Les invitations et les notifications sont ici.</p>
-            )}
+            ) : null}
             <Link href="/nouveautes" className="mt-3 inline-flex min-h-11 items-center text-sm text-accent" onClick={() => setOpen(false)}>
               Ouvrir les nouveautés
             </Link>

@@ -6,6 +6,7 @@ import { serviceClient } from "@/server/service";
 
 export async function notifyUser(input: {
   userId: string;
+  authorId?: string;
   weddingId?: string | null;
   eventType: NotificationEventId;
   eventKey: string;
@@ -33,7 +34,7 @@ export async function notifyUser(input: {
   if (inApp && input.weddingId) {
     await admin.from("wedding_notifications").insert({
       wedding_id: input.weddingId,
-      author_id: input.userId,
+      author_id: input.authorId ?? input.userId,
       kind: input.eventType,
       body: input.body,
       recipient_user_id: input.userId,
