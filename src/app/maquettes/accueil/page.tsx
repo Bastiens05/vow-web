@@ -22,6 +22,13 @@ const ROWS = [
   { href: "/maquettes/accueil", label: "Réglages", detail: "Compte à jour", icon: "settings" },
 ] as const;
 
+const WEEK = [
+  { when: "mar. 5 janv.", what: "Rendez-vous Sarah & Hugo · 14h visio" },
+  { when: "jeu. 7 janv.", what: "Livraison galerie Léa & Tom" },
+  { when: "sam. 9 janv.", what: "Salon du mariage Bordeaux" },
+  { when: "lun. 11 janv.", what: "Repérage Château de Cérons" },
+] as const;
+
 export default function MaquetteAccueilPage() {
   return (
     <div className="mqv mqv-home">
@@ -86,6 +93,17 @@ export default function MaquetteAccueilPage() {
                 </Link>
               ))}
             </nav>
+            <section className="mqv-week" aria-label="Cette semaine">
+              <p className="mqv-week-label">Cette semaine</p>
+              <ul>
+                {WEEK.map((item) => (
+                  <li key={item.when}>
+                    <time>{item.when}</time>
+                    <span>{item.what}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
       </div>
