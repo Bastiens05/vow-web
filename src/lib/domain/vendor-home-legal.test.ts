@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+describe("vendor home legal line", () => {
+  it("keeps legal links on the vendor home without the tall footer", () => {
+    const home = readFileSync("src/components/wedding/vendor-home-screen.tsx", "utf8");
+    const legal = readFileSync("src/components/wedding/vendor-home-legal.tsx", "utf8");
+    const css = readFileSync("src/styles/vendor-desk.css", "utf8");
+    expect(home).toContain("VendorHomeLegal");
+    expect(legal).toContain('href="/cgv"');
+    expect(legal).toContain('href="/mentions-legales"');
+    expect(legal).toContain('href="/confidentialite"');
+    expect(legal).toContain("CookieManageButton");
+    expect(css).toContain("body:has(.mqv-home) .rl-legal-foot");
+    expect(css).not.toContain("body:has(.mqv) .cookie-banner");
+  });
+
+  it("marks the inbox conversation read from Messages", () => {
+    const page = readFileSync("src/app/(chrome)/messages/page.tsx", "utf8");
+    expect(page).toContain("MarkThreadRead");
+    expect(page).toContain("mobileOpen={opened}");
+  });
+
+  it("drops the quote sheet below the trial banner", () => {
+    const css = readFileSync("src/styles/mockups.css", "utf8");
+    expect(css).toContain("top:var(--rl-trial-offset, 0px)");
+  });
+});

@@ -1,7 +1,6 @@
 /* Vendor desk: accueil and fiche mariage. */
 
-body:has(.mqv) .cookie-foot,
-body:has(.mqv) .cookie-banner {
+body:has(.mqv) .cookie-foot {
   display: none !important;
 }
 
@@ -798,7 +797,7 @@ body:has(.mqv) .cookie-banner {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 32px;
+    padding-bottom: 8px;
   }
 
   .mqv-home .mqv-hello {
@@ -1177,7 +1176,7 @@ body:has(.mqv) .cookie-banner {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 32px;
+    padding-bottom: 8px;
   }
 
   .mqv-home .mqv-main {
@@ -1231,13 +1230,38 @@ body:has(.mqv) .cookie-banner {
 body:has(.mqv) .help-foot,
 body:has(.mqv) .legal-foot,
 body:has(.mqv) .cookie-foot,
-body:has(.mqv) .cookie-banner,
 body:has(.mqv) .rl-trial {
+  display: none !important;
+}
+
+body:has(.mqv-home) .rl-legal-foot {
   display: none !important;
 }
 
 body:has(.mqv) .rl-legal-foot {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.mqv-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #5f6e65;
+}
+
+.mqv-legal a,
+.mqv-legal .cookie-manage {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
 }
 
 .mqv-top {
