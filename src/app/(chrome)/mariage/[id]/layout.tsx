@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { WeddingNavRole } from "@/components/layout/back-nav";
-import { VendorWeddingFiche, weddingTabId } from "@/components/wedding/vendor-wedding-fiche";
+import { VendorWeddingFiche } from "@/components/wedding/vendor-wedding-fiche";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +39,6 @@ export default async function WeddingLayout({
     );
   }
 
-  const path = (await headers()).get("x-vow-path") ?? `/mariage/${id}`;
   const [{ data: quotes }, unread] = await Promise.all([
     supabase.from("quotes").select("status").eq("wedding_id", id),
     countUnreadAlerts(session.userId),
@@ -68,7 +66,6 @@ export default async function WeddingLayout({
         status={`${signed ? "Signé" : "En cours"} · ${when} · ${vendorName}`}
         trial={trialBanner(session)}
         unread={unread}
-        activeTab={weddingTabId(path, id)}
       >
         {children}
       </VendorWeddingFiche>

@@ -1,29 +1,8 @@
 import Link from "next/link";
 import { DeskTop, DeskTrial } from "@/components/vendor/desk-chrome";
+import { WeddingTabs } from "@/components/wedding/wedding-tabs";
 
-export const WEDDING_TABS = [
-  { id: "apercu", label: "Aperçu", suffix: "" },
-  { id: "devis", label: "Devis & factures", suffix: "/devis" },
-  { id: "documents", label: "Documents", suffix: "/documents" },
-  { id: "planning", label: "Planning du jour J", suffix: "/jour" },
-  { id: "reperage", label: "Repérage", suffix: "/reperage" },
-  { id: "galerie", label: "Galerie & livraison", suffix: "/galerie" },
-  { id: "messages", label: "Messages", suffix: "/messages" },
-  { id: "equipe", label: "Équipe", suffix: "/equipe" },
-] as const;
-
-export function weddingTabId(path: string, weddingId: string): string {
-  const base = `/mariage/${weddingId}`;
-  if (path === base || path === `${base}/`) return "apercu";
-  if (path.startsWith(`${base}/devis`)) return "devis";
-  if (path.startsWith(`${base}/documents`) || path.startsWith(`${base}/autorisations`)) return "documents";
-  if (path.startsWith(`${base}/jour`) || path.startsWith(`${base}/planning`)) return "planning";
-  if (path.startsWith(`${base}/reperage`)) return "reperage";
-  if (path.startsWith(`${base}/galerie`) || path.startsWith(`${base}/livraison`)) return "galerie";
-  if (path.startsWith(`${base}/messages`)) return "messages";
-  if (path.startsWith(`${base}/equipe`)) return "equipe";
-  return "apercu";
-}
+export { WEDDING_TABS, weddingTabId } from "@/lib/domain/wedding-tabs";
 
 export function VendorWeddingFiche({
   weddingId,
@@ -32,7 +11,6 @@ export function VendorWeddingFiche({
   status,
   trial,
   unread,
-  activeTab,
   children,
 }: {
   weddingId: string;
@@ -41,13 +19,8 @@ export function VendorWeddingFiche({
   status: string;
   trial: string | null;
   unread: number;
-  activeTab: string;
   children: React.ReactNode;
 }) {
-  const tabs = WEDDING_TABS.map((tab) => ({
-    ...tab,
-    href: `/mariage/${weddingId}${tab.suffix}`,
-  }));
   return (
     <div className="mqv mqv-fiche">
       <DeskTrial text={trial} />
@@ -72,27 +45,8 @@ export function VendorWeddingFiche({
             </Link>
           </div>
         </div>
-        <div className="mqv-tabs-wrap">
-          <nav className="mqv-tabs" aria-label="Fiche mariage">
-            {tabs.map((tab) => (
-              <Link key={tab.id} className={`mqv-tab${tab.id === activeTab ? " is-active" : ""}`} href={tab.href}>
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mqv-tabs-fade" aria-hidden="true" />
-          <details className="mqv-tab-more">
-            <summary>Plus</summary>
-            <div className="mqv-tab-menu">
-              {tabs.map((tab) => (
-                <Link key={tab.id} className={tab.id === activeTab ? "is-active" : undefined} href={tab.href}>
-                  {tab.label}
-                </Link>
-              ))}
-            </div>
-          </details>
-        </div>
-        <div className={activeTab === "apercu" ? undefined : "mqv-fiche-body"}>{children}</div>
+        <WeddingTabs weddingId={weddingId} />
+        <div className="mqv-fiche-body">{children}</div>
       </div>
     </div>
   );

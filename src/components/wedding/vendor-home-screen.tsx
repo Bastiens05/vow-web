@@ -18,7 +18,7 @@ export function VendorHomeScreen({
   category,
   trial = null,
   unread = 0,
-  photoSrc = "/mockup/couple.jpg",
+  photoSrc = null,
   photoAlt = "Photo du prestataire",
   brief = [],
   deliveryInfo = "Galeries",
@@ -41,7 +41,7 @@ export function VendorHomeScreen({
   brief?: string[];
   trial?: string | null;
   unread?: number;
-  photoSrc?: string;
+  photoSrc?: string | null;
   photoAlt?: string;
 }) {
   const role = category && isVendorCategory(category) ? categoryLabel(category) : "Prestataire";
@@ -62,8 +62,19 @@ export function VendorHomeScreen({
         <h1 className="mqv-hello">Bonjour {name}</h1>
         <div className="mqv-main">
           <section className="mqv-hero">
-            <div className="mqv-photo">
-              <Image src={photoSrc} alt={photoAlt} fill sizes="(max-width: 899px) 100vw, 58vw" quality={85} preload />
+            <div className={`mqv-photo${photoSrc ? "" : " is-empty"}`}>
+              {photoSrc ? (
+                <Image src={photoSrc} alt={photoAlt} fill sizes="(max-width: 899px) 100vw, 58vw" quality={85} preload />
+              ) : (
+                <Link className="mqv-photo-empty" href="/espace/profil">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <circle cx="8.5" cy="10" r="1.5" />
+                    <path d="M21 16l-5-5-4 4-2-2-5 5" />
+                  </svg>
+                  <span>Ajouter votre photo</span>
+                </Link>
+              )}
             </div>
             <nav className="mqv-shortcuts" aria-label="Raccourcis">
               {SHORTCUTS.map((item) => (

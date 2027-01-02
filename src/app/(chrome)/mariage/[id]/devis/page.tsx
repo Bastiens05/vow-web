@@ -1,14 +1,76 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import DossiersPage from "@/app/(chrome)/dossiers/page";
+import { QuoteForm } from "@/components/wedding/ledger-forms";
+import { formatEuros } from "@/lib/domain/money";
+import { quoteStatusLabel } from "@/lib/domain/quotes";
+import { weddingPaymentSummary } from "@/lib/domain/wedding-payments";
+import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 
 export default async function WeddingQuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
-  if (space.actingAsCouple) redirect(`/mariage/${id}/documents`);
+  if (space.actingAsCouple || space.role === "couple") redirect(`/mariage/${id}/documents`);
+  const vendorId = space.session.vendor?.id ?? null;
+  const supabase = await createClient();
+  const [{ data: quotes }, { data: invoices }, { data: payments }, { data: deposits }] = await Promise.all([
+    supabase.from("quotes").select("id, title, status, amount_cents, number").eq("wedding_id", id).order("created_at", { ascending: false }),
+    vendorId
+      ? supabase.from("invoices").select("id, title, status, amount_cents, number, due_on").eq("wedding_id", id).eq("vendor_id", vendorId).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    vendorId
+      ? supabase.from("invoice_payments").select("kind, amount_cents").eq("wedding_id", id).eq("vendor_id", vendorId)
+      : Promise.resolve({ data: [] }),
+    vendorId
+      ? supabase.from("deposits").select("amount_cents, status, due_on").eq("wedding_id", id).eq("vendor_id", vendorId)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const money = weddingPaymentSummary({
+    quotes: quotes ?? [],
+    payments: payments ?? [],
+    invoices: invoices ?? [],
+    deposits: deposits ?? [],
+  });
+
   return (
-    <DossiersPage
-      searchParams={Promise.resolve({ mariage: id })}
-    />
+    <div className="mqv-ledger">
+      <section className="mqv-block">
+        <h2>Devis et factures</h2>
+        <p className="mqv-pay-note">
+          {money.totalCents > 0
+            ? `${formatEuros(money.paidCents)} encaissés sur ${formatEuros(money.totalCents)}. Reste ${formatEuros(money.remainingCents)}.`
+            : "Aucun devis pour ce mariage."}
+        </p>
+        {(quotes ?? []).length === 0 ? <p className="mqv-pay-note">Créez le devis de ce mariage ci-dessous.</p> : null}
+        <ul className="mqv-ledger-list">
+          {(quotes ?? []).map((quote) => (
+            <li key={quote.id}>
+              <span>
+                {quote.title}
+                <small>{quoteStatusLabel(quote.status)}</small>
+              </span>
+              <strong>{formatEuros(quote.amount_cents)}</strong>
+              <a href={`/api/quotes/${quote.id}/pdf`}>PDF</a>
+            </li>
+          ))}
+        </ul>
+        <ul className="mqv-ledger-list">
+          {(invoices ?? []).map((invoice) => (
+            <li key={invoice.id}>
+              <span>
+                {invoice.title}
+                <small>{invoice.status === "paid" ? "Payée" : "À régler"}</small>
+              </span>
+              <strong>{formatEuros(invoice.amount_cents)}</strong>
+              <a href={`/api/invoices/${invoice.id}/pdf`}>PDF</a>
+            </li>
+          ))}
+        </ul>
+        <p className="mqv-pay-note">
+          <Link href={`/dossiers?mariage=${id}&fiche=1`}>Ouvrir le dossier complet</Link>
+        </p>
+      </section>
+      <QuoteForm weddingId={id} category={space.session.vendor?.category ?? null} />
+    </div>
   );
 }

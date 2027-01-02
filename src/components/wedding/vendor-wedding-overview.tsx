@@ -3,7 +3,7 @@ import { formatEuros } from "@/lib/domain/money";
 import type { WeddingOverview } from "@/server/vendor-desk";
 
 export function VendorWeddingOverview({ weddingId, overview }: { weddingId: string; overview: WeddingOverview }) {
-  const progress = overview.billedCents > 0 ? Math.min(100, Math.round((overview.paidCents / overview.billedCents) * 100)) : 0;
+  const progress = overview.totalCents > 0 ? Math.min(100, Math.round((overview.paidCents / overview.totalCents) * 100)) : 0;
   return (
     <>
       <div className="mqv-overview">
@@ -18,7 +18,7 @@ export function VendorWeddingOverview({ weddingId, overview }: { weddingId: stri
             <p>
               <small>Reste</small>
               <strong>{formatEuros(overview.remainingCents)}</strong>
-              <small>{overview.billedCents === 0 ? "Aucun solde" : overview.remainingCents > 0 ? "À régler" : "Réglé"}</small>
+              <small>{overview.totalCents === 0 ? "Aucun solde" : overview.remainingCents > 0 ? "À régler" : "Réglé"}</small>
             </p>
           </div>
           <div className="mqv-bar" aria-hidden="true">

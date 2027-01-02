@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import type { SessionProfile } from "@/server/session";
 import { partitionWeddings } from "@/lib/domain/access";
+import { weddingPaymentSummary } from "@/lib/domain/wedding-payments";
 
 export function trialBanner(session: SessionProfile): string | null {
   if (session.profile.role !== "vendor") return null;
@@ -51,7 +52,7 @@ export type VendorDeskHome = {
   unread: number;
   roleLabel: string;
   firstName: string;
-  photoSrc: string;
+  photoSrc: string | null;
   photoAlt: string;
   brief: string[];
   deliveryDetail: string;
@@ -74,7 +75,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   const ids = weddings.filter((wedding) => !wedding.is_demo).map((wedding) => wedding.id);
   const vendorId = session.vendor?.id ?? null;
 
-  const [photos, invoices, payments, requests, deliveries, leads, unread] = await Promise.all([
+  const [photos, invoices, payments, requests, deliveries, leads, quotes, deposits, unread] = await Promise.all([
     vendorId
       ? supabase.from("vendor_photos").select("storage_path, caption").eq("vendor_id", vendorId).order("sort_order").order("created_at").limit(1)
       : Promise.resolve({ data: [] }),
@@ -89,6 +90,12 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
       : Promise.resolve({ data: [] }),
     vendorId ? supabase.from("deliveries").select("wedding_id").eq("vendor_id", vendorId) : Promise.resolve({ data: [] }),
     vendorId ? supabase.from("leads").select("id, status").eq("vendor_id", vendorId) : Promise.resolve({ data: [] }),
+    vendorId && ids.length
+      ? supabase.from("quotes").select("wedding_id, status, amount_cents").eq("vendor_id", vendorId).in("wedding_id", ids)
+      : Promise.resolve({ data: [] }),
+    vendorId && ids.length
+      ? supabase.from("deposits").select("wedding_id, amount_cents, status, due_on").eq("vendor_id", vendorId).in("wedding_id", ids)
+      : Promise.resolve({ data: [] }),
     countUnreadAlerts(session.userId),
   ]);
 
@@ -97,10 +104,15 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   const nextId = next?.id ?? null;
   const nextInvoices = (invoices.data ?? []).filter((invoice) => invoice.wedding_id === nextId && invoice.amount_cents > 0 && !/avoir/i.test(invoice.title));
   const nextPayments = (payments.data ?? []).filter((payment) => payment.wedding_id === nextId);
-  const depositPaid = nextPayments.filter((payment) => payment.kind === "deposit" || payment.kind === "acompte").reduce((sum, payment) => sum + payment.amount_cents, 0);
-  const paid = nextPayments.reduce((sum, payment) => sum + payment.amount_cents, 0);
-  const billed = nextInvoices.reduce((sum, invoice) => sum + invoice.amount_cents, 0);
-  const remaining = Math.max(0, billed - paid);
+  const money = weddingPaymentSummary({
+    quotes: (quotes.data ?? []).filter((quote) => quote.wedding_id === nextId),
+    payments: nextPayments,
+    invoices: nextInvoices,
+    deposits: (deposits.data ?? []).filter((deposit) => deposit.wedding_id === nextId),
+  });
+  const depositPaid = money.depositPaid ? money.depositAmountCents : 0;
+  const remaining = money.remainingCents;
+  const billed = money.totalCents;
   const pendingDocs = (requests.data ?? []).filter((row) => row.wedding_id === nextId && (row.status === "needed" || row.status === "correction")).length;
   const delivered = new Set((deliveries.data ?? []).map((row) => row.wedding_id));
   const openGalleries = real.filter((wedding) => !delivered.has(wedding.id)).length;
@@ -135,7 +147,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
     unread,
     roleLabel,
     firstName,
-    photoSrc: photoUrl ?? "/mockup/couple.jpg",
+    photoSrc: photoUrl,
     photoAlt: next ? weddingTitle(next.partner_one_name, next.partner_two_name) : "Photo du prestataire",
     brief,
     deliveryDetail: openGalleries <= 0 ? "Aucune galerie en cours" : openGalleries === 1 ? "1 galerie en cours" : `${openGalleries} galeries en cours`,
@@ -150,6 +162,7 @@ export type WeddingOverview = {
   remainingCents: number;
   paidCents: number;
   billedCents: number;
+  totalCents: number;
   depositPaid: boolean;
   invoiceLabel: string | null;
   invoiceHref: string;
@@ -170,10 +183,13 @@ export async function loadWeddingOverview(input: {
 }): Promise<WeddingOverview> {
   const supabase = await createClient();
   const vendorId = input.vendorId;
-  const [quotes, invoices, payments, requests, choices, timeline, crew] = await Promise.all([
-    supabase.from("quotes").select("id, status").eq("wedding_id", input.weddingId),
+  const [quotes, invoices, deposits, payments, requests, choices, timeline, crew] = await Promise.all([
+    supabase.from("quotes").select("id, status, amount_cents").eq("wedding_id", input.weddingId),
     vendorId
       ? supabase.from("invoices").select("id, number, title, amount_cents, status, due_on, created_at").eq("wedding_id", input.weddingId).eq("vendor_id", vendorId)
+      : Promise.resolve({ data: [] }),
+    vendorId
+      ? supabase.from("deposits").select("amount_cents, status, due_on").eq("wedding_id", input.weddingId).eq("vendor_id", vendorId)
       : Promise.resolve({ data: [] }),
     vendorId
       ? supabase.from("invoice_payments").select("invoice_id, kind, amount_cents").eq("wedding_id", input.weddingId).eq("vendor_id", vendorId)
@@ -193,19 +209,22 @@ export async function loadWeddingOverview(input: {
   const signed = (quotes.data ?? []).some((quote) => quote.status === "accepted" || quote.status === "signed" || quote.status === "invoiced");
   const invoiceRows = (invoices.data ?? []).filter((invoice) => invoice.amount_cents > 0 && !/avoir/i.test(invoice.title));
   const paymentRows = payments.data ?? [];
-  const paidCents = paymentRows.reduce((sum, row) => sum + row.amount_cents, 0);
-  const billedCents = invoiceRows.reduce((sum, row) => sum + row.amount_cents, 0);
-  const depositCents = paymentRows
-    .filter((row) => row.kind === "deposit" || row.kind === "acompte")
-    .reduce((sum, row) => sum + row.amount_cents, 0);
-  const remaining = Math.max(0, billedCents - paidCents);
+  const money = weddingPaymentSummary({
+    quotes: quotes.data ?? [],
+    payments: paymentRows,
+    invoices: invoiceRows,
+    deposits: deposits.data ?? [],
+  });
+  const paidCents = money.paidCents;
+  const billedCents = money.totalCents;
+  const depositAmount = money.depositAmountCents;
+  const remaining = money.remainingCents;
   const depositInvoice = invoiceRows.find((invoice) => /acompte/i.test(invoice.title)) ?? invoiceRows[0] ?? null;
-  const balanceInvoice = invoiceRows.find((invoice) => invoice.id !== depositInvoice?.id && invoice.status !== "paid") ?? null;
   const year = depositInvoice ? new Date(depositInvoice.created_at).getFullYear() : new Date().getFullYear();
   const invoiceLabel = depositInvoice
     ? `Facture ${/acompte/i.test(depositInvoice.title) ? "d'acompte" : ""} n° ${documentNumber("F", year, depositInvoice.number)} · ${formatEuros(depositInvoice.amount_cents)}`.replace("  ", " ")
     : null;
-  const due = balanceInvoice?.due_on ?? invoiceRows.find((invoice) => invoice.status !== "paid")?.due_on ?? null;
+  const due = money.balanceDueOn;
   const balanceNote =
     remaining > 0
       ? `Solde de ${formatEuros(remaining)} à régler${due ? ` avant le ${formatLongDate(due)}` : ""}.`
@@ -216,7 +235,7 @@ export async function loadWeddingOverview(input: {
   const hasTimeline = (timeline.data ?? []).length > 0;
   const crewName = crew.data?.[0]?.name;
   const steps = [
-    { label: "Devis signé et acompte reçu", done: signed && depositCents > 0, href: `/mariage/${input.weddingId}/devis` },
+    { label: "Devis signé et acompte reçu", done: signed && money.depositPaid, href: `/mariage/${input.weddingId}/devis` },
     {
       label: input.venueName ? `Confirmer le repérage à ${input.venueName}` : "Confirmer le repérage",
       done: false,
@@ -262,11 +281,12 @@ export async function loadWeddingOverview(input: {
   }));
 
   return {
-    depositCents,
+    depositCents: depositAmount,
     remainingCents: remaining,
     paidCents,
     billedCents,
-    depositPaid: depositCents > 0,
+    totalCents: money.totalCents,
+    depositPaid: money.depositPaid,
     invoiceLabel,
     invoiceHref: `/mariage/${input.weddingId}/devis`,
     balanceNote,
