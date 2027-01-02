@@ -19,7 +19,7 @@ import {
   type QuoteLineInput,
 } from "@/lib/domain/quote-lines";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
-import { contractAnnexes, fillWithdrawalPlaceholders } from "@/lib/domain/quote-legal";
+import { contractAnnexes, copyrightAssignmentQuoteLine, fillWithdrawalPlaceholders, IMAGE_RIGHTS_CLAUSE, withContractRights } from "@/lib/domain/quote-legal";
 import { vatMentionForRegime } from "@/lib/domain/quote-lines";
 import { parseDocumentSettings } from "@/lib/domain/document-settings";
 import { publicPostalAddress } from "@/server/legal-address";
@@ -161,7 +161,7 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
       .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
       .eq("id", quote.wedding_id)
       .maybeSingle(),
-    admin.from("vendor_profiles").select("business_name, user_id, city, contact_email").eq("id", quote.vendor_id).maybeSingle(),
+    admin.from("vendor_profiles").select("business_name, user_id, city, contact_email, category").eq("id", quote.vendor_id).maybeSingle(),
     admin.from("vendor_contract_templates").select("title, body").eq("vendor_id", quote.vendor_id).maybeSingle(),
     loadQuoteLinesWith(admin as unknown as QuoteLineReader, quoteId),
   ]);
@@ -216,7 +216,14 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
     annulation: CANCELLATION_CLAUSE,
     retractation: WITHDRAWAL_NOTICE,
   });
-  const fullBody = `${body}\n\n${vat}\n\n${contractAnnexes({
+  const cession =
+    vendor?.category === "photographer"
+      ? copyrightAssignmentQuoteLine({ weddingDate: "", quoteLabel: String(quote.number) })
+      : null;
+  const rights = cession
+    ? `\n\n${cession.title}\n${cession.detail}\n\nDroit à l'image et droits d'usage\n${IMAGE_RIGHTS_CLAUSE}`
+    : `\n\nDroit à l'image et droits d'usage\n${IMAGE_RIGHTS_CLAUSE}`;
+  const fullBody = `${body}${rights}\n\n${vat}\n\n${contractAnnexes({
     name: vendor?.business_name,
     address: vendorAddress,
     email: vendor?.contact_email,
@@ -247,13 +254,13 @@ export async function contractPdfBytes(contractId: string): Promise<{ bytes: Uin
   if (!contract) return null;
   const reader = serviceClient() ?? supabase;
   const [{ data: vendor }, { data: identity }] = await Promise.all([
-    reader.from("vendor_profiles").select("business_name, city, contact_email").eq("id", contract.vendor_id).maybeSingle(),
+    reader.from("vendor_profiles").select("business_name, city, contact_email, category").eq("id", contract.vendor_id).maybeSingle(),
     reader.from("vendor_billing_identity").select("legal_address").eq("vendor_id", contract.vendor_id).maybeSingle(),
   ]);
   const bytes = await buildContractPdf({
     brand: vendor?.business_name || "Prestataire",
     title: contract.title,
-    body: fillWithdrawalPlaceholders(contract.body, {
+    body: fillWithdrawalPlaceholders(withContractRights(contract.body, vendor?.category === "photographer"), {
       name: vendor?.business_name,
       address: publicPostalAddress(identity?.legal_address || vendor?.city || ""),
       email: vendor?.contact_email,

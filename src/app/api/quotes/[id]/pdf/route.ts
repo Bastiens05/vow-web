@@ -5,8 +5,8 @@ import {
   longFr,
   shortFr,
 } from "@/lib/domain/document-pdf";
-import { depositCentsFromQuote, lineNetCents, linesOrLegacy, quoteLineDisplayLines, quoteTotals, quoteValidUntil, vatMentionForRegime } from "@/lib/domain/quote-lines";
-import { copyrightAssignmentQuoteLine } from "@/lib/domain/quote-legal";
+import { depositCentsFromQuote, lineNetCents, linesOrLegacy, quoteLinePdfDetail, quoteTotals, quoteValidUntil, vatMentionForRegime } from "@/lib/domain/quote-lines";
+import { copyrightAssignmentQuoteLine, IMAGE_RIGHTS_CLAUSE } from "@/lib/domain/quote-legal";
 import { loadQuoteLines } from "@/server/quote-cycle";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
@@ -76,7 +76,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     title: line.title,
     amount: formatPdfEuros(lineNetCents(line)),
     detail: [
-      ...quoteLineDisplayLines(line, formatPdfEuros).slice(0, -1),
+      ...quoteLinePdfDetail(line, formatPdfEuros),
       line.description,
       line.optional ? "option" : "",
     ]
@@ -135,13 +135,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Cession de droits d'auteur",
-        paragraphs: copyright ? [copyright.detail] : ["Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial."],
+        paragraphs: copyright
+          ? [copyright.detail]
+          : ["Le prestataire reste auteur des photographies. La cession éventuelle des droits d'usage est celle prévue au devis."],
       },
       {
         title: "Droit à l’image et droits d’usage",
-        paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
-        ],
+        paragraphs: [IMAGE_RIGHTS_CLAUSE],
       },
       {
         title: "Force majeure",

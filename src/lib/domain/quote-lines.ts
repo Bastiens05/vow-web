@@ -107,13 +107,18 @@ export function formatQuoteLineAmount(line: QuoteLineInput, format: (cents: numb
   return `${line.quantity} × ${format(line.unitPriceCents)} = ${format(lineNetCents(line))}`;
 }
 
-/** Prix unitaire, remise sur sa propre ligne, puis total net. */
+/** Prix unitaire, total net de ligne, puis remise sous ce total. */
 export function quoteLineDisplayLines(line: QuoteLineInput, format: (cents: number) => string): string[] {
-  const lines = [`${line.quantity} × ${format(line.unitPriceCents)}`];
+  const lines = [`${line.quantity} × ${format(line.unitPriceCents)}`, format(lineNetCents(line))];
   const discount = lineDiscountCents(line);
   if (discount > 0) lines.push(`Remise −${format(discount)}`);
-  lines.push(format(lineNetCents(line)));
   return lines;
+}
+
+/** Détail PDF : le total net est déjà dans la colonne de droite, la remise vient dessous. */
+export function quoteLinePdfDetail(line: QuoteLineInput, format: (cents: number) => string): string[] {
+  const discount = lineDiscountCents(line);
+  return [`${line.quantity} × ${format(line.unitPriceCents)}`, ...(discount > 0 ? [`Remise −${format(discount)}`] : [])];
 }
 
 export type DepositKind = "percent" | "amount";

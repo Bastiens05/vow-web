@@ -169,7 +169,7 @@ describe("lignes de devis", () => {
     expect(formatLineDiscountNote({ discountPercent: 0, discountCents: 5000 }, formatEuros)).toBe(`−${formatEuros(5000)}`);
   });
 
-  it("affiche la remise de ligne sous le prix, avec le total net", () => {
+  it("affiche la remise de ligne sous le total de ligne", () => {
     const lines = quoteLineDisplayLines(
       {
         kind: "service",
@@ -185,7 +185,7 @@ describe("lignes de devis", () => {
       formatEuros,
     );
     expect(lines[0]).toBe(`1 × ${formatEuros(8000)}`);
-    expect(lines[1]).toBe(`Remise −${formatEuros(1000)}`);
-    expect(lines[2]).toBe(formatEuros(7000));
+    expect(lines[1]).toBe(formatEuros(7000));
+    expect(lines[2]).toBe(`Remise −${formatEuros(1000)}`);
   });
 });

@@ -217,7 +217,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Droit à l’image et droits d’usage",
         paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
+          "Le droit à l'image concerne les personnes photographiées. Le prestataire ne publie les photographies dans son portfolio qu'avec l'accord du couple. Les droits d'usage sont ceux de la clause de cession du devis.",
         ],
       },
       { title: "Médiation de la consommation", paragraphs: [settings.mediator || settings.mediatorWebsite ? `Le client peut recourir au médiateur de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },

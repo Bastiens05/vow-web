@@ -16,11 +16,17 @@ export function copyrightAssignmentQuoteLine(input: { weddingDate: string; quote
   detail: string;
 } {
   void input;
+  const text = copyrightAssignmentQuoteText();
+  const lines = text.split("\n");
+  const body = lines[0]?.startsWith("Cession de droits d'auteur") ? lines.slice(1).join("\n").trim() : text;
   return {
     title: "Cession de droits d'auteur",
-    detail: copyrightAssignmentQuoteText(),
+    detail: body,
   };
 }
+
+export const IMAGE_RIGHTS_CLAUSE =
+  "Le droit à l'image concerne les personnes photographiées. Le prestataire ne publie les photographies dans son portfolio, sur son site ou sur ses réseaux qu'avec l'accord du couple. Les droits d'usage des photographies sont ceux de la clause de cession ci-dessus.";
 
 export function quoteLegalMentions(input: {
   validUntil: string;
@@ -36,7 +42,8 @@ export function quoteLegalMentions(input: {
     vatMentionForRegime({ vatExempt: input.vatExempt, vatRate: input.vatRate, mention: input.vatMention }),
   ];
   if (input.includeCopyright) {
-    lines.push(copyrightAssignmentQuoteLine({ weddingDate: input.weddingDate, quoteLabel: input.quoteLabel }).detail);
+    const cession = copyrightAssignmentQuoteLine({ weddingDate: input.weddingDate, quoteLabel: input.quoteLabel });
+    lines.push(`${cession.title}\n${cession.detail}`);
   }
   lines.push(WITHDRAWAL_NOTICE);
   return lines;
@@ -63,6 +70,15 @@ export function fillWithdrawalPlaceholders(body: string, vendor: WithdrawalVendo
     .replaceAll("[adresse]", vendor.address?.trim() || "adresse communiquée sur demande")
     .replaceAll("[e-mail]", vendor.email?.trim() || "e-mail communiqué sur demande")
     .replace(/À l'attention de \{\{prestataire\}\}, \{\{adresse\}\}, \{\{email\}\} :/g, attention);
+}
+
+export function withContractRights(body: string, photographer: boolean): string {
+  if (body.includes("durée légale de protection des droits patrimoniaux") && body.includes("droit à l'image")) return body;
+  const cession = photographer ? copyrightAssignmentQuoteLine({ weddingDate: "", quoteLabel: "" }) : null;
+  const rights = cession
+    ? `${cession.title}\n${cession.detail}\n\nDroit à l'image et droits d'usage\n${IMAGE_RIGHTS_CLAUSE}`
+    : `Droit à l'image et droits d'usage\n${IMAGE_RIGHTS_CLAUSE}`;
+  return `${body.trim()}\n\n${rights}`;
 }
 
 export function contractAnnexes(vendor: WithdrawalVendor = {}): string {

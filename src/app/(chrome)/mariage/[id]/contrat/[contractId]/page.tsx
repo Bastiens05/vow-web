@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ContractEditor } from "@/components/wedding/contract-editor";
 import { ContractSignForm } from "@/components/wedding/contract-sign-form";
 import { contractStatusLabel, contractVisibleToCouple } from "@/lib/domain/contract-sign";
-import { fillWithdrawalPlaceholders } from "@/lib/domain/quote-legal";
+import { fillWithdrawalPlaceholders, withContractRights } from "@/lib/domain/quote-legal";
 import { publicPostalAddress } from "@/server/legal-address";
 import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/server/service";
@@ -23,10 +23,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const mine = (signers ?? []).find((signer) => signer.user_id === space.session.userId);
   const reader = serviceClient() ?? supabase;
   const [{ data: vendor }, { data: identity }] = await Promise.all([
-    reader.from("vendor_profiles").select("business_name, city, contact_email").eq("id", contract.vendor_id).maybeSingle(),
+    reader.from("vendor_profiles").select("business_name, city, contact_email, category").eq("id", contract.vendor_id).maybeSingle(),
     reader.from("vendor_billing_identity").select("legal_address").eq("vendor_id", contract.vendor_id).maybeSingle(),
   ]);
-  const body = fillWithdrawalPlaceholders(contract.body, {
+  const body = fillWithdrawalPlaceholders(withContractRights(contract.body, vendor?.category === "photographer"), {
     name: vendor?.business_name,
     address: publicPostalAddress(identity?.legal_address || vendor?.city || ""),
     email: vendor?.contact_email,

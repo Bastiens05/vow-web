@@ -7,6 +7,7 @@ import {
   WITHDRAWAL_WAIVER_LABEL,
   assertDepositWording,
   contractAnnexes,
+  IMAGE_RIGHTS_CLAUSE,
   copyrightAssignmentQuoteLine,
   copyrightAssignmentQuoteText,
   quoteLegalMentions,
@@ -27,13 +28,18 @@ describe("mentions légales du devis et du contrat", () => {
     expect(mentions.join("\n")).toContain("293 B du CGI");
     expect(mentions.join("\n")).toContain("Cession de droits d'auteur");
     expect(copyrightAssignmentQuoteText()).toBe(readFileSync("src/content/cession-droits-devis.md", "utf8").trim());
-    expect(copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" }).detail).toBe(
-      copyrightAssignmentQuoteText(),
-    );
+    const cession = copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" });
+    expect(cession.detail.startsWith("Cession de droits d'auteur")).toBe(false);
+    expect(cession.detail).toContain("durée légale de protection des droits patrimoniaux");
+    expect(cession.detail).not.toContain("50 ans");
     expect(copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" }).detail).toContain(
       "usage privé inclus",
     );
     expect(copyrightAssignmentQuoteText()).toContain("extensions de droits sont facturées");
+    expect(IMAGE_RIGHTS_CLAUSE).toContain("droit à l'image");
+    expect(IMAGE_RIGHTS_CLAUSE).toContain("clause de cession");
+    expect(IMAGE_RIGHTS_CLAUSE).not.toContain("50 ans");
+    expect(IMAGE_RIGHTS_CLAUSE).not.toContain("durée légale");
   });
 
   it("joint le formulaire de rétractation et la clause d'annulation", () => {
