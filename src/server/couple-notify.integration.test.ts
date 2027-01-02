@@ -40,7 +40,7 @@ function memoryAdmin() {
           if (payload.idempotency_key && outbox.some((row) => row.idempotency_key === payload.idempotency_key)) {
             return { data: null, error: { code: "23505" } };
           }
-          outbox.push({ id: `out-${outbox.length + 1}`, ...payload });
+          outbox.push({ id: `out-${outbox.length + 1}`, created_at: new Date().toISOString(), ...payload });
         }
         if (name === "notification_deliveries") {
           const duplicate = deliveries.some(
@@ -101,7 +101,7 @@ describe("outbox couple invité", () => {
     expect(first).toBe("queued");
     expect(second).toBe("duplicate");
     expect(admin.outbox).toHaveLength(1);
-    expect(admin.deliveries).toHaveLength(1);
+    expect(admin.deliveries).toHaveLength(0);
     expect(admin.outbox[0]).toMatchObject({
       kind: "quote",
       to_email: "lea@example.com",
@@ -134,6 +134,49 @@ describe("outbox couple invité", () => {
     expect(first).toBe("queued");
     expect(second).toBe("debounced");
     expect(admin.outbox).toHaveLength(1);
-    expect(admin.deliveries).toHaveLength(1);
+    expect(admin.deliveries).toHaveLength(0);
+  });
+
+  it("n'échoue pas si la migration n'est pas encore appliquée", async () => {
+    const admin = {
+      from() {
+        const builder = {
+          select() {
+            return builder;
+          },
+          eq() {
+            return builder;
+          },
+          ilike() {
+            return builder;
+          },
+          order() {
+            return builder;
+          },
+          limit() {
+            return builder;
+          },
+          async maybeSingle() {
+            return { data: null, error: { code: "42703", message: 'column mail_outbox.idempotency_key does not exist' } };
+          },
+          async insert() {
+            return { data: null, error: { code: "23514", message: "violates check constraint mail_outbox_kind" } };
+          },
+        };
+        return builder;
+      },
+    };
+    await expect(
+      enqueueInvitedCoupleMail({
+        admin: admin as never,
+        email: "lea@example.com",
+        eventType: "quote_sent",
+        eventKey: "q1:sent",
+        mail,
+        href: "/invitation/token",
+        weddingId: "w1",
+        vendorUserId: "vendor-1",
+      }),
+    ).resolves.toBe("skipped");
   });
 });

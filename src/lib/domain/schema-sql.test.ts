@@ -289,9 +289,13 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
-    const invited = readFileSync("supabase/migrations/20270102150000_invited_couple_mail.sql", "utf8");
+    const invited = readFileSync("supabase/migrations/20270102170000_invited_couple_mail.sql", "utf8");
     expect(invited).toContain("idempotency_key");
     expect(invited).toContain("recipient_email");
+    expect(invited).toContain("add column if not exists");
+    expect(invited).toContain("create unique index if not exists");
+    expect(invited).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message'");
+    expect(invited).not.toContain("drop not null");
     expect(invited).toContain("ne pas appliquer");
   });
 

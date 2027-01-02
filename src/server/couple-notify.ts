@@ -22,7 +22,41 @@ type Mail = {
   buttonLabel: string;
 };
 
+function schemaNotReady(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "42703" ||
+    error.code === "42P01" ||
+    error.code === "23502" ||
+    error.code === "23514" ||
+    error.code === "PGRST204" ||
+    error.code === "PGRST205" ||
+    /schema cache|does not exist|Could not find|null value in column "user_id"|violates check constraint/i.test(error.message ?? "")
+  );
+}
+
 export async function notifyCoupleEvent(input: {
+  supabase: Client;
+  weddingId: string;
+  authorId: string;
+  eventType: NotificationEventId;
+  eventKey: string;
+  mail: Mail;
+  memberHref: string;
+  memberIds?: string[];
+  vendorUserId?: string;
+}): Promise<void> {
+  try {
+    await notifyCoupleEventUnsafe(input);
+  } catch (error) {
+    console.error("[couple-invite] notification ignorée", {
+      event: input.eventType,
+      name: error instanceof Error ? error.name : "unknown",
+    });
+  }
+}
+
+async function notifyCoupleEventUnsafe(input: {
   supabase: Client;
   weddingId: string;
   authorId: string;
@@ -88,10 +122,37 @@ export async function notifyCoupleEvent(input: {
       vendorUserId: input.vendorUserId ?? input.authorId,
     });
   }
-  await deliverOutbox();
+  try {
+    await deliverOutbox();
+  } catch (error) {
+    console.error("[couple-invite] envoi outbox ignoré", {
+      name: error instanceof Error ? error.name : "unknown",
+    });
+  }
 }
 
 export async function enqueueInvitedCoupleMail(input: {
+  admin: NonNullable<ReturnType<typeof serviceClient>>;
+  email: string;
+  eventType: NotificationEventId;
+  eventKey: string;
+  mail: Mail;
+  href: string;
+  weddingId: string;
+  vendorUserId: string;
+}): Promise<"queued" | "duplicate" | "debounced" | "skipped"> {
+  try {
+    return await enqueueInvitedCoupleMailUnsafe(input);
+  } catch (error) {
+    console.error("[couple-invite] file ignorée, migration probablement absente", {
+      event: input.eventType,
+      name: error instanceof Error ? error.name : "unknown",
+    });
+    return "skipped";
+  }
+}
+
+async function enqueueInvitedCoupleMailUnsafe(input: {
   admin: NonNullable<ReturnType<typeof serviceClient>>;
   email: string;
   eventType: NotificationEventId;
@@ -106,17 +167,18 @@ export async function enqueueInvitedCoupleMail(input: {
   const idempotencyKey = coupleMailIdempotencyKey(input.eventType, input.eventKey, email);
 
   if (input.eventType === "new_message") {
-    const debounceKey = messageThreadDebounceKey(input.weddingId, input.vendorUserId, email);
     const recent = await input.admin
-      .from("notification_deliveries" as never)
-      .select("created_at, status")
-      .eq("recipient_email", email)
-      .eq("event_type", "new_message")
-      .eq("event_key", debounceKey)
-      .eq("channel", "email")
+      .from("mail_outbox")
+      .select("created_at")
+      .eq("to_email", email)
+      .eq("kind", "message")
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
+    if (schemaNotReady(recent.error)) {
+      console.info("[couple-invite] migration absente, e-mail invité non enfilé", { event: input.eventType });
+      return "skipped";
+    }
     const lastSentAt = (recent.data as { created_at?: string | null } | null)?.created_at;
     if (messageEmailDebounced(lastSentAt)) return "debounced";
   }
@@ -126,6 +188,10 @@ export async function enqueueInvitedCoupleMail(input: {
     .select("id")
     .eq("idempotency_key" as never, idempotencyKey)
     .maybeSingle();
+  if (schemaNotReady(existingOutbox.error)) {
+    console.info("[couple-invite] migration absente, e-mail invité non enfilé", { event: input.eventType });
+    return "skipped";
+  }
   if (existingOutbox.data) return "duplicate";
 
   const profile = (
@@ -136,23 +202,25 @@ export async function enqueueInvitedCoupleMail(input: {
       .maybeSingle()
   ).data as { id?: string } | null;
 
-  const deliveryKey = input.eventType === "new_message"
-    ? messageThreadDebounceKey(input.weddingId, input.vendorUserId, email)
-    : input.eventKey;
-
-  const delivery = await input.admin.from("notification_deliveries" as never).insert({
-    user_id: profile?.id ?? null,
-    recipient_email: email,
-    event_type: input.eventType,
-    event_key: deliveryKey,
-    template_version: EMAIL_TEMPLATE_VERSION,
-    channel: "email",
-    status: "pending",
-  } as never);
-  if (delivery.error && delivery.error.code !== "23505") {
-    console.error("[couple-invite] livraison non enregistrée", { event: input.eventType, code: delivery.error.code ?? "unknown" });
+  if (profile?.id) {
+    const deliveryKey =
+      input.eventType === "new_message"
+        ? messageThreadDebounceKey(input.weddingId, input.vendorUserId, email)
+        : input.eventKey;
+    const delivery = await input.admin.from("notification_deliveries" as never).insert({
+      user_id: profile.id,
+      recipient_email: email,
+      event_type: input.eventType,
+      event_key: deliveryKey,
+      template_version: EMAIL_TEMPLATE_VERSION,
+      channel: "email",
+      status: "pending",
+    } as never);
+    if (delivery.error?.code === "23505") return "duplicate";
+    if (delivery.error && !schemaNotReady(delivery.error)) {
+      console.error("[couple-invite] livraison non enregistrée", { event: input.eventType, code: delivery.error.code ?? "unknown" });
+    }
   }
-  if (delivery.error?.code === "23505") return "duplicate";
 
   const queued = await input.admin.from("mail_outbox").insert({
     kind: input.eventType === "new_message" ? "message" : "quote",
@@ -165,6 +233,10 @@ export async function enqueueInvitedCoupleMail(input: {
     idempotency_key: idempotencyKey,
   } as never);
   if (queued.error?.code === "23505") return "duplicate";
+  if (schemaNotReady(queued.error)) {
+    console.info("[couple-invite] migration absente, e-mail invité non enfilé", { event: input.eventType });
+    return "skipped";
+  }
   if (queued.error) {
     console.error("[couple-invite] outbox non enregistré", { event: input.eventType, code: queued.error.code ?? "unknown" });
     return "skipped";
