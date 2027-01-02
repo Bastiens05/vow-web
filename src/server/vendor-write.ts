@@ -12,6 +12,7 @@ export const vendorWriteState = cache(async (): Promise<{ blocked: boolean; reas
     status: session.billing?.status ?? null,
     trialEndsAt: session.billing?.trial_ends_at ?? null,
     testerUntil: session.billing?.tester_until ?? null,
+    trialStartedAt: session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null,
   });
   return { blocked: session.profile.role === "vendor" && !vendorCanWrite(access.reason), reason: access.reason };
 });

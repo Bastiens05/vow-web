@@ -32,6 +32,10 @@ begin
   if bill.vendor_id is null then
     return true;
   end if;
+  -- Comptes créés avant les règles de 2027 : trial_started_at reste vide, jamais bloqués.
+  if bill.trial_started_at is null then
+    return true;
+  end if;
   if bill.status = 'active' then
     return true;
   end if;

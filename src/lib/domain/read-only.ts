@@ -45,7 +45,14 @@ export const READ_ONLY_ALLOWED_RPC = new Set([
 ]);
 
 export function vendorCanWrite(reason: string): boolean {
-  return reason === "admin" || reason === "trial" || reason === "active" || reason === "tester" || reason === "couple";
+  return (
+    reason === "admin" ||
+    reason === "trial" ||
+    reason === "active" ||
+    reason === "tester" ||
+    reason === "couple" ||
+    reason === "legacy"
+  );
 }
 
 export function readOnlyWriteAllowed(pathname: string, search = ""): boolean {

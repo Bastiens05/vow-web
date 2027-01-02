@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { subscriptionGate, vendorAccess } from "@/lib/domain/billing";
+import { subscriptionGate, trialReadOnlyApplies, vendorAccess } from "@/lib/domain/billing";
 import { formatLongDate } from "@/lib/domain/format";
 import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
 import { ReadOnlyGuard } from "@/components/layout/read-only-guard";
@@ -20,6 +20,7 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
     status: session.billing?.status ?? null,
     trialEndsAt: session.billing?.trial_ends_at ?? null,
     testerUntil: session.billing?.tester_until ?? null,
+    trialStartedAt: session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null,
   });
 
   if (!access.allowed && subscriptionGate(path)) redirect("/abonnement");
@@ -30,8 +31,9 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   const endsOn = session.billing?.trial_ends_at ? formatLongDate(session.billing.trial_ends_at.slice(0, 10)) : "";
   const exportUntil = session.billing?.trial_ends_at ? formatLongDate(readonlyUntil(session.billing.trial_ends_at).toISOString().slice(0, 10)) : "";
   const banner = trialBannerText({ phase, daysLeft, endsOn, exportUntil });
+  const showReadOnly = trialReadOnlyApplies(started);
   const notice =
-    banner && access.reason !== "active" && access.reason !== "tester" ? (
+    banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
       <p className="rl-trial px-5 py-2 text-center text-sm text-muted">
         {banner}{" "}
         <Link href="/abonnement" className="text-ink underline">
@@ -52,7 +54,7 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
     <>
       {notice}
       <Suspense fallback={null}>
-        <ReadOnlyGuard enabled={!vendorCanWrite(access.reason)} />
+        <ReadOnlyGuard enabled={showReadOnly && !vendorCanWrite(access.reason)} />
       </Suspense>
       {children}
     </>

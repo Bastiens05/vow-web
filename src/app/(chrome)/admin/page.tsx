@@ -27,7 +27,7 @@ export default async function AdminPage({
   const supabase = await createClient();
   const [{ data: vendors }, { data: bills }, { data: profiles }, { data: grants }, { data: notices }, flaggedResult] = await Promise.all([
     supabase.from("vendor_profiles").select("id, business_name, category, city, user_id, weddings_per_year").order("business_name"),
-    supabase.from("vendor_billing").select("vendor_id, status, trial_ends_at, tester_until, plan, comped"),
+    supabase.from("vendor_billing").select("vendor_id, status, trial_ends_at, tester_until, trial_started_at, plan, comped"),
     supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: false }),
     supabase.from("tester_grants").select("id, email, first_name, last_name, trade, plan, free_until, discount_percent, grant_type, status, token, created_at").order("created_at", { ascending: false }),
     supabase.from("grant_notices").select("grant_id, activated_at"),
@@ -87,6 +87,7 @@ export default async function AdminPage({
                 status: bill?.status ?? null,
                 trialEndsAt: bill?.trial_ends_at ?? null,
                 testerUntil: bill?.tester_until ?? null,
+                trialStartedAt: bill?.trial_started_at ?? null,
               });
               return (
                 <tr key={vendor.id} className="border-t border-line">
