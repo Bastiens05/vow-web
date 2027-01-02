@@ -26,5 +26,10 @@ describe("vendor home legal line", () => {
   it("drops the quote sheet below the trial banner", () => {
     const css = readFileSync("src/styles/mockups.css", "utf8");
     expect(css).toContain("top:var(--rl-trial-offset, 0px)");
+    expect(css).toContain(".mq-dossiers.sheet-open .p-top .x{display:none}");
+    const close = readFileSync("src/components/alerts/dossier-sheet-close.tsx", "utf8");
+    expect(close).toContain('aria-label="Fermer"');
+    const layout = readFileSync("src/app/(chrome)/layout.tsx", "utf8");
+    expect(layout).toContain("DossierSheetClose");
   });
 });
