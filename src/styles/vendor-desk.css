@@ -332,10 +332,11 @@ body:has(.mqv) .cookie-banner {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-top: 16px;
-  padding: 12px 8px 10px;
-  border: 1px solid rgba(107, 127, 98, 0.16);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.42);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .mqv-shortcut {
@@ -811,12 +812,12 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 16px;
   }
 
   .mqv-home .mqv-brief {
-    flex: 1 1 auto;
+    flex: none;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -915,7 +916,7 @@ body:has(.mqv) .cookie-banner {
 
   .mqv-home .mqv-shortcuts {
     margin-top: 12px;
-    padding: 8px 8px 8px;
+    padding: 0;
   }
 
   .mqv-home .mqv-shortcut-icon {
@@ -1016,7 +1017,10 @@ body:has(.mqv) .cookie-banner {
   .mqv-shortcuts {
     margin-top: 12px;
     gap: 4px;
-    padding: 10px 4px 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .mqv-shortcut {
