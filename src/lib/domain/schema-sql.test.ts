@@ -349,6 +349,9 @@ describe("migration", () => {
     expect(sync).toContain("sessionCustomer === input.customerId");
     expect(webhook).toContain("serviceClient()");
     expect(webhook).toContain('admin.from("vendor_billing").update');
+    expect(webhook).toContain("claimFounderSeatIfNeeded");
+    const page = readFileSync("src/app/(chrome)/abonnement/page.tsx", "utf8");
+    expect(page).not.toContain("revalidatePath");
     expect(sql).not.toContain("sync_own_vendor_billing(p_patch");
   });
 

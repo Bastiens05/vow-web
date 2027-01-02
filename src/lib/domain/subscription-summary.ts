@@ -11,6 +11,7 @@ export type SubscriptionBilling = {
   current_period_end?: string | null;
   cancel_at?: string | null;
   discount_percent?: number | null;
+  amount_cents?: number | null;
   comped?: boolean | null;
 };
 
@@ -24,10 +25,20 @@ export function syncedSubscriptionPlan(billing: SubscriptionBilling | null | und
   return displayedVendorPlan(billing);
 }
 
-export function subscriptionPriceLabel(plan: VendorPlan, interval: "month" | "year" | null, discountPercent: number | null | undefined): string {
+export function subscriptionPriceLabel(
+  plan: VendorPlan,
+  interval: "month" | "year" | null,
+  discountPercent: number | null | undefined,
+  amountCents?: number | null,
+): string {
   const offer = PLAN_OFFERS.find((item) => item.id === plan);
-  const cents = interval === "year" ? (offer?.yearlyCents ?? 0) : (offer?.cents ?? 0);
-  const priced = discountPercent && discountPercent > 0 ? discountedMonthlyCents(cents, discountPercent) : cents;
+  const catalog = interval === "year" ? (offer?.yearlyCents ?? 0) : (offer?.cents ?? 0);
+  const priced =
+    typeof amountCents === "number"
+      ? amountCents
+      : discountPercent && discountPercent > 0
+        ? discountedMonthlyCents(catalog, discountPercent)
+        : catalog;
   if (interval === "year") return `${formatPriceEuros(priced)} / an`;
   return formatMonthlyEuros(priced);
 }
@@ -50,6 +61,6 @@ export function subscriptionSummary(billing: SubscriptionBilling | null | undefi
     nextDueLabel: due
       ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(due))
       : null,
-    priceLabel: subscriptionPriceLabel(plan, interval, discount),
+    priceLabel: subscriptionPriceLabel(plan, interval, discount, billing?.amount_cents),
   };
 }

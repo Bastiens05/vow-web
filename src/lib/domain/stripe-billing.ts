@@ -1,4 +1,5 @@
 import type { VendorPlan } from "@/lib/domain/plans";
+import { subscriptionIntervalOf, subscriptionPeriodEndIso } from "@/lib/domain/stripe-subscription";
 
 export const STRIPE_LOOKUP: Record<VendorPlan, string> = {
   essentiel: "vow_essentiel",
@@ -132,14 +133,7 @@ function subscriptionStatus(value: unknown): BillingStatus | null {
 }
 
 function periodEndIso(object: StripeObject): string | null {
-  const direct = object.current_period_end;
-  if (typeof direct === "number" && direct > 0) return new Date(direct * 1000).toISOString();
-  const items = asObject(object.items);
-  const data = Array.isArray(items?.data) ? items.data : [];
-  const first = asObject(data[0]);
-  const nested = first?.current_period_end;
-  if (typeof nested === "number" && nested > 0) return new Date(nested * 1000).toISOString();
-  return null;
+  return subscriptionPeriodEndIso(object);
 }
 
 function planFromSubscription(object: StripeObject): VendorPlan | null {
@@ -151,17 +145,7 @@ function planFromSubscription(object: StripeObject): VendorPlan | null {
 }
 
 function intervalFromSubscription(object: StripeObject): "month" | "year" | null {
-  const items = asObject(object.items);
-  const data = Array.isArray(items?.data) ? items.data : [];
-  const first = asObject(data[0]);
-  const price = asObject(first?.price);
-  const recurring = asObject(price?.recurring);
-  const interval = text(recurring?.interval) ?? text(price?.recurring);
-  if (interval === "year" || interval === "month") return interval;
-  const lookup = text(price?.lookup_key);
-  if (lookup?.endsWith("_yearly")) return "year";
-  if (lookup) return "month";
-  return null;
+  return subscriptionIntervalOf(object);
 }
 
 /** What a verified Stripe event may write. A gifted account never loses its free plan. */

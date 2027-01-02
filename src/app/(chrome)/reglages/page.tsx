@@ -231,6 +231,8 @@ export default async function SettingsPage({
     } else if (view === "abonnement") {
       const plan = displayedVendorPlan(session.billing);
       const offer = PLAN_OFFERS.find((item) => item.id === plan);
+      const { listStripeInvoices } = await import("@/server/stripe");
+      const invoices = session.billing?.stripe_customer_id ? await listStripeInvoices(session.billing.stripe_customer_id) : [];
       body = (
         <>
           <SubscriptionPanel
@@ -240,6 +242,7 @@ export default async function SettingsPage({
             billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
             cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
             portalError={query.portail === "erreur"}
+            invoices={invoices}
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>

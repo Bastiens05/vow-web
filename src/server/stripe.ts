@@ -195,11 +195,19 @@ export async function ensureReferralCoupon(): Promise<string | null> {
 
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
-  const payload = (await stripeRequest(
-    "billing_portal/sessions",
-    new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl }),
-  )) as { url?: string } | null;
+  const { ensureBillingPortalConfiguration } = await import("@/server/stripe-portal");
+  const configuration = await ensureBillingPortalConfiguration();
+  const body = new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl });
+  if (configuration) body.set("configuration", configuration);
+  const payload = (await stripeRequest("billing_portal/sessions", body)) as { url?: string } | null;
   return { url: payload?.url ?? null };
+}
+
+export async function listStripeInvoices(customerId: string): Promise<import("@/lib/domain/stripe-invoices").StripeInvoiceRow[]> {
+  if (!stripeEnabled() || !customerId) return [];
+  const { stripeInvoicesFromList } = await import("@/lib/domain/stripe-invoices");
+  const payload = await stripeRequest(`invoices?customer=${encodeURIComponent(customerId)}&limit=12`);
+  return stripeInvoicesFromList(payload);
 }
 
 export async function createDepositCheckout(input: {

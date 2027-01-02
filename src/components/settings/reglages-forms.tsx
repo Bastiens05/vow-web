@@ -490,6 +490,7 @@ export function SubscriptionPanel({
   billingOpen = false,
   cancelAt = null,
   portalError = false,
+  invoices = [],
 }: {
   plan: VendorPlan;
   price: string;
@@ -497,6 +498,7 @@ export function SubscriptionPanel({
   billingOpen?: boolean;
   cancelAt?: string | null;
   portalError?: boolean;
+  invoices?: { id: string; number: string | null; created: string; amountCents: number; pdfUrl: string | null }[];
 }) {
   return (
     <div className="form">
@@ -554,7 +556,26 @@ export function SubscriptionPanel({
       </div>
       <div className="group">
         <h3>Factures Ringlink</h3>
-        <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
+        {invoices.length === 0 ? (
+          <p className="fine">Les factures d&apos;abonnement apparaissent ici après le premier paiement.</p>
+        ) : (
+          <ul>
+            {invoices.map((invoice) => (
+              <li key={invoice.id} className="fine">
+                {invoice.number ?? "Facture"} · {(invoice.amountCents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €
+                {invoice.created
+                  ? ` · ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(invoice.created))}`
+                  : ""}
+                {invoice.pdfUrl ? (
+                  <>
+                    {" · "}
+                    <a href={invoice.pdfUrl}>PDF</a>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <p className="fine" style={{ marginTop: 18 }}>
         En cas de résiliation, vos mariages et documents restent consultables et exportables jusqu’à la fin de la période payée.

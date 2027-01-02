@@ -4,10 +4,13 @@ import {
   vendorIdFrom,
   type BillingPatch,
 } from "@/lib/domain/stripe-billing";
+import { stripMissingBillingColumns } from "@/lib/domain/billing-write";
+import { snapshotFromSubscription } from "@/lib/domain/stripe-subscription";
 import { applyPendingReferralCredit, creditReferrerIfNeeded } from "@/server/referral";
 import { serviceClient } from "@/server/service";
 import { liveWebhookBlocked } from "@/server/stripe";
 import { constructStripeEvent } from "@/server/stripe-signature";
+import { claimFounderSeatIfNeeded } from "@/server/stripe-sync";
 
 export const runtime = "nodejs";
 
@@ -29,9 +32,10 @@ export async function POST(request: Request) {
   const admin = serviceClient();
   if (!admin) return Response.json({ error: "Service indisponible." }, { status: 500 });
 
+  let duplicate = false;
   if (event.id) {
     const claimed = await admin.from("stripe_webhook_events").insert({ id: event.id });
-    if (claimed.error?.code === "23505") return Response.json({ received: true, duplicate: true });
+    if (claimed.error?.code === "23505") duplicate = true;
   }
 
   const vendorId = vendorIdFrom(object);
@@ -62,7 +66,10 @@ export async function POST(request: Request) {
   if (!current) return Response.json({ received: true });
 
   const patch: BillingPatch | null = billingPatchFromEvent(type, object, current.comped);
-  if (!patch) return Response.json({ received: true });
+  if (!patch) {
+    if (duplicate) await repairFounderSeat(current, object);
+    return Response.json({ received: true, duplicate });
+  }
 
   const forfeited = Boolean(current.founder_forfeited) || (patch.status === "expired" && current.discount_percent === 30);
   if (patch.status === "expired" && current.discount_percent === 30) {
@@ -70,31 +77,66 @@ export async function POST(request: Request) {
     patch.founder_forfeited = true;
   }
 
-  if (patch.status === "active" && !current.comped && !forfeited) {
-    const eligible = current.discount_percent === 30 || Boolean(current.beta_tester);
-    if (eligible) {
-      const claimed = await admin.rpc("claim_founder_seat", { p_vendor_id: current.vendor_id });
-      if (claimed.data === true || current.discount_percent === 30) patch.discount_percent = 30;
+  if (!duplicate) {
+    const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+    if (saved.error) {
+      const rest = stripMissingBillingColumns(patch, saved.error.message);
+      if (rest) await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
     }
   }
 
-  const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
-  if (saved.error && /current_period_end|cancel_at_period_end|cancel_at|billing_interval/.test(saved.error.message)) {
-    const rest = { ...patch };
-    delete rest.current_period_end;
-    delete rest.cancel_at_period_end;
-    delete rest.cancel_at;
-    delete rest.billing_interval;
-    await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
+  const refreshed = await admin
+    .from("vendor_billing")
+    .select("vendor_id, comped, discount_percent, status, founder_forfeited, beta_tester")
+    .eq("vendor_id", current.vendor_id)
+    .maybeSingle();
+  const billing = refreshed.data ?? current;
+  const snapshot = type.startsWith("customer.subscription.") ? snapshotFromSubscription(object) : null;
+  if (!billing.comped && !forfeited) {
+    await claimFounderSeatIfNeeded({
+      vendorId: billing.vendor_id,
+      status: billing.status,
+      comped: billing.comped,
+      forfeited: billing.founder_forfeited,
+      betaTester: billing.beta_tester,
+      discountPercent: billing.discount_percent,
+      foundersCoupon: snapshot?.foundersCoupon,
+    });
   }
+
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/abonnement");
   revalidatePath("/reglages");
 
-  if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
-  if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);
+  if (!duplicate) {
+    if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
+    if (patch.status === "active" || billing.status === "active") await creditReferrerIfNeeded(current.vendor_id);
+  }
 
-  return Response.json({ received: true });
+  return Response.json({ received: true, duplicate });
+}
+
+async function repairFounderSeat(
+  current: {
+    vendor_id: string;
+    comped: boolean;
+    discount_percent: number | null;
+    status: string;
+    founder_forfeited?: boolean | null;
+    beta_tester?: boolean | null;
+  },
+  object: Record<string, unknown>,
+) {
+  const snapshot = snapshotFromSubscription(object);
+  await claimFounderSeatIfNeeded({
+    vendorId: current.vendor_id,
+    status: current.status,
+    comped: current.comped,
+    forfeited: current.founder_forfeited,
+    betaTester: current.beta_tester,
+    discountPercent: current.discount_percent,
+    foundersCoupon: snapshot.foundersCoupon,
+  });
 }
 
 async function fallbackBilling(

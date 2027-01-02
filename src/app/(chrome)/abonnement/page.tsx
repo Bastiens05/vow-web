@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { BillingControls, PlanPicker } from "@/app/(chrome)/abonnement/offer";
 import { vendorAccess } from "@/lib/domain/billing";
 import { displayedVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
@@ -30,6 +29,9 @@ export default async function SubscriptionPage({
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
   let syncedInterval: "month" | "year" | null = null;
+  let syncedPeriodEnd: string | null = null;
+  let syncedAmount: number | null = null;
+  let syncedDiscount: number | null = null;
   if (session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
     const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
     const synced = await syncVendorBillingFromStripe({
@@ -39,19 +41,22 @@ export default async function SubscriptionPage({
       email: session.email ?? session.profile.email,
     });
     syncedInterval = synced.interval;
+    syncedPeriodEnd = synced.snapshot?.currentPeriodEnd ?? null;
+    syncedAmount = synced.snapshot?.amountCents ?? null;
+    syncedDiscount = synced.snapshot?.discountPercent ?? null;
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
     const refreshed = await supabase.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
     if (refreshed.data) session.billing = refreshed.data;
-    if (query.portail === "1" || query.session_id || query.regle === "1") {
-      revalidatePath("/abonnement");
-      revalidatePath("/reglages");
-    }
   }
   const storedInterval = session.billing && "billing_interval" in session.billing ? session.billing.billing_interval : null;
+  const storedPeriod = session.billing && "current_period_end" in session.billing ? session.billing.current_period_end : null;
   const summary = subscriptionSummary({
     ...session.billing,
-    billing_interval: storedInterval ?? syncedInterval,
+    billing_interval: syncedInterval ?? storedInterval,
+    current_period_end: syncedPeriodEnd ?? storedPeriod,
+    discount_percent: syncedDiscount ?? session.billing?.discount_percent,
+    amount_cents: syncedAmount,
   });
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
@@ -65,7 +70,7 @@ export default async function SubscriptionPage({
   const plan = access.reason === "trial" && !session.billing?.stripe_subscription_id ? "pro" : displayedVendorPlan(session.billing);
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
-  const founderDiscount = !comped && session.billing?.discount_percent != null && session.billing.discount_percent > 0 ? session.billing.discount_percent : null;
+  const founderDiscount = !comped && (syncedDiscount ?? session.billing?.discount_percent) ? (syncedDiscount ?? session.billing?.discount_percent ?? null) : null;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">

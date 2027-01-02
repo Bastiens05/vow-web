@@ -44,5 +44,20 @@ describe("abonnement synchronisé", () => {
     expect(page).toContain("Prochaine échéance");
     expect(page).not.toContain("intended_plan");
     expect(page).toContain('dynamic = "force-dynamic"');
+    expect(page).not.toContain("revalidatePath");
+  });
+
+  it("affiche 273 € par an pour un fondateur Pro annuel", () => {
+    const summary = subscriptionSummary({
+      plan: "pro",
+      status: "active",
+      stripe_subscription_id: "sub_3",
+      billing_interval: "year",
+      current_period_end: "2028-01-02T00:00:00.000Z",
+      discount_percent: 30,
+      amount_cents: 27300,
+    });
+    expect(summary.priceLabel).toBe("273 € / an");
+    expect(summary.nextDueLabel).toMatch(/2028/);
   });
 });
