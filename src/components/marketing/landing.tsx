@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Flower2, Headphones, Users, Utensils } from "lucide-react";
@@ -420,7 +420,7 @@ export function Landing() {
                   screenRefs.current[index] = node;
                 }}
               >
-                <ScreenShot item={item} sizes="(max-width: 899px) 92vw, 96vw" />
+                <ScreenShot item={item} sizes="(max-width: 899px) 58vw, min(70vw, 62rem)" />
               </figure>
             ))}
           </div>
@@ -644,28 +644,28 @@ function ScreenShot({
   item: (typeof SCREENS)[number];
   sizes: string;
 }) {
+  const common = { alt: item.alt, sizes, quality: 85 };
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({
+    ...common,
+    src: item.src,
+    width: 2880,
+    height: 1800,
+  });
+  const {
+    props: { srcSet: mobileSrcSet, ...mobileImg },
+  } = getImageProps({
+    ...common,
+    src: item.mobileSrc,
+    width: 780,
+    height: 1688,
+  });
   return (
-    <>
-      <Image
-        className="rl-screen-desktop"
-        src={item.src}
-        alt={item.alt}
-        width={2880}
-        height={1800}
-        sizes={sizes}
-        quality={85}
-        loading="lazy"
-      />
-      <Image
-        className="rl-screen-mobile"
-        src={item.mobileSrc}
-        alt=""
-        width={780}
-        height={1688}
-        sizes="(max-width: 899px) 92vw, 1px"
-        quality={85}
-        loading="lazy"
-      />
-    </>
+    <picture>
+      <source media="(min-width: 900px)" srcSet={desktopSrcSet} sizes={sizes} width={2880} height={1800} />
+      <source media="(max-width: 899px)" srcSet={mobileSrcSet} sizes={sizes} width={780} height={1688} />
+      <img {...mobileImg} alt={item.alt} loading="lazy" />
+    </picture>
   );
 }

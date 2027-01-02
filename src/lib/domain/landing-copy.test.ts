@@ -15,6 +15,12 @@ describe("textes de l'accueil public", () => {
     expect(landing).toContain("LANDING_OPEN_CTA");
     expect(landing).toContain(LANDING_MARKETING_TITLE);
     expect(landing).toContain("vendorSignupHref");
+    expect(landing).toContain("getImageProps");
+    expect(landing).toContain("<picture>");
+    expect(landing).toContain('media="(min-width: 900px)"');
+    expect(landing).toContain("width: 2880");
+    expect(landing).toContain("accueil-1440.webp");
+    expect(landing).toContain("accueil-390.webp");
     expect(landing).not.toContain("Les alliances");
     expect(landing).not.toContain("L'appareil");
     expect(landing).not.toContain("Le casque");

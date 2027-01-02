@@ -382,14 +382,6 @@
     object-position: top center;
   }
 
-  .rl-screen-desktop {
-    display: none;
-  }
-
-  .rl-screen-mobile {
-    display: block;
-  }
-
   .rl-journey-copy {
     padding: 2.2rem 1.05rem 1.15rem;
   }
@@ -594,14 +586,11 @@
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
 }
 
-.rl-screen-mobile {
-  display: none;
-}
-
-.rl-journey-static .rl-screen-desktop,
-.rl-journey-screen .rl-screen-desktop,
-.rl-journey-static .rl-screen-mobile,
-.rl-journey-screen .rl-screen-mobile {
+.rl-journey-static picture,
+.rl-journey-screen picture,
+.rl-journey-static img,
+.rl-journey-screen img {
+  display: block;
   width: 100%;
   height: auto;
 }
