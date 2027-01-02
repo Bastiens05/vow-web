@@ -137,6 +137,9 @@ describe("gallery access", () => {
     expect(galleryUploadRejectReason({ name: "photo.heic", size: 1200, type: "image/heic" })).toBe(
       "photo.heic : format non accepté. Formats acceptés : JPG, PNG. Taille max : 40 Mo",
     );
+    expect(galleryUploadRejectReason({ name: "lourde.jpg", size: 40 * 1024 * 1024 + 1, type: "image/jpeg" })).toBe(
+      "Fichier trop lourd (max 40 Mo)",
+    );
     const token = "5f9d0058-8035-4468-b308-72c96c6d8bfe.abcdef0123456789abcd";
     expect(parseGuestToken(token)?.weddingId).toBe("5f9d0058-8035-4468-b308-72c96c6d8bfe");
     const hash = hashGalleryPassword(token, "secret");

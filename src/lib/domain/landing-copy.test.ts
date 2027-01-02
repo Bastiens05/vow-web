@@ -30,7 +30,7 @@ describe("textes de l'accueil public", () => {
     for (const name of LANDING_OBJECT_NAMES) expect(landing).toContain(`name: "${name}"`);
     for (const title of LANDING_SCREEN_TITLES) expect(landing).toContain(title);
     expect(LANDING_OPEN_CTA).toBe("Découvrir");
-    expect(LANDING_TRIAL_LINE).toBe("14 jours d'essai Pro, sans carte bancaire");
+    expect(LANDING_TRIAL_LINE).toBe("1 mois d'essai Pro, sans carte bancaire");
     expect(LANDING_COUPLE_FREE_LINE).toBe("Gratuit pour les mariés, toujours");
   });
 });

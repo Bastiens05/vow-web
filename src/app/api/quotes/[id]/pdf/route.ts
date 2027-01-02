@@ -15,6 +15,7 @@ import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -83,6 +84,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .filter(Boolean)
       .join("\n"),
   }));
+  const assignments = vendor?.category === "photographer" ? await loadQuoteAssignments(quote.id) : [];
   const pdf = await buildDocumentPdf({
     kind: "devis",
     brand,
@@ -135,7 +137,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Cession de droits d'auteur",
-        paragraphs: copyright
+        paragraphs: assignments.length > 0
+          ? assignments.map((row) => row.clause_text)
+          : copyright
           ? [copyright.detail]
           : ["Le prestataire reste auteur des photographies. La cession éventuelle des droits d'usage est celle prévue au devis."],
       },

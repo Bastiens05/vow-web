@@ -10,11 +10,13 @@ export function QuoteResponse({
   weddingId,
   title,
   options = [],
+  assignmentText = "",
 }: {
   quoteId: string;
   weddingId: string;
   title: string;
   options?: { id: string; title: string }[];
+  assignmentText?: string;
 }) {
   const [mode, setMode] = useState<"accept" | "refuse" | null>(null);
   return (
@@ -39,6 +41,15 @@ export function QuoteResponse({
               {option.title}
             </label>
           ))}
+          {assignmentText ? (
+            <>
+              <pre className="whitespace-pre-wrap text-sm leading-6">{assignmentText}</pre>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="assignment_accept" required />
+                J&apos;accepte la cession de droits d&apos;auteur décrite ci-dessus.
+              </label>
+            </>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit">Confirmer l&apos;acceptation</Button>
             <Button type="button" variant="ghost" onClick={() => setMode(null)}>

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { checkoutDecision, checkoutInterval } from "@/lib/domain/stripe-billing";
-import { createBillingPortal, createVendorCheckout, stripeEnabled } from "@/server/stripe";
+import { createBillingPortal, createVendorCheckout, paymentsOpenFor } from "@/server/stripe";
 import { liveCheckoutBlocked } from "@/server/legal-address";
 
 function refuseLiveCheckoutWithoutAddress(): void {
@@ -36,7 +36,7 @@ export async function chooseVendorPlan(_prev: ActionState, formData: FormData): 
 
 export async function startPaymentSetup(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeEnabled()) redirect("/abonnement");
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect("/abonnement");
   refuseLiveCheckoutWithoutAddress();
   const email = session.email ?? session.profile.email;
   const origin = checkoutOrigin();
@@ -54,7 +54,7 @@ export async function startPaymentSetup(): Promise<void> {
   });
   const checkout = await createVendorCheckout({
     email,
-    successUrl: `${origin}/abonnement?regle=1`,
+    successUrl: `${origin}/abonnement?regle=1&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}/abonnement`,
     decision,
     customerId: billing?.stripe_customer_id ?? null,
@@ -67,16 +67,22 @@ export async function startPaymentSetup(): Promise<void> {
 export async function startSubscriptionCheckout(formData: FormData): Promise<void> {
   const session = await requireSession();
   const returnTo = String(formData.get("retour") ?? "") === "tarifs" ? "/tarifs" : "/abonnement";
-  if (!session.vendor || !stripeEnabled()) redirect(`${returnTo}?paiement=bientot`);
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect(`${returnTo}?paiement=bientot`);
   refuseLiveCheckoutWithoutAddress();
   if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
   const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
   const requested = String(formData.get("plan") ?? intended ?? session.billing?.plan ?? "pro");
   const interval = checkoutInterval(String(formData.get("interval") ?? "month"));
   const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(typeof intended === "string" ? intended : session.billing?.plan);
+  const switchUntil = session.billing && "switch_offer_until" in session.billing ? session.billing.switch_offer_until : null;
+  if (typeof switchUntil === "string" && new Date(switchUntil).getTime() > Date.now()) {
+    redirect(`${returnTo}?paiement=offre`);
+  }
   const forfeited = Boolean(session.billing && "founder_forfeited" in session.billing && session.billing.founder_forfeited);
   const { loadFoundersOffer } = await import("@/server/founders");
+  const { founderCheckoutEligible } = await import("@/lib/domain/founders");
   const founders = await loadFoundersOffer();
+  const betaTester = Boolean(session.billing && "beta_tester" in session.billing && session.billing.beta_tester);
   const decision = checkoutDecision({
     plan,
     comped: Boolean(session.billing?.comped),
@@ -84,7 +90,12 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
     freeUntil: session.billing?.free_until ?? null,
     testerUntil: session.billing?.tester_until ?? null,
     discountPercent: session.billing?.discount_percent ?? null,
-    foundersOpen: !forfeited && (Boolean(founders?.open) || session.billing?.discount_percent === 30),
+    foundersOpen: founderCheckoutEligible({
+      betaTester,
+      discountPercent: session.billing?.discount_percent ?? null,
+      forfeited,
+      seatsOpen: Boolean(founders?.open),
+    }),
     founderForfeited: forfeited,
     interval,
     subscribe: true,
@@ -94,7 +105,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   const origin = checkoutOrigin();
   const checkout = await createVendorCheckout({
     email: session.email ?? session.profile.email,
-    successUrl: `${origin}${returnTo}?regle=1`,
+    successUrl: `${origin}${returnTo}?regle=1&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}${returnTo}`,
     decision,
     customerId: session.billing?.stripe_customer_id ?? null,
@@ -106,13 +117,19 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
 
 export async function openBillingPortal(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeEnabled()) redirect("/reglages?v=abonnement&paiement=ferme");
-  const customerId = session.billing?.stripe_customer_id;
-  if (!customerId) redirect("/reglages?v=abonnement&paiement=ferme");
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect("/reglages?v=abonnement&portail=erreur");
+  const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+  const synced = await syncVendorBillingFromStripe({
+    vendorId: session.vendor.id,
+    customerId: session.billing?.stripe_customer_id ?? null,
+    email: session.email ?? session.profile.email,
+  });
+  const customerId = synced.customerId ?? session.billing?.stripe_customer_id;
+  if (!customerId) redirect("/reglages?v=abonnement&portail=erreur");
   const portal = await createBillingPortal({
     customerId,
-    returnUrl: `${checkoutOrigin()}/reglages?v=abonnement`,
+    returnUrl: `${checkoutOrigin()}/abonnement?portail=1`,
   });
-  if (!portal.url) redirect("/abonnement?paiement=indisponible");
+  if (!portal.url) redirect("/reglages?v=abonnement&portail=erreur");
   redirect(portal.url);
 }

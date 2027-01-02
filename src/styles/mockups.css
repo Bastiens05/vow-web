@@ -4218,7 +4218,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-livraisons .galerie-cover.cover-left .galerie-cover-copy{inset:auto auto 68px 64px;align-items:flex-start;text-align:left}
 .mq-livraisons .galerie-cover.cover-left .galerie-cover-title span{display:block}
 .mq-livraisons .galerie-table{margin-top:28px}
-.mq-livraisons .galerie-table-head,.mq-livraisons .galerie-table-row{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:12px;padding:14px 0;border-bottom:1px solid rgba(31,42,34,.1);align-items:center}
+.mq-livraisons .galerie-table-head,.mq-livraisons .galerie-table-row{display:grid;grid-template-columns:2fr 1.2fr .8fr .8fr .8fr .7fr 1fr;gap:12px;padding:14px 0;border-bottom:1px solid rgba(31,42,34,.1);align-items:center}
 .mq-livraisons .galerie-who{display:flex;align-items:center;gap:12px}
 .mq-livraisons .galerie-who img,.mq-livraisons .galerie-thumb-empty{width:56px;height:40px;object-fit:cover;border-radius:6px;background:#e7e1d4}
 .mq-livraisons .galerie-dialog{position:fixed;inset:0;background:rgba(31,42,34,.28);display:grid;place-items:center;z-index:50;padding:16px}
@@ -4252,7 +4252,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-livraisons .galerie-section-add input{border:0;border-bottom:1px solid rgba(31,42,34,.16);background:transparent;font:inherit}
 .mq-livraisons .galerie-steps{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0;padding:0;list-style:none;color:var(--sub)}
 .mq-livraisons .galerie-steps .on{color:var(--ink)}
-@media(max-width:700px){.mq-livraisons .galerie-table-head{display:none}.mq-livraisons .galerie-table-row{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.mq-livraisons .galerie-table-head{display:none}.mq-livraisons .galerie-table-row{grid-template-columns:1fr 1fr}.mq-livraisons .galerie-table-row span[data-label]::before{content:attr(data-label) " · ";color:var(--sub);font-size:12px}}
 .mq-livraisons .shot.on{outline:2px solid var(--ink);outline-offset:2px}
 .mq-livraisons .galerie-check{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 .mq-livraisons .galerie-check th,.mq-livraisons .galerie-check td{text-align:left;padding:6px 4px;border-bottom:1px solid rgba(31,42,34,.1)}

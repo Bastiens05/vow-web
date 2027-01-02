@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveWebhookBlocked, stripeCallsAllowed } from "./stripe";
+import { liveWebhookBlocked, paymentsOpenFor, stripeCallsAllowed } from "./stripe";
 
 describe("Stripe hors production", () => {
   it("n'ouvre Stripe qu'avec STRIPE_MODE=test et une clé sk_test_", () => {
@@ -30,6 +30,21 @@ describe("Stripe hors production", () => {
         NEXT_PUBLIC_STRIPE_ENABLED: "true",
       }),
     ).toBe(false);
+  });
+
+  it("garde le paiement fermé sauf drapeau ou liste autorisée", () => {
+    const preview = {
+      VERCEL_ENV: "preview",
+      STRIPE_MODE: "test",
+      STRIPE_SECRET_KEY: "sk_test_ok",
+    };
+    expect(paymentsOpenFor({ email: "client@example.com" }, preview)).toBe(false);
+    expect(paymentsOpenFor({ email: "vow-test+1@bastiensellier.com" }, preview)).toBe(true);
+    expect(paymentsOpenFor({ email: "admin@example.com", isAdmin: true }, preview)).toBe(true);
+    expect(paymentsOpenFor({ email: "client@example.com" }, { ...preview, PAYMENTS_ENABLED: "true" })).toBe(true);
+    const productionTest = { ...preview, VERCEL_ENV: "production", PAYMENTS_ENABLED: "true" };
+    expect(paymentsOpenFor({ email: "client@example.com" }, productionTest)).toBe(false);
+    expect(paymentsOpenFor({ email: "vow-test+1@bastiensellier.com" }, productionTest)).toBe(true);
   });
 
   it("refuse un événement livemode hors production", () => {

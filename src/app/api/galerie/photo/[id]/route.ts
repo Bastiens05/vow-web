@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { canAccessPrivateGallery, canDownloadFromGallery, galleryExpired } from "@/lib/domain/gallery-access";
 import { createObjectStore, r2Configured } from "@/lib/gallery-storage";
 import { createClient } from "@/lib/supabase/server";
+import { recordGalleryActivity } from "@/server/gallery-activity";
 import { loadGalleryCatalog, recordGalleryDownload, removeGalleryPhoto } from "@/server/gallery-catalog";
 import { loadGuestGallery } from "@/server/gallery-guest";
 import { getSession } from "@/server/session";
@@ -62,6 +63,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const key = served === "hd" ? photo.hdKey : served === "thumb" ? photo.thumbKey : photo.webKey;
   if (download || served === "hd") {
     await recordGalleryDownload(weddingId, catalog, who, `${photo.name} · ${served === "hd" ? "HD" : "web"}`, vendorId);
+    await recordGalleryActivity({ weddingId, kind: "download", actor: who, photoId: photo.id });
+  } else if (served === "web") {
+    await recordGalleryActivity({ weddingId, kind: "view", actor: who, photoId: photo.id });
   }
   const store = createObjectStore(storeClient);
   if (store.backend === "r2") {

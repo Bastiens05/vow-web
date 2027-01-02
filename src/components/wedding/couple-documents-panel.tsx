@@ -6,6 +6,7 @@ import { formatEuros } from "@/lib/domain/money";
 import { quoteLineDisplayLines, vatMentionForRegime, type QuoteLineInput } from "@/lib/domain/quote-lines";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
 
 function frenchStatus(status: string): string {
   if (status === "paid") return "Payée";
@@ -53,6 +54,16 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
       vendorIds.map(async (vendorId) => [vendorId, vatExemptMention((await loadDocumentSettings(vendorId)).vatMention)] as const),
     ),
   );
+  const assignmentsByQuote: Record<string, string> = Object.fromEntries(
+    await Promise.all(
+      (quotes ?? [])
+        .filter((quote) => quote.status === "sent")
+        .map(async (quote) => {
+          const assignments = await loadQuoteAssignments(quote.id);
+          return [quote.id, assignments.map((row) => row.clause_text).join("\n\n")] as const;
+        }),
+    ),
+  );
   return (
     <section className="mk-page" style={{ paddingTop: 0 }}>
       <h2 style={{ fontWeight: 300, fontSize: "1.6rem" }}>Devis, signature et paiement</h2>
@@ -93,6 +104,7 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
           {quote.status === "sent" ? (
             <QuoteResponse
               quoteId={quote.id}
+              assignmentText={assignmentsByQuote[quote.id]}
               weddingId={weddingId}
               title={quote.title}
               options={(optionLines ?? [])

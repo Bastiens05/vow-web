@@ -10,6 +10,7 @@ const routes = [
   "src/app/api/cron/trial/route.ts",
   "src/app/api/cron/anniversaries/route.ts",
   "src/app/api/cron/weather/route.ts",
+  "src/app/api/cron/followups/route.ts",
 ];
 
 describe("cron ownership", () => {

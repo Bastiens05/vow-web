@@ -46,6 +46,7 @@ export default async function DossiersPage({
 }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
+  const documentSettings = session.vendor ? await loadDocumentSettings(session.vendor.id) : null;
   const query = await searchParams;
   const weddings = (await listMyWeddings(session.userId)).filter((wedding) => !wedding.is_demo);
   const supabase = await createClient();
@@ -618,7 +619,24 @@ export default async function DossiersPage({
                         </div>
                       </details>
                     </div>
-                    {query.nouveau ? <QuoteForm weddingId={focus.id} category={session.vendor?.category ?? null} /> : null}
+                    {query.nouveau ? (
+                      <QuoteForm
+                        weddingId={focus.id}
+                        category={session.vendor?.category ?? null}
+                        assignment={
+                          session.vendor
+                            ? {
+                                authorName: session.profile.full_name || session.vendor.business_name,
+                                companyName: session.vendor.business_name,
+                                beneficiary: weddingTitle(focus.partner_one_name, focus.partner_two_name),
+                                vatExempt: documentSettings?.vatFranchise !== false,
+                                vatNumber: "",
+                                weddingLabel: `leur mariage du ${focus.wedding_date ?? "date à fixer"}`,
+                              }
+                            : null
+                        }
+                      />
+                    ) : null}
                   </>
                 );
               })()}
