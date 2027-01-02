@@ -1249,6 +1249,41 @@ body.rl-app h4 {
   display: block;
 }
 
+.rl-sheet-close {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: #1f2a22;
+  flex: none;
+}
+
+.rl-sheet-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+body:has(.mq-dossiers.sheet-open) .rl-notify-slot {
+  top: calc(8px + var(--rl-trial-offset, 0px));
+  right: 8px;
+}
+
+body:has(.mq-dossiers.sheet-open) .rl-app-header-alerts > div {
+  gap: 8px;
+}
+
+body:has(.mq-dossiers.sheet-open) .rl-header-avatar,
+body:has(.mq-dossiers.sheet-open) .rl-bell-button,
+body:has(.mq-dossiers.sheet-open) .rl-notify-slot a[aria-label="Coffre-fort"] {
+  width: 44px;
+  height: 44px;
+}
+
 body:has(.mqv-home) .rl-notify-slot,
 body:has(.mqv-fiche) .rl-notify-slot,
 body:has(.mqv-agenda) .rl-notify-slot {

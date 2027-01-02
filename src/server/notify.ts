@@ -21,6 +21,16 @@ export async function notifyUser(input: {
   }
   if (!isNotificationEvent(input.eventType)) return;
 
+  if (input.weddingId) {
+    const { data: member } = await admin
+      .from("wedding_members")
+      .select("user_id")
+      .eq("wedding_id", input.weddingId)
+      .eq("user_id", input.userId)
+      .maybeSingle();
+    if (!member) return;
+  }
+
   const [{ data: profile }, { data: pref }] = await Promise.all([
     admin.from("profiles").select("notify_in_app, notify_email, email").eq("id", input.userId).maybeSingle(),
     admin
