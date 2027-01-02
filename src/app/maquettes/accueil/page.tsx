@@ -78,11 +78,6 @@ export default function MaquetteAccueilPage() {
           </section>
 
           <nav className="mqv-side" aria-label="Rubriques">
-            <Link className="mqv-next" href="/maquettes/fiche-mariage">
-              <small>Prochain mariage</small>
-              <strong>Camille Roux & Julien Martin</strong>
-              <p>12 septembre 2027 · Château de Cérons</p>
-            </Link>
             {ROWS.map((item) => (
               <Link key={item.label} className="mqv-row" href={item.href}>
                 <ShortcutIcon name={item.icon} />

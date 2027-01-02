@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -62,11 +61,7 @@ export default function MaquetteFicheMariagePage() {
             <p className="mqv-kicker">Fiche mariage</p>
             <h1>Camille Roux & Julien Martin</h1>
             <p className="mqv-meta">12 septembre 2027 · Château de Cérons</p>
-            <div className="mqv-status">
-              <span className="mqv-pill">Signé</span>
-              <span className="mqv-pill is-quiet">J-253</span>
-              <span className="mqv-pill is-quiet">Thomas Lacoste</span>
-            </div>
+            <p className="mqv-status">Signé · J-253 · Thomas Lacoste</p>
           </div>
           <div className="mqv-quick">
             <span className="mqv-chip is-primary">Écrire au couple</span>
@@ -83,24 +78,20 @@ export default function MaquetteFicheMariagePage() {
           ))}
         </nav>
 
-        <div className="mqv-venue">
-          <Image src="/hero/venue-golden.jpg" alt="Château de Cérons" fill sizes="100vw" quality={85} />
-        </div>
-
         <div className="mqv-overview">
-          <section className="mqv-card">
+          <section className="mqv-block">
             <h2>Paiements</h2>
             <div className="mqv-pay">
-              <div>
+              <p>
                 <small>Acompte</small>
                 <strong>855 €</strong>
                 <small>Payé</small>
-              </div>
-              <div>
+              </p>
+              <p>
                 <small>Reste</small>
                 <strong>1 995 €</strong>
                 <small>À régler</small>
-              </div>
+              </p>
             </div>
             <div className="mqv-bar" aria-hidden="true">
               <span />
@@ -111,7 +102,7 @@ export default function MaquetteFicheMariagePage() {
             <p className="mqv-pay-note">Solde de 1 995 € à régler avant le 27 septembre 2027.</p>
           </section>
 
-          <section className="mqv-card">
+          <section className="mqv-block">
             <h2>Prochaines étapes</h2>
             <ul className="mqv-check">
               {STEPS.map((step) => (
@@ -124,7 +115,7 @@ export default function MaquetteFicheMariagePage() {
           </section>
         </div>
 
-        <section className="mqv-card mqv-docs">
+        <section className="mqv-block mqv-docs">
           <h2>Documents demandés au couple</h2>
           <div className="mqv-doc mqv-doc-auth">
             <span>

@@ -11,8 +11,8 @@ body:has(.mqv) .cookie-banner {
   --muted: #5f6e65;
   --sage: #6b7f62;
   --sage-deep: #5c7056;
-  --line: rgba(31, 42, 34, 0.1);
-  --paper: rgba(255, 255, 255, 0.62);
+  --line: rgba(31, 42, 34, 0.08);
+  --paper: transparent;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
@@ -78,12 +78,12 @@ body:has(.mqv) .cookie-banner {
 
 .mqv-bell {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(31, 42, 34, 0.05);
+  background: transparent;
 }
 
 .mqv-bell svg {
@@ -118,9 +118,10 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-kicker {
-  margin: 18px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  margin: 22px 0 0;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -135,32 +136,32 @@ body:has(.mqv) .cookie-banner {
 
 .mqv-hello {
   margin: 0;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
 
 .mqv-brief {
-  padding: 14px 18px 13px;
-  border-radius: 22px;
-  background: var(--paper);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 10px 28px rgba(31, 42, 34, 0.04);
+  padding: 0 0 0 18px;
+  border-left: 1px solid var(--line);
+  background: transparent;
 }
 
 .mqv-brief-label {
   margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--sage-deep);
+  color: var(--muted);
 }
 
 .mqv-brief p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.5;
   color: var(--ink);
 }
 
@@ -185,9 +186,9 @@ body:has(.mqv) .cookie-banner {
 .mqv-photo {
   position: relative;
   overflow: hidden;
-  height: 292px;
-  border-radius: 22px;
-  background: #ddd5c6;
+  height: 220px;
+  border-radius: 4px;
+  background: #e7e1d6;
 }
 
 .mqv-photo img {
@@ -215,12 +216,13 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-shortcut-icon {
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(31, 42, 34, 0.055);
+  background: transparent;
+  border: 1px solid var(--line);
 }
 
 .mqv-shortcut-icon svg {
@@ -234,44 +236,17 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-shortcut.is-primary .mqv-shortcut-icon {
-  background: var(--sage);
-  color: #fff;
+  background: transparent;
+  border-color: var(--sage);
+  color: var(--sage-deep);
 }
 
 .mqv-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-.mqv-next {
-  padding: 16px 18px 14px;
-  border-radius: 20px;
-  background: var(--paper);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  margin-bottom: 8px;
-}
-
-.mqv-next small {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.mqv-next strong {
-  display: block;
-  margin-top: 6px;
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.mqv-next p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--muted);
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
 }
 
 .mqv-row {
@@ -299,8 +274,8 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-row-title {
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 300;
 }
 
 .mqv-row-detail {
@@ -328,12 +303,12 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-back span {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(31, 42, 34, 0.05);
+  background: transparent;
   color: var(--ink);
 }
 
@@ -346,8 +321,8 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-fiche-head h1 {
-  margin: 8px 0 0;
-  font-size: 36px;
+  margin: 6px 0 0;
+  font-size: 32px;
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -360,27 +335,10 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.mqv-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(107, 127, 98, 0.14);
-  color: var(--sage-deep);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.mqv-pill.is-quiet {
-  background: rgba(31, 42, 34, 0.05);
+  margin: 10px 0 0;
   color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
 }
 
 .mqv-quick {
@@ -393,18 +351,21 @@ body:has(.mqv) .cookie-banner {
 .mqv-chip {
   display: inline-flex;
   align-items: center;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.5);
+  height: 34px;
+  padding: 0 2px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
   font-size: 13px;
+  font-weight: 300;
+  color: var(--muted);
 }
 
 .mqv-chip.is-primary {
-  background: var(--sage);
-  border-color: var(--sage);
-  color: #fff;
+  background: transparent;
+  border-bottom-color: var(--sage);
+  color: var(--ink);
 }
 
 .mqv-tabs {
@@ -433,22 +394,23 @@ body:has(.mqv) .cookie-banner {
 .mqv-overview {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 18px;
-  margin-top: 14px;
+  gap: 48px;
+  margin-top: 28px;
 }
 
-.mqv-card {
-  padding: 16px 20px;
-  border-radius: 22px;
-  background: var(--paper);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+.mqv-block {
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
-.mqv-card h2 {
+.mqv-block h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .mqv-pay {
@@ -458,10 +420,9 @@ body:has(.mqv) .cookie-banner {
   margin-top: 16px;
 }
 
-.mqv-pay div {
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(245, 241, 232, 0.8);
+.mqv-pay p {
+  margin: 0;
+  padding: 0;
 }
 
 .mqv-pay small {
@@ -474,7 +435,7 @@ body:has(.mqv) .cookie-banner {
   display: block;
   margin-top: 4px;
   font-size: 22px;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 .mqv-bar {
@@ -547,7 +508,9 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-docs {
-  margin-top: 14px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
 }
 
 .mqv-doc {
@@ -590,20 +553,6 @@ body:has(.mqv) .cookie-banner {
   text-decoration: none;
 }
 
-.mqv-venue {
-  position: relative;
-  overflow: hidden;
-  height: 112px;
-  border-radius: 22px;
-  margin-top: 14px;
-  background: #ddd5c6;
-}
-
-.mqv-venue img {
-  object-fit: cover;
-  object-position: center 60%;
-}
-
 @media (min-width: 900px) {
   .mqv-home {
     height: 100dvh;
@@ -625,7 +574,8 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-photo {
     flex: 1;
     height: auto;
-    min-height: 240px;
+    min-height: 168px;
+    max-height: 240px;
   }
 }
 
@@ -653,7 +603,9 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-brief {
-    padding: 12px 14px;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 
   .mqv-brief p {
@@ -667,8 +619,8 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-photo {
-    height: 148px;
-    border-radius: 18px;
+    height: 128px;
+    border-radius: 4px;
   }
 
   .mqv-shortcuts {
@@ -682,17 +634,8 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-shortcut-icon {
-    width: 46px;
-    height: 46px;
-  }
-
-  .mqv-next {
-    padding: 12px 14px;
-    margin-bottom: 2px;
-  }
-
-  .mqv-next strong {
-    font-size: 17px;
+    width: 42px;
+    height: 42px;
   }
 
   .mqv-row {
@@ -724,10 +667,7 @@ body:has(.mqv) .cookie-banner {
 
   .mqv-overview {
     grid-template-columns: 1fr;
-  }
-
-  .mqv-venue {
-    height: 132px;
+    gap: 28px;
   }
 }
 
@@ -738,7 +678,7 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    height: 132px;
+    height: 112px;
   }
 
   .mqv-home .mqv-brief p span:nth-child(3) {
