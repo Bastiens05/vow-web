@@ -17,7 +17,13 @@ export async function GET(request: Request) {
     return fragmentFallback(origin, next);
   }
 
-  const { url: supabaseUrl, key } = getPublicSupabaseEnv();
+  let supabaseUrl = "";
+  let key = "";
+  try {
+    ({ url: supabaseUrl, key } = getPublicSupabaseEnv());
+  } catch {
+    return NextResponse.redirect(new URL("/connexion?error=lien", origin));
+  }
   const success = NextResponse.redirect(new URL("/espace", origin));
   const supabase = createServerClient<Database>(supabaseUrl, key, {
     cookies: {

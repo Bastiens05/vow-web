@@ -15,7 +15,13 @@ export async function GET(request: Request) {
   const failure = NextResponse.redirect(new URL("/connexion?error=lien", origin));
   if (!tokenHash || !isAuthOtpType(type)) return failure;
 
-  const { url: supabaseUrl, key } = getPublicSupabaseEnv();
+  let supabaseUrl = "";
+  let key = "";
+  try {
+    ({ url: supabaseUrl, key } = getPublicSupabaseEnv());
+  } catch {
+    return failure;
+  }
   const pending: Array<{ name: string; value: string; options?: Parameters<NextResponse["cookies"]["set"]>[2] }> = [];
   const supabase = createServerClient<Database>(supabaseUrl, key, {
     cookies: {

@@ -20,7 +20,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Session incomplète." }, { status: 400 });
   }
 
-  const { url, key } = getPublicSupabaseEnv();
+  let url = "";
+  let key = "";
+  try {
+    ({ url, key } = getPublicSupabaseEnv());
+  } catch {
+    return NextResponse.json({ error: "Service indisponible." }, { status: 503 });
+  }
   const pending: Array<{ name: string; value: string; options?: Parameters<NextResponse["cookies"]["set"]>[2] }> = [];
   const supabase = createServerClient<Database>(url, key, {
     cookies: {
