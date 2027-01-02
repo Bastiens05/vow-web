@@ -22,11 +22,29 @@ export function stripeEnabled(): boolean {
   return stripeCallsAllowed();
 }
 
-/** Abonnements prestataire : drapeau explicite, mode test, jamais en production. */
+export function paymentsAllowlisted(email: string | null | undefined, isAdmin: boolean): boolean {
+  if (isAdmin) return true;
+  return (email ?? "").trim().toLowerCase().startsWith("vow-test+");
+}
+
+/**
+ * Checkout et portail. PAYMENTS_ENABLED est fermé par défaut.
+ * En production, tant que Stripe est en mode test, seuls les admins et les comptes vow-test+ passent.
+ */
+export function paymentsOpenFor(
+  viewer: { email?: string | null; isAdmin?: boolean },
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (!stripeCallsAllowed(env)) return false;
+  if (paymentsAllowlisted(viewer.email, Boolean(viewer.isAdmin))) return true;
+  if (env.PAYMENTS_ENABLED !== "true") return false;
+  if (env.VERCEL_ENV === "production" && env.STRIPE_MODE !== "live") return false;
+  return true;
+}
+
+/** @deprecated Utiliser paymentsOpenFor. Conservé pour les appels sans session : fermé. */
 export function stripeBillingEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  if (env.STRIPE_BILLING_ENABLED !== "true") return false;
-  if (env.VERCEL_ENV === "production") return false;
-  return stripeCallsAllowed(env) && env.STRIPE_MODE === "test" && isStripeTestKey(env.STRIPE_SECRET_KEY ?? "");
+  return paymentsOpenFor({}, env);
 }
 
 export function stripeTestMode(): boolean {

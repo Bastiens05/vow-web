@@ -1,11 +1,11 @@
 import { billingPatchFromEvent, type BillingPatch } from "@/lib/domain/stripe-billing";
 import { serviceClient } from "@/server/service";
-import { stripeBillingEnabled } from "@/server/stripe";
+import { stripeCallsAllowed } from "@/server/stripe";
 
 type StripeObject = Record<string, unknown>;
 
 async function stripeGet(path: string): Promise<StripeObject | null> {
-  if (!stripeBillingEnabled()) return null;
+  if (!stripeCallsAllowed()) return null;
   const secret = process.env.STRIPE_SECRET_KEY ?? "";
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
     headers: { Authorization: `Bearer ${secret}` },
@@ -50,7 +50,7 @@ export async function syncVendorBillingFromStripe(input: {
   sessionId?: string | null;
   email?: string | null;
 }): Promise<{ customerId: string | null; cancelAt: string | null }> {
-  if (!stripeBillingEnabled()) return { customerId: input.customerId ?? null, cancelAt: null };
+  if (!stripeCallsAllowed()) return { customerId: input.customerId ?? null, cancelAt: null };
   let customerId = input.customerId ?? null;
   let subscriptionId: string | null = null;
 

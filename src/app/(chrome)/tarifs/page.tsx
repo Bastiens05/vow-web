@@ -5,7 +5,7 @@ import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/l
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
-import { stripeBillingEnabled, stripeTestMode } from "@/server/stripe";
+import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
 import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/billing";
 import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 
@@ -24,7 +24,7 @@ export default async function TarifsPage({
   const referral = normalizeReferralCode(query.parrain);
   const founders = await loadFoundersOffer();
   const session = await getSession().catch(() => null);
-  if (session?.vendor && query.session_id && stripeBillingEnabled()) {
+  if (session?.vendor && query.session_id && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
     const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
     await syncVendorBillingFromStripe({
       vendorId: session.vendor.id,
@@ -35,7 +35,7 @@ export default async function TarifsPage({
   }
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
-  const stripeReady = stripeBillingEnabled();
+  const stripeReady = Boolean(session && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }));
   const open = Boolean(founders?.open) && !forfeited;
 
   return (

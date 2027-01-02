@@ -8,7 +8,7 @@ import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/p
 import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
-import { stripeBillingEnabled, stripeTestMode } from "@/server/stripe";
+import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
 import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
@@ -23,7 +23,7 @@ export default async function SubscriptionPage({
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
-  if (session.vendor && stripeBillingEnabled()) {
+  if (session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
     const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
     await syncVendorBillingFromStripe({
       vendorId: session.vendor.id,
@@ -58,8 +58,8 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeBillingEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
-        {stripeBillingEnabled() && founders?.open
+        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
+        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
           : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
@@ -111,12 +111,12 @@ export default async function SubscriptionPage({
         {query.regle === "1" ? <p className="mt-3 text-sm">Moyen de paiement enregistré.</p> : null}
         <div className="mt-6">
           <BillingControls
-            enabled={stripeBillingEnabled()}
-            testMode={stripeTestMode() && stripeBillingEnabled()}
+            enabled={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
+            testMode={stripeTestMode() && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
-        {stripeBillingEnabled() && !comped ? (
+        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
             <input type="hidden" name="interval" value="month" />

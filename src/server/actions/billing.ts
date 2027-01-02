@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { checkoutDecision, checkoutInterval } from "@/lib/domain/stripe-billing";
-import { createBillingPortal, createVendorCheckout, stripeBillingEnabled } from "@/server/stripe";
+import { createBillingPortal, createVendorCheckout, paymentsOpenFor } from "@/server/stripe";
 import { liveCheckoutBlocked } from "@/server/legal-address";
 
 function refuseLiveCheckoutWithoutAddress(): void {
@@ -36,7 +36,7 @@ export async function chooseVendorPlan(_prev: ActionState, formData: FormData): 
 
 export async function startPaymentSetup(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeBillingEnabled()) redirect("/abonnement");
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect("/abonnement");
   refuseLiveCheckoutWithoutAddress();
   const email = session.email ?? session.profile.email;
   const origin = checkoutOrigin();
@@ -67,7 +67,7 @@ export async function startPaymentSetup(): Promise<void> {
 export async function startSubscriptionCheckout(formData: FormData): Promise<void> {
   const session = await requireSession();
   const returnTo = String(formData.get("retour") ?? "") === "tarifs" ? "/tarifs" : "/abonnement";
-  if (!session.vendor || !stripeBillingEnabled()) redirect(`${returnTo}?paiement=bientot`);
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect(`${returnTo}?paiement=bientot`);
   refuseLiveCheckoutWithoutAddress();
   if (formData.get("cgv") !== "1") redirect(`${returnTo}?cgv=1`);
   const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
@@ -106,7 +106,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
 
 export async function openBillingPortal(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeBillingEnabled()) redirect("/reglages?v=abonnement&portail=erreur");
+  if (!session.vendor || !paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) redirect("/reglages?v=abonnement&portail=erreur");
   const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
   const synced = await syncVendorBillingFromStripe({
     vendorId: session.vendor.id,

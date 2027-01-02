@@ -26,7 +26,7 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
-import { stripeBillingEnabled } from "@/server/stripe";
+import { paymentsOpenFor } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -64,7 +64,7 @@ export default async function SettingsPage({
   const session = await requireSession();
   const query = await searchParams;
   let cancelAt: string | null = null;
-  if (query.v === "abonnement" && session.vendor && stripeBillingEnabled()) {
+  if (query.v === "abonnement" && session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
     const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
     const synced = await syncVendorBillingFromStripe({
       vendorId: session.vendor.id,
@@ -233,8 +233,8 @@ export default async function SettingsPage({
           <SubscriptionPanel
             plan={plan}
             price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
-            portalReady={stripeBillingEnabled() && Boolean(session.billing?.stripe_customer_id)}
-            billingOpen={stripeBillingEnabled()}
+            portalReady={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && Boolean(session.billing?.stripe_customer_id)}
+            billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
             cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
             portalError={query.portail === "erreur"}
           />
