@@ -812,8 +812,8 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 20px;
   }
 
   .mqv-home .mqv-brief {
