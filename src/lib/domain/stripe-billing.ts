@@ -1,4 +1,5 @@
 import type { VendorPlan } from "@/lib/domain/plans";
+import { subscriptionIntervalOf, subscriptionPeriodEndIso } from "@/lib/domain/stripe-subscription";
 
 export const STRIPE_LOOKUP: Record<VendorPlan, string> = {
   essentiel: "vow_essentiel",
@@ -16,8 +17,8 @@ export const TESTER_COUPON_ID = "vow_tester_40";
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
 export const REFERRAL_COUPON_ID = "ringlink_parrain_mois";
 
-/** Yearly prices stay in the catalog. Turn this on when the yearly plan opens. */
-export const BILLING_YEARLY_ENABLED = false;
+/** Paiement annuel par carte, deux mois offerts. */
+export const BILLING_YEARLY_ENABLED = true;
 /** SEPA stays wired in Checkout. Turn this on when prélèvement opens. */
 export const SEPA_ENABLED = false;
 
@@ -96,6 +97,11 @@ export type BillingPatch = {
   plan?: VendorPlan;
   discount_percent?: number | null;
   founder_forfeited?: boolean;
+  current_period_end?: string | null;
+  cancel_at_period_end?: boolean;
+  cancel_at?: string | null;
+  billing_interval?: "month" | "year" | null;
+  trial_ends_at?: string;
 };
 
 type StripeObject = Record<string, unknown>;
@@ -126,12 +132,20 @@ function subscriptionStatus(value: unknown): BillingStatus | null {
   return null;
 }
 
+function periodEndIso(object: StripeObject): string | null {
+  return subscriptionPeriodEndIso(object);
+}
+
 function planFromSubscription(object: StripeObject): VendorPlan | null {
   const items = asObject(object.items);
   const data = Array.isArray(items?.data) ? items.data : [];
   const first = asObject(data[0]);
   const price = asObject(first?.price);
   return planFromLookup(text(price?.lookup_key));
+}
+
+function intervalFromSubscription(object: StripeObject): "month" | "year" | null {
+  return subscriptionIntervalOf(object);
 }
 
 /** What a verified Stripe event may write. A gifted account never loses its free plan. */
@@ -159,6 +173,20 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
       if (status) patch.status = status;
       const plan = planFromSubscription(object);
       if (plan) patch.plan = plan;
+    }
+    const interval = intervalFromSubscription(object);
+    if (interval) patch.billing_interval = interval;
+    const periodEnd = periodEndIso(object);
+    if (periodEnd) patch.current_period_end = periodEnd;
+    if (typeof object.cancel_at_period_end === "boolean") patch.cancel_at_period_end = object.cancel_at_period_end;
+    if (typeof object.cancel_at === "number" && object.cancel_at > 0) {
+      patch.cancel_at = new Date(object.cancel_at * 1000).toISOString();
+      patch.cancel_at_period_end = true;
+    } else if (object.cancel_at === null) {
+      patch.cancel_at = null;
+    }
+    if (typeof object.trial_end === "number" && object.trial_end > 0) {
+      patch.trial_ends_at = new Date(object.trial_end * 1000).toISOString();
     }
     return Object.keys(patch).length > 0 ? patch : null;
   }

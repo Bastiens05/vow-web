@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_PRESENTATION,
   lightroomList,
@@ -13,6 +13,7 @@ import {
   type GalleryPresentation,
 } from "@/lib/domain/gallery-catalog";
 import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
+import { readApiJson, tooHeavyMessage } from "@/lib/domain/upload-limits";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -22,7 +23,11 @@ const QUEUE_KEY = "ringlink-gallery-queue";
 
 async function put(url: string, body: Blob, type: string) {
   const response = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body });
-  if (!response.ok) throw new Error("Envoi interrompu.");
+  if (response.status === 413) throw new Error(tooHeavyMessage(url.startsWith("/api/") ? "4,5 Mo" : "40 Mo"));
+  if (!response.ok) {
+    const payload = await readApiJson<{ error?: string }>(response);
+    throw new Error(payload.error || "Envoi interrompu.");
+  }
 }
 
 async function putMultipart(file: File, parts: { partNumber: number; url: string }[], partSize: number) {
@@ -31,6 +36,7 @@ async function putMultipart(file: File, parts: { partNumber: number; url: string
     const start = (part.partNumber - 1) * partSize;
     const chunk = file.slice(start, Math.min(file.size, start + partSize));
     const response = await fetch(part.url, { method: "PUT", body: chunk });
+    if (response.status === 413) throw new Error(tooHeavyMessage("40 Mo"));
     if (!response.ok) throw new Error("Envoi interrompu.");
     etags.push({ partNumber: part.partNumber, etag: response.headers.get("ETag") || response.headers.get("etag") || "" });
   }
@@ -60,6 +66,8 @@ export function GalleryStudio({
   share,
   presentation,
   facesEnabled = false,
+  albumLimit = 60,
+  albumValidated = false,
 }: {
   weddingId: string;
   title: string;
@@ -83,6 +91,8 @@ export function GalleryStudio({
   share?: { token: string | null; download: boolean; zip: boolean; favorites: boolean; expiresAt: string | null; hasPassword: boolean };
   presentation?: GalleryPresentation;
   facesEnabled?: boolean;
+  albumLimit?: number;
+  albumValidated?: boolean;
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -153,7 +163,7 @@ export function GalleryStudio({
                   section: item.section,
                 }),
               });
-              const payload = (await presign.json()) as {
+              const payload = await readApiJson<{
                 duplicate?: boolean;
                 id?: string;
                 hd?: { url: string };
@@ -161,7 +171,7 @@ export function GalleryStudio({
                 web?: { url: string };
                 multipart?: { key: string; uploadId: string; partSize: number; parts: { partNumber: number; url: string }[] } | null;
                 error?: string;
-              };
+              }>(presign);
               if (payload.duplicate) {
                 item.status = "ok";
                 setDone((value) => value + 1);
@@ -250,6 +260,10 @@ export function GalleryStudio({
 
   async function takeZip(file: File | undefined) {
     if (!file || quotaBlocked) return;
+    if (file.size > 40 * 1024 * 1024 && !/\.zip$/i.test(file.name)) {
+      setError(tooHeavyMessage("40 Mo"));
+      return;
+    }
     setError(null);
     const entries = await listZipJpegs(file);
     setZipFile(file);
@@ -292,6 +306,14 @@ export function GalleryStudio({
   }
 
   const current = open === null ? null : ordered[open];
+  useEffect(() => {
+    if (!current || photographer) return;
+    void fetch("/api/galerie/vue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ weddingId, id: current.id, invite: guestToken ?? undefined }),
+    });
+  }, [current, photographer, weddingId, guestToken]);
   const zipHref = guestToken
     ? `/api/galerie/invite?token=${encodeURIComponent(guestToken)}${sectionFilter ? `&section=${encodeURIComponent(sectionFilter)}` : ""}`
     : `/api/mariage/${weddingId}/galerie${sectionFilter ? `?section=${encodeURIComponent(sectionFilter)}` : ""}`;
@@ -317,9 +339,11 @@ export function GalleryStudio({
   }
 
   function toggleFavorite(photoId: string) {
+    if (albumValidated) return;
     setFavorites((currentSet) => {
       const next = new Set(currentSet);
       if (next.has(photoId)) next.delete(photoId);
+      else if (albumLimit > 0 && next.size >= albumLimit) return currentSet;
       else next.add(photoId);
       void fetch("/api/galerie/favori", {
         method: "POST",
@@ -661,6 +685,27 @@ export function GalleryStudio({
                 </label>
               </div>
               <div className="share-setting">
+                <label htmlFor="gallery-album-limit">
+                  <h3>Limite de favoris album</h3>
+                  <p>Nombre maximum de photos que le couple peut retenir pour l&apos;album.</p>
+                </label>
+                <input
+                  id="gallery-album-limit"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={albumLimit}
+                  onBlur={(event) => {
+                    const limit = Number(event.target.value);
+                    void fetch("/api/galerie/album-limite", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ weddingId, limit }),
+                    });
+                  }}
+                />
+              </div>
+              <div className="share-setting">
                 <label htmlFor="gallery-fav">
                   <h3>Favoris</h3>
                   <p>Permettre au couple de marquer les photos qu’il préfère.</p>
@@ -799,7 +844,13 @@ export function GalleryStudio({
         {!photographer ? photoSections() : null}
         {!guest && (!photographer || tab === "photos") ? (
           <p>
-            {favorites.size} favori{favorites.size > 1 ? "s" : ""}
+            {favorites.size} / {albumLimit} favori{albumLimit > 1 ? "s" : ""} pour l&apos;album
+            {couple ? (
+              <>
+                {" · "}
+                <Link href={`/mariage/${weddingId}/selection`}>Voir et valider la sélection</Link>
+              </>
+            ) : null}
           </p>
         ) : null}
         {(canDownload || canZip) && (!photographer || tab === "photos") ? (

@@ -22,6 +22,31 @@ export function stripeEnabled(): boolean {
   return stripeCallsAllowed();
 }
 
+export function paymentsAllowlisted(email: string | null | undefined, isAdmin: boolean): boolean {
+  if (isAdmin) return true;
+  return (email ?? "").trim().toLowerCase().startsWith("vow-test+");
+}
+
+/**
+ * Checkout et portail. PAYMENTS_ENABLED est fermé par défaut.
+ * En production, tant que Stripe est en mode test, seuls les admins et les comptes vow-test+ passent.
+ */
+export function paymentsOpenFor(
+  viewer: { email?: string | null; isAdmin?: boolean },
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (!stripeCallsAllowed(env)) return false;
+  if (paymentsAllowlisted(viewer.email, Boolean(viewer.isAdmin))) return true;
+  if (env.PAYMENTS_ENABLED !== "true") return false;
+  if (env.VERCEL_ENV === "production" && env.STRIPE_MODE !== "live") return false;
+  return true;
+}
+
+/** @deprecated Utiliser paymentsOpenFor. Conservé pour les appels sans session : fermé. */
+export function stripeBillingEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return paymentsOpenFor({}, env);
+}
+
 export function stripeTestMode(): boolean {
   return stripeCallsAllowed() && (stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? ""));
 }
@@ -74,6 +99,7 @@ export async function ensureFoundersCoupon(): Promise<string | null> {
       id: FOUNDERS_COUPON_ID,
       percent_off: "30",
       duration: "forever",
+      max_redemptions: "20",
       name: "Fondateurs -30 % à vie",
     }),
   )) as { id?: string } | null;
@@ -169,11 +195,19 @@ export async function ensureReferralCoupon(): Promise<string | null> {
 
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
-  const payload = (await stripeRequest(
-    "billing_portal/sessions",
-    new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl }),
-  )) as { url?: string } | null;
+  const { ensureBillingPortalConfiguration } = await import("@/server/stripe-portal");
+  const configuration = await ensureBillingPortalConfiguration();
+  const body = new URLSearchParams({ customer: input.customerId, return_url: input.returnUrl });
+  if (configuration) body.set("configuration", configuration);
+  const payload = (await stripeRequest("billing_portal/sessions", body)) as { url?: string } | null;
   return { url: payload?.url ?? null };
+}
+
+export async function listStripeInvoices(customerId: string): Promise<import("@/lib/domain/stripe-invoices").StripeInvoiceRow[]> {
+  if (!stripeEnabled() || !customerId) return [];
+  const { stripeInvoicesFromList } = await import("@/lib/domain/stripe-invoices");
+  const payload = await stripeRequest(`invoices?customer=${encodeURIComponent(customerId)}&limit=12`);
+  return stripeInvoicesFromList(payload);
 }
 
 export async function createDepositCheckout(input: {

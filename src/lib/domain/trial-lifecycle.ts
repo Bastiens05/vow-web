@@ -1,5 +1,12 @@
-export const TRIAL_DAYS = 14;
+export const TRIAL_MONTHS = 1;
 export const READONLY_DAYS = 30;
+
+function addCalendarMonths(iso: string, months: number): number {
+  const date = new Date(iso);
+  const next = new Date(date.getTime());
+  next.setUTCMonth(next.getUTCMonth() + months);
+  return next.getTime();
+}
 
 export type TrialPhase = "trial" | "readonly" | "purged_window" | "active";
 
@@ -7,7 +14,7 @@ export function trialDaysLeft(trialStartedAt: string | null, trialEndsAt: string
   const end = trialEndsAt
     ? new Date(trialEndsAt).getTime()
     : trialStartedAt
-      ? new Date(trialStartedAt).getTime() + TRIAL_DAYS * 86_400_000
+      ? addCalendarMonths(trialStartedAt, TRIAL_MONTHS)
       : null;
   if (end == null) return null;
   const left = end - now.getTime();

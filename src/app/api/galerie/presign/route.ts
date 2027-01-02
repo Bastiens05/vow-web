@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       ? "Fichier refusé."
       : type !== "image/jpeg" && type !== "image/png"
         ? `${name} : format non accepté. Formats acceptés : JPG, PNG. Taille max : 40 Mo`
-        : `${name} : fichier trop volumineux. Formats acceptés : JPG, PNG. Taille max : 40 Mo`;
+        : "Fichier trop lourd (max 40 Mo)";
     return NextResponse.json({ error: reason }, { status: 400 });
   }
   const catalog = await loadGalleryCatalog(weddingId);

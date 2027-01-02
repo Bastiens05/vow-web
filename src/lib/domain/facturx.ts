@@ -9,6 +9,7 @@ export type FacturxInvoice = {
   vatExempt: boolean;
   kind: "facture" | "acompte" | "avoir";
   linkedInvoice?: string | null;
+  assignmentNote?: string | null;
 };
 
 function xml(value: string): string {
@@ -33,6 +34,7 @@ export function facturxXml(invoice: FacturxInvoice): string {
   <rsm:ExchangedDocument>
     <ram:ID>${xml(invoice.numberLabel)}</ram:ID>
     <ram:TypeCode>${typeCode}</ram:TypeCode>
+    ${invoice.assignmentNote ? `<ram:IncludedNote><ram:Content>${xml(invoice.assignmentNote)}</ram:Content></ram:IncludedNote>` : ""}
     <ram:IssueDateTime><udt:DateTimeString format="102">${xml(invoice.issuedOn.replace(/-/g, ""))}</udt:DateTimeString></ram:IssueDateTime>
   </rsm:ExchangedDocument>
   <rsm:SupplyChainTradeTransaction>
