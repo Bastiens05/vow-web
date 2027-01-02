@@ -14,6 +14,7 @@ import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { getTrade } from "@/trades";
 
 function invoiceKind(title: string, amountCents: number): DocumentKind {
   if (amountCents < 0 || /avoir/i.test(title)) return "avoir";
@@ -34,7 +35,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       .eq("id", invoice.wedding_id)
       .maybeSingle(),
     supabase.from("invoice_payments").select("kind, method, amount_cents, paid_on").eq("invoice_id", invoice.id).order("paid_on"),
-    supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone, user_id").eq("id", invoice.vendor_id).maybeSingle(),
+    supabase.from("vendor_profiles").select("business_name, city, contact_email, contact_phone, user_id, category").eq("id", invoice.vendor_id).maybeSingle(),
     supabase.from("vendor_billing_identity").select("*").eq("vendor_id", invoice.vendor_id).maybeSingle(),
     invoice.quote_id
       ? supabase.from("quotes").select("number, created_at, amount_cents, title").eq("id", invoice.quote_id).maybeSingle()
@@ -177,7 +178,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
             settings.mediator ? `Médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
           ],
     legalSections: [
-      { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${/album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
+      { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${getTrade(vendor?.category ?? null).quotes.albumSupply && /album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
       {
         title: kind === "avoir" ? "Règlement de l’avoir" : "Paiement",
         paragraphs: [
@@ -203,7 +204,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Droit à l’image et droits d’usage",
         paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
+          getTrade(vendor?.category ?? null).quotes.invoiceRights,
         ],
       },
       { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },

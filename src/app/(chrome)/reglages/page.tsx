@@ -25,24 +25,27 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
+import { tradeFromVendor } from "@/trades";
 
 export const metadata: Metadata = { title: "Réglages" };
 
-const ROWS = [
-  { group: "Entreprise", href: "/reglages?v=entreprise", label: "Profil et entreprise", detail: "Statut, SIREN, TVA, adresse, logo" },
-  { group: "Entreprise", href: "/reglages?v=formules", label: "Mes formules", detail: "Formules du premier rendez-vous" },
-  { group: "Entreprise", href: "/reglages?v=produits", label: "Mes produits", detail: "Albums, tirages, coffrets" },
-  { group: "Activité", href: "/reglages?v=documents", label: "Réglages des documents", detail: "Numérotation, mentions, conditions générales" },
-  { group: "Activité", href: "/reglages?v=paiements", label: "Paiements", detail: "Stripe, acompte par défaut" },
-  { group: "Activité", href: "/reglages?v=agenda", label: "Agenda", detail: "Synchronisation ICS" },
-  { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
-  { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
-  { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
-  { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures", detail: "Formule Ringlink et factures" },
-  { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
-  { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
-  { group: "Compte", href: "/reglages?v=agent", label: "Agent", detail: "Prénoms des assistantes IA" },
-];
+function settingsRows(trade: ReturnType<typeof tradeFromVendor>) {
+  return [
+    { group: "Entreprise", href: "/reglages?v=entreprise", label: "Profil et entreprise", detail: "Statut, SIREN, TVA, adresse, logo" },
+    { group: "Entreprise", href: "/reglages?v=formules", label: "Mes formules", detail: "Formules du premier rendez-vous" },
+    { group: "Entreprise", href: "/reglages?v=produits", label: "Mes produits", detail: trade.labels.productsDetail },
+    { group: "Activité", href: "/reglages?v=documents", label: "Réglages des documents", detail: "Numérotation, mentions, conditions générales" },
+    { group: "Activité", href: "/reglages?v=paiements", label: "Paiements", detail: "Stripe, acompte par défaut" },
+    { group: "Activité", href: "/reglages?v=agenda", label: "Agenda", detail: "Synchronisation ICS" },
+    { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
+    { group: "Activité", href: "/reglages?v=equipe", label: trade.labels.teamDetail, detail: "Assistant, renforts" },
+    { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: trade.labels.importDetail },
+    { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures", detail: "Formule Ringlink et factures" },
+    { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
+    { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
+    { group: "Compte", href: "/reglages?v=agent", label: "Agent", detail: "Prénoms des assistantes IA" },
+  ];
+}
 
 function euros(cents: number | null) {
   if (cents == null) return "—";
@@ -67,6 +70,8 @@ export default async function SettingsPage({
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
   const vendor = session.profile.role === "vendor";
+  const trade = tradeFromVendor(session.vendor);
+  const ROWS = settingsRows(trade);
   const initials = (session.profile.full_name || "R")
     .split(" ")
     .map((part) => part[0])
@@ -149,7 +154,15 @@ export default async function SettingsPage({
         }));
         body = (
           <>
-          {view === "formules" ? <TruePriceCalculator saved={savedPrice} formulas={formulaRows} /> : null}
+          {view === "formules" ? (
+            <TruePriceCalculator
+              saved={savedPrice}
+              formulas={formulaRows}
+              albumLabel={trade.labels.albumCost}
+              labLabel={trade.labels.labCost}
+              costHint={trade.labels.costHint}
+            />
+          ) : null}
           <OffersPanel
             kind={view}
             vatFranchise={settings.vatFranchise}

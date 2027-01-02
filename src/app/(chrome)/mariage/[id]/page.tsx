@@ -4,6 +4,7 @@ import { getWeddingSpace } from "@/server/data";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 import { VendorWeddingOverview } from "@/components/wedding/vendor-wedding-overview";
 import { loadWeddingOverview } from "@/server/vendor-desk";
+import { tradeFromVendor } from "@/trades";
 
 export const metadata: Metadata = { title: "Mariage" };
 
@@ -29,6 +30,7 @@ export default async function WeddingOverviewPage({
       />
     );
   }
+  const trade = tradeFromVendor(space.session.vendor);
   const overview = await loadWeddingOverview({
     weddingId: id,
     vendorId: space.session.vendor?.id ?? null,
@@ -36,6 +38,14 @@ export default async function WeddingOverviewPage({
     partnerOne: space.wedding.partner_one_name,
     partnerTwo: space.wedding.partner_two_name,
     venueName: space.wedding.venue_name,
+    category: space.session.vendor?.category ?? null,
   });
-  return <VendorWeddingOverview weddingId={id} overview={overview} />;
+  return (
+    <VendorWeddingOverview
+      weddingId={id}
+      overview={overview}
+      publicationLabel={trade.labels.publicationAuth}
+      showPublication={trade.wedding.showPublicationAuth}
+    />
+  );
 }

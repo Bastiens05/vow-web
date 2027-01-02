@@ -66,6 +66,7 @@ export default async function WeddingLayout({
         status={`${signed ? "Signé" : "En cours"} · ${when} · ${vendorName}`}
         trial={trialBanner(session)}
         unread={unread}
+        category={session.vendor?.category ?? null}
       >
         {children}
       </VendorWeddingFiche>

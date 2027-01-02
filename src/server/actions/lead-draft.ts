@@ -3,6 +3,7 @@
 import { generateText } from "ai";
 import { requireSession } from "@/server/session";
 import { createClient } from "@/lib/supabase/server";
+import { tradeFromVendor } from "@/trades";
 
 export async function draftLeadReply(leadId: string): Promise<{ reply: string; quote: string; label: "IA" } | { error: string }> {
   const session = await requireSession();
@@ -24,7 +25,7 @@ export async function draftLeadReply(leadId: string): Promise<{ reply: string; q
   try {
     const result = await generateText({
       model: DRAFT_MODEL,
-      prompt: `Tu prépares un brouillon pour un photographe. N'envoie rien. Réponds en français.\nDemande: ${lead.full_names} ${lead.message ?? ""}\nFormules:\n${formules}\nDonne une réponse puis un devis.`,
+      prompt: `${tradeFromVendor(session.vendor).ai.leadDraftIntro} N'envoie rien. Réponds en français.\nDemande: ${lead.full_names} ${lead.message ?? ""}\nFormules:\n${formules}\nDonne une réponse puis un devis.`,
     });
     const text = result.text.trim();
     return { reply: text, quote: formules || "Aucune formule enregistrée.", label: "IA" };

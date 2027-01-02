@@ -2,7 +2,17 @@ import Link from "next/link";
 import { formatEuros } from "@/lib/domain/money";
 import type { WeddingOverview } from "@/server/vendor-desk";
 
-export function VendorWeddingOverview({ weddingId, overview }: { weddingId: string; overview: WeddingOverview }) {
+export function VendorWeddingOverview({
+  weddingId,
+  overview,
+  publicationLabel = "Autorisation de publication des photos",
+  showPublication = true,
+}: {
+  weddingId: string;
+  overview: WeddingOverview;
+  publicationLabel?: string;
+  showPublication?: boolean;
+}) {
   const progress = overview.totalCents > 0 ? Math.min(100, Math.round((overview.paidCents / overview.totalCents) * 100)) : 0;
   return (
     <>
@@ -51,9 +61,10 @@ export function VendorWeddingOverview({ weddingId, overview }: { weddingId: stri
 
       <section className="mqv-block mqv-docs">
         <h2>Documents demandés au couple</h2>
+        {showPublication ? (
         <div className="mqv-doc mqv-doc-auth">
           <span>
-            <Link href={`/mariage/${weddingId}/autorisations`}>Autorisation de publication des photos</Link>
+            <Link href={`/mariage/${weddingId}/autorisations`}>{publicationLabel}</Link>
             <small className="mqv-choices">
               {overview.photoChoices.map((choice) => (
                 <span key={choice.name}>
@@ -66,6 +77,7 @@ export function VendorWeddingOverview({ weddingId, overview }: { weddingId: stri
             <Link href={`/mariage/${weddingId}/autorisations`}>Voir les choix</Link>
           </em>
         </div>
+        ) : null}
         {overview.docs.length === 0 ? (
           <div className="mqv-doc">
             <span>Aucun document demandé pour le moment</span>

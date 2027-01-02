@@ -30,9 +30,15 @@ const initial: ActionState = {};
 export function TruePriceCalculator({
   saved,
   formulas,
+  albumLabel = "Album",
+  labLabel = "Labo",
+  costHint = "Album, assistant, labo, emballage, envoi, déplacements.",
 }: {
   saved: TruePriceInputs | null;
   formulas: { id: string; title: string; priceCents: number }[];
+  albumLabel?: string;
+  labLabel?: string;
+  costHint?: string;
 }) {
   const start = saved ?? EMPTY_TRUE_PRICE;
   const [step, setStep] = useState(0);
@@ -74,7 +80,7 @@ export function TruePriceCalculator({
         {step + 1} / {STEPS.length}
       </p>
       <h4 style={{ marginTop: 12, fontWeight: 400 }}>{current.title}</h4>
-      <p className="fine">{current.hint}</p>
+      <p className="fine">{current.id === "variable" ? costHint : current.hint}</p>
       <form
         action={action}
         className="form"
@@ -119,9 +125,9 @@ export function TruePriceCalculator({
         ) : null}
         {current.id === "variable" ? (
           <div className="grid gap-3">
-            <CostField id="album" label="Album" value={album} onChange={setAlbum} />
+            <CostField id="album" label={albumLabel} value={album} onChange={setAlbum} />
             <CostField id="assistant" label="Assistant" value={assistant} onChange={setAssistant} />
-            <CostField id="lab" label="Labo" value={lab} onChange={setLab} />
+            <CostField id="lab" label={labLabel} value={lab} onChange={setLab} />
             <CostField id="packaging" label="Emballage" value={packaging} onChange={setPackaging} />
             <CostField id="shipping" label="Envoi" value={shipping} onChange={setShipping} />
             <CostField id="travel" label="Déplacements" value={travel} onChange={setTravel} />

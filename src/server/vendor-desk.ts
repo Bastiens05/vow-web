@@ -8,6 +8,7 @@ import { listMyWeddings } from "@/server/data";
 import type { SessionProfile } from "@/server/session";
 import { partitionWeddings } from "@/lib/domain/access";
 import { weddingPaymentSummary } from "@/lib/domain/wedding-payments";
+import { getTrade } from "@/trades";
 
 export function trialBanner(session: SessionProfile): string | null {
   if (session.profile.role !== "vendor") return null;
@@ -123,6 +124,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   const pendingDocs = (requests.data ?? []).filter((row) => row.wedding_id === nextId && (row.status === "needed" || row.status === "correction")).length;
   const delivered = new Set((deliveries.data ?? []).map((row) => row.wedding_id));
   const openGalleries = real.filter((wedding) => !delivered.has(wedding.id)).length;
+  const trade = getTrade(session.vendor?.category ?? null);
   const collected = (payments.data ?? []).reduce((sum, row) => sum + row.amount_cents, 0);
   const pendingContent = (leads.data ?? []).filter((lead) => lead.status === "nouvelle").length;
   const days = next?.weddingDate ? daysUntil(next.weddingDate, today) : null;
@@ -158,7 +160,12 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
     customHero: Boolean(photoUrl),
     photoAlt: photoUrl ? "Photo d'accueil" : "Photo de mariage par défaut",
     brief,
-    deliveryDetail: openGalleries <= 0 ? "Aucune galerie en cours" : openGalleries === 1 ? "1 galerie en cours" : `${openGalleries} galeries en cours`,
+    deliveryDetail:
+      openGalleries <= 0
+        ? trade.labels.deliveryEmpty
+        : openGalleries === 1
+          ? trade.labels.deliveryOne
+          : `${openGalleries} ${trade.labels.deliveryMany}`,
     comptaDetail: collected > 0 ? `${formatEuros(collected)} encaissés` : "Aucun encaissement",
     marketingDetail: pendingContent > 0 ? `${pendingContent} contenu${pendingContent > 1 ? "s" : ""} à valider` : "Publications et avis",
     settingsDetail: session.billing?.status === "active" ? "Compte à jour" : trialBanner(session) ? "Essai en cours" : "Compte et préférences",
@@ -188,7 +195,9 @@ export async function loadWeddingOverview(input: {
   partnerOne: string;
   partnerTwo: string;
   venueName: string;
+  category?: string | null;
 }): Promise<WeddingOverview> {
+  const trade = getTrade(input.category ?? null);
   const supabase = await createClient();
   const vendorId = input.vendorId;
   const [quotes, invoices, deposits, payments, requests, choices, timeline, crew] = await Promise.all([
@@ -245,13 +254,13 @@ export async function loadWeddingOverview(input: {
   const steps = [
     { label: "Devis signé et acompte reçu", done: signed && money.depositPaid, href: `/mariage/${input.weddingId}/devis` },
     {
-      label: input.venueName ? `Confirmer le repérage à ${input.venueName}` : "Confirmer le repérage",
+      label: input.venueName ? trade.labels.scoutStepVenue(input.venueName) : trade.labels.scoutStep,
       done: false,
-      href: `/mariage/${input.weddingId}/reperage`,
+      href: trade.wedding.showScout ? `/mariage/${input.weddingId}/reperage` : `/mariage/${input.weddingId}/pratique`,
     },
     { label: "Partager le planning du jour J avec le couple", done: hasTimeline, href: `/mariage/${input.weddingId}/jour` },
     {
-      label: crewName ? `Brief du second shooter, ${crewName}` : "Brief de l'équipe",
+      label: crewName ? trade.labels.crewBrief(crewName) : trade.labels.teamBrief,
       done: false,
       href: `/mariage/${input.weddingId}/equipe`,
     },

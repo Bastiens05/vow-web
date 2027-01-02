@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WEDDING_TABS, weddingTabId } from "@/lib/domain/wedding-tabs";
+import type { TradeTab } from "@/trades/types";
 
-export function WeddingTabs({ weddingId }: { weddingId: string }) {
+export function WeddingTabs({ weddingId, tabs: tabConfig = WEDDING_TABS }: { weddingId: string; tabs?: readonly TradeTab[] }) {
   const path = usePathname() ?? `/mariage/${weddingId}`;
-  const activeTab = weddingTabId(path, weddingId);
-  const tabs = WEDDING_TABS.map((tab) => ({ ...tab, href: `/mariage/${weddingId}${tab.suffix}` }));
+  const activeTab = weddingTabId(path, weddingId, tabConfig);
+  const tabs = tabConfig.map((tab) => ({ ...tab, href: `/mariage/${weddingId}${tab.suffix}` }));
   return (
     <div className="mqv-tabs-wrap">
       <nav className="mqv-tabs" aria-label="Fiche mariage">

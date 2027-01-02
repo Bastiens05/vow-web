@@ -1,4 +1,4 @@
-import { DEFAULT_OFFER_OPTIONS, isOfferOption, optionDescription, optionDetail } from "@/lib/domain/offer-options";
+import { defaultOfferOptions, isOfferOption, optionDescription, optionDetail } from "@/lib/domain/offer-options";
 import { createClient } from "@/lib/supabase/server";
 
 export type CatalogOffer = {
@@ -58,6 +58,8 @@ export async function loadVendorCatalog(vendorId: string): Promise<{ formulas: C
     }
   }
   const stored = (offers ?? []).filter((offer) => isOfferOption(offer));
+  const { data: vendor } = await supabase.from("vendor_profiles").select("category").eq("id", vendorId).maybeSingle();
+  const presets = defaultOfferOptions(vendor?.category ?? null);
   const options =
     stored.length > 0
       ? stored.map((offer) => ({
@@ -66,7 +68,7 @@ export async function loadVendorCatalog(vendorId: string): Promise<{ formulas: C
           description: optionDetail(offer.description),
           priceCents: offer.price_cents,
         }))
-      : DEFAULT_OFFER_OPTIONS.map((option, index) => ({
+      : presets.map((option, index) => ({
           id: `default-${index}`,
           title: option.title,
           description: option.description,

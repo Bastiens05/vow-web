@@ -4,14 +4,7 @@ import { HeroPhotoControl } from "@/components/vendor/hero-photo-control";
 import { ChevronIcon, ShortcutIcon } from "@/components/vendor/desk-icons";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-
-const SHORTCUTS: ReadonlyArray<{ href: string; label: string; icon: string; primary?: boolean }> = [
-  { href: "/mariages", label: "Mariages", icon: "calendar", primary: true },
-  { href: "/dossiers", label: "Devis & factures", icon: "invoice" },
-  { href: "/messages", label: "Messages", icon: "message" },
-  { href: "/espace/rendez-vous", label: "Agenda", icon: "clock" },
-  { href: "/galerie", label: "Galerie", icon: "image" },
-];
+import { getTrade } from "@/trades";
 
 export function VendorHomeScreen({
   name,
@@ -53,9 +46,11 @@ export function VendorHomeScreen({
   writesLocked?: boolean;
 }) {
   const role = category && isVendorCategory(category) ? categoryLabel(category) : "Prestataire";
+  const trade = getTrade(category);
+  const shortcuts = trade.home.shortcuts;
   const lines = brief.length > 0 ? brief : ["Aucun mariage à venir pour le moment."];
   const rows = [
-    { href: "/livraisons", label: "Livraison", detail: deliveryInfo, icon: "delivery" },
+    { href: trade.home.deliveryHref, label: trade.labels.deliveryRow, detail: deliveryInfo, icon: "delivery" },
     { href: "/comptabilite", label: "Compta", detail: comptaInfo, icon: "compta" },
     { href: "/marketing", label: "Marketing", detail: marketingInfo, icon: "marketing" },
     { href: "/reglages", label: "Réglages", detail: settingsInfo, icon: "settings" },
@@ -79,7 +74,7 @@ export function VendorHomeScreen({
               writesLocked={writesLocked}
             />
             <nav className="mqv-shortcuts" aria-label="Raccourcis">
-              {SHORTCUTS.map((item) => (
+              {shortcuts.map((item) => (
                 <Link key={item.label} className={`mqv-shortcut${item.primary ? " is-primary" : ""}`} href={item.href}>
                   <span className="mqv-shortcut-icon">
                     <ShortcutIcon name={item.icon} />

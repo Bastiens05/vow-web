@@ -6,16 +6,18 @@ import { formatWeddingDay, weddingTitle } from "@/lib/domain/format";
 import { WeddingTeamContacts, tradeLabel } from "@/components/wedding/wedding-team-contacts";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listTimeline } from "@/server/data";
+import { photographerTrade, tradeFromVendor } from "@/trades";
 
 export const metadata: Metadata = { title: "Jour J" };
-
-const SHOTS = ["Famille de la mariée", "Famille du marié", "Les témoins", "Les grands-parents", "Tous les invités"];
 
 export default async function WeddingDayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
   const supabase = await createClient();
   const vendorId = space.session.vendor?.id;
+  const couple = space.role === "couple" || space.actingAsCouple;
+  const trade = couple ? photographerTrade : tradeFromVendor(space.session.vendor);
+  const shots = trade.day.shotList ?? [];
   const [slots, directoryResult, crewResult, assignmentResult] = await Promise.all([
     listTimeline(id, space.session.userId),
     supabase.rpc("wedding_directory", { p_wedding_id: id }),
@@ -39,9 +41,8 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
       role: person.member_role === "couple" ? "Mariés" : tradeLabel(person.category, "Prestataire"),
       phone: person.phone,
     })),
-    ...(crew ?? []).map((person) => ({ name: person.name, role: person.role || "Second shooter", phone: person.phone || null })),
+    ...(crew ?? []).map((person) => ({ name: person.name, role: person.role || trade.labels.crewFallbackRole, phone: person.phone || null })),
   ];
-  const couple = space.role === "couple" || space.actingAsCouple;
   const name = weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name);
   return (
     <div className="mq-saison">
@@ -71,10 +72,12 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
           slots={slots.map((slot) => ({ startsAt: slot.startsAt, title: slot.title, place: slot.place }))}
         />
         <div className="weather">
-          <div>
-            <span>Heure dorée</span>
-            <b>À confirmer sur place</b>
-          </div>
+          {trade.day.goldenHour ? (
+            <div>
+              <span>Heure dorée</span>
+              <b>À confirmer sur place</b>
+            </div>
+          ) : null}
           <div>
             <span>Météo · enregistrée le jour J</span>
             <b>À relever</b>
@@ -101,23 +104,27 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
               </Link>
             </section>
             {couple ? (
-              <section>
-                <h2>Photos de groupe</h2>
-                <p className="muted">La liste est tenue avec le photographe.</p>
-              </section>
+              trade.day.shotList ? (
+                <section>
+                  <h2>Photos de groupe</h2>
+                  <p className="muted">{trade.day.coupleShotNote}</p>
+                </section>
+              ) : null
             ) : (
               <>
-                <section className="day-shots">
-                  <h2>
-                    Photos à prendre <span className="muted">0 / {SHOTS.length}</span>
-                  </h2>
-                  {SHOTS.map((shot) => (
-                    <label className="check" key={shot}>
-                      <input type="checkbox" />
-                      <span>{shot}</span>
-                    </label>
-                  ))}
-                </section>
+                {trade.day.shotList ? (
+                  <section className="day-shots">
+                    <h2>
+                      {trade.day.shotHeading} <span className="muted">0 / {shots.length}</span>
+                    </h2>
+                    {shots.map((shot) => (
+                      <label className="check" key={shot}>
+                        <input type="checkbox" />
+                        <span>{shot}</span>
+                      </label>
+                    ))}
+                  </section>
+                ) : null}
                 <section className="day-notes">
                   <h2>Notes privées</h2>
                   <textarea className="notes" aria-label="Notes privées" placeholder="Notes visibles par vous seul." />
@@ -146,19 +153,26 @@ export default async function WeddingDayPage({ params }: { params: Promise<{ id:
                   </a>
                 ) : null}
               </div>
-              <Link className="row" href={`/mariage/${id}/reperage`}>
-                <span className="grow">Repérage du lieu</span>
-                <span className="end">{space.wedding.venue_name || "Lieu"} ›</span>
-              </Link>
+              {trade.day.scoutLink ? (
+                <Link className="row" href={`/mariage/${id}/reperage`}>
+                  <span className="grow">Repérage du lieu</span>
+                  <span className="end">{space.wedding.venue_name || "Lieu"} ›</span>
+                </Link>
+              ) : (
+                <Link className="row" href={`/mariage/${id}/pratique`}>
+                  <span className="grow">Infos du lieu</span>
+                  <span className="end">{space.wedding.venue_name || "Lieu"} ›</span>
+                </Link>
+              )}
             </section>
-            {!couple ? (
+            {!couple && trade.day.crewSection ? (
               <section className="day-second">
-                <h2>Second shooter</h2>
+                <h2>{trade.labels.crewSection}</h2>
                 {shooter ? (
                   <Link className="row" href={`/mariage/${id}/second-shooter`}>
                     <span className="grow">
                       {shooter.name}
-                      <small>{shooter.role || "Second shooter"}</small>
+                      <small>{shooter.role || trade.labels.crewFallbackRole}</small>
                     </span>
                     <span className="end">{missionStart && missionEnd ? `${missionStart} – ${missionEnd}` : "›"}</span>
                   </Link>
