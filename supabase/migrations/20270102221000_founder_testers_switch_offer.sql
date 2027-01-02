@@ -160,3 +160,7 @@ $$;
 
 revoke all on function public.vendor_writes_allowed() from public, anon;
 grant execute on function public.vendor_writes_allowed() to authenticated, service_role;
+
+-- Les prestataires peuvent seulement lire leurs offres et en demander une.
+-- La décision reste réservée au serveur (service_role).
+revoke update, delete, truncate, trigger, references on table public.switch_offers from authenticated;
