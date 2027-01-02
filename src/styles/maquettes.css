@@ -141,9 +141,10 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-brief {
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
+  padding: 16px 18px 18px;
+  border: 1px solid rgba(107, 127, 98, 0.16);
+  border-radius: 14px;
+  background: rgba(107, 127, 98, 0.07);
 }
 
 .mqv-brief-label {
@@ -305,6 +306,17 @@ body:has(.mqv) .cookie-banner {
 .mqv-week time {
   color: var(--muted);
   font-weight: 400;
+}
+
+.mqv-week-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 42, 34, 0.28);
+  text-underline-offset: 3px;
 }
 
 .mqv-row svg {
@@ -678,12 +690,12 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    gap: 0;
+    justify-content: space-between;
+    gap: 20px;
   }
 
   .mqv-home .mqv-brief {
     flex: none;
-    padding-bottom: 14px;
   }
 
   .mqv-home .mqv-side {
@@ -699,9 +711,9 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-week {
-    flex: 1;
+    flex: none;
     min-height: 0;
-    margin-top: 4px;
+    margin-top: 0;
   }
 
   .mqv-fiche {
@@ -816,7 +828,7 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-brief {
-    padding: 0 0 10px;
+    padding: 14px 16px 16px;
   }
 
   .mqv-brief p {
@@ -991,7 +1003,7 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-week {
-    margin-top: 8px;
+    margin-top: 16px;
   }
 }
 
@@ -1006,15 +1018,20 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-week {
+    margin-top: 12px;
     padding-top: 10px;
   }
 
+  .mqv-home .mqv-week-more {
+    margin-top: 8px;
+  }
+
   .mqv-home .mqv-week ul {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .mqv-home .mqv-week li {
-    padding: 5px 0;
+    padding: 6px 0;
     font-size: 12px;
   }
 }

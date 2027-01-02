@@ -25,8 +25,6 @@ const ROWS = [
 const WEEK = [
   { when: "mar. 5 janv.", what: "Rendez-vous Sarah & Hugo · 14h visio" },
   { when: "jeu. 7 janv.", what: "Livraison galerie Léa & Tom" },
-  { when: "sam. 9 janv.", what: "Salon du mariage Bordeaux" },
-  { when: "lun. 11 janv.", what: "Repérage Château de Cérons" },
 ] as const;
 
 export default function MaquetteAccueilPage() {
@@ -103,6 +101,9 @@ export default function MaquetteAccueilPage() {
                   </li>
                 ))}
               </ul>
+              <Link className="mqv-week-more" href="/maquettes/accueil">
+                Voir l&apos;agenda →
+              </Link>
             </section>
           </div>
         </div>
