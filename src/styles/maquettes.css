@@ -268,57 +268,6 @@ body:has(.mqv) .cookie-banner {
   border-bottom: 0;
 }
 
-.mqv-week {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.mqv-week-label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.mqv-week ul {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-}
-
-.mqv-week li {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.mqv-week li:last-child {
-  border-bottom: 0;
-}
-
-.mqv-week time {
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.mqv-week-more {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: rgba(31, 42, 34, 0.28);
-  text-underline-offset: 3px;
-}
-
 .mqv-row svg {
   width: 20px;
   height: 20px;
@@ -690,8 +639,8 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    justify-content: space-between;
-    gap: 20px;
+    justify-content: flex-start;
+    gap: 18px;
   }
 
   .mqv-home .mqv-brief {
@@ -708,12 +657,6 @@ body:has(.mqv) .cookie-banner {
     flex: none;
     min-height: 56px;
     padding: 8px 0;
-  }
-
-  .mqv-home .mqv-week {
-    flex: none;
-    min-height: 0;
-    margin-top: 0;
   }
 
   .mqv-fiche {
@@ -857,10 +800,6 @@ body:has(.mqv) .cookie-banner {
     order: 3;
   }
 
-  .mqv-week {
-    order: 4;
-  }
-
   .mqv-photo {
     height: 128px;
     border-radius: 4px;
@@ -996,14 +935,11 @@ body:has(.mqv) .cookie-banner {
 
   .mqv-home .mqv-main {
     flex: 1;
+    align-content: start;
   }
 
   .mqv-home .mqv-photo {
     height: 120px;
-  }
-
-  .mqv-home .mqv-week {
-    margin-top: 16px;
   }
 }
 
@@ -1015,23 +951,5 @@ body:has(.mqv) .cookie-banner {
 
   .mqv-home .mqv-photo {
     height: 108px;
-  }
-
-  .mqv-home .mqv-week {
-    margin-top: 12px;
-    padding-top: 10px;
-  }
-
-  .mqv-home .mqv-week-more {
-    margin-top: 8px;
-  }
-
-  .mqv-home .mqv-week ul {
-    margin-top: 8px;
-  }
-
-  .mqv-home .mqv-week li {
-    padding: 6px 0;
-    font-size: 12px;
   }
 }
