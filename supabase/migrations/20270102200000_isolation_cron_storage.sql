@@ -143,3 +143,11 @@ create policy wedding_gallery_delete_own on storage.objects
     and (storage.foldername(name))[2] = (auth.uid())::text
     and public.is_wedding_member(public.storage_wedding_id(name))
   );
+
+-- Le bucket reste public pour les URL connues des vitrines publiées.
+-- En revanche, lister les objets exige une session : anon ne parcourt plus le bucket.
+drop policy if exists vendor_media_public_read on storage.objects;
+drop policy if exists vendor_media_authenticated_read on storage.objects;
+create policy vendor_media_authenticated_read on storage.objects
+  for select to authenticated
+  using (bucket_id = 'vendor-media');

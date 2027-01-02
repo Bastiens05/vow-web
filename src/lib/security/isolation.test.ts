@@ -238,6 +238,12 @@ describe.skipIf(!enabled)("isolation inter-comptes", () => {
     await admin.storage.from("wedding-documents").upload(`${weddingB}/${vendorB.userId}/doc-b.pdf`, blob, { upsert: true });
     await admin.storage.from("wedding-gallery").upload(`${weddingA}/${vendorA.userId}/a/web.jpg`, new Blob(["img-a"]), { upsert: true });
     await admin.storage.from("wedding-gallery").upload(`${weddingB}/${vendorB.userId}/b/web.jpg`, new Blob(["img-b"]), { upsert: true });
+    await admin.storage
+      .from("vendor-media")
+      .upload(`${vendorA.userId}/logo-a.jpg`, new Blob(["logo-a"], { type: "image/jpeg" }), {
+        upsert: true,
+        contentType: "image/jpeg",
+      });
   }, 60_000);
 
   afterAll(async () => {
@@ -347,6 +353,10 @@ describe.skipIf(!enabled)("isolation inter-comptes", () => {
     expect(coupleBGallery.data?.signedUrl).toBeFalsy();
     const own = await coupleA.client.storage.from("wedding-documents").createSignedUrl(path, 30);
     expect(own.data?.signedUrl).toBeTruthy();
+    const anonList = await anon.storage.from("vendor-media").list(vendorA.userId);
+    expect(anonList.data ?? []).toEqual([]);
+    const ownList = await vendorA.client.storage.from("vendor-media").list(vendorA.userId);
+    expect((ownList.data ?? []).some((item) => item.name === "logo-a.jpg")).toBe(true);
   });
 
   it("interdit à anon et authenticated d'appeler les fonctions cron SECURITY DEFINER", async () => {

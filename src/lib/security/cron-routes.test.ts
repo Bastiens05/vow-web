@@ -33,4 +33,10 @@ describe("cron ownership", () => {
     expect(source).toContain("galleryKeyBelongsToWedding");
     expect(source).toContain("body.multipart.key !== keys.hdKey");
   });
+
+  it("un certificat sans document répond Introuvable", () => {
+    const source = readFileSync("src/app/api/documents/[id]/certificate/route.ts", "utf8");
+    expect(source).toContain('new NextResponse("Introuvable"');
+    expect(source).toContain('from("documents")');
+  });
 });

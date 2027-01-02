@@ -302,11 +302,13 @@ describe("migration", () => {
   });
 
   it("ferme les fonctions cron et le TRUNCATE anon", () => {
-    const isolation = readFileSync("supabase/migrations/20270102150000_isolation_cron_storage.sql", "utf8");
+    const isolation = readFileSync("supabase/migrations/20270102200000_isolation_cron_storage.sql", "utf8");
     expect(isolation).toContain("revoke all on function public.run_due_reminders()");
     expect(isolation).toContain("grant execute on function public.due_day_briefs(date) to service_role");
     expect(isolation).toContain("revoke truncate, trigger, references");
     expect(isolation).toContain("is_wedding_member(public.storage_wedding_id(object_name))");
+    expect(isolation).toContain("vendor_media_authenticated_read");
+    expect(isolation).toContain("drop policy if exists vendor_media_public_read");
   });
 });
 
