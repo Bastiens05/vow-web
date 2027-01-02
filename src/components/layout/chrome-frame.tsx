@@ -43,7 +43,7 @@ export function ChromeFrame({
     path === "/contact";
   const authDesk = path === "/connexion" || path === "/inscription" || path === "/inscription/bienvenue" || path === "/bienvenue" || path === "/mot-de-passe" || path === "/mot-de-passe-oublie";
   if (bareHome || role) {
-    return <main className="min-w-0">{children}</main>;
+    return <main className="vow-tab-clearance min-w-0">{children}</main>;
   }
   if (pub || !role) {
     return (

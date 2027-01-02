@@ -4,6 +4,7 @@ import { HelpContactLink } from "@/components/layout/help-contact-link";
 import { LegalFoot } from "@/components/layout/legal-foot";
 import { isPublicPath } from "@/lib/domain/chrome";
 import { AlertDock } from "@/components/alerts/alert-dock";
+import { NotifySlot } from "@/components/alerts/notify-slot";
 import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { DesktopNav, MobileChrome, PublicHeader } from "@/components/layout/app-nav";
 import { BillingGate } from "@/components/layout/billing-gate";
@@ -14,6 +15,8 @@ import { BackNavProvider } from "@/components/layout/back-nav";
 import { UnsavedChangesProvider } from "@/components/layout/unsaved-changes";
 import { RealtimeRefresh } from "@/components/live/realtime-refresh";
 import { VaultButton, VaultLink } from "@/components/layout/vault-button";
+import { VendorAvatar } from "@/components/vendor/vendor-avatar";
+import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { VaultBoard } from "@/components/wedding/vault-board";
 import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
@@ -74,19 +77,19 @@ export default async function ChromeLayout({ children }: { children: React.React
           >
             {children}
           </ChromeFrame>
-          {session && mockupChrome && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
-            <div className="rl-notify-slot">
+          {session && mockupChrome && !isPublicPath(path) ? (
+            <NotifySlot role={session.profile.role === "vendor" || session.profile.role === "couple" ? session.profile.role : null}>
               <Suspense fallback={null}>
                 <AlertSlot />
               </Suspense>
-            </div>
+            </NotifySlot>
           ) : null}
           {session && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
             <footer className="help-foot">
               <HelpContactLink />
             </footer>
           ) : null}
-          {path === "/inscription" || path === "/inscription/bienvenue" || (session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? null : <LegalFoot />}
+          {path === "/" || path === "/inscription" || path === "/inscription/bienvenue" ? null : <LegalFoot />}
         </BillingGate>
       </BackNavProvider>
     </UnsavedChangesProvider>
@@ -108,6 +111,13 @@ async function AlertSlot() {
   return (
     <div className="rl-app-header-alerts">
       <div className="flex items-center justify-end gap-0.5">
+        {session.profile.role === "vendor" && session.vendor ? (
+          <VendorAvatar
+            className="rl-header-avatar"
+            logoPath={session.vendor.logo_path}
+            name={vendorAvatarName(session.vendor.business_name, session.profile.full_name)}
+          />
+        ) : null}
         {showCoupleVault && vault ? (
           <VaultButton href={`/mariage/${vault.weddingId}/coffre`} missing={vault.missing}>
             <VaultBoard weddingId={vault.weddingId} userId={session.userId} checklist={VAULT_CHECKLIST} stored={vault.stored} />

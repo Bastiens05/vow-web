@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
+import { VendorAvatar } from "@/components/vendor/vendor-avatar";
+import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +29,10 @@ import { TruePriceCalculator } from "@/components/settings/true-price-calculator
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
 import { paymentsOpenFor } from "@/server/stripe";
+import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
+import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
+import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -36,7 +42,7 @@ const ROWS = [
   { group: "Entreprise", href: "/reglages?v=produits", label: "Mes produits", detail: "Albums, tirages, coffrets" },
   { group: "Activité", href: "/reglages?v=documents", label: "Réglages des documents", detail: "Numérotation, mentions, conditions générales" },
   { group: "Activité", href: "/reglages?v=paiements", label: "Paiements", detail: "Stripe, acompte par défaut" },
-  { group: "Activité", href: "/reglages?v=agenda", label: "Agenda", detail: "Synchronisation ICS" },
+  { group: "Activité", href: "/reglages?v=agenda", label: "Synchroniser avec mon agenda", detail: "Lien privé pour Google Agenda, Apple Calendrier et Outlook" },
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
   { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
@@ -79,16 +85,13 @@ export default async function SettingsPage({
   }
   const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
+  if (query.v === "agenda") {
+    await supabase.rpc("ensure_calendar_feed");
+  }
   const { data: feed } = await supabase.from("calendar_feeds").select("token, revoked_at").eq("user_id", session.userId).maybeSingle();
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
   const vendor = session.profile.role === "vendor";
-  const initials = (session.profile.full_name || "R")
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   if (view) {
     const title = ROWS.find((row) => row.href.endsWith(`v=${view}`))?.label || "Réglages";
@@ -110,7 +113,7 @@ export default async function SettingsPage({
                     : view === "paiements"
                       ? "Encaissement des acomptes et du solde par les couples."
                       : view === "agenda"
-                        ? "Un lien privé, révocable, qui liste vos mariages, les étapes du jour J et vos rendez-vous."
+                        ? ""
                         : view === "equipe"
                           ? "Un assistant voit les mariages de l’activité. Les devis et les factures restent chez vous."
                           : "";
@@ -381,12 +384,21 @@ export default async function SettingsPage({
     } else if (view === "agenda") {
       const token = feed?.token && !feed.revoked_at ? feed.token : "";
       body = (
-        <div className="form">
-          <div className="field">
-            <label>Lien ICS</label>
-            <input readOnly value={token ? `/api/calendar/${token}` : "Lien inactif"} />
-          </div>
-        </div>
+        <CalendarSyncPanel
+          url={
+            token
+              ? calendarFeedUrl(
+                  publicCalendarOrigin({
+                    requestOrigin: await requestSiteUrl(),
+                    vercelEnv: process.env.VERCEL_ENV,
+                    vercelUrl: process.env.VERCEL_URL,
+                    siteUrl: siteUrl(),
+                  }),
+                  token,
+                )
+              : null
+          }
+        />
       );
     } else if (view === "equipe") {
       body = (
@@ -422,7 +434,11 @@ export default async function SettingsPage({
           <MqBack href="/espace" label="Réglages" />
         </header>
         <div className="profile">
-          <span className="logo">{initials}</span>
+          <VendorAvatar
+            className="logo"
+            logoPath={vendor ? session.vendor?.logo_path : null}
+            name={vendor ? vendorAvatarName(session.vendor?.business_name, session.profile.full_name) : session.profile.full_name || "Votre compte"}
+          />
           <div>
             <h1>{session.profile.full_name || "Votre compte"}</h1>
             <p>{vendor ? session.vendor?.business_name || "Prestataire" : "Mariés"}</p>

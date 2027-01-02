@@ -142,7 +142,7 @@ export default async function TarifsPage({
           CGV d&apos;abonnement
         </Link>
         {" · "}
-        <Link href="/inscription?role=vendor&plan=pro" className="underline underline-offset-4">
+        <Link href="/inscription?role=vendor&formule=pro" className="underline underline-offset-4">
           Essai Pro 14 jours, sans carte
         </Link>
       </p>
