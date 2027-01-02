@@ -143,6 +143,7 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "stripe_webhook_events",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);

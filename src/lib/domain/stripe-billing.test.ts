@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { verifyStripeSignature } from "@/server/stripe-signature";
+import { constructStripeEvent, verifyStripeSignature } from "@/server/stripe-signature";
 import {
   billingPatchFromEvent,
   checkoutDecision,
@@ -145,6 +145,23 @@ describe("Stripe billing", () => {
     });
   });
 
+  it("lit cancel_at quand Stripe planifie la résiliation", () => {
+    const patch = billingPatchFromEvent(
+      "customer.subscription.updated",
+      {
+        id: "sub_1",
+        customer: "cus_1",
+        status: "active",
+        cancel_at: 1800000000,
+        cancel_at_period_end: false,
+        items: { data: [{ price: { lookup_key: "vow_studio" } }] },
+      },
+      false,
+    );
+    expect(patch?.cancel_at).toBe(new Date(1800000000 * 1000).toISOString());
+    expect(patch?.cancel_at_period_end).toBe(true);
+  });
+
   it("activates the paid plan and ignores a failed invoice", () => {
     expect(planFromLookup("vow_essentiel")).toBe("essentiel");
     const paid = billingPatchFromEvent(
@@ -168,5 +185,14 @@ describe("Stripe billing", () => {
     expect(verifyStripeSignature(payload, header, secret, 1700000500 * 1000)).toBe(false);
     expect(verifyStripeSignature(payload, header, "whsec_other", 1700000000 * 1000)).toBe(false);
     expect(verifyStripeSignature(payload, null, secret)).toBe(false);
+  });
+
+  it("refuse un webhook sans signature ou avec une signature invalide", () => {
+    const payload = '{"id":"evt_unsigned"}';
+    const secret = "whsec_unit_only";
+    const timestamp = Math.floor(Date.now() / 1000);
+    expect(constructStripeEvent(payload, null, secret)).toBeNull();
+    expect(constructStripeEvent(payload, `t=${timestamp},v1=deadbeef`, secret)).toBeNull();
+    expect(constructStripeEvent("", `t=${timestamp},v1=deadbeef`, secret)).toBeNull();
   });
 });

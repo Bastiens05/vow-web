@@ -54,7 +54,7 @@ export async function startPaymentSetup(): Promise<void> {
   });
   const checkout = await createVendorCheckout({
     email,
-    successUrl: `${origin}/abonnement?regle=1`,
+    successUrl: `${origin}/abonnement?regle=1&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}/abonnement`,
     decision,
     customerId: billing?.stripe_customer_id ?? null,
@@ -94,7 +94,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   const origin = checkoutOrigin();
   const checkout = await createVendorCheckout({
     email: session.email ?? session.profile.email,
-    successUrl: `${origin}${returnTo}?regle=1`,
+    successUrl: `${origin}${returnTo}?regle=1&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}${returnTo}`,
     decision,
     customerId: session.billing?.stripe_customer_id ?? null,
@@ -106,13 +106,18 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
 
 export async function openBillingPortal(): Promise<void> {
   const session = await requireSession();
-  if (!session.vendor || !stripeBillingEnabled()) redirect("/reglages?v=abonnement&paiement=ferme");
-  const customerId = session.billing?.stripe_customer_id;
-  if (!customerId) redirect("/reglages?v=abonnement&paiement=ferme");
+  if (!session.vendor || !stripeBillingEnabled()) redirect("/reglages?v=abonnement&portail=erreur");
+  const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+  const synced = await syncVendorBillingFromStripe({
+    vendorId: session.vendor.id,
+    customerId: session.billing?.stripe_customer_id ?? null,
+  });
+  const customerId = synced.customerId ?? session.billing?.stripe_customer_id;
+  if (!customerId) redirect("/reglages?v=abonnement&portail=erreur");
   const portal = await createBillingPortal({
     customerId,
     returnUrl: `${checkoutOrigin()}/reglages?v=abonnement`,
   });
-  if (!portal.url) redirect("/abonnement?paiement=indisponible");
+  if (!portal.url) redirect("/reglages?v=abonnement&portail=erreur");
   redirect(portal.url);
 }

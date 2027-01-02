@@ -472,11 +472,15 @@ export function SubscriptionPanel({
   price,
   portalReady,
   billingOpen = false,
+  cancelAt = null,
+  portalError = false,
 }: {
   plan: VendorPlan;
   price: string;
   portalReady: boolean;
   billingOpen?: boolean;
+  cancelAt?: string | null;
+  portalError?: boolean;
 }) {
   return (
     <div className="form">
@@ -487,6 +491,12 @@ export function SubscriptionPanel({
         </div>
         <div className="p">{price}</div>
       </div>
+      {cancelAt ? (
+        <p className="fine" role="status">
+          Résiliation prévue le {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(cancelAt))}
+        </p>
+      ) : null}
+      {portalError ? <p className="fine" role="alert">Le portail d&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessayez, ou écrivez à contact@ringlink.fr.</p> : null}
       <div className="savebar">
         {portalReady ? (
           <>

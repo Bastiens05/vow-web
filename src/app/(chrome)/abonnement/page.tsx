@@ -18,11 +18,23 @@ export const metadata: Metadata = { title: "Abonnement" };
 export default async function SubscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string }>;
+  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string }>;
 }) {
   const query = await searchParams;
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
+  if (session.vendor && stripeBillingEnabled()) {
+    const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+    await syncVendorBillingFromStripe({
+      vendorId: session.vendor.id,
+      customerId: session.billing?.stripe_customer_id ?? null,
+      sessionId: query.session_id ?? null,
+    });
+    const { createClient } = await import("@/lib/supabase/server");
+    const supabase = await createClient();
+    const refreshed = await supabase.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
+    if (refreshed.data) session.billing = refreshed.data;
+  }
   const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
   const storedPlan = effectiveVendorPlan(typeof intended === "string" && intended ? intended : session.billing?.plan);
   const comped = Boolean(session.billing?.comped);
@@ -63,7 +75,7 @@ export default async function SubscriptionPage({
           {trade ? ` · ${trade}` : ""}
         </p>
         <p className="mt-3 text-lg font-semibold">
-          Votre formule : {access.reason === "trial" ? "Pro (essai 14 jours)" : planLabel(plan, comped && !session.billing?.tester_until)}
+          Votre formule : {access.reason === "trial" && !session.billing?.stripe_subscription_id ? "Pro (essai 14 jours)" : planLabel(plan, comped && !session.billing?.tester_until)}
         </p>
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>

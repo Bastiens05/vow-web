@@ -59,10 +59,23 @@ function priceInput(cents: number | null) {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ v?: string; focus?: string }>;
+  searchParams: Promise<{ v?: string; focus?: string; session_id?: string; portail?: string }>;
 }) {
   const session = await requireSession();
   const query = await searchParams;
+  let cancelAt: string | null = null;
+  if (query.v === "abonnement" && session.vendor && stripeBillingEnabled()) {
+    const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+    const synced = await syncVendorBillingFromStripe({
+      vendorId: session.vendor.id,
+      customerId: session.billing?.stripe_customer_id ?? null,
+      sessionId: query.session_id ?? null,
+    });
+    cancelAt = synced.cancelAt;
+    const client = await createClient();
+    const refreshed = await client.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
+    if (refreshed.data) session.billing = refreshed.data;
+  }
   const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
   const { data: feed } = await supabase.from("calendar_feeds").select("token, revoked_at").eq("user_id", session.userId).maybeSingle();
@@ -221,6 +234,8 @@ export default async function SettingsPage({
             price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
             portalReady={stripeBillingEnabled() && Boolean(session.billing?.stripe_customer_id)}
             billingOpen={stripeBillingEnabled()}
+            cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
+            portalError={query.portail === "erreur"}
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>

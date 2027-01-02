@@ -24,6 +24,12 @@ describe("plans", () => {
     expect(galleryQuotaPlan({ status: "trialing", plan: null })).toBe("pro");
     expect(displayedVendorPlan({ status: "trialing", plan: "essentiel", trial_ends_at: "2027-01-15T00:00:00.000Z" }, new Date("2027-01-01T00:00:00.000Z"))).toBe("pro");
     expect(displayedVendorPlan({ status: "active", plan: "studio" })).toBe("studio");
+    expect(
+      displayedVendorPlan(
+        { status: "trialing", plan: "studio", trial_ends_at: "2027-01-15T00:00:00.000Z", stripe_subscription_id: "sub_1" },
+        new Date("2027-01-01T00:00:00.000Z"),
+      ),
+    ).toBe("studio");
   });
 
   it("nests Studio inside Pro inside Essentiel", () => {

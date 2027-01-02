@@ -7,7 +7,7 @@ import {
 import { applyPendingReferralCredit, creditReferrerIfNeeded } from "@/server/referral";
 import { serviceClient } from "@/server/service";
 import { liveWebhookBlocked } from "@/server/stripe";
-import { verifyStripeSignature } from "@/server/stripe-signature";
+import { constructStripeEvent } from "@/server/stripe-signature";
 
 export const runtime = "nodejs";
 
@@ -15,24 +15,24 @@ export async function POST(request: Request) {
   const payload = await request.text();
   const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
   const signature = request.headers.get("stripe-signature");
-  if (!verifyStripeSignature(payload, signature, secret)) {
+  const event = constructStripeEvent(payload, signature, secret);
+  if (!event) {
     return Response.json({ error: "Signature invalide." }, { status: 400 });
   }
-  let event: { type?: string; livemode?: boolean; data?: { object?: Record<string, unknown> } };
-  try {
-    event = JSON.parse(payload) as { type?: string; livemode?: boolean; data?: { object?: Record<string, unknown> } };
-  } catch {
-    return Response.json({ error: "Corps illisible." }, { status: 400 });
-  }
-  if (liveWebhookBlocked(event.livemode) || liveWebhookBlocked(event.data?.object?.livemode)) {
+  if (liveWebhookBlocked(event.livemode) || liveWebhookBlocked((event.data.object as { livemode?: unknown }).livemode)) {
     return Response.json({ error: "Événement live refusé hors production." }, { status: 400 });
   }
   const type = event.type ?? "";
-  const object = event.data?.object;
+  const object = event.data?.object as unknown as Record<string, unknown> | undefined;
   if (!object) return Response.json({ received: true });
 
   const admin = serviceClient();
   if (!admin) return Response.json({ error: "Service indisponible." }, { status: 500 });
+
+  if (event.id) {
+    const claimed = await admin.from("stripe_webhook_events").insert({ id: event.id });
+    if (claimed.error?.code === "23505") return Response.json({ received: true, duplicate: true });
+  }
 
   const vendorId = vendorIdFrom(object);
   const customer = customerIdFrom(object);
@@ -85,10 +85,11 @@ export async function POST(request: Request) {
   }
 
   const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
-  if (saved.error && /current_period_end|cancel_at_period_end/.test(saved.error.message)) {
+  if (saved.error && /current_period_end|cancel_at_period_end|cancel_at/.test(saved.error.message)) {
     const rest = { ...patch };
     delete rest.current_period_end;
     delete rest.cancel_at_period_end;
+    delete rest.cancel_at;
     await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
   }
 

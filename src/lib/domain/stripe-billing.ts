@@ -98,6 +98,8 @@ export type BillingPatch = {
   founder_forfeited?: boolean;
   current_period_end?: string | null;
   cancel_at_period_end?: boolean;
+  cancel_at?: string | null;
+  trial_ends_at?: string;
 };
 
 type StripeObject = Record<string, unknown>;
@@ -176,6 +178,15 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
     const periodEnd = periodEndIso(object);
     if (periodEnd) patch.current_period_end = periodEnd;
     if (typeof object.cancel_at_period_end === "boolean") patch.cancel_at_period_end = object.cancel_at_period_end;
+    if (typeof object.cancel_at === "number" && object.cancel_at > 0) {
+      patch.cancel_at = new Date(object.cancel_at * 1000).toISOString();
+      patch.cancel_at_period_end = true;
+    } else if (object.cancel_at === null) {
+      patch.cancel_at = null;
+    }
+    if (typeof object.trial_end === "number" && object.trial_end > 0) {
+      patch.trial_ends_at = new Date(object.trial_end * 1000).toISOString();
+    }
     return Object.keys(patch).length > 0 ? patch : null;
   }
   if (type === "customer.subscription.deleted") {
