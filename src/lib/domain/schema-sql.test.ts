@@ -285,6 +285,10 @@ describe("migration", () => {
     const proof = readFileSync("supabase/migrations/20270102130000_trial_purge_email_proof.sql", "utf8");
     expect(proof).toContain("provider_message_id");
     expect(proof).toContain("notification_deliveries");
+    const webhook = readFileSync("supabase/migrations/20270102140000_notification_delivery_webhook.sql", "utf8");
+    expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
+    expect(webhook).toContain("provider_message_id");
+    expect(webhook).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

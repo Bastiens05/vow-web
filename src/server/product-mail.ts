@@ -1,14 +1,19 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { siteUrl } from "@/lib/env";
+import { parseEmailFrom } from "@/lib/domain/email-from";
 import { sendEmail } from "@/server/mail";
-import { serviceClient } from "@/server/service";
+import { logMissingServiceRoleOnce, serviceClient } from "@/server/service";
 
 type Client = SupabaseClient<Database>;
 
 export async function deliverOutbox(): Promise<number> {
   const admin = serviceClient();
-  if (!admin || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return 0;
+  if (!admin) {
+    logMissingServiceRoleOnce("deliverOutbox");
+    return 0;
+  }
+  if (!process.env.RESEND_API_KEY || !parseEmailFrom(process.env.EMAIL_FROM)) return 0;
   await admin.rpc("enqueue_product_mail", { p_site: siteUrl() });
   const { data } = await admin.rpc("claim_mail_outbox");
   const rows = data ?? [];
