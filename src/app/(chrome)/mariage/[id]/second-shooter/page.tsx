@@ -3,10 +3,12 @@ import { formatEuros } from "@/lib/domain/money";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listTimeline } from "@/server/data";
+import { tradeFromVendor } from "@/trades";
 
 export default async function SecondShooterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const space = await getWeddingSpace(id);
+  const trade = tradeFromVendor(space.session.vendor);
   const supabase = await createClient();
   const slots = await listTimeline(id, space.session.userId);
   const vendorId = space.session.vendor?.id;
@@ -32,20 +34,20 @@ export default async function SecondShooterPage({ params }: { params: Promise<{ 
     <div className="mq-saison">
       <div className="wrap">
         <header className="top">
-          <MqBack href={`/mariage/${id}`} label="Second shooter" />
+          <MqBack href={`/mariage/${id}`} label={trade.labels.crewMember} />
         </header>
         <div className="heading">
           <div>
-            <h1>{shooter?.name || "Second shooter"}</h1>
+            <h1>{shooter?.name || trade.labels.crewMember}</h1>
             <p>
-              Second shooter · {weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)} ·{" "}
+              {trade.labels.crewMember} · {weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)} ·{" "}
               {formatLongDate(space.wedding.wedding_date)}
             </p>
           </div>
         </div>
         <div className="two">
           <div>
-            <p className="muted">Sous-traitance · photographe indépendante</p>
+            <p className="muted">{trade.labels.subcontractLine}</p>
             <p style={{ fontSize: 42, fontWeight: 300, margin: "8px 0" }}>{hours}</p>
             <p className="muted">
               {space.wedding.venue_name || "Lieu à préciser"}
@@ -80,7 +82,7 @@ export default async function SecondShooterPage({ params }: { params: Promise<{ 
           <div className="row">
             <span className="grow">
               Contrat de sous-traitance
-              <small>Contre-cadre de la mission, mission et droits sur les photos</small>
+              <small>{trade.labels.crewRights}</small>
             </span>
           </div>
         </section>

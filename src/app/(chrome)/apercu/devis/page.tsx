@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SAMPLE_QUOTE } from "@/lib/domain/quote-preview";
+import { sampleQuoteFor } from "@/lib/domain/quote-preview";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { requireSession } from "@/server/session";
@@ -9,6 +9,7 @@ export default async function QuotePreviewPage() {
   const session = await requireSession();
   if (!session.vendor) redirect("/espace");
   const settings = await loadDocumentSettings(session.vendor.id);
+  const SAMPLE_QUOTE = sampleQuoteFor(session.vendor.category);
   const brand = session.vendor.business_name || "Votre studio";
   const seller = sellerIdentityLine(session.profile.full_name || brand, brand, settings.showEi);
   return (

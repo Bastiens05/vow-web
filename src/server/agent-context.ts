@@ -3,6 +3,8 @@ import { vatThresholdView } from "@/lib/domain/vat-threshold";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import type { SessionProfile } from "@/server/session";
+import { tradeFromVendor } from "@/trades";
+import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 
 /** Snapshot limité aux lignes du prestataire connecté. */
 export async function vendorAgentContext(session: SessionProfile): Promise<string> {
@@ -35,8 +37,12 @@ export async function vendorAgentContext(session: SessionProfile): Promise<strin
   const unpaid = (invoices ?? [])
     .filter((invoice) => invoice.status !== "paid" && !/avoir/i.test(invoice.title))
     .map((invoice) => `${titles.get(invoice.wedding_id) ?? "Client"} · ${invoice.title} · ${(invoice.amount_cents / 100).toFixed(2)} € · échéance ${invoice.due_on ?? "—"}`);
+  const trade = tradeFromVendor(session.vendor);
+  const category = session.vendor.category && isVendorCategory(session.vendor.category) ? categoryLabel(session.vendor.category) : "Prestataire";
   return [
     `Prestataire : ${session.vendor.business_name}.`,
+    trade.photoModules ? null : `Métier : ${category}.`,
+    trade.photoModules ? null : `Vocabulaire : ${trade.ai.vocabulary.join(", ")}.`,
     `Mariages : ${weddings.map((wedding) => `${weddingTitle(wedding.partner_one_name, wedding.partner_two_name)} ${wedding.wedding_date}`).join(" ; ") || "aucun"}.`,
     `Devis : ${(quotes ?? []).map((quote) => `${titles.get(quote.wedding_id) ?? ""} ${quote.title} ${quote.status} ${quote.amount_cents / 100} €`).join(" ; ") || "aucun"}.`,
     `Factures non payées : ${unpaid.join(" ; ") || "aucune"}.`,
@@ -45,5 +51,5 @@ export async function vendorAgentContext(session: SessionProfile): Promise<strin
     `Demandes : ${(leads ?? []).map((lead) => `${lead.full_names} ${lead.status}`).join(" ; ") || "aucune"}.`,
     `Livraisons : ${(deliveries ?? []).map((delivery) => `${delivery.title} ${delivery.created_at.slice(0, 10)} ${titles.get(delivery.wedding_id) ?? ""}`).join(" ; ") || "aucune"}.`,
     `Mariages connus : ${ids.length}.`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { DeskTop, DeskTrial } from "@/components/vendor/desk-chrome";
 import { WeddingTabs } from "@/components/wedding/wedding-tabs";
+import { getTrade } from "@/trades";
 
-export { WEDDING_TABS, weddingTabId } from "@/lib/domain/wedding-tabs";
+export { WEDDING_TABS, weddingTabId, weddingTabsFor } from "@/lib/domain/wedding-tabs";
 
 export function VendorWeddingFiche({
   weddingId,
@@ -11,6 +12,7 @@ export function VendorWeddingFiche({
   status,
   trial,
   unread,
+  category = "photographer",
   children,
 }: {
   weddingId: string;
@@ -19,8 +21,10 @@ export function VendorWeddingFiche({
   status: string;
   trial: string | null;
   unread: number;
+  category?: string | null;
   children: React.ReactNode;
 }) {
+  const trade = getTrade(category);
   return (
     <div className="mqv mqv-fiche">
       <DeskTrial text={trial} />
@@ -40,12 +44,14 @@ export function VendorWeddingFiche({
             <Link className="mqv-chip" href={`/mariage/${weddingId}/jour`}>
               Planning
             </Link>
-            <Link className="mqv-chip" href={`/mariage/${weddingId}/galerie`}>
-              Livrer
-            </Link>
+            {trade.wedding.showDeliver ? (
+              <Link className="mqv-chip" href={trade.wedding.deliverHref(weddingId)}>
+                {trade.wedding.deliverLabel}
+              </Link>
+            ) : null}
           </div>
         </div>
-        <WeddingTabs weddingId={weddingId} />
+        <WeddingTabs weddingId={weddingId} tabs={trade.wedding.tabs} />
         <div className="mqv-fiche-body">{children}</div>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { loadAgentNames } from "@/server/agent-names";
 import { agentChatStatus } from "@/lib/domain/agent-chat-access";
 import { getSession } from "@/server/session";
 import { vendorAgentContext } from "@/server/agent-context";
+import { tradeFromVendor } from "@/trades";
+import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { addAgentDraft } from "@/server/agent-drafts";
 
 export const maxDuration = 30;
@@ -55,12 +57,17 @@ export async function POST(request: Request) {
     const result = await generateText({
       model: AGENT_MODEL,
       system: [
-        "Tu es l'assistante IA de Ringlink pour un prestataire de mariage.",
+        tradeFromVendor(session.vendor).photoModules
+          ? "Tu es l'assistante IA de Ringlink pour un prestataire de mariage."
+          : `Tu es l'assistante IA de Ringlink pour un ${session.vendor.category && isVendorCategory(session.vendor.category) ? categoryLabel(session.vendor.category).toLowerCase() : "prestataire"} de mariage.`,
+        tradeFromVendor(session.vendor).photoModules
+          ? null
+          : `Vocabulaire utile : ${tradeFromVendor(session.vendor).ai.vocabulary.join(", ")}.`,
         `Tu réponds en français, uniquement à partir des données ci-dessous. Tu n'inventes aucun chiffre.`,
         "Tu n'envoies aucun message. Si la question demande une relance, une réponse ou un post, tu rédiges un brouillon.",
         "Réponds uniquement en JSON : {\"answer\":\"...\",\"draft\":null} ou {\"answer\":\"...\",\"draft\":{\"title\":\"...\",\"body\":\"...\"}}.",
         context,
-      ].join("\n"),
+      ].filter(Boolean).join("\n"),
       prompt: question,
       maxOutputTokens: 500,
       maxRetries: 0,

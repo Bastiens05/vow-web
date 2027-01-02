@@ -7,49 +7,17 @@ import { loadAllRdvAnswers, loadRdvAnswer } from "@/server/rdv-answers";
 import { loadVendorCatalog } from "@/server/offer-catalog";
 import { finishPremierRdv, savePremierRdvStep } from "@/server/actions/rdv";
 import { formatEuros } from "@/lib/domain/money";
+import { tradeFromVendor } from "@/trades";
 
 export const metadata: Metadata = { title: "Premier rendez-vous" };
-
-const QUESTIONS = [
-  { theme: "Les mariés", title: "Comment s'appellent les mariés ?", fields: ["Prénom 1", "Prénom 2"] },
-  { theme: "Les mariés", title: "Comment les contacter ?", fields: ["E-mail", "Téléphone"] },
-  { theme: "Les mariés", title: "Comment vous ont-ils connu ?", choices: ["Recommandation", "Réseaux sociaux", "Site internet", "Salon du mariage"] },
-  { theme: "Date et lieux", title: "Quand se marient-ils ?", fields: ["Date du mariage"], date: true },
-  { theme: "Date et lieux", title: "Où aura lieu la cérémonie ?", fields: ["Commune ou lieu"] },
-  { theme: "Date et lieux", title: "Où aura lieu la réception ?", fields: ["Commune ou lieu"] },
-  { theme: "Invités", title: "Combien d'invités attendent-ils ?", choices: ["Moins de 50", "50 à 100", "100 à 150", "Plus de 150"] },
-  { theme: "Déroulé", title: "Quels moments sont prévus ?", choices: ["Préparatifs", "Cérémonie", "Vin d'honneur", "Dîner"], multiple: true },
-  { theme: "Style et envies", title: "Quelle ambiance souhaitent-ils ?", choices: ["Naturelle et spontanée", "Élégante", "Intimiste", "Festive"] },
-  { theme: "Budget", title: "Quel budget prévoient-ils pour les photos ?", choices: ["Moins de 1 500 €", "1 500 à 2 500 €", "2 500 à 3 500 €", "Plus de 3 500 €"] },
-  { theme: "Autres prestataires", title: "Quels prestataires ont-ils déjà choisis ?", choices: ["Vidéaste", "Wedding planner", "Traiteur", "Aucun pour le moment"], multiple: true },
-  { theme: "Photographie", title: "Quelle durée de prise de vue souhaitez-vous ?", choices: ["4 heures", "8 heures", "10 heures", "12 heures ou plus"] },
-  { theme: "Photographie", title: "Faut-il photographier les préparatifs ?", choices: ["Oui, les deux mariés", "Un seul des mariés", "Non"] },
-  { theme: "Photographie", title: "Souhaitez-vous une séance couple avant le mariage ?", choices: ["Oui", "Non"] },
-  { theme: "Photographie", title: "Quelle cérémonie est prévue ?", choices: ["Cérémonie laïque", "Cérémonie religieuse", "Les deux", "Mairie uniquement"] },
-  { theme: "Photographie", title: "Le lieu impose-t-il des contraintes pour les photos ?", choices: ["Pas de flash", "Déplacements limités", "Aucune contrainte"] },
-  { theme: "Photographie", title: "Souhaitez-vous un album photo ?", choices: ["Oui, un album", "Plusieurs albums", "Des tirages seulement", "Non"] },
-  { theme: "Photographie", title: "Souhaitez-vous un second photographe ?", choices: ["Oui, toute la journée", "Oui, quelques heures", "Non"] },
-  { theme: "Photographie", title: "Quel style de photos aimez-vous ?", choices: ["Reportage spontané", "Portraits posés", "Noir et blanc", "Couleurs douces"], multiple: true },
-  { theme: "Photographie", title: "Qu'aimeriez-vous éviter sur les photos ?", choices: ["Poses trop mises en scène", "Flash trop présent", "Rien en particulier"] },
-  { theme: "Formule envisagée", title: "Quelle formule choisir ?", formula: true },
-];
-
-const THEMES = [...new Set(QUESTIONS.map((question) => question.theme))];
-const SHORT: Record<string, string> = {
-  "Les mariés": "Mariés",
-  "Date et lieux": "Lieux",
-  Invités: "Invités",
-  Déroulé: "Déroulé",
-  "Style et envies": "Style",
-  Budget: "Budget",
-  "Autres prestataires": "Prestataires",
-  Photographie: "Photo",
-  "Formule envisagée": "Formule",
-};
 
 export default async function FirstMeetingPage({ searchParams }: { searchParams: Promise<{ q?: string; erreur?: string }> }) {
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
+  const trade = tradeFromVendor(session.vendor);
+  const QUESTIONS = trade.firstMeeting.questions;
+  const THEMES = [...new Set(QUESTIONS.map((question) => question.theme))];
+  const SHORT = trade.firstMeeting.shortThemes;
   const query = await searchParams;
   const resume = query.q === "resume";
   const index = resume ? QUESTIONS.length - 1 : Math.min(QUESTIONS.length - 1, Math.max(0, Number(query.q ?? "1") - 1));
