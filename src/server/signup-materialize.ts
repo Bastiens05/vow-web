@@ -38,6 +38,17 @@ export async function materializeSignup(supabase: Client, userId: string, intent
           vat_franchise: intent.activity.vatFranchise,
           has_accountant: intent.activity.hasAccountant,
         });
+        await supabase.from("vendor_billing_identity").upsert(
+          {
+            vendor_id: vendor.id,
+            siret: intent.siret,
+            vat_exempt: intent.activity.vatFranchise,
+            legal_name: intent.fullName,
+            mediator_name: intent.mediatorName,
+            mediator_website: intent.mediatorWebsite,
+          } as never,
+          { onConflict: "vendor_id" },
+        );
       }
     }
   }

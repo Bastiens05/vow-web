@@ -1,4 +1,5 @@
 import { readActivityProfile, type ActivityProfile } from "@/lib/domain/activity-profile";
+import { siretSignupError } from "@/lib/domain/vendor-signup";
 import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { frenchDateToIso } from "@/lib/domain/french-date";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
@@ -23,6 +24,9 @@ export type SignupIntent = {
   plan: VendorPlan | null;
   referralCode: string | null;
   activity: ActivityProfile | null;
+  siret: string;
+  mediatorName: string;
+  mediatorWebsite: string;
 };
 
 function planFrom(value: string): VendorPlan | null {
@@ -53,17 +57,31 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     weddingDate: frenchDateToIso(text(form, "wedding_date", 10)) ?? "",
     plan: planFrom(text(form, "plan", 20) || text(form, "formule", 20)),
     referralCode: normalizeReferralCode(text(form, "parrain", 12)),
-    activity: readActivityProfile({
-      legalStatus: text(form, "legal_status", 40),
-      urssafNature: text(form, "urssaf_nature", 40),
-      vatFranchise: text(form, "vat_franchise", 8),
-      hasAccountant: text(form, "has_accountant", 8),
-    }),
+    activity: readSignupActivity(form),
+    siret: text(form, "siret", 20).replace(/\s/g, ""),
+    mediatorName: text(form, "mediator_name", 240),
+    mediatorWebsite: text(form, "mediator_website", 240),
   };
 }
 
+function readSignupActivity(form: FormData): ActivityProfile | null {
+  const legalStatus = text(form, "legal_status", 40);
+  const vatFranchise = text(form, "vat_franchise", 8);
+  const urssafNature = text(form, "urssaf_nature", 40) || "liberal";
+  const hasAccountant = text(form, "has_accountant", 8) || "non";
+  return readActivityProfile({ legalStatus, urssafNature, vatFranchise, hasAccountant });
+}
+
 export function vendorIntentReady(intent: SignupIntent): boolean {
-  return Boolean(intent.category && intent.businessName.length >= 2 && intent.city.length >= 2 && intent.activity);
+  const siretOk = siretSignupError(intent.siret) === null;
+  return Boolean(
+    intent.category &&
+      intent.businessName.length >= 2 &&
+      intent.activity &&
+      siretOk &&
+      intent.mediatorName.length >= 2 &&
+      intent.mediatorWebsite.length >= 4,
+  );
 }
 
 export function coupleProfileName(intent: Pick<SignupIntent, "partnerOne" | "partnerOneLast">): string {
@@ -97,6 +115,9 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
       data.urssaf_nature = intent.activity.urssafNature;
       data.vat_franchise = intent.activity.vatFranchise ? "oui" : "non";
       data.has_accountant = intent.activity.hasAccountant ? "oui" : "non";
+      data.siret = intent.siret;
+      data.mediator_name = intent.mediatorName;
+      data.mediator_website = intent.mediatorWebsite;
     }
     if (!data.full_name) data.full_name = intent.businessName;
   }
@@ -138,6 +159,9 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "urssaf_nature",
     "vat_franchise",
     "has_accountant",
+    "siret",
+    "mediator_name",
+    "mediator_website",
   ]) {
     const value = source[key];
     if (typeof value === "string") form.set(key, value);

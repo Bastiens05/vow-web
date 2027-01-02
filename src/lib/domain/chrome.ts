@@ -3,6 +3,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/" ||
     pathname === "/connexion" ||
     pathname === "/inscription" ||
+    pathname === "/inscription/bienvenue" ||
     pathname === "/mot-de-passe" ||
     pathname === "/mot-de-passe-oublie" ||
     pathname === "/bienvenue" ||
