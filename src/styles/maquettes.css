@@ -595,29 +595,159 @@ body:has(.mqv) .cookie-banner {
   .mqv-home {
     height: 100dvh;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   .mqv-home .mqv-shell {
-    height: calc(100dvh - 32px);
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 16px;
+    padding-bottom: 20px;
+  }
+
+  .mqv-home .mqv-kicker {
+    margin-top: 14px;
   }
 
   .mqv-home .mqv-main {
     flex: 1;
     min-height: 0;
+    margin-top: 18px;
+    align-items: stretch;
+  }
+
+  .mqv-home .mqv-hero {
+    min-height: 0;
+    height: 100%;
   }
 
   .mqv-home .mqv-photo {
-    flex: none;
-    height: 188px;
+    flex: 1 1 auto;
+    height: auto;
     min-height: 0;
-    max-height: 188px;
+    max-height: none;
   }
 
-  .mqv-home .mqv-main {
+  .mqv-home .mqv-shortcuts {
+    flex: none;
+    margin-top: 20px;
+  }
+
+  .mqv-home .mqv-col {
+    height: 100%;
+    min-height: 0;
+    gap: 0;
+  }
+
+  .mqv-home .mqv-brief {
+    flex: none;
+    padding-bottom: 14px;
+  }
+
+  .mqv-home .mqv-side {
+    flex: 1;
+    min-height: 0;
+    justify-content: space-between;
+  }
+
+  .mqv-home .mqv-row {
+    flex: none;
+    min-height: 58px;
+  }
+
+  .mqv-fiche {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mqv-fiche .mqv-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 28px;
+  }
+
+  .mqv-fiche .mqv-fiche-head {
+    margin-top: 28px;
+  }
+
+  .mqv-fiche .mqv-tabs-wrap {
+    margin-top: 32px;
+  }
+
+  .mqv-fiche .mqv-overview {
+    flex: 1;
+    margin-top: 40px;
+    gap: 56px;
     align-items: stretch;
+  }
+
+  .mqv-fiche .mqv-block {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .mqv-fiche .mqv-check {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mqv-fiche .mqv-pay {
+    margin-top: 20px;
+  }
+
+  .mqv-fiche .mqv-check {
+    margin-top: 18px;
+  }
+
+  .mqv-fiche .mqv-check li {
+    padding: 14px 0;
+  }
+
+  .mqv-fiche .mqv-docs {
+    margin-top: 28px;
+    padding-top: 28px;
+  }
+
+  .mqv-fiche .mqv-doc {
+    padding: 14px 0;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 820px) {
+  .mqv-fiche .mqv-shell {
+    padding-bottom: 16px;
+  }
+
+  .mqv-fiche .mqv-fiche-head {
+    margin-top: 16px;
+  }
+
+  .mqv-fiche .mqv-tabs-wrap {
+    margin-top: 18px;
+  }
+
+  .mqv-fiche .mqv-overview {
+    margin-top: 22px;
+  }
+
+  .mqv-fiche .mqv-check li {
+    padding: 10px 0;
+  }
+
+  .mqv-fiche .mqv-docs {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .mqv-fiche .mqv-doc {
+    padding: 10px 0;
   }
 }
 
@@ -787,6 +917,33 @@ body:has(.mqv) .cookie-banner {
   }
 }
 
+@media (max-width: 899px) {
+  .mqv-home {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mqv-home .mqv-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+
+  .mqv-home .mqv-main {
+    flex: 1;
+  }
+
+  .mqv-home .mqv-photo {
+    height: 200px;
+  }
+
+  .mqv-home .mqv-side {
+    margin-top: auto;
+  }
+}
+
 @media (max-width: 899px) and (max-height: 860px) {
   .mqv-home {
     height: 100dvh;
@@ -794,6 +951,6 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    height: 104px;
+    height: 220px;
   }
 }
