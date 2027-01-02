@@ -50,6 +50,10 @@ export default async function AdminPage({
       <p className="text-xs font-medium text-gold-deep">Administration</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Prestataires</h1>
       <p className="mt-2 text-sm text-muted">Essais, abonnements et invitations.</p>
+      <p className="mt-3 flex flex-wrap gap-3 text-sm">
+        <a href="/admin/testeurs" className="underline">Programme testeurs</a>
+        <a href="/admin/avis" className="underline">Avis</a>
+      </p>
       <section className="mt-8 grid gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Avis signalés</h2>
         <p className="text-sm leading-6 text-muted">

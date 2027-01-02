@@ -506,6 +506,7 @@ export const countUnreadAlerts = cache(async (userId: string) => {
     supabase.from("admin_notices").select("id").order("created_at", { ascending: false }).limit(10),
     supabase.rpc("my_pending_invitations"),
   ]);
+  const { data: feedbackNotices } = await supabase.from("beta_feedback_notices" as never).select("id").order("created_at", { ascending: false }).limit(10);
   const others = (notes ?? []).filter(
     (note) =>
       note.recipient_user_id === userId ||
@@ -524,7 +525,13 @@ export const countUnreadAlerts = cache(async (userId: string) => {
     : { data: [] };
   const seenSignupIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
   const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id)).length;
-  return unreadNotes + pendingOffers + freshSignups + (invites ?? []).length;
+  const feedbackIds = ((feedbackNotices ?? []) as { id: string }[]).map((notice) => notice.id);
+  const { data: seenFeedback } = feedbackIds.length
+    ? await supabase.from("beta_feedback_notice_reads" as never).select("notice_id").in("notice_id", feedbackIds)
+    : { data: [] };
+  const seenFeedbackIds = new Set(((seenFeedback ?? []) as { notice_id: string }[]).map((row) => row.notice_id));
+  const freshFeedback = feedbackIds.filter((id) => !seenFeedbackIds.has(id)).length;
+  return unreadNotes + pendingOffers + freshSignups + freshFeedback + (invites ?? []).length;
 });
 
 export const latestUnreadAlert = cache(async (userId: string) => {
@@ -534,6 +541,24 @@ export const latestUnreadAlert = cache(async (userId: string) => {
     .select("id, body, href")
     .order("created_at", { ascending: false })
     .limit(10);
+  const { data: feedbackNotices } = await supabase
+    .from("beta_feedback_notices" as never)
+    .select("id, body, href")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const feedbackRows = (feedbackNotices ?? []) as { id: string; body: string; href: string }[];
+  if (feedbackRows.length > 0) {
+    const { data: seenFeedback } = await supabase
+      .from("beta_feedback_notice_reads" as never)
+      .select("notice_id")
+      .in(
+        "notice_id",
+        feedbackRows.map((notice) => notice.id),
+      );
+    const seenFeedbackIds = new Set(((seenFeedback ?? []) as { notice_id: string }[]).map((row) => row.notice_id));
+    const freshFeedback = feedbackRows.find((notice) => !seenFeedbackIds.has(notice.id));
+    if (freshFeedback) return { id: freshFeedback.id, body: freshFeedback.body, author_id: "", href: freshFeedback.href };
+  }
   if (signups && signups.length > 0) {
     const { data: seenSignups } = await supabase
       .from("admin_notice_reads")

@@ -16,6 +16,14 @@ import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
 import { VendorSignupImmersive } from "@/components/auth/vendor-signup-immersive";
+import {
+  TESTER_CHARTER_CHECKBOX,
+  TESTER_CONSENT_ERROR,
+  TESTER_CONSENT_UNDER,
+  TESTER_DPA_CHECKBOX,
+  TESTER_HOSTING_LINE,
+  lookupInviteMessage,
+} from "@/lib/domain/beta-testers";
 
 type Step = "choose" | "vendor" | "couple" | "invite";
 
@@ -25,6 +33,9 @@ export function AuthFlow({
   initialEmail = "",
   lockedRole,
   inviteToken,
+  testerToken,
+  testerLifetime = false,
+  testerInviteError,
   initialCategory,
   initialFullName,
   initialPlan,
@@ -36,6 +47,9 @@ export function AuthFlow({
   initialEmail?: string;
   lockedRole?: "vendor" | "couple";
   inviteToken?: string;
+  testerToken?: string;
+  testerLifetime?: boolean;
+  testerInviteError?: string;
   initialCategory?: VendorCategory;
   initialFullName?: string;
   initialPlan?: VendorPlan;
@@ -77,6 +91,8 @@ export function AuthFlow({
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
   const [vendorStep, setVendorStep] = useState(0);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [charterAccepted, setCharterAccepted] = useState(false);
+  const [dpaAccepted, setDpaAccepted] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
@@ -120,6 +136,7 @@ export function AuthFlow({
   return (
     <RinglinkAuthShell>
           {notice ? <div className="rl-login-notice">{notice}</div> : null}
+          {testerInviteError ? <Alert>{lookupInviteMessage(testerInviteError)}</Alert> : null}
           <h1>{title}</h1>
           <p className="rl-login-intro">{intro}</p>
 
@@ -157,6 +174,11 @@ export function AuthFlow({
               action={action}
               className="mt-8 grid gap-4"
               onSubmit={(event) => {
+                if (testerToken && (!charterAccepted || !dpaAccepted || !termsAccepted)) {
+                  event.preventDefault();
+                  setTermsError(TESTER_CONSENT_ERROR);
+                  return;
+                }
                 if (!termsAccepted) {
                   event.preventDefault();
                   setTermsError("Acceptez les CGV et le contrat de sous-traitance des données.");
@@ -165,6 +187,7 @@ export function AuthFlow({
             >
               <input type="hidden" name="next" value={nextPath || "/espace"} />
               {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
+              {testerToken ? <input type="hidden" name="testeur" value={testerToken} /> : null}
               <input type="hidden" name="plan" value={initialPlan && isVendorPlan(initialPlan) ? initialPlan : ""} />
               {initialReferral ? <input type="hidden" name="parrain" value={initialReferral} /> : null}
               <RoleChoice selected="vendor" />
@@ -286,7 +309,18 @@ export function AuthFlow({
                 <FieldLike label="E-mail" name="email_visible" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               ) : null}
               {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
-              {vendorStep === 13 ? (
+              {vendorStep === 13 && testerToken ? (
+                <div className="grid gap-2 text-sm leading-6">
+                  <p className="font-medium">{testerLifetime ? "Studio offert à vie" : "Studio gratuit pendant 90 jours"}</p>
+                  <p>
+                    {testerLifetime
+                      ? "Votre accès Studio est offert, sans paiement ni date de fin. Aucune carte bancaire."
+                      : "La formule Studio est gratuite pendant 90 jours, sans paiement ni carte bancaire."}
+                  </p>
+                  <p>{TESTER_HOSTING_LINE}</p>
+                </div>
+              ) : null}
+              {vendorStep === 13 && !testerToken ? (
                 <div className="grid gap-2 text-sm leading-6">
                   <p className="font-medium">Essayez Ringlink Pro pendant 14 jours</p>
                   <p>Profitez de 14 jours d&apos;essai gratuit de la formule Pro, sans carte bancaire et sans engagement. Rien ne vous sera prélevé sans votre accord.</p>
@@ -308,7 +342,20 @@ export function AuthFlow({
                   </p>
                 </div>
               ) : null}
-              {vendorStep === 13 ? (
+              {vendorStep === 13 && testerToken ? (
+                <TesterSignupConsent
+                  charter={charterAccepted}
+                  dpa={dpaAccepted}
+                  terms={termsAccepted}
+                  onCharter={setCharterAccepted}
+                  onDpa={setDpaAccepted}
+                  onTerms={(value) => {
+                    setTermsAccepted(value);
+                    if (value) setTermsError(null);
+                  }}
+                />
+              ) : null}
+              {vendorStep === 13 && !testerToken ? (
                 <SignupConsent
                   role="vendor"
                   checked={termsAccepted}
@@ -342,7 +389,7 @@ export function AuthFlow({
                     firstName.trim().length < 1 || lastName.trim().length < 1
                   }
                 >
-                  {pending ? "Création…" : "Commencer mon essai gratuit de 14 jours"}
+                  {pending ? "Création…" : testerToken ? "Activer mon accès" : "Commencer mon essai gratuit de 14 jours"}
                 </button>
               )}
               {vendorStep > 0 ? (
@@ -606,6 +653,53 @@ function RoleChoice({ selected, locked = true }: { selected: "vendor" | "couple"
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function TesterSignupConsent({
+  charter,
+  dpa,
+  terms,
+  onCharter,
+  onDpa,
+  onTerms,
+}: {
+  charter: boolean;
+  dpa: boolean;
+  terms: boolean;
+  onCharter: (value: boolean) => void;
+  onDpa: (value: boolean) => void;
+  onTerms: (value: boolean) => void;
+}) {
+  return (
+    <div className="rl-signup-consent grid gap-2">
+      <label className="flex items-start gap-2 text-sm leading-5">
+        <input type="checkbox" name="charte" value="1" checked={charter} onChange={(event) => onCharter(event.target.checked)} className="mt-0.5" />
+        <span>
+          {TESTER_CHARTER_CHECKBOX}{" "}
+          <Link href="/charte-testeurs" onClick={(event) => event.stopPropagation()}>
+            charte du programme testeurs
+          </Link>
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm leading-5">
+        <input type="checkbox" name="dpa" value="1" checked={dpa} onChange={(event) => onDpa(event.target.checked)} className="mt-0.5" />
+        <span>
+          {TESTER_DPA_CHECKBOX}{" "}
+          <Link href="/sous-traitance" onClick={(event) => event.stopPropagation()}>
+            contrat de sous-traitance
+          </Link>
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm leading-5">
+        <input type="checkbox" name="terms" value="1" checked={terms} onChange={(event) => onTerms(event.target.checked)} className="mt-0.5" />
+        <span>
+          J&apos;accepte les <Link href="/cgu">CGU</Link> et les règles d&apos;utilisation des <Link href="/cgv">CGV d&apos;abonnement</Link>
+        </span>
+      </label>
+      <p className="text-xs leading-5 text-muted">{TESTER_CONSENT_UNDER}</p>
+      <p className="text-xs leading-5 text-muted">{TESTER_HOSTING_LINE}</p>
+    </div>
   );
 }
 

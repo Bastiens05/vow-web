@@ -33,7 +33,7 @@ export async function notifyUser(input: {
   const prefRow = pref as { in_app?: boolean; email?: boolean } | null;
   const inApp = (profile?.notify_in_app ?? true) && (prefRow?.in_app ?? true);
   const emailOn = (profile?.notify_email ?? true) && (prefRow?.email ?? true);
-  const locked = input.eventType === "trial" || input.eventType === "billing";
+  const locked = input.eventType === "trial" || input.eventType === "billing" || input.eventType === "beta_feedback";
 
   if (inApp && input.weddingId) {
     await admin.from("wedding_notifications").insert({

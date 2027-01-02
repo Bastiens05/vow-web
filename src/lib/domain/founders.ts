@@ -11,6 +11,13 @@ export type FoundersOffer = {
   percent: number;
 };
 
+/** Places déjà prises, y compris celles réservées aux testeurs tant qu'ils n'ont pas souscrit. */
+export function foundersTakenWithTesterReserve(paying: number, reservedTesters: number): number {
+  const paid = Number.isFinite(paying) ? Math.max(0, Math.floor(paying)) : 0;
+  const reserved = Number.isFinite(reservedTesters) ? Math.max(0, Math.floor(reservedTesters)) : 0;
+  return paid + reserved;
+}
+
 export function foundersOffer(taken: number, limit = FOUNDERS_LIMIT): FoundersOffer {
   const safeTaken = Number.isFinite(taken) ? Math.max(0, Math.floor(taken)) : 0;
   const remaining = Math.max(0, limit - safeTaken);

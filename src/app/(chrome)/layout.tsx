@@ -19,6 +19,7 @@ import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
 import { countUnreadAlerts, latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
+import { TesterFeedback } from "@/components/feedback/tester-feedback";
 
 export default async function ChromeLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
@@ -87,6 +88,9 @@ export default async function ChromeLayout({ children }: { children: React.React
             </footer>
           ) : null}
           {path === "/inscription" || path === "/inscription/bienvenue" || (session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? null : <LegalFoot />}
+          {session && (session.isAdmin || Boolean(session.profile && "beta_tester" in session.profile && session.profile.beta_tester)) ? (
+            <TesterFeedback />
+          ) : null}
         </BillingGate>
       </BackNavProvider>
     </UnsavedChangesProvider>

@@ -5,6 +5,7 @@ import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
+import { testerBadgeText } from "@/lib/domain/beta-testers";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
 import { legalFormLabel } from "@/lib/domain/company-profile";
@@ -217,8 +218,16 @@ export default async function SettingsPage({
         <>
           <SubscriptionPanel
             plan={plan}
-            price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
+            price={session.billing?.comped ? "Offert" : `${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
             portalReady={Boolean(process.env.STRIPE_SECRET_KEY && session.billing?.stripe_customer_id)}
+            planName={session.billing?.comped ? "Studio offert à vie" : undefined}
+            testerNote={
+              session.billing && "beta_tester" in session.billing && session.billing.beta_tester && !session.billing.comped
+                ? testerBadgeText(session.billing.tester_until)
+                : session.billing?.comped
+                  ? "Studio offert à vie. Les options payantes, comme une extension de stockage, restent facturées normalement."
+                  : null
+            }
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>

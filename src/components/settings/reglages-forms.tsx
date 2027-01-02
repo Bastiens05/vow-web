@@ -471,20 +471,29 @@ export function SubscriptionPanel({
   plan,
   price,
   portalReady,
+  testerNote,
+  planName,
 }: {
   plan: VendorPlan;
   price: string;
   portalReady: boolean;
+  testerNote?: string | null;
+  planName?: string;
 }) {
   return (
     <div className="form">
       <div className="plan">
         <div>
           <div className="fine">Formule actuelle</div>
-          <div className="n">{planLabel(plan)}</div>
+          <div className="n">{planName ?? planLabel(plan)}</div>
         </div>
         <div className="p">{price}</div>
       </div>
+      {testerNote ? (
+        <p className="fine" style={{ marginTop: 12 }}>
+          <span className="rounded-full border border-line px-2 py-0.5 text-xs">Testeur</span> {testerNote}
+        </p>
+      ) : null}
       <div className="savebar">
         {portalReady ? (
           <>

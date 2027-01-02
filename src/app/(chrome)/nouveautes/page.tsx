@@ -21,7 +21,7 @@ export default async function AlertsPage() {
   const session = await requireSession();
   const couple = session.profile.role === "couple";
   const supabase = await createClient();
-  const [{ data }, { data: offers }, { data: signups }, { data: invites }, leads] = await Promise.all([
+  const [{ data }, { data: offers }, { data: signups }, { data: feedbackNotices }, { data: invites }, leads] = await Promise.all([
     supabase
       .from("wedding_notifications")
       .select("id, body, created_at, wedding_id, author_id, kind")
@@ -29,6 +29,7 @@ export default async function AlertsPage() {
       .limit(40),
     supabase.from("grant_notices").select("id, grant_id, body, created_at, activated_at").order("created_at", { ascending: false }).limit(20),
     supabase.from("admin_notices").select("id, body, href, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("beta_feedback_notices" as never).select("id, body, href, created_at").order("created_at", { ascending: false }).limit(20),
     supabase.rpc("my_pending_invitations"),
     session.profile.role === "vendor" && session.vendor
       ? supabase.from("leads").select("id", { count: "exact", head: true }).eq("vendor_id", session.vendor.id).eq("status", "nouvelle")
@@ -38,9 +39,10 @@ export default async function AlertsPage() {
   const notes = data ?? [];
   const notices = offers ?? [];
   const signupNotes = signups ?? [];
+  const feedbackNotes = (feedbackNotices ?? []) as { id: string; body: string; href: string; created_at: string }[];
   const newLeads = leads.count ?? 0;
   const pending = invites ?? [];
-  const empty = notes.length === 0 && notices.length === 0 && signupNotes.length === 0 && newLeads === 0 && pending.length === 0;
+  const empty = notes.length === 0 && notices.length === 0 && signupNotes.length === 0 && feedbackNotes.length === 0 && newLeads === 0 && pending.length === 0;
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-8">
       <RealtimeRefresh
@@ -68,6 +70,14 @@ export default async function AlertsPage() {
         {pending.map((invite) => (
           <li key={invite.token}>
             <InviteDecisionCard token={invite.token} title={invite.title} role={invite.invited_role} />
+          </li>
+        ))}
+        {feedbackNotes.map((notice) => (
+          <li key={notice.id} className="rounded-3xl border border-line bg-paper px-4 py-4">
+            <p className="text-sm leading-6">{notice.body}</p>
+            <Link href={notice.href} className="mt-2 inline-flex min-h-11 items-center text-sm text-accent">
+              Ouvrir les avis
+            </Link>
           </li>
         ))}
         {signupNotes.map((notice) => (

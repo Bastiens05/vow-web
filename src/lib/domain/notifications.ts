@@ -9,6 +9,7 @@ export const NOTIFICATION_EVENTS = [
   { id: "gallery_available", label: "Galerie disponible", audience: "couple" },
   { id: "trial", label: "Essai et fin d'essai", audience: "vendor", lockedEmail: true },
   { id: "billing", label: "Abonnement et paiement", audience: "vendor", lockedEmail: true },
+  { id: "beta_feedback", label: "Avis des testeurs", audience: "vendor", lockedEmail: true },
 ] as const;
 
 export type NotificationEventId = (typeof NOTIFICATION_EVENTS)[number]["id"];

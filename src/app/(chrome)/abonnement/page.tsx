@@ -103,6 +103,11 @@ export default async function SubscriptionPage({
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
+        {comped ? (
+          <p className="mt-4 text-sm leading-6">
+            Studio offert à vie. Les options payantes, comme une extension de stockage, restent facturées normalement.
+          </p>
+        ) : null}
         {stripeEnabled() && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />

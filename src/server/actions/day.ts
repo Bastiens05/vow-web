@@ -142,6 +142,7 @@ export async function markAlertsRead() {
   const { data: notes } = await supabase.from("wedding_notifications").select("id, author_id, recipient_user_id, kind").limit(80);
   await supabase.rpc("mark_grant_notices_seen");
   await supabase.rpc("mark_admin_notices_seen");
+  await supabase.rpc("mark_beta_feedback_notices_seen" as never);
   const unread = (notes ?? []).filter(
     (note) =>
       note.recipient_user_id === session.userId ||

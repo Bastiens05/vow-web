@@ -143,6 +143,12 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "beta_tester_settings",
+      "beta_tester_invites",
+      "beta_tester_acceptances",
+      "beta_feedback",
+      "beta_feedback_notices",
+      "beta_feedback_notice_reads",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -289,6 +295,15 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const testers = readFileSync("supabase/migrations/20270102150000_beta_tester_program.sql", "utf8");
+    expect(testers).toContain("beta_tester_invites");
+    expect(testers).toContain("beta_feedback");
+    expect(testers).toContain("user_id = (select auth.uid()) or public.is_admin()");
+    expect(testers).toContain("Les 20 places testeurs sont prises");
+    expect(testers).toContain("lifetime_studio");
+    expect(testers).toContain("ne pas appliquer");
+    const rollback = readFileSync("supabase/rollbacks/20270102150000_beta_tester_program.sql", "utf8");
+    expect(rollback).toContain("drop table if exists public.beta_feedback");
   });
 
   it("does not embed a shared access code", () => {

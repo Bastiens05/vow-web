@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { subscriptionGate, trialReadOnlyApplies, vendorAccess } from "@/lib/domain/billing";
 import { formatLongDate } from "@/lib/domain/format";
 import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
+import { TESTER_FOUNDERS_CLAUSE, testerReminderDue } from "@/lib/domain/beta-testers";
 import { ReadOnlyGuard } from "@/components/layout/read-only-guard";
 import { vendorCanWrite } from "@/lib/domain/read-only";
 import { getSession } from "@/server/session";
@@ -33,8 +34,14 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   const banner = trialBannerText({ phase, daysLeft, endsOn, exportUntil });
   const showReadOnly = trialReadOnlyApplies(started);
   const desk = path === "/espace" || path.startsWith("/mariage/") || path === "/inscription/bienvenue";
-  const notice =
-    !desk && banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
+  const testerUntil = session.billing?.tester_until ?? null;
+  const testerBanner =
+    session.billing && "beta_tester" in session.billing && session.billing.beta_tester && testerReminderDue(testerUntil)
+      ? `Votre accès testeur se termine le ${testerUntil ? formatLongDate(testerUntil.slice(0, 10)) : ""}. ${TESTER_FOUNDERS_CLAUSE} Rien n'est prélevé automatiquement.`
+      : null;
+  const notice = testerBanner ? (
+      <p className="rl-trial px-5 py-2 text-center text-sm text-muted">{testerBanner}</p>
+    ) : !desk && banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
       <p className="rl-trial px-5 py-2 text-center text-sm text-muted">
         {banner}{" "}
         <Link href="/abonnement" className="text-ink underline">

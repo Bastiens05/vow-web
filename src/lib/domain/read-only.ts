@@ -9,6 +9,7 @@ export const READ_ONLY_ALLOWED_TABLES = new Set([
   "push_subscriptions",
   "privacy_requests",
   "profiles",
+  "beta_feedback",
 ]);
 
 export const READ_ONLY_ALLOWED_RPC = new Set([
@@ -38,6 +39,11 @@ export const READ_ONLY_ALLOWED_RPC = new Set([
   "founder_paying_count",
   "gallery_guest_catalog",
   "lookup_tester_invite",
+  "lookup_beta_tester_invite",
+  "submit_beta_feedback",
+  "mark_beta_feedback_notices_seen",
+  "founder_offer_taken",
+  "beta_tester_places_taken",
   "record_reco_click",
   "unsubscribe_reminders",
   "unsubscribe_marketing",

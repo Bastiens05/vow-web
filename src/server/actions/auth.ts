@@ -7,6 +7,7 @@ import { isValidEmail } from "@/lib/domain/auth-routing";
 import { safeNextPath } from "@/lib/domain/paths";
 import { coupleIntentReady, coupleProfileName, intentMetadata, readSignupIntent, vendorIntentReady } from "@/lib/domain/signup-intent";
 import { signupTermsAccepted, signupTermsError, signupTermsVersion } from "@/lib/domain/signup-terms";
+import { TESTER_CONSENT_ERROR } from "@/lib/domain/beta-testers";
 import { slugify } from "@/lib/domain/slug";
 import { normalizeEmail } from "@/lib/domain/validation";
 import { otpCodeEnabled } from "@/lib/auth-providers";
@@ -64,7 +65,12 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     return { error: role === "vendor" ? "Mot de passe trop court." : "Le mot de passe doit contenir au moins 8 caractères." };
   }
   if (!role) return { error: "Choisissez un type de compte : prestataire ou couple." };
-  if (!signupTermsAccepted(formData)) {
+  const testerToken = String(formData.get("testeur") ?? "").trim();
+  if (testerToken) {
+    if (formData.get("charte") !== "1" || formData.get("dpa") !== "1" || !signupTermsAccepted(formData)) {
+      return { error: TESTER_CONSENT_ERROR };
+    }
+  } else if (!signupTermsAccepted(formData)) {
     return { error: role === "vendor" ? "Acceptez les CGV et les CGU." : signupTermsError(role) };
   }
   if (role === "vendor" && !vendorIntentReady(intent)) {
@@ -103,6 +109,16 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     };
   }
   await materializeSignup(supabase, data.user.id, { ...intent, fullName, role });
+  if (testerToken) {
+    const accepted = await supabase.rpc("accept_beta_tester_invite" as never, {
+      p_token: testerToken,
+      p_charte: true,
+      p_dpa: true,
+      p_cgu: true,
+      p_cgv: true,
+    } as never);
+    if (accepted.error) return { error: accepted.error.message || "L'invitation testeur n'a pas pu être activée." };
+  }
   if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) {
     redirect(destination);
   }
