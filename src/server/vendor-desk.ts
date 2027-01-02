@@ -54,6 +54,7 @@ export type VendorDeskHome = {
   firstName: string;
   photoSrc: string | null;
   photoAlt: string;
+  customHero: boolean;
   brief: string[];
   deliveryDetail: string;
   comptaDetail: string;
@@ -77,7 +78,13 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
 
   const [photos, invoices, payments, requests, deliveries, leads, quotes, deposits, unread] = await Promise.all([
     vendorId
-      ? supabase.from("vendor_photos").select("storage_path, caption").eq("vendor_id", vendorId).order("sort_order").order("created_at").limit(1)
+      ? supabase
+          .from("vendor_photos")
+          .select("storage_path, caption")
+          .eq("vendor_id", vendorId)
+          .eq("caption", "ringlink-hero")
+          .order("created_at", { ascending: false })
+          .limit(1)
       : Promise.resolve({ data: [] }),
     vendorId && ids.length
       ? supabase.from("invoices").select("id, wedding_id, status, amount_cents, title, due_on").eq("vendor_id", vendorId).in("wedding_id", ids)
@@ -148,7 +155,8 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
     roleLabel,
     firstName,
     photoSrc: photoUrl,
-    photoAlt: next ? weddingTitle(next.partner_one_name, next.partner_two_name) : "Photo du prestataire",
+    customHero: Boolean(photoUrl),
+    photoAlt: photoUrl ? "Photo d'accueil" : "Photo de mariage par défaut",
     brief,
     deliveryDetail: openGalleries <= 0 ? "Aucune galerie en cours" : openGalleries === 1 ? "1 galerie en cours" : `${openGalleries} galeries en cours`,
     comptaDetail: collected > 0 ? `${formatEuros(collected)} encaissés` : "Aucun encaissement",

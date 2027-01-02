@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { DeskTop, DeskTrial } from "@/components/vendor/desk-chrome";
+import { HeroPhotoControl } from "@/components/vendor/hero-photo-control";
 import { ChevronIcon, ShortcutIcon } from "@/components/vendor/desk-icons";
 import type { VendorCategory } from "@/lib/domain/categories";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
@@ -20,6 +20,10 @@ export function VendorHomeScreen({
   unread = 0,
   photoSrc = null,
   photoAlt = "Photo du prestataire",
+  vendorId = null,
+  userId = null,
+  customHero = false,
+  writesLocked = false,
   brief = [],
   deliveryInfo = "Galeries",
   comptaInfo = "Encaissements",
@@ -43,6 +47,10 @@ export function VendorHomeScreen({
   unread?: number;
   photoSrc?: string | null;
   photoAlt?: string;
+  vendorId?: string | null;
+  userId?: string | null;
+  customHero?: boolean;
+  writesLocked?: boolean;
 }) {
   const role = category && isVendorCategory(category) ? categoryLabel(category) : "Prestataire";
   const lines = brief.length > 0 ? brief : ["Aucun mariage à venir pour le moment."];
@@ -62,20 +70,14 @@ export function VendorHomeScreen({
         <h1 className="mqv-hello">Bonjour {name}</h1>
         <div className="mqv-main">
           <section className="mqv-hero">
-            <div className={`mqv-photo${photoSrc ? "" : " is-empty"}`}>
-              {photoSrc ? (
-                <Image src={photoSrc} alt={photoAlt} fill sizes="(max-width: 899px) 100vw, 58vw" quality={85} preload />
-              ) : (
-                <Link className="mqv-photo-empty" href="/espace/profil">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <circle cx="8.5" cy="10" r="1.5" />
-                    <path d="M21 16l-5-5-4 4-2-2-5 5" />
-                  </svg>
-                  <span>Ajouter votre photo</span>
-                </Link>
-              )}
-            </div>
+            <HeroPhotoControl
+              vendorId={vendorId}
+              userId={userId}
+              photoSrc={photoSrc}
+              photoAlt={photoSrc ? photoAlt : "Photo de mariage par défaut"}
+              customHero={customHero}
+              writesLocked={writesLocked}
+            />
             <nav className="mqv-shortcuts" aria-label="Raccourcis">
               {SHORTCUTS.map((item) => (
                 <Link key={item.label} className={`mqv-shortcut${item.primary ? " is-primary" : ""}`} href={item.href}>

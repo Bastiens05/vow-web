@@ -8,6 +8,7 @@ import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { vendorGreetingName } from "@/lib/domain/vendor-space";
 import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { partitionWeddings } from "@/lib/domain/access";
+import { trialPhase } from "@/lib/domain/trial-lifecycle";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -66,6 +67,16 @@ export default async function DashboardPage() {
         unread={desk.unread}
         photoSrc={desk.photoSrc}
         photoAlt={desk.photoAlt}
+        vendorId={session.vendor?.id ?? null}
+        userId={session.userId}
+        customHero={desk.customHero}
+        writesLocked={
+          session.billing
+            ? ["readonly", "purged_window"].includes(
+                trialPhase({ status: session.billing.status, trialEndsAt: session.billing.trial_ends_at }),
+              )
+            : false
+        }
         brief={desk.brief}
         deliveryInfo={desk.deliveryDetail}
         comptaInfo={desk.comptaDetail}
