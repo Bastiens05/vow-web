@@ -26,10 +26,13 @@ const STEPS = [
 ] as const;
 
 const DOCS = [
-  { label: "Pièces d'identité des mariés", status: "Reçu" },
-  { label: "Autorisation de droit à l'image", status: "Demandé" },
   { label: "Liste des photos de groupe", status: "Demandé" },
   { label: "Déroulé horaire du château", status: "En attente" },
+] as const;
+
+const PHOTO_CHOICES = [
+  { name: "Camille", status: "autorisée" },
+  { name: "Julien", status: "en attente" },
 ] as const;
 
 export default function MaquetteFicheMariagePage() {
@@ -102,7 +105,10 @@ export default function MaquetteFicheMariagePage() {
             <div className="mqv-bar" aria-hidden="true">
               <span />
             </div>
-            <p className="mqv-pay-note">Reportage photo · 2 850 € · acompte encaissé le 4 mars 2027.</p>
+            <a className="mqv-invoice" href="#facture-2027-001">
+              Facture d&apos;acompte n° 2027-001 · 855 €
+            </a>
+            <p className="mqv-pay-note">Solde de 1 995 € à régler avant le 27 septembre 2027.</p>
           </section>
 
           <section className="mqv-card">
@@ -120,6 +126,19 @@ export default function MaquetteFicheMariagePage() {
 
         <section className="mqv-card mqv-docs">
           <h2>Documents demandés au couple</h2>
+          <div className="mqv-doc mqv-doc-auth">
+            <span>
+              <a href="#autorisation-publication">Autorisation de publication des photos</a>
+              <small className="mqv-choices">
+                {PHOTO_CHOICES.map((choice) => (
+                  <span key={choice.name}>
+                    {choice.name} : {choice.status}
+                  </span>
+                ))}
+              </small>
+            </span>
+            <em>Voir les choix</em>
+          </div>
           {DOCS.map((doc) => (
             <div key={doc.label} className="mqv-doc">
               <span>{doc.label}</span>

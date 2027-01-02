@@ -492,8 +492,18 @@ body:has(.mqv) .cookie-banner {
   background: var(--sage);
 }
 
+.mqv-invoice {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 42, 34, 0.28);
+  text-underline-offset: 3px;
+}
+
 .mqv-pay-note {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 13px;
   color: var(--muted);
 }
@@ -557,6 +567,27 @@ body:has(.mqv) .cookie-banner {
   font-style: normal;
   color: var(--muted);
   font-size: 13px;
+}
+
+.mqv-doc-auth {
+  align-items: flex-start;
+}
+
+.mqv-doc-auth a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 42, 34, 0.28);
+  text-underline-offset: 3px;
+}
+
+.mqv-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 .mqv-venue {
