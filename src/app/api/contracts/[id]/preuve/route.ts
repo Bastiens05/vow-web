@@ -11,7 +11,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (!proof) return new NextResponse("Pas encore signé", { status: 404 });
   const events = Array.isArray(proof.events) ? proof.events : [];
   const first = (events[0] ?? {}) as { name?: string; at?: string; ip?: string; userAgent?: string };
-  const pdf = certificatePdf({
+  const pdf = await certificatePdf({
     documentName: "contrat-signe.pdf",
     sha256: proof.pdf_sha256,
     signerName: events.map((event) => String((event as { name?: string }).name ?? "")).filter(Boolean).join(", ") || first.name || "",

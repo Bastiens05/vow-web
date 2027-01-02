@@ -107,6 +107,15 @@ export function formatQuoteLineAmount(line: QuoteLineInput, format: (cents: numb
   return `${line.quantity} × ${format(line.unitPriceCents)} = ${format(lineNetCents(line))}`;
 }
 
+/** Prix unitaire, remise sur sa propre ligne, puis total net. */
+export function quoteLineDisplayLines(line: QuoteLineInput, format: (cents: number) => string): string[] {
+  const lines = [`${line.quantity} × ${format(line.unitPriceCents)}`];
+  const discount = lineDiscountCents(line);
+  if (discount > 0) lines.push(`Remise −${format(discount)}`);
+  lines.push(format(lineNetCents(line)));
+  return lines;
+}
+
 export type DepositKind = "percent" | "amount";
 
 export function depositCentsFromQuote(input: {

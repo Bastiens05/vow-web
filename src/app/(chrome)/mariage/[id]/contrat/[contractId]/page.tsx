@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { ContractEditor } from "@/components/wedding/contract-editor";
 import { ContractSignForm } from "@/components/wedding/contract-sign-form";
 import { contractStatusLabel, contractVisibleToCouple } from "@/lib/domain/contract-sign";
+import { fillWithdrawalPlaceholders } from "@/lib/domain/quote-legal";
+import { publicPostalAddress } from "@/server/legal-address";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/server/service";
 import { getWeddingSpace } from "@/server/data";
 import { prepareDepositAfterSignature, sendContract } from "@/server/actions/quote-cycle";
 import { stripeEnabled } from "@/server/stripe";
@@ -18,6 +21,16 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   if (couple && !contractVisibleToCouple(contract.status)) notFound();
   const { data: signers } = await supabase.from("contract_signers").select("*").eq("contract_id", contractId);
   const mine = (signers ?? []).find((signer) => signer.user_id === space.session.userId);
+  const reader = serviceClient() ?? supabase;
+  const [{ data: vendor }, { data: identity }] = await Promise.all([
+    reader.from("vendor_profiles").select("business_name, city, contact_email").eq("id", contract.vendor_id).maybeSingle(),
+    reader.from("vendor_billing_identity").select("legal_address").eq("vendor_id", contract.vendor_id).maybeSingle(),
+  ]);
+  const body = fillWithdrawalPlaceholders(contract.body, {
+    name: vendor?.business_name,
+    address: publicPostalAddress(identity?.legal_address || vendor?.city || ""),
+    email: vendor?.contact_email,
+  });
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4">
       <header>
@@ -25,9 +38,9 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
         <p className="mt-2 text-sm text-muted">{contractStatusLabel(contract.status, couple ? "couple" : "vendor")}</p>
       </header>
       {!couple && contract.status === "draft" ? (
-        <ContractEditor contractId={contract.id} title={contract.title} body={contract.body} />
+        <ContractEditor contractId={contract.id} title={contract.title} body={body} />
       ) : (
-        <pre className="whitespace-pre-wrap rounded-3xl border border-line bg-paper p-6 text-sm leading-6">{contract.body}</pre>
+        <pre className="whitespace-pre-wrap rounded-3xl border border-line bg-paper p-6 text-sm leading-6">{body}</pre>
       )}
       <p className="text-sm">
         <a className="underline" href={`/api/contracts/${contract.id}/pdf`}>

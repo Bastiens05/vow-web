@@ -1,13 +1,14 @@
 import { documentSettingsFromSignup, mediatorNameOnly } from "@/lib/domain/company-profile";
 import { DOCUMENT_SETTINGS_TITLE, parseDocumentSettings, type DocumentSettings } from "@/lib/domain/document-settings";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/server/service";
 
 function withMediatorName(settings: DocumentSettings): DocumentSettings {
   return { ...settings, mediator: mediatorNameOnly(settings.mediator, settings.mediatorWebsite) };
 }
 
 export async function loadDocumentSettings(vendorId: string): Promise<DocumentSettings> {
-  const supabase = await createClient();
+  const supabase = serviceClient() ?? (await createClient());
   const { data } = await supabase
     .from("vendor_document_templates")
     .select("note")

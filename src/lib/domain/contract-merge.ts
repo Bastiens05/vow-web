@@ -57,11 +57,17 @@ export function formatPrestations(
     quantity: number;
     unitPriceLabel: string;
     lineTotalLabel: string;
+    discountLabel?: string;
     selected: boolean;
     optional: boolean;
   }[],
 ): string {
   const kept = lines.filter((line) => !line.optional || line.selected);
   if (kept.length === 0) return "Prestations du devis accepté.";
-  return kept.map((line) => `- ${line.title} · ${line.quantity} × ${line.unitPriceLabel} = ${line.lineTotalLabel}`).join("\n");
+  return kept
+    .map((line) => {
+      const discount = line.discountLabel ? `\n  ${line.discountLabel}` : "";
+      return `- ${line.title} · ${line.quantity} × ${line.unitPriceLabel}${discount}\n  Total de ligne : ${line.lineTotalLabel}`;
+    })
+    .join("\n");
 }

@@ -5,12 +5,12 @@ import {
   longFr,
   shortFr,
 } from "@/lib/domain/document-pdf";
-import { depositCentsFromQuote, formatQuoteLineAmount, lineNetCents, linesOrLegacy, quoteTotals, quoteValidUntil } from "@/lib/domain/quote-lines";
-import { copyrightAssignmentQuoteLine, quoteLegalMentions } from "@/lib/domain/quote-legal";
+import { depositCentsFromQuote, lineNetCents, linesOrLegacy, quoteLineDisplayLines, quoteTotals, quoteValidUntil, vatMentionForRegime } from "@/lib/domain/quote-lines";
+import { copyrightAssignmentQuoteLine } from "@/lib/domain/quote-legal";
 import { loadQuoteLines } from "@/server/quote-cycle";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
-import { legalFormLabel, mediatorMention, quoteVatMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
+import { legalFormLabel, mediatorMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
@@ -65,25 +65,24 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const validUntil = shortFr(`${quoteValidUntil(quote.valid_until, quote.created_at)}T00:00:00Z`);
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
-  const vatExempt = quote.vat_exempt ?? identity?.vat_exempt !== false;
-  const vat = quoteLegalMentions({
-    validUntil,
+  const vatExempt = settings.vatFranchise;
+  const vat = vatMentionForRegime({
     vatExempt,
-    vatRate: quote.vat_rate ?? (vatExempt ? 0 : 20),
-    vatMention: settings.vatMention,
-    includeCopyright: false,
-    weddingDate,
-    quoteLabel: numberLabel,
-  })[1] ?? quoteVatMention(vatExempt);
+    vatRate: vatExempt ? 0 : 20,
+    mention: settings.vatMention,
+  });
   const copyright = vendor?.category === "photographer" ? copyrightAssignmentQuoteLine({ weddingDate, quoteLabel: numberLabel }) : null;
-  const items = [
-    ...lines.map((line) => ({
-      title: line.title,
-      amount: formatPdfEuros(lineNetCents(line)),
-      detail: `${formatQuoteLineAmount(line, formatPdfEuros)}${line.discountPercent ? ` · remise ${line.discountPercent} %` : ""}${line.discountCents ? ` · remise ${formatPdfEuros(line.discountCents)}` : ""}${line.description ? ` · ${line.description}` : ""}${line.optional ? " · option" : ""}`,
-    })),
-    ...(copyright ? [{ title: copyright.title, amount: "Incluse", detail: copyright.detail }] : []),
-  ];
+  const items = lines.map((line) => ({
+    title: line.title,
+    amount: formatPdfEuros(lineNetCents(line)),
+    detail: [
+      ...quoteLineDisplayLines(line, formatPdfEuros).slice(0, -1),
+      line.description,
+      line.optional ? "option" : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  }));
   const pdf = await buildDocumentPdf({
     kind: "devis",
     brand,
@@ -94,7 +93,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       sellerIdentityLine(legalName, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(siret),
-      vatNumberLine(identity?.vat_exempt !== false, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
       sellerContactLine(vendor?.contact_email ?? "", vendor?.contact_phone ?? "", address),
     ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
@@ -103,6 +102,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     items,
     totalCaption: "Total TTC",
     totalAmount: formatPdfEuros(amount),
+    discountLabel: discountTotal > 0 ? `Remise ${formatPdfEuros(discountTotal)}` : undefined,
     vatMention: vat,
     payments: [
       { label: quote.deposit_kind === "amount" ? "Acompte à la signature" : `Acompte de ${quote.deposit_value ?? 30} % à la signature`, amount: formatPdfEuros(deposit) },
@@ -116,7 +116,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Prestation et livraison",
         paragraphs: [
-          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(discountTotal)}.`,
+          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}.`,
         ],
       },
       {

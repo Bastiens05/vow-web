@@ -28,11 +28,13 @@ export function QuoteEditor({
   weddingId,
   quoteId,
   catalog,
+  vatMention,
   initial,
 }: {
   weddingId: string;
   quoteId: string | null;
   catalog: CatalogItem[];
+  vatMention?: string;
   initial?: {
     title: string;
     notes: string;
@@ -166,6 +168,7 @@ export function QuoteEditor({
         <p className="text-sm">Sous-total retenu : {formatEuros(totals.afterLinesCents)}</p>
         <p className="text-sm">Remise : {formatEuros(totals.discountCents)}</p>
         <p className="text-sm">Total : {formatEuros(totals.totalCents)}</p>
+        {vatMention ? <p className="text-sm text-muted">{vatMention}</p> : null}
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Remise globale">
             <SelectInput name="discount_kind" value={discountKind} onChange={(event) => setDiscountKind(event.target.value === "amount" ? "amount" : "percent")}>

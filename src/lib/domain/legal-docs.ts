@@ -1,7 +1,7 @@
 export const WITHDRAWAL_FORM = `Formulaire de rétractation
 (Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)
 
-À l'attention de [nom du prestataire], [adresse], [e-mail] :
+À l'attention de {{prestataire}}, {{adresse}}, {{email}} :
 
 Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la prestation de services / la vente (*) ci-dessous :
 

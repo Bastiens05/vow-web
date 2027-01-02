@@ -2,6 +2,7 @@ import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { wrapPdfText } from "@/lib/domain/pdf-wrap";
 
 const INK = rgb(0.122, 0.165, 0.133);
 const MUTED = rgb(0.373, 0.431, 0.396);
@@ -23,28 +24,19 @@ export async function buildContractPdf(input: {
   const margin = 48;
   let page = pdf.addPage([pageWidth, pageHeight]);
   let y = pageHeight - 56;
-  page.drawText(input.brand, { x: margin, y, size: 11, font: regular, color: SAGE });
-  y -= 28;
-  page.drawText(input.title, { x: margin, y, size: 18, font: regular, color: INK });
-  y -= 28;
+  for (const line of wrapPdfText(regular, input.brand, 11, pageWidth - margin * 2)) {
+    page.drawText(line, { x: margin, y, size: 11, font: regular, color: SAGE });
+    y -= 16;
+  }
+  y -= 12;
+  for (const line of wrapPdfText(regular, input.title, 18, pageWidth - margin * 2)) {
+    page.drawText(line, { x: margin, y, size: 18, font: regular, color: INK });
+    y -= 24;
+  }
+  y -= 4;
   const paragraphs = input.body.split(/\n/);
   for (const paragraph of paragraphs) {
-    const words = paragraph.split(/\s+/).filter(Boolean);
-    let line = "";
-    const lines: string[] = [];
-    if (words.length === 0) {
-      lines.push("");
-    } else {
-      for (const word of words) {
-        const next = line ? `${line} ${word}` : word;
-        if (light.widthOfTextAtSize(next, 10) <= pageWidth - margin * 2) line = next;
-        else {
-          if (line) lines.push(line);
-          line = word;
-        }
-      }
-      if (line) lines.push(line);
-    }
+    const lines = wrapPdfText(light, paragraph, 10, pageWidth - margin * 2);
     for (const text of lines) {
       if (y < 64) {
         page = pdf.addPage([pageWidth, pageHeight]);
@@ -54,6 +46,9 @@ export async function buildContractPdf(input: {
       y -= text ? 14 : 10;
     }
   }
-  page.drawText(input.footer, { x: margin, y: 36, size: 8, font: light, color: MUTED });
+  const footerLines = wrapPdfText(light, input.footer, 8, pageWidth - margin * 2);
+  footerLines.forEach((line, index) => {
+    page.drawText(line, { x: margin, y: 36 - index * 10, size: 8, font: light, color: MUTED });
+  });
   return pdf.save();
 }

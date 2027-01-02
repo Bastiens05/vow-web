@@ -27,15 +27,23 @@ describe("mentions légales du devis et du contrat", () => {
     expect(mentions.join("\n")).toContain("293 B du CGI");
     expect(mentions.join("\n")).toContain("Cession de droits d'auteur");
     expect(copyrightAssignmentQuoteText()).toBe(readFileSync("src/content/cession-droits-devis.md", "utf8").trim());
+    expect(copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" }).detail).toBe(
+      copyrightAssignmentQuoteText(),
+    );
     expect(copyrightAssignmentQuoteLine({ weddingDate: "12 juin 2027", quoteLabel: "D-2027-001" }).detail).toContain(
-      "usage privé inclus, extensions facturées",
+      "usage privé inclus",
     );
     expect(copyrightAssignmentQuoteText()).toContain("extensions de droits sont facturées");
   });
 
   it("joint le formulaire de rétractation et la clause d'annulation", () => {
-    const annex = contractAnnexes();
-    expect(annex).toContain(WITHDRAWAL_FORM.slice(0, 40));
+    const annex = contractAnnexes({ name: "Atelier Lumière", address: "8 rue des Acacias", email: "bonjour@atelier.fr" });
+    expect(annex).toContain("Atelier Lumière");
+    expect(annex).toContain("8 rue des Acacias");
+    expect(annex).toContain("bonjour@atelier.fr");
+    expect(annex).not.toContain("[nom du prestataire]");
+    expect(annex).not.toContain("{{prestataire}}");
+    expect(WITHDRAWAL_FORM.slice(0, 24)).toContain("Formulaire");
     expect(annex).toContain("Annulation par le couple");
     expect(annex).toContain("Annulation par le prestataire");
     expect(annex).toContain("acompte");

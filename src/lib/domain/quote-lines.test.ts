@@ -5,6 +5,7 @@ import {
   depositCentsFromQuote,
   formatLineDiscountNote,
   formatQuoteLineAmount,
+  quoteLineDisplayLines,
   legacyQuoteLine,
   lineNetCents,
   linesOrLegacy,
@@ -166,5 +167,25 @@ describe("lignes de devis", () => {
   it("explique la remise d'une ligne sous son total", () => {
     expect(formatLineDiscountNote({ discountPercent: 10, discountCents: 0 }, formatEuros)).toBe("−10 %");
     expect(formatLineDiscountNote({ discountPercent: 0, discountCents: 5000 }, formatEuros)).toBe(`−${formatEuros(5000)}`);
+  });
+
+  it("affiche la remise de ligne sous le prix, avec le total net", () => {
+    const lines = quoteLineDisplayLines(
+      {
+        kind: "service",
+        title: "Reportage",
+        description: "",
+        quantity: 1,
+        unitPriceCents: 8000,
+        discountPercent: 0,
+        discountCents: 1000,
+        optional: false,
+        selected: true,
+      },
+      formatEuros,
+    );
+    expect(lines[0]).toBe(`1 × ${formatEuros(8000)}`);
+    expect(lines[1]).toBe(`Remise −${formatEuros(1000)}`);
+    expect(lines[2]).toBe(formatEuros(7000));
   });
 });

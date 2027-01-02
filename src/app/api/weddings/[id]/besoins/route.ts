@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { textPdf } from "@/lib/domain/money";
+import { unicodeTextPdf } from "@/lib/domain/unicode-text-pdf";
 import { needConflicts } from "@/lib/domain/needs";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -38,7 +38,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     lines.push("", "Conflits");
     conflicts.forEach((conflict) => lines.push(conflict.message));
   }
-  const pdf = textPdf(lines);
+  const pdf = await unicodeTextPdf(lines);
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",

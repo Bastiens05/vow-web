@@ -10,6 +10,7 @@ import {
   defaultQuoteSchedule,
   depositCentsFromQuote,
   legacyQuoteLine,
+  lineDiscountCents,
   lineNetCents,
   linesOrLegacy,
   quoteTotals,
@@ -18,7 +19,10 @@ import {
   type QuoteLineInput,
 } from "@/lib/domain/quote-lines";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
-import { contractAnnexes } from "@/lib/domain/quote-legal";
+import { contractAnnexes, fillWithdrawalPlaceholders } from "@/lib/domain/quote-legal";
+import { vatMentionForRegime } from "@/lib/domain/quote-lines";
+import { parseDocumentSettings } from "@/lib/domain/document-settings";
+import { publicPostalAddress } from "@/server/legal-address";
 import { CANCELLATION_CLAUSE, WITHDRAWAL_NOTICE } from "@/lib/domain/quote-legal-copy";
 import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/server/service";
@@ -157,10 +161,22 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
       .select("partner_one_name, partner_one_last_name, partner_two_name, partner_two_last_name, wedding_date, venue_name, venue_city")
       .eq("id", quote.wedding_id)
       .maybeSingle(),
-    admin.from("vendor_profiles").select("business_name, user_id").eq("id", quote.vendor_id).maybeSingle(),
+    admin.from("vendor_profiles").select("business_name, user_id, city, contact_email").eq("id", quote.vendor_id).maybeSingle(),
     admin.from("vendor_contract_templates").select("title, body").eq("vendor_id", quote.vendor_id).maybeSingle(),
     loadQuoteLinesWith(admin as unknown as QuoteLineReader, quoteId),
   ]);
+  const [{ data: identity }, { data: settingsRow }] = await Promise.all([
+    admin.from("vendor_billing_identity").select("legal_address, vat_exempt").eq("vendor_id", quote.vendor_id).maybeSingle(),
+    admin.from("vendor_document_templates").select("note").eq("vendor_id", quote.vendor_id).eq("title", "__ringlink_documents__").maybeSingle(),
+  ]);
+  const settings = parseDocumentSettings(settingsRow?.note);
+  const vatExempt = settingsRow?.note ? settings.vatFranchise : identity?.vat_exempt !== false;
+  const vat = vatMentionForRegime({
+    vatExempt,
+    vatRate: vatExempt ? 0 : 20,
+    mention: settings.vatMention,
+  });
+  const vendorAddress = publicPostalAddress(identity?.legal_address || vendor?.city || "");
   const couple =
     (wedding &&
       (coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
@@ -187,11 +203,12 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
         quantity: line.quantity,
         unitPriceLabel: formatEuros(line.unitPriceCents),
         lineTotalLabel: formatEuros(lineNetCents(line)),
+        discountLabel: lineDiscountCents(line) > 0 ? `Remise −${formatEuros(lineDiscountCents(line))}` : undefined,
         selected: line.selected,
         optional: line.optional || line.kind === "option",
       })),
     ),
-    montant: formatEuros(totalCents),
+    montant: `${formatEuros(totalCents)}\nRemise totale : ${formatEuros(lines.length ? totals.discountCents : 0)}`,
     acompte: formatEuros(deposit),
     solde: formatEuros(Math.max(0, totalCents - deposit)),
     prestataire: vendor?.business_name || "Prestataire",
@@ -199,7 +216,11 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
     annulation: CANCELLATION_CLAUSE,
     retractation: WITHDRAWAL_NOTICE,
   });
-  const fullBody = `${body}\n\n${contractAnnexes()}`.slice(0, 20000);
+  const fullBody = `${body}\n\n${vat}\n\n${contractAnnexes({
+    name: vendor?.business_name,
+    address: vendorAddress,
+    email: vendor?.contact_email,
+  })}`.slice(0, 20000);
   const title = template?.title || "Contrat de prestation";
   if (contractId) {
     await admin.from("wedding_contracts").update({ title, body: fullBody, updated_at: new Date().toISOString() }).eq("id", contractId).eq("status", "draft");
@@ -224,11 +245,19 @@ export async function contractPdfBytes(contractId: string): Promise<{ bytes: Uin
   const supabase = await createClient();
   const { data: contract } = await supabase.from("wedding_contracts").select("*").eq("id", contractId).maybeSingle();
   if (!contract) return null;
-  const { data: vendor } = await supabase.from("vendor_profiles").select("business_name").eq("id", contract.vendor_id).maybeSingle();
+  const reader = serviceClient() ?? supabase;
+  const [{ data: vendor }, { data: identity }] = await Promise.all([
+    reader.from("vendor_profiles").select("business_name, city, contact_email").eq("id", contract.vendor_id).maybeSingle(),
+    reader.from("vendor_billing_identity").select("legal_address").eq("vendor_id", contract.vendor_id).maybeSingle(),
+  ]);
   const bytes = await buildContractPdf({
     brand: vendor?.business_name || "Prestataire",
     title: contract.title,
-    body: contract.body,
+    body: fillWithdrawalPlaceholders(contract.body, {
+      name: vendor?.business_name,
+      address: publicPostalAddress(identity?.legal_address || vendor?.city || ""),
+      email: vendor?.contact_email,
+    }),
     footer: "Signature électronique simple (eIDAS SES) · Ringlink",
   });
   return {

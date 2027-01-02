@@ -15,9 +15,10 @@ export function copyrightAssignmentQuoteLine(input: { weddingDate: string; quote
   title: string;
   detail: string;
 } {
+  void input;
   return {
     title: "Cession de droits d'auteur",
-    detail: `Cession de droits d'auteur — usage privé inclus, extensions facturées, mariage du ${input.weddingDate}, selon devis n° ${input.quoteLabel}.\n${copyrightAssignmentQuoteText()}`,
+    detail: copyrightAssignmentQuoteText(),
   };
 }
 
@@ -41,8 +42,31 @@ export function quoteLegalMentions(input: {
   return lines;
 }
 
-export function contractAnnexes(): string {
-  return ["Annexe — Formulaire type de rétractation", WITHDRAWAL_FORM, "", "Annexe — Annulation", CANCELLATION_CLAUSE].join("\n");
+export type WithdrawalVendor = {
+  name?: string | null;
+  address?: string | null;
+  email?: string | null;
+};
+
+export function withdrawalFormFor(vendor: WithdrawalVendor = {}): string {
+  const name = vendor.name?.trim() || "Prestataire";
+  const address = vendor.address?.trim() || "adresse communiquée sur demande";
+  const email = vendor.email?.trim() || "e-mail communiqué sur demande";
+  return WITHDRAWAL_FORM.replaceAll("{{prestataire}}", name).replaceAll("{{adresse}}", address).replaceAll("{{email}}", email);
+}
+
+export function fillWithdrawalPlaceholders(body: string, vendor: WithdrawalVendor): string {
+  const filled = withdrawalFormFor(vendor);
+  const attention = filled.split("\n").find((line) => line.startsWith("À l'attention de")) ?? "";
+  return body
+    .replaceAll("[nom du prestataire]", vendor.name?.trim() || "Prestataire")
+    .replaceAll("[adresse]", vendor.address?.trim() || "adresse communiquée sur demande")
+    .replaceAll("[e-mail]", vendor.email?.trim() || "e-mail communiqué sur demande")
+    .replace(/À l'attention de \{\{prestataire\}\}, \{\{adresse\}\}, \{\{email\}\} :/g, attention);
+}
+
+export function contractAnnexes(vendor: WithdrawalVendor = {}): string {
+  return ["Annexe — Formulaire type de rétractation", withdrawalFormFor(vendor), "", "Annexe — Annulation", CANCELLATION_CLAUSE].join("\n");
 }
 
 export function mentionsArrhes(text: string): boolean {
