@@ -119,7 +119,7 @@ export async function addWeddingDocumentRequest(_prev: ActionState, formData: Fo
   if (!weddingId || title.length < 1) return { error: "Indiquez un intitulé." };
   if (dueRaw && !due) return { error: "Indiquez la date au format jj/mm/aaaa." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("add_wedding_document_request", {
+  const { data: requestId, error } = await supabase.rpc("add_wedding_document_request", {
     p_wedding: weddingId,
     p_title: title,
     p_note: note,
@@ -127,6 +127,22 @@ export async function addWeddingDocumentRequest(_prev: ActionState, formData: Fo
     p_due: due || null,
   });
   if (error) return { error: "La demande n'a pas pu être ajoutée." };
+  const { notificationEmails } = await import("@/lib/domain/notification-emails");
+  const { notifyCoupleEvent } = await import("@/server/couple-notify");
+  await notifyCoupleEvent({
+    supabase,
+    weddingId,
+    authorId: session.userId,
+    eventType: "document_requested",
+    eventKey: `${weddingId}:${requestId ?? title}`,
+    mail: notificationEmails.documentRequested({
+      firstName: "Bonjour",
+      vendor: session.vendor.business_name || "Votre prestataire",
+      document: title,
+    }),
+    memberHref: `/mariage/${weddingId}/documents`,
+    vendorUserId: session.userId,
+  });
   refresh(weddingId);
   return { success: "Demande envoyée aux mariés." };
 }

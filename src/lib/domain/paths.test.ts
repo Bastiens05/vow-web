@@ -4,6 +4,9 @@ import { invitationPath, isProtectedPath, safeNextPath } from "./paths";
 describe("safeNextPath", () => {
   it("keeps internal paths", () => {
     expect(safeNextPath("/invitation/abc")).toBe("/invitation/abc");
+    expect(safeNextPath("/invitation/abc?next=%2Fmariage%2Fw1%2Fdocuments")).toBe(
+      "/invitation/abc?next=%2Fmariage%2Fw1%2Fdocuments",
+    );
   });
 
   it("rejects open redirects", () => {

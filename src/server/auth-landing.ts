@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { landingFor } from "@/lib/domain/auth-routing";
+import { invitationFollowPath, invitationTokenFromNext } from "@/lib/domain/couple-notify";
 import { intentFromMetadata } from "@/lib/domain/signup-intent";
 import { materializeSignup } from "@/server/signup-materialize";
 
@@ -10,9 +11,10 @@ export async function landingPath(
   onboard = false,
 ): Promise<string> {
   if (nextPath.startsWith("/invitation/")) {
-    const token = nextPath.split("/")[2] ?? "";
+    const token = invitationTokenFromNext(nextPath);
+    if (!token) return nextPath;
     const { data, error } = await supabase.rpc("accept_invitation", { p_token: token });
-    if (!error && data) return `/mariage/${data}`;
+    if (!error && data) return invitationFollowPath(nextPath, String(data));
     return nextPath;
   }
 
