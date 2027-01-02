@@ -20,7 +20,13 @@ describe("envoi du devis", () => {
     const action = readFileSync("src/server/actions/ledger.ts", "utf8");
     expect(action).toContain("if (!serviceClient())");
     expect(action).toContain("sendCoupleMail");
-    expect(action).toContain("notifyUser");
+    expect(action).toContain("notifyCoupleEvent");
     expect(action).toContain('eventType: "quote_sent"');
+    const helper = readFileSync("src/server/couple-notify.ts", "utf8");
+    expect(helper).toContain("notifyUser");
+    expect(helper).toContain("invited_role");
+    const space = readFileSync("src/server/actions/space.ts", "utf8");
+    expect(space).toContain("notifyCoupleEvent");
+    expect(space).toContain('eventType: "new_message"');
   });
 });

@@ -160,7 +160,9 @@ export async function acceptInvitation(formData: FormData) {
     href: `/mariage/${data}`,
   });
   revalidatePath("/nouveautes");
-  redirect(`/mariage/${data}`);
+  const { invitationFollowPath } = await import("@/lib/domain/couple-notify");
+  const next = String(formData.get("next") ?? "");
+  redirect(invitationFollowPath(`/invitation/${token}?next=${encodeURIComponent(next)}`, String(data)));
 }
 
 export async function declineInvitation(_prev: ActionState, formData: FormData): Promise<ActionState> {

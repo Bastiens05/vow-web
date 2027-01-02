@@ -96,8 +96,14 @@ export async function setQuoteStatus(formData: FormData) {
     redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
   }
   const { serviceClient } = await import("@/server/service");
-  // Un seul e-mail : le chemin notifyUser enregistre la livraison dès que la clé service est là.
-  // Sans cette clé, sendCoupleMail reste le seul envoi possible.
+  const { notificationEmails } = await import("@/lib/domain/notification-emails");
+  const { documentNumber } = await import("@/lib/domain/money");
+  const mail = notificationEmails.quoteSent({
+    firstName: "Bonjour",
+    vendor: session.vendor.business_name || "Votre prestataire",
+    number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
+  });
+  // Un seul e-mail : notifyUser dès que la clé service est là, y compris pour un couple invité pas encore membre.
   if (!serviceClient()) {
     const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
     await sendCoupleMail(supabase, weddingId, {
@@ -107,30 +113,42 @@ export async function setQuoteStatus(formData: FormData) {
       buttonLabel: "Voir le devis",
       path: `/mariage/${weddingId}/documents`,
     });
+    const { data: coupleMembersNow } = await supabase
+      .from("wedding_members")
+      .select("user_id")
+      .eq("wedding_id", weddingId)
+      .eq("member_role", "couple");
+    if ((coupleMembersNow ?? []).length === 0) {
+      const { data: invites } = await supabase
+        .from("invitations")
+        .select("email, token")
+        .eq("wedding_id", weddingId)
+        .eq("invited_role", "couple")
+        .is("accepted_at", null);
+      const { sendEmail } = await import("@/server/mail");
+      const { invitationThenPath } = await import("@/lib/domain/couple-notify");
+      await Promise.all(
+        (invites ?? []).map((invite) =>
+          sendEmail({
+            to: invite.email,
+            ...mail,
+            buttonUrl: invitationThenPath(invite.token, `/mariage/${weddingId}/documents`),
+          }),
+        ),
+      );
+    }
   }
   await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
-  const { notifyUser } = await import("@/server/notify");
-  const { notificationEmails } = await import("@/lib/domain/notification-emails");
-  const { documentNumber } = await import("@/lib/domain/money");
-  const { data: coupleRecipients } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple");
-  for (const member of coupleRecipients ?? []) {
-    const { data: profile } = await supabase.from("profiles").select("full_name, email").eq("id", member.user_id).maybeSingle();
-    const mail = notificationEmails.quoteSent({
-      firstName: (profile?.full_name || "Bonjour").split(" ")[0] || "Bonjour",
-      vendor: session.vendor.business_name || "Votre prestataire",
-      number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
-    });
-    await notifyUser({
-      userId: member.user_id,
-      authorId: session.userId,
-      weddingId,
-      eventType: "quote_sent",
-      eventKey: `${id}:sent`,
-      body: mail.heading,
-      href: `/mariage/${weddingId}/documents`,
-      email: { to: profile?.email ?? "", ...mail },
-    });
-  }
+  const { notifyCoupleEvent } = await import("@/server/couple-notify");
+  await notifyCoupleEvent({
+    supabase,
+    weddingId,
+    authorId: session.userId,
+    eventType: "quote_sent",
+    eventKey: `${id}:sent`,
+    mail,
+    memberHref: `/mariage/${weddingId}/documents`,
+  });
   revalidateQuotePaths(weddingId);
 }
 

@@ -31,28 +31,45 @@ export async function sendMessage(
   });
   if (body.length > 2000) return { error: "Le message dépasse 2 000 caractères." };
   const supabase = await createClient();
-  const { error } = await supabase.from("messages").insert({
-    wedding_id: weddingId,
-    author_id: session.userId,
-    vendor_user_id: vendorUserId,
-    body,
-  });
-  if (error) return { error: messageFromError(error) };
-  const { data: members } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).neq("user_id", session.userId);
+  const inserted = await supabase
+    .from("messages")
+    .insert({
+      wedding_id: weddingId,
+      author_id: session.userId,
+      vendor_user_id: vendorUserId,
+      body,
+    })
+    .select("id")
+    .maybeSingle();
+  if (inserted.error) return { error: messageFromError(inserted.error) };
+  const { data: members } = await supabase.from("wedding_members").select("user_id, member_role").eq("wedding_id", weddingId).neq("user_id", session.userId);
   const { notifyUser } = await import("@/server/notify");
   const { notificationEmails } = await import("@/lib/domain/notification-emails");
+  const { notifyCoupleEvent } = await import("@/server/couple-notify");
+  const mail = notificationEmails.newMessage({ firstName: "Bonjour", sender: session.profile.full_name || "Ringlink" });
+  const eventKey = `${weddingId}:${inserted.data?.id ?? `${session.userId}:${Date.now()}`}`;
   for (const member of members ?? []) {
-    const mail = notificationEmails.newMessage({ firstName: "Bonjour", sender: session.profile.full_name || "Ringlink" });
+    if (member.member_role === "couple") continue;
     await notifyUser({
       userId: member.user_id,
       weddingId,
       eventType: "new_message",
-      eventKey: `${weddingId}:${session.userId}:${Date.now()}`,
+      eventKey,
       body: mail.heading,
       href: `/mariage/${weddingId}/messages`,
       email: { to: "", ...mail },
     });
   }
+  await notifyCoupleEvent({
+    supabase,
+    weddingId,
+    authorId: session.userId,
+    eventType: "new_message",
+    eventKey,
+    mail,
+    memberHref: `/mariage/${weddingId}/messages`,
+    memberIds: (members ?? []).filter((member) => member.member_role === "couple").map((member) => member.user_id),
+  });
   revalidatePath(`/mariage/${weddingId}/messages`);
   revalidatePath("/messages");
   return {};
