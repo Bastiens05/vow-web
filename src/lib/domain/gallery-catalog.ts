@@ -158,7 +158,7 @@ export function sectionFromPath(path: string): string {
   return parts[parts.length - 2] || "Galerie";
 }
 
-export const GALLERY_JPEG_MAX = 40 * 1024 * 1024;
+export { GALLERY_PHOTO_MAX_BYTES as GALLERY_JPEG_MAX } from "./gallery-access";
 export const ZIP_BATCH_BYTES = 2 * 1024 * 1024 * 1024;
 export const MULTIPART_THRESHOLD = 8 * 1024 * 1024;
 export const MULTIPART_PART_SIZE = 8 * 1024 * 1024;

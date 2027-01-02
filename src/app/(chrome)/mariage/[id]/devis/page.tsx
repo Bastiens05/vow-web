@@ -6,6 +6,8 @@ import { quoteStatusLabel } from "@/lib/domain/quotes";
 import { weddingPaymentSummary } from "@/lib/domain/wedding-payments";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
+import { loadDocumentSettings } from "@/server/document-settings";
+import { coupleFullNames, weddingTitle } from "@/lib/domain/format";
 
 export default async function WeddingQuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -72,7 +74,28 @@ export default async function WeddingQuotePage({ params }: { params: Promise<{ i
           <Link href={`/dossiers?mariage=${id}&fiche=1`}>Ouvrir le dossier complet</Link>
         </p>
       </section>
-      <QuoteForm weddingId={id} category={space.session.vendor?.category ?? null} />
+        <QuoteForm
+          weddingId={id}
+          category={space.session.vendor?.category ?? null}
+          assignment={
+            space.session.vendor
+              ? {
+                  authorName: space.session.profile.full_name || space.session.vendor.business_name,
+                  companyName: space.session.vendor.business_name,
+                  beneficiary:
+                    coupleFullNames(
+                      space.wedding.partner_one_name,
+                      space.wedding.partner_one_last_name,
+                      space.wedding.partner_two_name,
+                      space.wedding.partner_two_last_name,
+                    ) || weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name),
+                  vatExempt: (await loadDocumentSettings(space.session.vendor.id)).vatFranchise,
+                  vatNumber: "",
+                  weddingLabel: `leur mariage du ${space.wedding.wedding_date ?? "date à fixer"}`,
+                }
+              : null
+          }
+        />
     </div>
   );
 }

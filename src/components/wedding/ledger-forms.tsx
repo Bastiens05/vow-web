@@ -10,6 +10,7 @@ import { PAYMENT_KINDS, PAYMENT_METHODS, paymentKindLabel, paymentMethodLabel } 
 import type { VendorCategory } from "@/lib/domain/categories";
 import { offerExample } from "@/lib/domain/trades";
 import { createDeposit, createQuote, recordPayment, setAgreedPrice } from "@/server/actions/ledger";
+import { CopyrightAssignmentFields } from "@/components/wedding/copyright-assignment-fields";
 
 export function AgreedPriceForm({ weddingId, amount }: { weddingId: string; amount: string }) {
   const [state, action, pending] = useActionState(setAgreedPrice.bind(null, weddingId), {});
@@ -62,7 +63,22 @@ export function PaymentForm({ weddingId, invoiceId }: { weddingId: string; invoi
   );
 }
 
-export function QuoteForm({ weddingId, category = null }: { weddingId: string; category?: VendorCategory | null }) {
+export function QuoteForm({
+  weddingId,
+  category = null,
+  assignment = null,
+}: {
+  weddingId: string;
+  category?: VendorCategory | null;
+  assignment?: {
+    authorName: string;
+    companyName: string;
+    beneficiary: string;
+    vatExempt: boolean;
+    vatNumber: string;
+    weddingLabel: string;
+  } | null;
+}) {
   const [state, action, pending] = useActionState(createQuote.bind(null, weddingId), {});
   return (
     <Card>
@@ -74,6 +90,7 @@ export function QuoteForm({ weddingId, category = null }: { weddingId: string; c
         <Field label="Montant (€)">
           <TextInput name="amount" required inputMode="decimal" placeholder="Montant" />
         </Field>
+        {category === "photographer" && assignment ? <CopyrightAssignmentFields {...assignment} /> : null}
         {state.error ? <Alert>{state.error}</Alert> : null}
         {state.success ? <Alert tone="success">{state.success}</Alert> : null}
         <Button type="submit" disabled={pending}>{pending ? "Création…" : "Créer le devis"}</Button>

@@ -48,7 +48,15 @@ export async function PUT(request: Request) {
   if (!key || key.includes("..")) return new NextResponse("Clé invalide", { status: 400 });
   const deniedKey = await authorizeLocalKey(key);
   if (deniedKey) return deniedKey;
+  const { FUNCTION_REQUEST_MAX_BYTES, requestBodyTooLarge, tooHeavyMessage } = await import("@/lib/domain/upload-limits");
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > 0 && requestBodyTooLarge(declared)) {
+    return NextResponse.json({ error: tooHeavyMessage() }, { status: 413 });
+  }
   const body = new Uint8Array(await request.arrayBuffer());
+  if (requestBodyTooLarge(body.byteLength, FUNCTION_REQUEST_MAX_BYTES)) {
+    return NextResponse.json({ error: tooHeavyMessage() }, { status: 413 });
+  }
   await createLocalStore().put({ key, body, contentType: request.headers.get("content-type") || "application/octet-stream" });
   return NextResponse.json({ ok: true });
 }

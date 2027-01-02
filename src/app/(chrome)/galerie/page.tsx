@@ -5,6 +5,7 @@ import { canDeliver } from "@/lib/domain/trades";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { isVendorCategory } from "@/lib/domain/categories";
 import { listMyWeddings } from "@/server/data";
+import { galleryActivityCounts } from "@/server/gallery-activity";
 import { galleryCatalogExists, loadGalleryCatalog } from "@/server/gallery-catalog";
 import { requireSession } from "@/server/session";
 
@@ -20,6 +21,7 @@ export default async function VendorGalleryHubPage() {
   const rows = await Promise.all(
     weddings.map(async (wedding) => {
       const catalog = await loadGalleryCatalog(wedding.id);
+      const counts = await galleryActivityCounts(wedding.id);
       const created = (await galleryCatalogExists(wedding.id)) || catalog.photos.length > 0;
       const expired = Boolean(catalog.expiresAt && catalog.expiresAt < now);
       const status = expired ? "Expirée" : catalog.guestToken ? "Partagée" : "Brouillon";
@@ -32,6 +34,9 @@ export default async function VendorGalleryHubPage() {
         status: created ? status : "À créer",
         created,
         thumb: cover ? `/api/galerie/photo/${cover.id}?mariage=${wedding.id}&v=thumb` : null,
+        opens: counts.opens,
+        views: counts.views,
+        downloads: counts.downloads || catalog.downloads.length,
       };
     }),
   );

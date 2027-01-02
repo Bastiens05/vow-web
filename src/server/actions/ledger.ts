@@ -39,14 +39,53 @@ export async function createQuote(weddingId: string, _prev: ActionState, formDat
   if (title.length < 2) return { error: "Donnez un titre au devis." };
   if (cents === null) return { error: "Indiquez un montant en euros." };
   const supabase = await createClient();
-  const { error } = await supabase.from("quotes").insert({
-    wedding_id: weddingId,
-    vendor_id: session.vendor.id,
-    number: await nextNumber("quotes", session.vendor.id),
-    title,
-    amount_cents: cents,
-  });
-  if (error) return { error: messageFromError(error) };
+  let amount = cents;
+  let assignment = null as import("@/lib/domain/copyright-assignment").CopyrightAssignment | null;
+  if (formData.get("assignment_add") === "on" && session.vendor.category === "photographer") {
+    const { assignmentFromForm, defaultAssignment, validateAssignment, assignmentBillableTtcCents } = await import("@/lib/domain/copyright-assignment");
+    const { loadDocumentSettings } = await import("@/server/document-settings");
+    const settings = await loadDocumentSettings(session.vendor.id);
+    const { data: wedding } = await supabase
+      .from("weddings")
+      .select("partner_one_name, partner_two_name, wedding_date")
+      .eq("id", weddingId)
+      .maybeSingle();
+    assignment = assignmentFromForm(
+      formData,
+      defaultAssignment({
+        authorName: session.profile.full_name || session.vendor.business_name,
+        companyName: session.vendor.business_name,
+        beneficiary: wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Couple",
+        vatExempt: settings.vatFranchise,
+      }),
+    );
+    const invalid = validateAssignment(assignment);
+    if (invalid) return { error: invalid };
+    amount += assignmentBillableTtcCents(assignment);
+  }
+  const { data: created, error } = await supabase
+    .from("quotes")
+    .insert({
+      wedding_id: weddingId,
+      vendor_id: session.vendor.id,
+      number: await nextNumber("quotes", session.vendor.id),
+      title,
+      amount_cents: amount,
+    })
+    .select("id")
+    .maybeSingle();
+  if (error || !created) return { error: messageFromError(error) };
+  if (assignment) {
+    const { saveQuoteAssignment } = await import("@/server/copyright-assignment");
+    const { data: wedding } = await supabase.from("weddings").select("partner_one_name, partner_two_name, wedding_date").eq("id", weddingId).maybeSingle();
+    await saveQuoteAssignment({
+      vendorId: session.vendor.id,
+      weddingId,
+      quoteId: created.id,
+      assignment,
+      weddingLabel: wedding ? `leur mariage de ${wedding.partner_one_name} & ${wedding.partner_two_name}` : "ce mariage",
+    });
+  }
   revalidatePath(`/mariage/${weddingId}/devis`);
   revalidatePath("/dossiers");
   return { success: "Devis créé." };
@@ -83,6 +122,13 @@ export async function setQuoteStatus(formData: FormData) {
   }
   if (!quoteCanBeSent(quote.status)) {
     redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
+  }
+  const { loadQuoteAssignments } = await import("@/server/copyright-assignment");
+  const { validateAssignment } = await import("@/lib/domain/copyright-assignment");
+  const assignments = await loadQuoteAssignments(id);
+  for (const row of assignments) {
+    const invalid = validateAssignment(row.payload);
+    if (invalid) redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
   }
   const [{ data: coupleMembers }, { data: pendingInvites }] = await Promise.all([
     supabase.from("wedding_members").select("user_id").eq("wedding_id", weddingId).eq("member_role", "couple").limit(1),
@@ -163,6 +209,15 @@ export async function respondToQuote(formData: FormData) {
   const supabase = await createClient();
   const { data: couple } = await supabase.rpc("is_wedding_couple", { wid: weddingId });
   if (!couple) return;
+  if (accept) {
+    const { loadQuoteAssignments, acceptQuoteAssignments } = await import("@/server/copyright-assignment");
+    const assignments = await loadQuoteAssignments(id);
+    if (assignments.length > 0 && formData.get("assignment_accept") !== "on") return;
+    if (assignments.length > 0) {
+      const session = await requireSession();
+      await acceptQuoteAssignments(id, session.userId);
+    }
+  }
   await supabase.rpc("respond_to_quote", { p_id: id, p_accept: accept, p_reason: reason });
   const { data: quote } = await supabase.from("quotes").select("vendor_id, number, wedding_id").eq("id", id).maybeSingle();
   if (quote) {
@@ -258,6 +313,11 @@ export async function invoiceQuote(formData: FormData) {
     });
     if (error) redirect(`/mariage/${weddingId}/devis?facture=erreur`);
     await supabase.from("quotes").update({ status: "invoiced" }).eq("id", quote.id);
+  }
+  const { data: issuedInvoice } = await supabase.from("invoices").select("id").eq("quote_id", quote.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (issuedInvoice) {
+    const { freezeAssignmentsOnInvoice } = await import("@/server/copyright-assignment");
+    await freezeAssignmentsOnInvoice(quote.id, issuedInvoice.id);
   }
   const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
   await sendCoupleMail(supabase, weddingId, {

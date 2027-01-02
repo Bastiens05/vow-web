@@ -5,6 +5,30 @@ import { CGV_TEXT, WITHDRAWAL_FORM } from "@/lib/domain/legal-docs";
 import { formatEuros } from "@/lib/domain/money";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
+
+async function CoupleQuoteLine({
+  quote,
+  weddingId,
+}: {
+  quote: { id: string; title: string; amount_cents: number; status: string };
+  weddingId: string;
+}) {
+  const assignments = await loadQuoteAssignments(quote.id);
+  return (
+    <article className="mk-line" style={{ display: "grid", gap: "0.6rem" }}>
+      <p>
+        {quote.title} · {formatEuros(quote.amount_cents)} · {frenchStatus(quote.status)}
+      </p>
+      <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
+        Télécharger le devis
+      </a>
+      {quote.status === "sent" ? (
+        <QuoteResponse quoteId={quote.id} weddingId={weddingId} title={quote.title} assignmentText={assignments.map((row) => row.clause_text).join("\n\n")} />
+      ) : null}
+    </article>
+  );
+}
 
 function frenchStatus(status: string): string {
   if (status === "paid") return "Payée";
@@ -32,15 +56,7 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
     <section className="mk-page" style={{ paddingTop: 0 }}>
       <h2 style={{ fontWeight: 300, fontSize: "1.6rem" }}>Devis, signature et paiement</h2>
       {(quotes ?? []).map((quote) => (
-        <article key={quote.id} className="mk-line" style={{ display: "grid", gap: "0.6rem" }}>
-          <p>
-            {quote.title} · {formatEuros(quote.amount_cents)} · {frenchStatus(quote.status)}
-          </p>
-          <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
-            Télécharger le devis
-          </a>
-          {quote.status === "sent" ? <QuoteResponse quoteId={quote.id} weddingId={weddingId} title={quote.title} /> : null}
-        </article>
+        <CoupleQuoteLine key={quote.id} quote={quote} weddingId={weddingId} />
       ))}
       {(invoices ?? []).map((invoice) => (
         <p key={invoice.id} className="mk-line">
