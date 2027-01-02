@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { purgeEligible, purgeJobEnabled, warningKind, type PurgeCandidate } from "./trial-purge";
+import {
+  purgeEligible,
+  purgeJobEnabled,
+  purgeMailConfigured,
+  purgeWarningsDelivered,
+  warningKind,
+  type PurgeCandidate,
+} from "./trial-purge";
 
 const base: PurgeCandidate = {
   vendorId: "v1",
@@ -61,5 +68,42 @@ describe("purge guards", () => {
   it("prévoit les avertissements J-7 et J-1 avant suppression", () => {
     expect(warningKind("2027-01-16T00:00:00.000Z", new Date("2027-02-08T00:00:00.000Z"))).toBe("purge_j7");
     expect(warningKind("2027-01-16T00:00:00.000Z", new Date("2027-02-14T00:00:00.000Z"))).toBe("purge_j1");
+  });
+
+  it("exige RESEND_API_KEY et EMAIL_FROM avant toute suppression", () => {
+    expect(purgeMailConfigured({})).toBe(false);
+    expect(purgeMailConfigured({ RESEND_API_KEY: "re_test" })).toBe(false);
+    expect(purgeMailConfigured({ EMAIL_FROM: "Ringlink <noreply@example.com>" })).toBe(false);
+    expect(purgeMailConfigured({ RESEND_API_KEY: "  ", EMAIL_FROM: "Ringlink <noreply@example.com>" })).toBe(false);
+    expect(
+      purgeMailConfigured({ RESEND_API_KEY: "re_test", EMAIL_FROM: "Ringlink <noreply@example.com>" }),
+    ).toBe(true);
+  });
+
+  it("refuse une purge si un avertissement a seulement été journalisé", () => {
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "logged", providerMessageId: null },
+        { kind: "purge_j1", status: "sent", providerMessageId: "msg_j1" },
+      ]),
+    ).toMatchObject({ reason: "purge_j7_not_sent" });
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "sent", providerMessageId: "msg_j7" },
+        { kind: "purge_j1", status: "sent", providerMessageId: null },
+      ]),
+    ).toMatchObject({ reason: "purge_j1_not_sent" });
+    expect(purgeWarningsDelivered([{ kind: "purge_j7", status: "sent", providerMessageId: "msg_j7" }])).toMatchObject({
+      reason: "purge_j1_not_sent",
+    });
+  });
+
+  it("autorise la purge seulement si J-7 et J-1 ont un identifiant fournisseur", () => {
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "sent", providerMessageId: "msg_j7" },
+        { kind: "purge_j1", status: "sent", providerMessageId: "msg_j1" },
+      ]),
+    ).toEqual({ ok: true });
   });
 });

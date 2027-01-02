@@ -1,7 +1,7 @@
 import { emailFooter, EMAIL_TEMPLATE_VERSION } from "@/lib/domain/notification-emails";
 import { isNotificationEvent, type NotificationEventId } from "@/lib/domain/notifications";
 import { siteUrl } from "@/lib/env";
-import { sendEmail } from "@/server/mail";
+import { sendEmailResult } from "@/server/mail";
 import { serviceClient } from "@/server/service";
 
 export async function notifyUser(input: {
@@ -67,7 +67,7 @@ export async function notifyUser(input: {
     );
     if (claimed.error) return;
     const settingsUrl = `${siteUrl()}/reglages?v=notifications`;
-    const sent = await sendEmail({
+    const sent = await sendEmailResult({
       to,
       subject: input.email.subject,
       heading: input.email.heading,
@@ -75,16 +75,29 @@ export async function notifyUser(input: {
       buttonLabel: input.email.buttonLabel,
       buttonUrl: input.href,
     });
-    if (!sent) {
+    const delivered = Boolean(sent.ok && sent.id);
+    if (!delivered) {
       console.info("[notify] e-mail non envoyé", { event: input.eventType, reason: "provider_or_flag" });
     }
-    await admin
+    const recorded = await admin
       .from("notification_deliveries" as never)
-      .update({ status: sent ? "sent" : "logged" } as never)
+      .update({
+        status: delivered ? "sent" : "logged",
+        provider_message_id: delivered ? sent.id : null,
+      } as never)
       .eq("user_id", input.userId)
       .eq("event_type", input.eventType)
       .eq("event_key", input.eventKey)
       .eq("channel", "email");
+    if (recorded.error) {
+      await admin
+        .from("notification_deliveries" as never)
+        .update({ status: delivered ? "sent" : "logged" } as never)
+        .eq("user_id", input.userId)
+        .eq("event_type", input.eventType)
+        .eq("event_key", input.eventKey)
+        .eq("channel", "email");
+    }
   } else if (input.email && !emailOn) {
     console.info("[notify] e-mail ignoré selon les préférences", { event: input.eventType });
   }

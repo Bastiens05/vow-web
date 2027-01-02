@@ -36,11 +36,13 @@ export default async function WeddingQuotePage({ params }: { params: Promise<{ i
     <div className="mqv-ledger">
       <section className="mqv-block">
         <h2>Devis et factures</h2>
-        <p className="mqv-pay-note">
-          {money.totalCents > 0
-            ? `${formatEuros(money.paidCents)} encaissés sur ${formatEuros(money.totalCents)}. Reste ${formatEuros(money.remainingCents)}.`
-            : "Aucun devis pour ce mariage."}
-        </p>
+        {money.totalCents > 0 ? (
+          <p className="mqv-pay-note">
+            {formatEuros(money.paidCents)} encaissés sur {formatEuros(money.totalCents)}. Reste {formatEuros(money.remainingCents)}.
+          </p>
+        ) : (quotes ?? []).length === 0 ? (
+          <p className="mqv-pay-note">Aucun devis pour ce mariage.</p>
+        ) : null}
         {(quotes ?? []).length === 0 ? <p className="mqv-pay-note">Créez le devis de ce mariage ci-dessous.</p> : null}
         <ul className="mqv-ledger-list">
           {(quotes ?? []).map((quote) => (

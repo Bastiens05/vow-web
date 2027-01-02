@@ -282,6 +282,9 @@ describe("migration", () => {
     expect(definers).toContain("Compte en lecture seule");
     expect(definers).toContain("revoke execute on function public.vendor_writes_allowed() from anon");
     expect(definers).not.toContain("create_couple_wedding");
+    const proof = readFileSync("supabase/migrations/20270102130000_trial_purge_email_proof.sql", "utf8");
+    expect(proof).toContain("provider_message_id");
+    expect(proof).toContain("notification_deliveries");
   });
 
   it("does not embed a shared access code", () => {

@@ -43,6 +43,29 @@ export function purgeJobEnabled(env: Record<string, string | undefined> = proces
   return trialPurgeEnabled(env);
 }
 
+export function purgeMailConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.RESEND_API_KEY?.trim() && env.EMAIL_FROM?.trim());
+}
+
+export type PurgeWarningProof = {
+  kind: "purge_j7" | "purge_j1";
+  status: string | null;
+  providerMessageId: string | null;
+};
+
+export function warningActuallySent(proof: PurgeWarningProof | undefined): boolean {
+  return proof?.status === "sent" && Boolean(proof.providerMessageId?.trim());
+}
+
+/** Purge only when both warning emails were accepted by the provider, not merely logged. */
+export function purgeWarningsDelivered(proofs: PurgeWarningProof[]): PurgeDecision {
+  const j7 = proofs.find((proof) => proof.kind === "purge_j7");
+  const j1 = proofs.find((proof) => proof.kind === "purge_j1");
+  if (!warningActuallySent(j7)) return { ok: false, reason: "purge_j7_not_sent" };
+  if (!warningActuallySent(j1)) return { ok: false, reason: "purge_j1_not_sent" };
+  return { ok: true };
+}
+
 export function warningKind(trialEndsAt: string, now = new Date()): "purge_j7" | "purge_j1" | null {
   const purgeAt = new Date(trialEndsAt).getTime() + READONLY_DAYS * 86_400_000;
   const days = Math.ceil((purgeAt - now.getTime()) / 86_400_000);

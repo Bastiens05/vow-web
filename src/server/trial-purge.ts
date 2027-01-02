@@ -1,5 +1,13 @@
 import { createObjectStore } from "@/lib/gallery-storage";
-import { purgeEligible, purgeJobEnabled, warningKind, type PurgeCandidate } from "@/lib/domain/trial-purge";
+import {
+  purgeEligible,
+  purgeJobEnabled,
+  purgeMailConfigured,
+  purgeWarningsDelivered,
+  warningKind,
+  type PurgeCandidate,
+  type PurgeWarningProof,
+} from "@/lib/domain/trial-purge";
 import { notificationEmails } from "@/lib/domain/notification-emails";
 import { formatLongDate } from "@/lib/domain/format";
 import { trialDaysLeft, trialPhase, readonlyUntil } from "@/lib/domain/trial-lifecycle";
@@ -87,6 +95,23 @@ export async function runTrialLifecycle(now = new Date()): Promise<{ warned: num
       skipped += 1;
       continue;
     }
+    if (!purgeMailConfigured()) {
+      console.info("[trial-purge] skip: RESEND_API_KEY or EMAIL_FROM missing", { vendorId: vendor.id });
+      skipped += 1;
+      continue;
+    }
+    const proofs = await loadPurgeWarningProofs(admin, vendor.user_id, vendor.id);
+    if (!proofs) {
+      console.info("[trial-purge] skip: warning delivery proof unavailable", { vendorId: vendor.id });
+      skipped += 1;
+      continue;
+    }
+    const warnings = purgeWarningsDelivered(proofs);
+    if (!warnings.ok) {
+      console.info("[trial-purge] skip: warning email not sent", { vendorId: vendor.id, reason: warnings.reason });
+      skipped += 1;
+      continue;
+    }
     const deleted = await purgeVendorAccount(admin, vendor.id, vendor.user_id, profile.email, bill);
     if (deleted) purged += 1;
   }
@@ -104,8 +129,10 @@ async function sendOnce(
   bill: BillingRow,
   eventType: "trial",
 ): Promise<number> {
+  const alreadySent = await warningEmailSent(admin, userId, vendorId, kind);
+  if (alreadySent) return 0;
   const inserted = await admin.from("trial_lifecycle_sends" as never).insert({ vendor_id: vendorId, kind } as never);
-  if (inserted.error) return 0;
+  if (inserted.error && inserted.error.code !== "23505") return 0;
   const limit = formatLongDate(readonlyUntil(bill.trial_ends_at).toISOString().slice(0, 10));
   const mail =
     kind === "trial_j3"
@@ -127,6 +154,56 @@ async function sendOnce(
   });
   void weddingVendorId;
   return 1;
+}
+
+async function warningEmailSent(
+  admin: NonNullable<ReturnType<typeof serviceClient>>,
+  userId: string,
+  vendorId: string,
+  kind: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from("notification_deliveries" as never)
+    .select("status, provider_message_id")
+    .eq("user_id", userId)
+    .eq("event_type", "trial")
+    .eq("event_key", `${vendorId}:${kind}`)
+    .eq("channel", "email")
+    .maybeSingle();
+  if (error) {
+    const fallback = await admin
+      .from("notification_deliveries" as never)
+      .select("status")
+      .eq("user_id", userId)
+      .eq("event_type", "trial")
+      .eq("event_key", `${vendorId}:${kind}`)
+      .eq("channel", "email")
+      .maybeSingle();
+    return (fallback.data as { status?: string | null } | null)?.status === "sent";
+  }
+  if (!data) return false;
+  const row = data as { status?: string | null; provider_message_id?: string | null };
+  return row.status === "sent" && Boolean(row.provider_message_id?.trim());
+}
+
+async function loadPurgeWarningProofs(
+  admin: NonNullable<ReturnType<typeof serviceClient>>,
+  userId: string,
+  vendorId: string,
+): Promise<PurgeWarningProof[] | null> {
+  const { data, error } = await admin
+    .from("notification_deliveries" as never)
+    .select("event_key, status, provider_message_id")
+    .eq("user_id", userId)
+    .eq("event_type", "trial")
+    .eq("channel", "email")
+    .in("event_key", [`${vendorId}:purge_j7`, `${vendorId}:purge_j1`]);
+  if (error) return null;
+  return ((data ?? []) as { event_key: string; status: string | null; provider_message_id: string | null }[]).flatMap((row) => {
+    const kind = row.event_key.endsWith(":purge_j7") ? "purge_j7" : row.event_key.endsWith(":purge_j1") ? "purge_j1" : null;
+    if (!kind) return [];
+    return [{ kind, status: row.status, providerMessageId: row.provider_message_id }];
+  });
 }
 
 async function purgeVendorAccount(

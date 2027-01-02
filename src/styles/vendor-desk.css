@@ -1017,7 +1017,9 @@ body:has(.mqv) .rl-trial {
 .mqv-fiche-body .mq-dossiers > .wrap > .big,
 .mqv-fiche-body .mq-dossiers > .wrap > .drawer,
 .mqv-fiche-body .mq-dossiers > .wrap > .tabrow,
-.mqv-fiche-body .mq-dossiers .couples {
+.mqv-fiche-body .mq-dossiers .couples,
+.mqv-fiche-body .mq-livraisons > .wrap > header.top,
+.mqv-fiche-body .mq-livraisons .galerie-hero-top {
   display: none;
 }
 
