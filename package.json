@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:isolation": "vitest run src/lib/security/isolation.test.ts",
     "test:e2e": "playwright test",
     "seed": "tsx scripts/seed.ts",
     "screenshots": "tsx scripts/capture-screenshots.ts"
