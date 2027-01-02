@@ -1230,11 +1230,14 @@ body:has(.mqv) .cookie-banner {
 
 body:has(.mqv) .help-foot,
 body:has(.mqv) .legal-foot,
-body:has(.mqv) .rl-legal-foot,
 body:has(.mqv) .cookie-foot,
 body:has(.mqv) .cookie-banner,
 body:has(.mqv) .rl-trial {
   display: none !important;
+}
+
+body:has(.mqv) .rl-legal-foot {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .mqv-top {

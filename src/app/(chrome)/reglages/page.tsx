@@ -28,6 +28,10 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
+import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
+import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
+import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -37,7 +41,7 @@ const ROWS = [
   { group: "Entreprise", href: "/reglages?v=produits", label: "Mes produits", detail: "Albums, tirages, coffrets" },
   { group: "Activité", href: "/reglages?v=documents", label: "Réglages des documents", detail: "Numérotation, mentions, conditions générales" },
   { group: "Activité", href: "/reglages?v=paiements", label: "Paiements", detail: "Stripe, acompte par défaut" },
-  { group: "Activité", href: "/reglages?v=agenda", label: "Agenda", detail: "Synchronisation ICS" },
+  { group: "Activité", href: "/reglages?v=agenda", label: "Synchroniser avec mon agenda", detail: "Lien privé pour Google Agenda, Apple Calendrier et Outlook" },
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
   { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
@@ -66,6 +70,9 @@ export default async function SettingsPage({
   const query = await searchParams;
   const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
+  if (query.v === "agenda") {
+    await supabase.rpc("ensure_calendar_feed");
+  }
   const { data: feed } = await supabase.from("calendar_feeds").select("token, revoked_at").eq("user_id", session.userId).maybeSingle();
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
@@ -91,7 +98,7 @@ export default async function SettingsPage({
                     : view === "paiements"
                       ? "Encaissement des acomptes et du solde par les couples."
                       : view === "agenda"
-                        ? "Un lien privé, révocable, qui liste vos mariages, les étapes du jour J et vos rendez-vous."
+                        ? ""
                         : view === "equipe"
                           ? "Un assistant voit les mariages de l’activité. Les devis et les factures restent chez vous."
                           : "";
@@ -359,12 +366,21 @@ export default async function SettingsPage({
     } else if (view === "agenda") {
       const token = feed?.token && !feed.revoked_at ? feed.token : "";
       body = (
-        <div className="form">
-          <div className="field">
-            <label>Lien ICS</label>
-            <input readOnly value={token ? `/api/calendar/${token}` : "Lien inactif"} />
-          </div>
-        </div>
+        <CalendarSyncPanel
+          url={
+            token
+              ? calendarFeedUrl(
+                  publicCalendarOrigin({
+                    requestOrigin: await requestSiteUrl(),
+                    vercelEnv: process.env.VERCEL_ENV,
+                    vercelUrl: process.env.VERCEL_URL,
+                    siteUrl: siteUrl(),
+                  }),
+                  token,
+                )
+              : null
+          }
+        />
       );
     } else if (view === "equipe") {
       body = (

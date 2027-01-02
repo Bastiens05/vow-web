@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { publicObjectUrl } from "@/lib/storage";
+import { logoSrcWithVersion } from "@/lib/images/logo-src";
 import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
@@ -39,17 +41,23 @@ export function CompanyForm(props: {
   mediatorWebsite?: string;
   focusSiret: boolean;
 }) {
+  const router = useRouter();
   const [state, action, pending] = useActionState(saveCompanyProfile, {});
+  const [logoToast, setLogoToast] = useState<string | null>(null);
   const nameParts = props.fullName.trim().split(/\s+/).filter(Boolean);
   const [legalForm, setLegalForm] = useState(props.legalForm);
   const [vat, setVat] = useState(props.vatFranchise ? "franchise" : "assujetti");
   const [logoNote, setLogoNote] = useState("");
   const initialLogo = props.logoPath ? publicObjectUrl("vendor-media", props.logoPath) : null;
-  const [logoSrc, setLogoSrc] = useState<string | null>(initialLogo ? `${initialLogo}?v=${encodeURIComponent(props.logoPath ?? "")}` : null);
+  const [logoSrc, setLogoSrc] = useState<string | null>(logoSrcWithVersion(initialLogo, props.logoPath));
   const [logoFailed, setLogoFailed] = useState(false);
+  const toast = logoToast ?? state.success ?? null;
   async function onLogo(file: File | undefined) {
     if (!file || !props.userId) return;
     try {
+      const preview = URL.createObjectURL(file);
+      setLogoFailed(false);
+      setLogoSrc(preview);
       const prepared = await prepareLogoFile(file);
       const check = validateUpload(prepared, "photo");
       if (!check.ok) {
@@ -75,8 +83,10 @@ export function CompanyForm(props: {
       }
       const remote = publicObjectUrl("vendor-media", path);
       setLogoFailed(false);
-      setLogoSrc(remote ? `${remote}?v=${Date.now()}` : URL.createObjectURL(prepared));
+      setLogoSrc(logoSrcWithVersion(remote, Date.now()) ?? URL.createObjectURL(prepared));
       setLogoNote("Logo enregistré.");
+      setLogoToast("Logo enregistré.");
+      router.refresh();
     } catch {
       setLogoNote("Cette image n'a pas pu être préparée.");
     }
@@ -210,6 +220,11 @@ export function CompanyForm(props: {
         {state.error ? <p role="alert">{state.error}</p> : null}
         {state.success ? <p role="status">{state.success}</p> : null}
       </form>
+      {toast ? (
+        <p className="toast" role="status">
+          {toast}
+        </p>
+      ) : null}
     </div>
   );
 }

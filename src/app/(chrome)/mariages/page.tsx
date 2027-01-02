@@ -8,6 +8,7 @@ import { seasonWeddingLabel, seasonWeddingTone } from "@/lib/domain/season-statu
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
+import { WeddingList } from "@/components/season/wedding-list";
 
 export const metadata: Metadata = { title: "Ma saison" };
 
@@ -104,23 +105,19 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 <Link href="/mariages?vue=reperages">Repérages</Link>
               </nav>
             </div>
-            {[...dated, ...undated].map((wedding) => {
-              const label = seasonWeddingLabel(statusesByWedding.get(wedding.id) ?? []);
-              return (
-              <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
-                <span className="time" style={{ width: 90 }}>
-                  {wedding.wedding_date ? `${wedding.wedding_date.slice(8)} ${SHORT[Number(wedding.wedding_date.slice(5, 7))]}` : "Date à fixer"}
-                </span>
-                <span className="grow">
-                  {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
-                  <small>
-                    {[wedding.venue_name || "Lieu à préciser", countdownLabel(wedding.wedding_date)].filter(Boolean).join(" · ")}
-                  </small>
-                </span>
-                <span className="end">{label} ›</span>
-              </Link>
-              );
-            })}
+            <WeddingList
+              items={[...dated, ...undated].map((wedding) => ({
+                id: wedding.id,
+                title: weddingTitle(wedding.partner_one_name, wedding.partner_two_name),
+                dateLabel: wedding.wedding_date
+                  ? `${wedding.wedding_date.slice(8)} ${SHORT[Number(wedding.wedding_date.slice(5, 7))]}`
+                  : "Date à fixer",
+                detail: [wedding.venue_name || "Lieu à préciser", countdownLabel(wedding.wedding_date)].filter(Boolean).join(" · "),
+                statusLabel: seasonWeddingLabel(statusesByWedding.get(wedding.id) ?? []),
+                weddingDate: wedding.wedding_date,
+                quoteStatuses: statusesByWedding.get(wedding.id) ?? [],
+              }))}
+            />
           </main>
         ) : (
           <main>

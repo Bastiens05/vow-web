@@ -89,7 +89,7 @@ export default async function ChromeLayout({ children }: { children: React.React
               <HelpContactLink />
             </footer>
           ) : null}
-          {path === "/inscription" || path === "/inscription/bienvenue" || (session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? null : <LegalFoot />}
+          {path === "/" || path === "/inscription" || path === "/inscription/bienvenue" ? null : <LegalFoot />}
         </BillingGate>
       </BackNavProvider>
     </UnsavedChangesProvider>
