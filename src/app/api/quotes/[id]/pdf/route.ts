@@ -115,7 +115,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Droit à l’image et droits d’usage",
         paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
+          "Le prestataire reste auteur des photographies. Après paiement intégral, l'usage privé des photos livrées est inclus. Les extensions, notamment tirages, albums et usages supplémentaires, sont facturées à part. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
         ],
       },
       {

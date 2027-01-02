@@ -89,7 +89,7 @@ export default function TermsPage() {
         ))}
       </ul>
       <p>
-        Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit de 14 jours de l&apos;offre Pro. Aucun moyen de
+        Tout nouveau compte prestataire bénéficie d&apos;un essai gratuit d&apos;un mois de l&apos;offre Pro. Aucun moyen de
         paiement n&apos;est demandé pour l&apos;essai, et aucun paiement n&apos;a lieu à son issue. À la fin de
         l&apos;essai, sans abonnement, le compte passe en accès limité pendant 30 jours : consultation des mariages et
         des documents, export des données, galeries déjà livrées toujours visibles par les couples. Aucun nouveau devis,

@@ -144,6 +144,8 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "stripe_webhook_events",
+      "switch_offers",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -307,6 +309,64 @@ describe("migration", () => {
     expect(trace).toContain("'document', 'invitation'");
     expect(trace).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation'");
     expect(trace).toContain("ne pas appliquer");
+    const trialMonth = readFileSync("supabase/migrations/20270102220000_trial_one_month.sql", "utf8");
+    expect(trialMonth).toContain("interval '1 month'");
+    expect(trialMonth).toContain("on conflict (vendor_id) do nothing");
+    expect(trialMonth).toContain("trial_started_at + interval '1 month'");
+    expect(trialMonth).toContain("trial_ends_at > now()");
+    expect(trialMonth).toContain("ne pas appliquer");
+    expect(trialMonth).toContain("supabase/rollbacks/20270102220000_trial_one_month.sql");
+    const founderSwitch = readFileSync("supabase/migrations/20270102221000_founder_testers_switch_offer.sql", "utf8");
+    expect(founderSwitch).toContain("claim_founder_seat");
+    expect(founderSwitch).toContain("coalesce(bill.beta_tester, false) = false");
+    expect(founderSwitch).toContain("trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    expect(founderSwitch).toContain("service_role");
+    expect(founderSwitch).toContain("switch_offers");
+    expect(founderSwitch).toContain("switch_offer_until");
+    expect(founderSwitch).toContain("ne pas appliquer");
+    expect(founderSwitch).toContain("supabase/rollbacks/20270102221000_founder_testers_switch_offer.sql");
+    const trialRollback = readFileSync("supabase/rollbacks/20270102220000_trial_one_month.sql", "utf8");
+    expect(trialRollback).toContain("interval '14 days'");
+    const switchRollback = readFileSync("supabase/rollbacks/20270102221000_founder_testers_switch_offer.sql", "utf8");
+    expect(switchRollback).toContain("drop table if exists public.switch_offers");
+    expect(switchRollback).toContain("trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    const billingPeriod = readFileSync("supabase/migrations/20270102180000_vendor_billing_period.sql", "utf8");
+    expect(billingPeriod).toContain("drop function if exists public.sync_own_vendor_billing(jsonb)");
+    expect(billingPeriod).not.toContain("create or replace function public.sync_own_vendor_billing");
+    expect(billingPeriod).not.toContain("grant execute on function public.sync_own_vendor_billing");
+    expect(billingPeriod).toContain("revoke insert, update, delete on public.vendor_billing from anon, authenticated");
+    expect(billingPeriod).not.toContain("founder_paying_count");
+    expect(billingPeriod).not.toContain("tester_until");
+    expect(billingPeriod).not.toContain("free_until");
+    expect(billingPeriod).not.toContain("comped");
+    const billingInterval = readFileSync("supabase/migrations/20270102222000_billing_interval.sql", "utf8");
+    expect(billingInterval).toContain("billing_interval");
+    expect(billingInterval).toContain("ne pas appliquer");
+    expect(billingInterval).toContain("supabase/rollbacks/20270102222000_billing_interval.sql");
+    const intervalRollback = readFileSync("supabase/rollbacks/20270102222000_billing_interval.sql", "utf8");
+    expect(intervalRollback).toContain("drop column if exists billing_interval");
+    const billingPolicies = [...sql.matchAll(/create policy (\w+) on public\.vendor_billing\b([\s\S]*?);/g)];
+    expect(billingPolicies.map((match) => match[1])).toEqual(["vendor_billing_select"]);
+    expect(billingPolicies[0]?.[2]).toMatch(/for select/i);
+    expect(billingPolicies[0]?.[2]).not.toMatch(/for (update|insert|delete|all)/i);
+    expect(sql).toContain("grant select on public.vendor_billing to authenticated");
+    expect(sql).not.toMatch(/grant\s+(insert|update|delete|all)[^;]*on public\.vendor_billing to (anon|authenticated)/i);
+  });
+
+  it("keeps vendor billing writes on the service role", () => {
+    const sync = readFileSync("src/server/stripe-sync.ts", "utf8");
+    const webhook = readFileSync("src/app/api/stripe/webhook/route.ts", "utf8");
+    expect(sync).toContain("serviceClient()");
+    expect(sync).not.toContain("sync_own_vendor_billing");
+    expect(sync).not.toContain("@/lib/supabase/server");
+    expect(sync).toContain("vendor === input.vendorId");
+    expect(sync).toContain("sessionCustomer === input.customerId");
+    expect(webhook).toContain("serviceClient()");
+    expect(webhook).toContain('admin.from("vendor_billing").update');
+    expect(webhook).toContain("claimFounderSeatIfNeeded");
+    const page = readFileSync("src/app/(chrome)/abonnement/page.tsx", "utf8");
+    expect(page).not.toContain("revalidatePath");
+    expect(sql).not.toContain("sync_own_vendor_billing(p_patch");
   });
 
   it("does not embed a shared access code", () => {

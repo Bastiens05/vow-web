@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import { redirect } from "next/navigation";
 import { TesterOfferBoard, type TesterGrantRow } from "@/components/admin/tester-offer-board";
+import { decideSwitchOffer } from "@/server/actions/switch-offer";
+import { serviceClient } from "@/server/service";
 import { DecideReviewForm } from "@/components/reviews/decide-review-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,6 +40,10 @@ export default async function AdminPage({
       .order("flagged_at", { ascending: false }),
   ]);
   const flaggedReviews = flaggedResult.error ? [] : (flaggedResult.data ?? []);
+  const adminDb = serviceClient();
+  const switchOffers = adminDb
+    ? ((await adminDb.from("switch_offers").select("id, vendor_id, siren, plan, proof_note, status, created_at").eq("status", "pending").order("created_at")).data ?? [])
+    : [];
   const pendingGrants = new Set((notices ?? []).filter((notice) => !notice.activated_at).map((notice) => notice.grant_id));
   const billByVendor = new Map((bills ?? []).map((bill) => [bill.vendor_id, bill]));
   const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
@@ -155,6 +161,37 @@ export default async function AdminPage({
           </table>
         </div>
       </section>
+      {switchOffers.length > 0 ? (
+        <section className="mt-8">
+          <h2 className="text-xl font-semibold">Offres 3 mois à valider</h2>
+          <ul className="mt-4 grid gap-3">
+            {switchOffers.map((offer) => (
+              <li key={offer.id} className="rounded-2xl border border-line bg-paper p-4 text-sm">
+                <p>
+                  SIREN {offer.siren} · {offer.plan}
+                </p>
+                <p className="mt-2 text-muted">{offer.proof_note}</p>
+                <div className="mt-3 flex gap-2">
+                  <form action={decideSwitchOffer}>
+                    <input type="hidden" name="id" value={offer.id} />
+                    <input type="hidden" name="decision" value="approved" />
+                    <button type="submit" className="rounded-full border border-line px-3 py-1">
+                      Valider
+                    </button>
+                  </form>
+                  <form action={decideSwitchOffer}>
+                    <input type="hidden" name="id" value={offer.id} />
+                    <input type="hidden" name="decision" value="rejected" />
+                    <button type="submit" className="rounded-full border border-line px-3 py-1">
+                      Refuser
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <TesterOfferBoard
         prefill={{ email: query.email, trade: query.trade, plan: query.plan }}
         grants={(grants ?? []).flatMap((grant): TesterGrantRow[] =>

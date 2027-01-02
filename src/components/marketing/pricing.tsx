@@ -26,7 +26,7 @@ export function Pricing() {
           {BILLING_YEARLY_ENABLED
             ? "Essentiel 29 €/mois ou 290 €/an. Pro 39 €/mois ou 390 €/an. Studio 69 €/mois ou 690 €/an."
             : "Essentiel 29 €/mois. Pro 39 €/mois. Studio 69 €/mois."}{" "}
-          Essai Pro de 14 jours, sans carte.
+          Essai Pro d&apos;un mois, sans carte.
           Le second shooter est invité gratuitement. Les mariés ne paient jamais.
         </p>
         <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-stretch">

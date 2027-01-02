@@ -1,0 +1,21 @@
+# Charte du programme testeurs
+
+*Version testeurs-2027-01-02.*
+
+Ringlink (ringlink.fr) est édité par **Bastien Sellier**, entrepreneur individuel (micro-entrepreneur), SIREN 934 683 624, c/o MONTORNI SAS (Legal Centre), 33 rue de la Chaussée d'Antin, 75009 Paris, contact@ringlink.fr. Cette charte s'adresse aux **prestataires** professionnels du mariage, en priorité les photographes.
+
+**1. Accès gratuit.** Votre accès se fait par le lien d'invitation personnel que Bastien vous envoie lui-même ; ne le transférez pas. La formule **Studio est gratuite pendant 90 jours** à compter de l'activation, sans paiement ni carte bancaire. Vous pouvez tester un vrai mariage ou un mariage de test. Informez vos couples avant de saisir leurs données, en vous limitant aux données nécessaires.
+
+**2. Version en construction.** Des anomalies, des interruptions ou une perte de données sont possibles. Ringlink met en œuvre des moyens raisonnables pour assurer la sécurité et le fonctionnement du service, sans garantir sa disponibilité. **Conservez hors de Ringlink vos propres copies** de vos photos originales, de vos livrables, de vos contrats et de vos factures.
+
+**3. Confidentialité.** Ne divulguez pas les écrans et fonctions non publics, y compris par captures d'écran, pendant le test et les 12 mois suivants. Les membres de votre équipe et vos couples peuvent utiliser les écrans nécessaires au service. Cette règle ne vise ni les informations publiques, ni vos propres contenus, ni les signalements aux autorités, et ne vous empêche pas de publier un avis sincère.
+
+**4. Vos contenus et vos retours.** Vous gardez vos droits sur vos contenus. Le bouton **« Votre avis »** permet d'envoyer un bug, une idée ou une capture d'écran à Bastien. Vous autorisez Ringlink, à titre non exclusif et gratuit, dans le monde entier et pour la durée des droits, à utiliser, reproduire, adapter et intégrer vos idées et suggestions pour améliorer le service, sans rémunération. Cette autorisation exclut vos photos, les données de vos couples et vos captures. Ringlink ne publie aucun témoignage et n'utilise ni votre nom ni vos contenus à des fins promotionnelles sans votre accord séparé.
+
+**5. Arrêt, export et suppression.** Vous pouvez arrêter le test à tout moment, sans frais. Vous pouvez exporter ou supprimer vos données à tout moment depuis les réglages ou par e-mail à contact@ringlink.fr. Ringlink peut suspendre votre accès en cas d'atteinte grave, conformément aux CGV, ou arrêter le programme avant terme avec un préavis de 15 jours.
+
+**6. Fin des 90 jours.** Nous vous prévenons dans l'application au moins 15 jours avant la fin, et Bastien vous envoie un rappel. Jusqu'à 30 jours après la fin, vous pouvez souscrire volontairement un abonnement au **tarif fondateur** : 30 % de réduction, soit **48,30 € par mois pour Studio** (TVA non applicable), selon l'article 7.2 des CGV d'abonnement. **Rien n'est prélevé automatiquement.** Sans souscription, vous pouvez consulter et exporter toutes vos données pendant ces 30 jours. Ensuite, ou plus tôt à votre demande, elles sont supprimées, sauf obligation légale de conservation. Pensez à récupérer vos documents et à livrer vos galeries avant ; prévenez vos couples de la suppression de leurs galeries.
+
+**7. Responsabilité.** Dans les limites autorisées par la loi, Ringlink n'est pas responsable des dommages indirects liés à cette bêta gratuite. Aucune limitation ne s'applique en cas de faute lourde ou dolosive, de dommage corporel ou lorsque la loi l'interdit ; les droits des personnes concernées par les données personnelles et les obligations impératives de Ringlink restent entiers.
+
+**8. Autres documents.** Les [CGU](https://ringlink.fr/cgu), les [CGV d'abonnement](cgv-abonnement-final.md) (hors règles d'essai, de paiement et de résiliation, tant que vous ne souscrivez pas), le [contrat de sous-traitance](dpa-article-28-final.md) et la [politique de confidentialité](politique-confidentialite-final.md) s'appliquent aussi. En cas de contradiction sur le programme, cette charte prévaut, sauf sur le contrat de sous-traitance. Le plafond de responsabilité calculé sur les sommes payées ne s'applique pas à la période gratuite. Toute modification importante de la charte vous sera soumise pour acceptation. Droit français ; litiges selon l'article 18 des CGV d'abonnement.

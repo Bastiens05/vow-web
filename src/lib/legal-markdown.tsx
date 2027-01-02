@@ -12,6 +12,8 @@ function linkNode(label: string, rawHref: string, key: number): ReactNode {
         ? "/sous-traitance"
           : rawHref === "cgv-abonnement.md" || rawHref === "cgv-abonnement-final.md"
           ? "/cgv"
+          : rawHref === "programme-testeurs.md"
+            ? "/programme-testeurs"
           : rawHref === "https://ringlink.fr/dpa" || rawHref === "/dpa"
             ? "/sous-traitance"
             : rawHref;

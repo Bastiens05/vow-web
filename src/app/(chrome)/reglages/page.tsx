@@ -6,7 +6,7 @@ import { requireSession } from "@/server/session";
 import { VendorAvatar } from "@/components/vendor/vendor-avatar";
 import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
-import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
+import { displayedVendorPlan, planLabel } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
 import { legalFormLabel } from "@/lib/domain/company-profile";
@@ -28,6 +28,7 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
+import { paymentsOpenFor } from "@/server/stripe";
 import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
 import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
 import { siteUrl } from "@/lib/env";
@@ -64,10 +65,30 @@ function priceInput(cents: number | null) {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ v?: string; focus?: string }>;
+  searchParams: Promise<{ v?: string; focus?: string; session_id?: string; portail?: string }>;
 }) {
   const session = await requireSession();
   const query = await searchParams;
+  let cancelAt: string | null = null;
+  let syncedInterval: "month" | "year" | null = null;
+  let syncedAmount: number | null = null;
+  let syncedDiscount: number | null = null;
+  if (query.v === "abonnement" && session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
+    const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+    const synced = await syncVendorBillingFromStripe({
+      vendorId: session.vendor.id,
+      customerId: session.billing?.stripe_customer_id ?? null,
+      sessionId: query.session_id ?? null,
+      email: session.email ?? session.profile.email,
+    });
+    cancelAt = synced.cancelAt;
+    syncedInterval = synced.interval;
+    syncedAmount = synced.snapshot?.amountCents ?? null;
+    syncedDiscount = synced.snapshot?.discountPercent ?? null;
+    const client = await createClient();
+    const refreshed = await client.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
+    if (refreshed.data) session.billing = refreshed.data;
+  }
   const view = query.v === "profil" ? "entreprise" : query.v;
   const supabase = await createClient();
   if (query.v === "agenda") {
@@ -215,13 +236,22 @@ export default async function SettingsPage({
       body = <SecurityForm />;
     } else if (view === "abonnement") {
       const plan = displayedVendorPlan(session.billing);
-      const offer = PLAN_OFFERS.find((item) => item.id === plan);
+      const { settingsPriceLabel, subscriptionInterval } = await import("@/lib/domain/subscription-summary");
+      const storedInterval = session.billing && "billing_interval" in session.billing ? session.billing.billing_interval : null;
+      const interval = syncedInterval ?? subscriptionInterval(storedInterval);
+      const discount = session.billing?.comped ? null : (syncedDiscount ?? session.billing?.discount_percent ?? null);
+      const { listStripeInvoices } = await import("@/server/stripe");
+      const invoices = session.billing?.stripe_customer_id ? await listStripeInvoices(session.billing.stripe_customer_id) : [];
       body = (
         <>
           <SubscriptionPanel
             plan={plan}
-            price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
-            portalReady={Boolean(process.env.STRIPE_SECRET_KEY && session.billing?.stripe_customer_id)}
+            price={settingsPriceLabel(plan, interval, discount, syncedAmount)}
+            portalReady={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && Boolean(session.billing?.stripe_customer_id)}
+            billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
+            cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
+            portalError={query.portail === "erreur"}
+            invoices={invoices}
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>
