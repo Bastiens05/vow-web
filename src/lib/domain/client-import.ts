@@ -34,10 +34,10 @@ export const IMPORT_FIELD_LABELS: Record<ImportField, string> = {
 };
 
 const HEADER_ALIASES: Record<ImportField, string[]> = {
-  partner_one: ["partner_one", "prenom 1", "prénom 1", "prenom marie", "prénom mariée", "first name", "bride", "mariee", "mariée"],
-  partner_one_last: ["partner_one_last", "nom 1", "nom mariee", "nom mariée", "last name 1"],
-  partner_two: ["partner_two", "prenom 2", "prénom 2", "prenom marie", "prénom marié", "groom", "marie"],
-  partner_two_last: ["partner_two_last", "nom 2", "nom marie", "nom marié", "last name 2"],
+  partner_one: ["partner_one", "prenom 1", "prenom mariee", "first name", "bride", "mariee"],
+  partner_one_last: ["partner_one_last", "nom 1", "nom mariee", "last name 1", "nom de famille 1"],
+  partner_two: ["partner_two", "prenom 2", "prenom marie", "groom", "marie"],
+  partner_two_last: ["partner_two_last", "nom 2", "nom marie", "last name 2", "nom de famille 2"],
   couple_email: ["email", "e-mail", "mail", "courriel", "couple_email", "client email", "email client"],
   wedding_date: ["date", "wedding_date", "date mariage", "date du mariage", "wedding date", "jour"],
   venue_name: ["lieu", "venue", "venue_name", "salle", "location"],
@@ -95,12 +95,55 @@ export function parseCsv(text: string): ParsedCsv {
 export function guessColumnMapping(headers: string[]): ColumnMapping {
   const mapping: ColumnMapping = {};
   const normalized = headers.map((header) => fold(header));
+  const used = new Set<number>();
   for (const field of IMPORT_FIELDS) {
     const aliases = HEADER_ALIASES[field].map(fold);
-    const index = normalized.findIndex((header) => aliases.includes(header) || aliases.some((alias) => header.includes(alias)));
-    if (index >= 0 && mapping[field] === undefined) mapping[field] = index;
+    const index = normalized.findIndex(
+      (header, position) =>
+        !used.has(position) && (aliases.includes(header) || aliases.some((alias) => alias.length >= 5 && header.includes(alias))),
+    );
+    if (index >= 0) {
+      mapping[field] = index;
+      used.add(index);
+    }
+  }
+  const firstNames = normalized
+    .map((header, index) => ({ header, index }))
+    .filter((item) => !used.has(item.index) && (item.header === "prenom" || item.header === "first name" || item.header === "firstname"));
+  const lastNames = normalized
+    .map((header, index) => ({ header, index }))
+    .filter((item) => !used.has(item.index) && (item.header === "nom" || item.header === "last name" || item.header === "lastname" || item.header === "nom de famille"));
+  if (mapping.partner_one === undefined && firstNames[0]) {
+    mapping.partner_one = firstNames[0].index;
+    used.add(firstNames[0].index);
+  }
+  if (mapping.partner_one_last === undefined && lastNames[0]) {
+    mapping.partner_one_last = lastNames[0].index;
+    used.add(lastNames[0].index);
+  }
+  if (mapping.partner_two === undefined && firstNames[1]) {
+    mapping.partner_two = firstNames[1].index;
+    used.add(firstNames[1].index);
+  }
+  if (mapping.partner_two_last === undefined && lastNames[1]) {
+    mapping.partner_two_last = lastNames[1].index;
+    used.add(lastNames[1].index);
   }
   return mapping;
+}
+
+export function decodeCsvBytes(bytes: ArrayBuffer | Uint8Array): string {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (data.length >= 3 && data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf) {
+    return new TextDecoder("utf-8").decode(data.subarray(3));
+  }
+  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(data);
+  if (!utf8.includes("\uFFFD")) return utf8;
+  return new TextDecoder("windows-1252").decode(data);
+}
+
+export function quoteImportKey(weddingId: string, amountCents: number, weddingDate: string | null, title: string): string {
+  return `${weddingId}::${amountCents}::${weddingDate ?? ""}::${title.trim().toLowerCase()}`;
 }
 
 export function mapImportRows(parsed: ParsedCsv, mapping: ColumnMapping): MappedImportRow[] {

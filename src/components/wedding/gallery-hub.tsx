@@ -88,14 +88,14 @@ export function GalleryHub({ rows }: { rows: Row[] }) {
                   )}
                   {row.title}
                 </span>
-                <span>{row.date}</span>
-                <span>
+                <span data-label="Date">{row.date}</span>
+                <span data-label="Photos">
                   {row.count} photo{row.count > 1 ? "s" : ""}
                 </span>
-                <span>{row.status}</span>
-                <span>{row.opens ?? 0}</span>
-                <span>{row.views ?? 0}</span>
-                <span>{row.downloads ?? 0}</span>
+                <span data-label="Statut">{row.status}</span>
+                <span data-label="Ouvertures">{row.opens ?? 0}</span>
+                <span data-label="Vues">{row.views ?? 0}</span>
+                <span data-label="Téléchargements">{row.downloads ?? 0}</span>
               </Link>
             ))}
         </div>

@@ -25,8 +25,8 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Ajoutez un fichier CSV." }, { status: 400 });
-  const text = await file.text();
-  const { parseCsv, guessColumnMapping } = await import("@/lib/domain/client-import");
+  const { decodeCsvBytes, parseCsv, guessColumnMapping } = await import("@/lib/domain/client-import");
+  const text = decodeCsvBytes(await file.arrayBuffer());
   const parsed = parseCsv(text);
   return NextResponse.json({ headers: parsed.headers, mapping: guessColumnMapping(parsed.headers), preview: parsed.rows.slice(0, 6) });
 }

@@ -260,31 +260,39 @@ export function validateAssignment(assignment: CopyrightAssignment): string | nu
 export function assignmentFromForm(form: FormData, defaults: CopyrightAssignment): CopyrightAssignment {
   const usageRaw = String(form.get("assignment_usage") ?? defaults.usage);
   const usage = isAssignmentUsage(usageRaw) ? usageRaw : defaults.usage;
+  const seeded = defaultAssignment({
+    usage,
+    authorName: defaults.authorName,
+    companyName: defaults.companyName,
+    beneficiary: defaults.beneficiary,
+    vatExempt: defaults.vatExempt,
+    vatNumber: defaults.vatNumber,
+  });
   const supports = form.getAll("assignment_support").map(String).filter(Boolean);
   const amount = String(form.get("assignment_amount") ?? "").replace(",", ".");
   const cents = Math.round(Number(amount) * 100);
   return {
-    ...defaults,
+    ...seeded,
     usage,
     authorConfirmed: form.get("assignment_author") === "on",
     secondPhotographer: form.get("assignment_second") === "on",
     secondPhotographerNames: String(form.get("assignment_second_names") ?? "").trim(),
     secondPhotographerWrittenOk: form.get("assignment_second_ok") === "on",
-    beneficiary: String(form.get("assignment_beneficiary") ?? defaults.beneficiary).trim(),
+    beneficiary: String(form.get("assignment_beneficiary") ?? seeded.beneficiary).trim(),
     worksMode: form.get("assignment_works") === "selection" ? "selection" : "all_delivered",
     galleryRef: String(form.get("assignment_gallery") ?? "").trim(),
     fileNumbers: String(form.get("assignment_files") ?? "").trim(),
     rawExcluded: form.get("assignment_raw") !== "off",
     reproduction: form.get("assignment_reproduction") === "on",
     representation: form.get("assignment_representation") === "on",
-    supports: supports.length > 0 ? supports : defaults.supports,
-    destination: String(form.get("assignment_destination") ?? defaults.destination).trim(),
+    supports: supports.length > 0 ? supports : seeded.supports,
+    destination: String(form.get("assignment_destination") ?? seeded.destination).trim(),
     exclusive: form.get("assignment_exclusive") === "on",
     exclusiveConfirmed: form.get("assignment_exclusive_ok") === "on",
     durationKind: (["legal", "years", "months", "fixed"] as const).includes(form.get("assignment_duration_kind") as never)
       ? (String(form.get("assignment_duration_kind")) as CopyrightAssignment["durationKind"])
-      : defaults.durationKind,
-    durationValue: Number(form.get("assignment_duration_value") ?? defaults.durationValue) || 0,
+      : seeded.durationKind,
+    durationValue: Number(form.get("assignment_duration_value") ?? seeded.durationValue) || 0,
     durationStart: form.get("assignment_duration_start") === "date" ? "date" : "delivery",
     durationFrom: String(form.get("assignment_duration_from") ?? ""),
     durationTo: String(form.get("assignment_duration_to") ?? ""),
@@ -294,8 +302,8 @@ export function assignmentFromForm(form: FormData, defaults: CopyrightAssignment
     paidAdsLimit: String(form.get("assignment_paid_ads_limit") ?? "").trim(),
     thirdPartyTransfer: form.get("assignment_transfer") === "on",
     thirdPartyLimit: String(form.get("assignment_transfer_limit") ?? "").trim(),
-    priceMode: form.get("assignment_price_mode") === "separate" ? "separate" : "included",
-    amountCents: Number.isFinite(cents) ? Math.max(0, cents) : 0,
+    priceMode: form.get("assignment_price_mode") === "separate" || (form.get("assignment_price_mode") == null && seeded.priceMode === "separate") ? "separate" : "included",
+    amountCents: Number.isFinite(cents) && String(form.get("assignment_amount") ?? "").trim() !== "" ? Math.max(0, cents) : seeded.amountCents,
     effect: form.get("assignment_effect") === "delivery_and_paid" ? "delivery_and_paid" : "delivery",
     technicalAdaptations: String(form.get("assignment_adaptations") ?? "").trim(),
     imageRightsOk: form.get("assignment_image") === "on",

@@ -39,6 +39,20 @@ describe("import clients", () => {
     expect(importReportSummary(preview)).toEqual({ created: 1, attached: 2, skipped: 0, quotes: 3 });
   });
 
+  it("associe Nom et Prénom sans confondre les colonnes", () => {
+    const mapping = guessColumnMapping(["Nom", "Prénom", "Nom", "Prénom", "E-mail", "Date du mariage"]);
+    expect(mapping.partner_one_last).toBe(0);
+    expect(mapping.partner_one).toBe(1);
+    expect(mapping.partner_two_last).toBe(2);
+    expect(mapping.partner_two).toBe(3);
+  });
+
+  it("décode un CSV Windows-1252", async () => {
+    const { decodeCsvBytes } = await import("./client-import");
+    const bytes = Uint8Array.from([0x4c, 0xe9, 0x61]); // Léa en Windows-1252
+    expect(decodeCsvBytes(bytes)).toBe("Léa");
+  });
+
   it("reconnaît les statuts de devis en français", () => {
     expect(parseQuoteStatus("Accepté")).toBe("accepted");
     expect(parseQuoteStatus("brouillon")).toBe("draft");

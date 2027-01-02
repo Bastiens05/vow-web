@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_PRESENTATION,
   lightroomList,
@@ -254,6 +254,10 @@ export function GalleryStudio({
 
   async function takeZip(file: File | undefined) {
     if (!file || quotaBlocked) return;
+    if (file.size > 40 * 1024 * 1024 && !/\.zip$/i.test(file.name)) {
+      setError(`${file.name} : fichier trop volumineux. Taille max : 40 Mo`);
+      return;
+    }
     setError(null);
     const entries = await listZipJpegs(file);
     setZipFile(file);
@@ -296,6 +300,14 @@ export function GalleryStudio({
   }
 
   const current = open === null ? null : ordered[open];
+  useEffect(() => {
+    if (!current || photographer) return;
+    void fetch("/api/galerie/vue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ weddingId, id: current.id, invite: guestToken ?? undefined }),
+    });
+  }, [current, photographer, weddingId, guestToken]);
   const zipHref = guestToken
     ? `/api/galerie/invite?token=${encodeURIComponent(guestToken)}${sectionFilter ? `&section=${encodeURIComponent(sectionFilter)}` : ""}`
     : `/api/mariage/${weddingId}/galerie${sectionFilter ? `?section=${encodeURIComponent(sectionFilter)}` : ""}`;

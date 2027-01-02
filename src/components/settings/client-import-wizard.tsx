@@ -29,7 +29,8 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    const text = await file.text();
+    const { decodeCsvBytes } = await import("@/lib/domain/client-import");
+    const text = decodeCsvBytes(await file.arrayBuffer());
     const parsed = parseCsv(text);
     setCsv(text);
     setHeaders(parsed.headers);
@@ -126,7 +127,7 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
                 <label key={field} style={{ display: "grid", gap: 6 }}>
                   {IMPORT_FIELD_LABELS[field]}
                   <select
-                    value={mapping[field] ?? ""}
+                    value={mapping[field] === undefined ? "" : String(mapping[field])}
                     onChange={(event) =>
                       setMapping((current) => ({
                         ...current,
@@ -200,7 +201,7 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
           <h2>Annuler le dernier import</h2>
           <p className="fine">
             {lastImport
-              ? `Dernier import : ${lastImport.status === "undone" ? "déjà annulé" : "terminé"} · ${new Date(lastImport.created_at).toLocaleString("fr-FR")}`
+              ? `Dernier import : ${lastImport.status === "undone" ? "déjà annulé" : "terminé"} · ${lastImport.created_at.slice(0, 16).replace("T", " ")}`
               : "Aucun import enregistré."}
           </p>
           <button className="btn" type="button" disabled={busy || !lastImport || lastImport.status === "undone"} onClick={() => void undo()}>

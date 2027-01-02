@@ -47,7 +47,7 @@ export function CopyrightAssignmentFields({
         <span>Ajouter une cession de droits d&apos;auteur. Décochez pour conserver la licence privée du contrat existant. L&apos;usage privé reste inclus gratuitement ; seules les extensions sont facturées.</span>
       </label>
       {enabled ? (
-        <div className="grid gap-3">
+        <div className="grid gap-3" key={usage}>
           <label className="grid gap-1 text-sm">
             Modèle d&apos;usage
             <select name="assignment_usage" value={usage} onChange={(event) => setUsage(event.target.value as AssignmentUsage)}>

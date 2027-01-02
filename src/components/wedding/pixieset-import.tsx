@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sectionFromPath } from "@/lib/domain/gallery-catalog";
+import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -101,6 +102,11 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
 
   async function addFiles(list: FileList | File[]) {
     const files = Array.from(list);
+    const rejected = files
+      .filter((file) => !/\.zip$/i.test(file.name) && file.type !== "application/zip")
+      .map((file) => galleryUploadRejectReason(file))
+      .filter((reason): reason is string => Boolean(reason));
+    if (rejected.length > 0) setError(rejected.join(" "));
     const next: Source[] = [];
     for (const file of files) {
       if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
@@ -117,7 +123,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         });
       }
     }
-    const loose = files.filter((file) => file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name));
+    const loose = files.filter((file) => (file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name)) && !galleryUploadRejectReason(file));
     if (loose.length > 0) {
       next.push({
         id: `dossier-${loose.length}-${loose[0]?.name ?? "photos"}`,
@@ -211,6 +217,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               <input type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden {...{ webkitdirectory: "", directory: "" }} onChange={(event) => void addFiles(event.target.files ?? [])} />
             </label>
             {sources.length > 0 ? <p className="fine">{sources.length} fichier{sources.length > 1 ? "s" : ""} prêt{sources.length > 1 ? "s" : ""} · {totalExpected} photos</p> : null}
+            {error ? <p role="alert">{error}</p> : null}
             <button type="button" className="galerie-btn" disabled={sources.length === 0} onClick={() => setStep("choix")}>
               Continuer
             </button>
@@ -255,7 +262,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               </div>
             ))}
             {busy ? <p className="fine">Envoi de l’original, de la version web et de la miniature.</p> : null}
-            {error ? <p>{error}</p> : null}
+            {error ? <p role="alert">{error}</p> : null}
           </section>
         ) : null}
         {step === "verification" ? (

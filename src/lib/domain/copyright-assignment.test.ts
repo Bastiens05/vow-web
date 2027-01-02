@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assignmentBillableTtcCents,
   assignmentClause,
+  assignmentFromForm,
   assignmentInvoiceLine,
   assignmentVatMention,
   assignmentVatRate,
@@ -50,6 +51,28 @@ describe("cession de droits d'auteur", () => {
     expect(assignmentVatRate(franchise)).toBe(0);
     expect(assignmentInvoiceLine(franchise, "12 juin 2027", "D-2027-001")).toContain("L.233-3");
     expect(assignmentInvoiceLine(franchise, "12 juin 2027", "D-2027-001")).not.toContain("0 %");
+  });
+
+  it("conserve l'usage choisi dans le formulaire", () => {
+    const form = new FormData();
+    form.set("assignment_usage", "social");
+    form.set("assignment_author", "on");
+    form.set("assignment_reproduction", "on");
+    form.set("assignment_representation", "on");
+    form.set("assignment_image", "on");
+    form.set("assignment_cession", "on");
+    const assignment = assignmentFromForm(
+      form,
+      defaultAssignment({
+        authorName: "Camille Laurent",
+        companyName: "Atelier Lumière",
+        beneficiary: "Léa Martin & Hugo Bernard",
+        vatExempt: true,
+      }),
+    );
+    expect(assignment.usage).toBe("social");
+    expect(assignment.priceMode).toBe("separate");
+    expect(assignment.amountCents).toBe(15000);
   });
 
   it("bloque l'envoi si un champ obligatoire manque", () => {

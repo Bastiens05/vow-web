@@ -4252,7 +4252,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-livraisons .galerie-section-add input{border:0;border-bottom:1px solid rgba(31,42,34,.16);background:transparent;font:inherit}
 .mq-livraisons .galerie-steps{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0;padding:0;list-style:none;color:var(--sub)}
 .mq-livraisons .galerie-steps .on{color:var(--ink)}
-@media(max-width:700px){.mq-livraisons .galerie-table-head{display:none}.mq-livraisons .galerie-table-row{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.mq-livraisons .galerie-table-head{display:none}.mq-livraisons .galerie-table-row{grid-template-columns:1fr 1fr}.mq-livraisons .galerie-table-row span[data-label]::before{content:attr(data-label) " · ";color:var(--sub);font-size:12px}}
 .mq-livraisons .shot.on{outline:2px solid var(--ink);outline-offset:2px}
 .mq-livraisons .galerie-check{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 .mq-livraisons .galerie-check th,.mq-livraisons .galerie-check td{text-align:left;padding:6px 4px;border-bottom:1px solid rgba(31,42,34,.1)}

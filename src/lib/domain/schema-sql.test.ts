@@ -318,6 +318,10 @@ describe("migration", () => {
     expect(rights).toContain("enable row level security");
     expect(rights).toContain("is_wedding_couple");
     expect(rights).toContain("ne pas appliquer");
+    const filled = readFileSync("supabase/migrations/20270102232000_followup_couple_vars.sql", "utf8");
+    expect(filled).toContain("followup_fill");
+    expect(filled).toContain("{couple}");
+    expect(filled).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

@@ -58,8 +58,15 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const validUntil = shortFr(addDaysIso(quote.created_at, 31));
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
-  const vat = quoteVatMention(identity?.vat_exempt !== false);
-  const assignments = vendor?.category === "photographer" ? await loadQuoteAssignments(quote.id) : [];
+  const vatExempt = identity?.vat_exempt !== false;
+  const assignmentsPreview = vendor?.category === "photographer" ? await loadQuoteAssignments(quote.id) : [];
+  const hasTen = assignmentsPreview.some((row) => row.price_mode === "separate" && row.vat_rate === 10);
+  const vat = vatExempt
+    ? quoteVatMention(true)
+    : hasTen
+      ? "TVA 20 % sur le reportage. TVA 10 % sur la cession de droits d'auteur, si cette ligne est une cession de droits sur des photos originales."
+      : quoteVatMention(false);
+  const assignments = assignmentsPreview;
   const assignmentItems = assignments.map((row) => ({
     title: "Cession de droits d'auteur",
     amount: row.price_mode === "included" ? "Incluse" : formatPdfEuros(row.amount_cents),

@@ -135,20 +135,32 @@ export async function commitClientImport(csv: string, mapping: ColumnMapping) {
 
     let quoteId: string | null = null;
     if (row.quoteAmountCents !== null) {
-      const { data: quote } = await supabase
+      const title = row.quoteTitle.slice(0, 160);
+      const { data: existingQuotes } = await supabase
         .from("quotes")
-        .insert({
-          wedding_id: weddingId,
-          vendor_id: session.vendor.id,
-          number: nextQuote,
-          title: row.quoteTitle.slice(0, 160),
-          amount_cents: row.quoteAmountCents,
-          status: row.quoteStatus ?? "draft",
-        })
-        .select("id")
-        .maybeSingle();
-      quoteId = quote?.id ?? null;
-      if (quoteId) nextQuote += 1;
+        .select("id, title, amount_cents")
+        .eq("wedding_id", weddingId)
+        .eq("vendor_id", session.vendor.id)
+        .eq("amount_cents", row.quoteAmountCents);
+      const duplicate = (existingQuotes ?? []).find((quote) => quote.title.trim().toLowerCase() === title.trim().toLowerCase());
+      if (duplicate) {
+        quoteId = duplicate.id;
+      } else {
+        const { data: quote } = await supabase
+          .from("quotes")
+          .insert({
+            wedding_id: weddingId,
+            vendor_id: session.vendor.id,
+            number: nextQuote,
+            title,
+            amount_cents: row.quoteAmountCents,
+            status: row.quoteStatus ?? "draft",
+          })
+          .select("id")
+          .maybeSingle();
+        quoteId = quote?.id ?? null;
+        if (quoteId) nextQuote += 1;
+      }
     }
 
     const saved = { ...row, weddingId, action: createdWedding ? ("create" as const) : ("attach" as const) };
