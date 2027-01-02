@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { GET } from "./route";
+import { GET, POST } from "./route";
 
 const original = process.env.CRON_SECRET;
 
@@ -19,5 +19,11 @@ describe("cron followups", () => {
       }),
     );
     expect(wrong.status).toBe(401);
+  });
+
+  it("répond 401 à un POST sans secret", async () => {
+    process.env.CRON_SECRET = "cron-test-secret";
+    const denied = await POST(new Request("https://ringlink.fr/api/cron/followups", { method: "POST" }));
+    expect(denied.status).toBe(401);
   });
 });

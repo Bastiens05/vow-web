@@ -78,6 +78,8 @@ export async function commitClientImport(csv: string, mapping: ColumnMapping) {
 
   const createdIds = new Map<number, string>();
   const stored: ImportPreviewRow[] = [];
+  let quotesCreated = 0;
+  let quotesSkipped = 0;
 
   for (const row of preview.rows) {
     if (row.action === "skip") {
@@ -145,6 +147,7 @@ export async function commitClientImport(csv: string, mapping: ColumnMapping) {
       const duplicate = (existingQuotes ?? []).find((quote) => quote.title.trim().toLowerCase() === title.trim().toLowerCase());
       if (duplicate) {
         quoteId = duplicate.id;
+        quotesSkipped += 1;
       } else {
         const { data: quote } = await supabase
           .from("quotes")
@@ -159,7 +162,10 @@ export async function commitClientImport(csv: string, mapping: ColumnMapping) {
           .select("id")
           .maybeSingle();
         quoteId = quote?.id ?? null;
-        if (quoteId) nextQuote += 1;
+        if (quoteId) {
+          nextQuote += 1;
+          quotesCreated += 1;
+        }
       }
     }
 
@@ -168,9 +174,9 @@ export async function commitClientImport(csv: string, mapping: ColumnMapping) {
     await insertImportRow(importId, session.vendor.id, saved, weddingId, quoteId, invitationId, createdWedding);
   }
 
-  const summary = importReportSummary(stored);
+  const summary = importReportSummary(stored, { created: quotesCreated, skipped: quotesSkipped });
   await supabase.from("vendor_client_imports" as never).update({ report: summary } as never).eq("id", importId);
-  return { importId, rows: stored, summary, emailsSent: 0 };
+  return { importId, rows: stored, summary, emailsSent: 0, importedAt: new Date().toISOString(), status: "completed" };
 }
 
 export async function undoLastClientImport() {

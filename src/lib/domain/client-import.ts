@@ -180,12 +180,17 @@ export function parseQuoteStatus(value: string): QuoteStatus | null {
   return isQuoteStatus(folded) ? folded : null;
 }
 
-export function importReportSummary(rows: ImportPreviewRow[]) {
+export function importReportSummary(
+  rows: ImportPreviewRow[],
+  quotes?: { created: number; skipped: number },
+) {
+  const planned = rows.filter((row) => row.action !== "skip" && row.quoteAmountCents !== null).length;
   return {
     created: rows.filter((row) => row.action === "create").length,
     attached: rows.filter((row) => row.action === "attach").length,
     skipped: rows.filter((row) => row.action === "skip").length,
-    quotes: rows.filter((row) => row.action !== "skip" && row.quoteAmountCents !== null).length,
+    quotes: quotes?.created ?? planned,
+    quotesSkipped: quotes?.skipped ?? 0,
   };
 }
 

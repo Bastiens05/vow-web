@@ -1,3 +1,5 @@
+import { tooHeavyMessage } from "./upload-limits";
+
 export function canAccessPrivateGallery(input: {
   couple: boolean;
   vendorCategory: string | null | undefined;
@@ -31,13 +33,15 @@ export function canZipFromGallery(input: {
   return (input.couple || input.guest) && input.guestZip;
 }
 
+export const GALLERY_PHOTO_MAX_BYTES = 40 * 1024 * 1024;
+export const GALLERY_PHOTO_MAX_LABEL = "40 Mo";
+
 export function galleryUploadRejectReason(file: { name: string; size: number; type: string }): string | null {
   const name = file.name.trim() || "fichier";
   const jpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name);
   const png = file.type === "image/png" || /\.png$/i.test(file.name);
-  const limits = "Formats acceptés : JPG, PNG. Taille max : 40 Mo";
-  if (!jpeg && !png) return `${name} : format non accepté. ${limits}`;
-  if (file.size <= 0 || file.size > 40 * 1024 * 1024) return `${name} : fichier trop volumineux. ${limits}`;
+  if (!jpeg && !png) return `${name} : format non accepté. Formats acceptés : JPG, PNG. Taille max : ${GALLERY_PHOTO_MAX_LABEL}`;
+  if (file.size <= 0 || file.size > GALLERY_PHOTO_MAX_BYTES) return tooHeavyMessage(GALLERY_PHOTO_MAX_LABEL);
   return null;
 }
 

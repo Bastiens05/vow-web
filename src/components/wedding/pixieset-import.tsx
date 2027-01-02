@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sectionFromPath } from "@/lib/domain/gallery-catalog";
 import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
+import { readApiJson, tooHeavyMessage } from "@/lib/domain/upload-limits";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -33,7 +34,11 @@ function matchWedding(label: string, weddings: WeddingOption[]): string {
 
 async function put(url: string, body: Blob, type: string) {
   const response = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body });
-  if (!response.ok) throw new Error("Envoi interrompu.");
+  if (response.status === 413) throw new Error(tooHeavyMessage(url.startsWith("/api/") ? "4,5 Mo" : "40 Mo"));
+  if (!response.ok) {
+    const payload = await readApiJson<{ error?: string }>(response);
+    throw new Error(payload.error || "Envoi interrompu.");
+  }
 }
 
 async function uploadPhoto(weddingId: string, file: File, section: string) {
@@ -42,7 +47,7 @@ async function uploadPhoto(weddingId: string, file: File, section: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ weddingId, name: file.name, size: file.size, type: file.type || "image/jpeg", section }),
   });
-  const payload = (await presign.json()) as {
+  const payload = await readApiJson<{
     duplicate?: boolean;
     id?: string;
     hd?: { url: string };
@@ -50,7 +55,7 @@ async function uploadPhoto(weddingId: string, file: File, section: string) {
     web?: { url: string };
     multipart?: { key: string; uploadId: string; partSize: number; parts: { partNumber: number; url: string }[] } | null;
     error?: string;
-  };
+  }>(presign);
   if (payload.duplicate) return;
   if (!payload.id || !payload.thumb || !payload.web) throw new Error(payload.error || "Envoi impossible.");
   const thumb = await makeDerivative(file, 400);

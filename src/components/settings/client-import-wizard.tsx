@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   IMPORT_FIELD_LABELS,
@@ -11,10 +12,18 @@ import {
   type ImportField,
   type ImportPreviewRow,
 } from "@/lib/domain/client-import";
+import {
+  FUNCTION_REQUEST_MAX_BYTES,
+  readApiJson,
+  requestBodyTooLarge,
+  tooHeavyMessage,
+} from "@/lib/domain/upload-limits";
 
-type Summary = { created: number; attached: number; skipped: number; quotes: number };
+type Summary = { created: number; attached: number; skipped: number; quotes: number; quotesSkipped?: number };
+type LastImport = { status: string; created_at: string };
 
-export function ClientImportWizard({ lastImport }: { lastImport: { status: string; created_at: string } | null }) {
+export function ClientImportWizard({ lastImport }: { lastImport: LastImport | null }) {
+  const router = useRouter();
   const [csv, setCsv] = useState("");
   const [headers, setHeaders] = useState<string[]>([]);
   const [mapping, setMapping] = useState<ColumnMapping>({});
@@ -24,11 +33,17 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [undoMessage, setUndoMessage] = useState<string | null>(null);
+  const [last, setLast] = useState<LastImport | null>(lastImport);
 
   const sample = useMemo(() => parseCsv(csv).rows.slice(0, 3), [csv]);
 
   async function onFile(file: File | undefined) {
     if (!file) return;
+    if (requestBodyTooLarge(file.size, FUNCTION_REQUEST_MAX_BYTES)) {
+      setError(tooHeavyMessage());
+      setStep("fichier");
+      return;
+    }
     const { decodeCsvBytes } = await import("@/lib/domain/client-import");
     const text = decodeCsvBytes(await file.arrayBuffer());
     const parsed = parseCsv(text);
@@ -40,50 +55,60 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
     setSummary(null);
   }
 
-  async function preview() {
-    setBusy(true);
-    setError(null);
-    const response = await fetch("/api/import/clients", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ csv, mapping, commit: false }),
-    });
-    const payload = (await response.json()) as { rows?: ImportPreviewRow[]; summary?: Summary; error?: string };
-    setBusy(false);
-    if (!response.ok || !payload.rows) {
-      setError(payload.error || "L'aperçu n'a pas pu être préparé.");
+  async function send(commit: boolean) {
+    const body = JSON.stringify({ csv, mapping, commit });
+    if (requestBodyTooLarge(new TextEncoder().encode(body).byteLength, FUNCTION_REQUEST_MAX_BYTES)) {
+      setError(tooHeavyMessage());
       return;
     }
-    setRows(payload.rows);
-    setSummary(payload.summary ?? null);
-    setStep("apercu");
-  }
-
-  async function commit() {
     setBusy(true);
     setError(null);
-    const response = await fetch("/api/import/clients", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ csv, mapping, commit: true }),
-    });
-    const payload = (await response.json()) as { rows?: ImportPreviewRow[]; summary?: Summary; error?: string };
-    setBusy(false);
-    if (!response.ok || !payload.rows) {
-      setError(payload.error || "L'import n'a pas abouti.");
-      return;
+    try {
+      const response = await fetch("/api/import/clients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      const payload = await readApiJson<{
+        rows?: ImportPreviewRow[];
+        summary?: Summary;
+        error?: string;
+        importedAt?: string;
+        status?: string;
+      }>(response);
+      if (!response.ok || !payload.rows) {
+        setError(payload.error || (commit ? "L'import n'a pas abouti." : "L'aperçu n'a pas pu être préparé."));
+        return;
+      }
+      setRows(payload.rows);
+      setSummary(payload.summary ?? null);
+      setStep(commit ? "rapport" : "apercu");
+      if (commit) {
+        setLast({ status: payload.status ?? "completed", created_at: payload.importedAt ?? new Date().toISOString() });
+        router.refresh();
+      }
+    } catch {
+      setError(commit ? "L'import n'a pas abouti." : "L'aperçu n'a pas pu être préparé.");
+    } finally {
+      setBusy(false);
     }
-    setRows(payload.rows);
-    setSummary(payload.summary ?? null);
-    setStep("rapport");
   }
 
   async function undo() {
     setBusy(true);
-    const response = await fetch("/api/import/undo", { method: "POST" });
-    const payload = (await response.json()) as { ok?: boolean; error?: string; removedWeddings?: number };
-    setBusy(false);
-    setUndoMessage(payload.ok ? `Dernier import annulé. ${payload.removedWeddings ?? 0} mariage(s) créé(s) ont été retirés.` : payload.error || "Annulation impossible.");
+    try {
+      const response = await fetch("/api/import/undo", { method: "POST" });
+      const payload = await readApiJson<{ ok?: boolean; error?: string; removedWeddings?: number }>(response);
+      setUndoMessage(payload.ok ? `Dernier import annulé. ${payload.removedWeddings ?? 0} mariage(s) créé(s) ont été retirés.` : payload.error || "Annulation impossible.");
+      if (payload.ok) {
+        setLast((current) => (current ? { ...current, status: "undone" } : current));
+        router.refresh();
+      }
+    } catch {
+      setUndoMessage("Annulation impossible.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -113,6 +138,9 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
               Fichier CSV
               <input type="file" accept=".csv,text/csv" onChange={(event) => void onFile(event.target.files?.[0])} />
             </label>
+            <p className="fine" style={{ marginTop: 8 }}>
+              Taille max : 4,5 Mo.
+            </p>
             <p className="fine" style={{ marginTop: 16 }}>
               <Link href="/galerie/import">Importer des galeries par lot</Link>
             </p>
@@ -146,7 +174,7 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
               ))}
             </div>
             {sample.length > 0 ? <p className="fine">Aperçu brut : {sample.map((line) => line.slice(0, 3).join(" · ")).join(" / ")}</p> : null}
-            <button className="btn primary" type="button" disabled={busy} onClick={() => void preview()} style={{ marginTop: 16 }}>
+            <button className="btn primary" type="button" disabled={busy} onClick={() => void send(false)} style={{ marginTop: 16 }}>
               Voir l&apos;aperçu
             </button>
           </section>
@@ -158,7 +186,8 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
             {summary ? (
               <p className="fine">
                 {summary.created} créé{summary.created > 1 ? "s" : ""} · {summary.attached} rattaché{summary.attached > 1 ? "s" : ""} · {summary.skipped} ignoré
-                {summary.skipped > 1 ? "s" : ""} · {summary.quotes} devis
+                {summary.skipped > 1 ? "s" : ""} · {summary.quotes} devis créé{summary.quotes > 1 ? "s" : ""}
+                {summary.quotesSkipped ? ` · ${summary.quotesSkipped} devis déjà présent${summary.quotesSkipped > 1 ? "s" : ""}` : ""}
               </p>
             ) : null}
             <table style={{ width: "100%", marginTop: 16, borderCollapse: "collapse" }}>
@@ -184,7 +213,7 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
               </tbody>
             </table>
             {step === "apercu" ? (
-              <button className="btn primary" type="button" disabled={busy} onClick={() => void commit()} style={{ marginTop: 16 }}>
+              <button className="btn primary" type="button" disabled={busy} onClick={() => void send(true)} style={{ marginTop: 16 }}>
                 Importer sans envoyer d&apos;e-mail
               </button>
             ) : (
@@ -200,11 +229,11 @@ export function ClientImportWizard({ lastImport }: { lastImport: { status: strin
         <section style={{ marginTop: 36 }}>
           <h2>Annuler le dernier import</h2>
           <p className="fine">
-            {lastImport
-              ? `Dernier import : ${lastImport.status === "undone" ? "déjà annulé" : "terminé"} · ${lastImport.created_at.slice(0, 16).replace("T", " ")}`
+            {last
+              ? `Dernier import : ${last.status === "undone" ? "déjà annulé" : "terminé"} · ${last.created_at.slice(0, 16).replace("T", " ")}`
               : "Aucun import enregistré."}
           </p>
-          <button className="btn" type="button" disabled={busy || !lastImport || lastImport.status === "undone"} onClick={() => void undo()}>
+          <button className="btn" type="button" disabled={busy || !last || last.status === "undone"} onClick={() => void undo()}>
             Annuler le dernier import
           </button>
           {undoMessage ? <p className="fine">{undoMessage}</p> : null}

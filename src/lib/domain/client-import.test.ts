@@ -36,7 +36,14 @@ describe("import clients", () => {
     expect(preview[1]?.action).toBe("attach");
     expect(preview[2]?.action).toBe("create");
     expect(duplicateKey("LEA@exemple.fr", "2027-06-12")).toBe("lea@exemple.fr::2027-06-12");
-    expect(importReportSummary(preview)).toEqual({ created: 1, attached: 2, skipped: 0, quotes: 3 });
+    expect(importReportSummary(preview)).toEqual({ created: 1, attached: 2, skipped: 0, quotes: 3, quotesSkipped: 0 });
+    expect(importReportSummary(preview, { created: 0, skipped: 1 })).toEqual({
+      created: 1,
+      attached: 2,
+      skipped: 0,
+      quotes: 0,
+      quotesSkipped: 1,
+    });
   });
 
   it("associe Nom et Prénom sans confondre les colonnes", () => {

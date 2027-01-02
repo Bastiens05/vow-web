@@ -13,6 +13,7 @@ import {
   type GalleryPresentation,
 } from "@/lib/domain/gallery-catalog";
 import { galleryUploadRejectReason } from "@/lib/domain/gallery-access";
+import { readApiJson, tooHeavyMessage } from "@/lib/domain/upload-limits";
 import { jpegTakenAt, makeDerivative } from "@/lib/gallery/derivatives";
 import { listZipJpegs, readZipJpeg, type ZipJpegRef } from "@/lib/gallery/zip-read";
 
@@ -22,7 +23,11 @@ const QUEUE_KEY = "ringlink-gallery-queue";
 
 async function put(url: string, body: Blob, type: string) {
   const response = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body });
-  if (!response.ok) throw new Error("Envoi interrompu.");
+  if (response.status === 413) throw new Error(tooHeavyMessage(url.startsWith("/api/") ? "4,5 Mo" : "40 Mo"));
+  if (!response.ok) {
+    const payload = await readApiJson<{ error?: string }>(response);
+    throw new Error(payload.error || "Envoi interrompu.");
+  }
 }
 
 async function putMultipart(file: File, parts: { partNumber: number; url: string }[], partSize: number) {
@@ -31,6 +36,7 @@ async function putMultipart(file: File, parts: { partNumber: number; url: string
     const start = (part.partNumber - 1) * partSize;
     const chunk = file.slice(start, Math.min(file.size, start + partSize));
     const response = await fetch(part.url, { method: "PUT", body: chunk });
+    if (response.status === 413) throw new Error(tooHeavyMessage("40 Mo"));
     if (!response.ok) throw new Error("Envoi interrompu.");
     etags.push({ partNumber: part.partNumber, etag: response.headers.get("ETag") || response.headers.get("etag") || "" });
   }
@@ -157,7 +163,7 @@ export function GalleryStudio({
                   section: item.section,
                 }),
               });
-              const payload = (await presign.json()) as {
+              const payload = await readApiJson<{
                 duplicate?: boolean;
                 id?: string;
                 hd?: { url: string };
@@ -165,7 +171,7 @@ export function GalleryStudio({
                 web?: { url: string };
                 multipart?: { key: string; uploadId: string; partSize: number; parts: { partNumber: number; url: string }[] } | null;
                 error?: string;
-              };
+              }>(presign);
               if (payload.duplicate) {
                 item.status = "ok";
                 setDone((value) => value + 1);
@@ -255,7 +261,7 @@ export function GalleryStudio({
   async function takeZip(file: File | undefined) {
     if (!file || quotaBlocked) return;
     if (file.size > 40 * 1024 * 1024 && !/\.zip$/i.test(file.name)) {
-      setError(`${file.name} : fichier trop volumineux. Taille max : 40 Mo`);
+      setError(tooHeavyMessage("40 Mo"));
       return;
     }
     setError(null);
