@@ -5,7 +5,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/page-header";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
-import { invitationPath } from "@/lib/domain/paths";
+import { invitationPath, safeNextPath } from "@/lib/domain/paths";
 import { acceptInvitation } from "@/server/actions/weddings";
 import { previewInvitation } from "@/server/data";
 import { getSession } from "@/server/session";
@@ -17,13 +17,15 @@ export default async function InvitationPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { token } = await params;
   const query = await searchParams;
   const preview = await previewInvitation(token);
   const session = await getSession();
-  const next = invitationPath(token);
+  const followPath = safeNextPath(query.next, "");
+  const follow = followPath ? `?next=${encodeURIComponent(followPath)}` : "";
+  const next = `${invitationPath(token)}${follow}`;
 
   return (
     <Container narrow>
@@ -79,6 +81,7 @@ export default async function InvitationPage({
             {session && session.profile.email.toLowerCase() === preview.email.toLowerCase() ? (
               <form action={acceptInvitation} className="mt-6">
                 <input type="hidden" name="token" value={token} />
+                {followPath ? <input type="hidden" name="next" value={followPath} /> : null}
                 <Button type="submit">Rejoindre le mariage</Button>
               </form>
             ) : session ? (

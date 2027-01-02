@@ -68,6 +68,16 @@ export async function notifyUser(input: {
 
   const to = input.email?.to || profile?.email;
   if ((emailOn || locked) && input.email && to) {
+    const existing = await admin
+      .from("notification_deliveries" as never)
+      .select("status")
+      .eq("user_id", input.userId)
+      .eq("event_type", input.eventType)
+      .eq("event_key", input.eventKey)
+      .eq("channel", "email")
+      .maybeSingle();
+    const existingStatus = (existing.data as { status?: string | null } | null)?.status;
+    if (existingStatus === "sent" || existingStatus === "delivered" || existingStatus === "pending") return;
     const claimed = await admin.from("notification_deliveries" as never).upsert(
       {
         user_id: input.userId,
