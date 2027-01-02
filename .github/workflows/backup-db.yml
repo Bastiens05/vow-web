@@ -1,0 +1,46 @@
+name: Daily encrypted database backup
+
+on:
+  schedule:
+    # 03:00 Europe/Paris = 02:00 UTC en hiver, 01:00 UTC en été.
+    - cron: "0 1 * * *"
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Garder uniquement 03:00 Europe/Paris
+        if: github.event_name == 'schedule'
+        run: |
+          hour="$(TZ=Europe/Paris date +%H)"
+          if [ "$hour" != "03" ]; then
+            echo "Hors créneau 03:00 Europe/Paris (heure actuelle ${hour})."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+        id: gate
+
+      - uses: actions/checkout@v4
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+
+      - name: Installer pg_dump, age et AWS CLI
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common age awscli
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Sauvegarder, chiffrer, envoyer, purger
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: bash scripts/backup-db.sh

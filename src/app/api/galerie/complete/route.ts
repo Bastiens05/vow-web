@@ -30,15 +30,6 @@ export async function POST(request: Request) {
   const name = String(body.name ?? "").slice(0, 180);
   if (!id || !name) return NextResponse.json({ error: "Photo incomplète." }, { status: 400 });
   const supabase = await createClient();
-  if (body.multipart?.uploadId) {
-    const store = createObjectStore(supabase);
-    await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
-  }
-  const catalog = await loadGalleryCatalog(weddingId);
-  if (!catalog.photos.some((photo) => photo.id === id)) {
-    const quota = await galleryUploadBlocked(space.session, Number(body.size ?? 0));
-    if (quota.blocked) return NextResponse.json({ error: quota.message, upgrade: quota.plan !== "studio" }, { status: 409 });
-  }
   const store = createObjectStore(supabase);
   const keys = galleryObjectKeys({
     backend: store.backend,
@@ -47,6 +38,26 @@ export async function POST(request: Request) {
     userId: space.session.userId,
     photoId: id,
   });
+  if (body.multipart?.uploadId) {
+    const { galleryKeyBelongsToWedding } = await import("@/lib/domain/gallery-keys");
+    if (
+      body.multipart.key !== keys.hdKey ||
+      !galleryKeyBelongsToWedding({
+        key: body.multipart.key,
+        weddingId,
+        userId: space.session.userId,
+        vendorId: space.session.vendor?.id,
+      })
+    ) {
+      return NextResponse.json({ error: "Clé de fichier refusée." }, { status: 403 });
+    }
+    await store.completeMultipart?.(body.multipart.key, body.multipart.uploadId, body.multipart.parts);
+  }
+  const catalog = await loadGalleryCatalog(weddingId);
+  if (!catalog.photos.some((photo) => photo.id === id)) {
+    const quota = await galleryUploadBlocked(space.session, Number(body.size ?? 0));
+    if (quota.blocked) return NextResponse.json({ error: quota.message, upgrade: quota.plan !== "studio" }, { status: 409 });
+  }
   const section = String(body.section ?? "Galerie").slice(0, 80) || "Galerie";
   if (!space.session.vendor?.id) return NextResponse.json({ error: "403" }, { status: 403 });
   await appendGalleryPhoto(

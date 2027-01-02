@@ -113,6 +113,7 @@ describe("migration", () => {
       "vendor_invoice_counters",
       "invoice_payments",
       "vendor_activity",
+      "document_shares",
       "gallery_settings",
       "gallery_locks",
       "gallery_selections",
@@ -323,4 +324,18 @@ describe("migration", () => {
     expect(sql.toLowerCase()).not.toContain("access_code");
     expect(sql).not.toMatch(/password\s+text/i);
   });
+
+  it("ferme les fonctions cron et le TRUNCATE anon", () => {
+    const isolation = readFileSync("supabase/migrations/20270102200000_isolation_cron_storage.sql", "utf8");
+    expect(isolation).toContain("revoke all on function public.run_due_reminders()");
+    expect(isolation).toContain("grant execute on function public.due_day_briefs(date) to service_role");
+    expect(isolation).toContain("revoke truncate, trigger, references");
+    expect(isolation).toContain("is_wedding_member(public.storage_wedding_id(object_name))");
+    expect(isolation).toContain("vendor_media_authenticated_read");
+    expect(isolation).toContain("drop policy if exists vendor_media_public_read");
+    expect(isolation).toContain("add column if not exists beta_tester boolean not null default false");
+    expect(isolation).toContain("bill.trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    expect(isolation).toContain("current_user in ('postgres', 'service_role', 'supabase_admin')");
+  });
 });
+

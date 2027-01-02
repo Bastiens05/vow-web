@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const supabase = await createClient();
+  const { data: documentRow } = await supabase.from("documents").select("id, file_name").eq("id", id).maybeSingle();
+  if (!documentRow) return new NextResponse("Introuvable", { status: 404 });
   const { data: request } = await supabase
     .from("signature_requests")
     .select("status, signer_name, signed_at, signer_ip, signer_user_agent, document_sha256, document_id, documents(file_name)")

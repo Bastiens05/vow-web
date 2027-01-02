@@ -6,6 +6,7 @@ import type { VendorCategory } from "@/lib/domain/categories";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { positiveBadgeCount } from "@/lib/domain/badge-count";
 import { vendorHomeCaption } from "@/lib/domain/vendor-home-caption";
+import { VendorHomeLegal } from "@/components/wedding/vendor-home-legal";
 
 const SHORTCUTS: ReadonlyArray<{ href: string; label: string; icon: string; badge?: "messages" | "dossiers" }> = [
   { href: "/mariages", label: "Mariages", icon: "calendar" },
@@ -134,6 +135,7 @@ export function VendorHomeScreen({
             </nav>
           </div>
         </div>
+        <VendorHomeLegal />
       </div>
     </div>
   );

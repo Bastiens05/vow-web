@@ -805,9 +805,15 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-dossiers .lg2,.mq-dossiers .go .ms{display:none}
 .mq-dossiers .panel{width:580px;padding:30px 40px 36px;overflow-y:auto;z-index:5}
 .mq-dossiers .dim{z-index:4}
+.mq-dossiers.sheet-open .panel{top:var(--rl-trial-offset, 0px);padding-top:8px}
+.mq-dossiers.sheet-open .p-top{min-height:44px;padding-right:216px;align-items:center}
+.mq-dossiers.sheet-open .p-top .x{display:none}
+.mq-dossiers.sheet-open .p-top .msg{width:44px;height:44px}
 @media (max-width:600px){
   .mq-dossiers.sheet-open .wrap > :not(.panel):not(.dim){display:none}
-  .mq-dossiers.sheet-open .panel{position:fixed;inset:0;width:100%;background:#fff}
+  .mq-dossiers.sheet-open .panel{position:fixed;inset:0;top:var(--rl-trial-offset, 0px);width:100%;background:#fff;padding:8px 12px 24px}
+  .mq-dossiers.sheet-open .p-top{min-height:44px;padding-right:216px}
+  .mq-dossiers.sheet-open .p-top .msg{width:44px;height:44px}
 }
 .mq-dossiers .dim{z-index:4}
 .mq-dossiers .p-top{font-size:15px;font-weight:300}
