@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
-import { QUOTE_LINE_KINDS, quoteLineKindLabel, quoteLinesSubtotalCents, type QuoteLineInput } from "@/lib/domain/quote-lines";
+import { QUOTE_LINE_KINDS, formatQuoteLineAmount, quoteLineKindLabel, quoteTotals, type QuoteLineInput } from "@/lib/domain/quote-lines";
 import { formatEuros } from "@/lib/domain/money";
 import { saveQuoteDraft } from "@/server/actions/quote-cycle";
 
@@ -19,6 +19,7 @@ const emptyLine = (): QuoteLineInput => ({
   quantity: 1,
   unitPriceCents: 0,
   discountPercent: 0,
+  discountCents: 0,
   optional: false,
   selected: true,
 });
@@ -37,6 +38,8 @@ export function QuoteEditor({
     notes: string;
     depositKind: "percent" | "amount";
     depositValue: number;
+    discountKind: "percent" | "amount";
+    discountValue: number;
     validUntil: string;
     lines: QuoteLineInput[];
   };
@@ -44,7 +47,16 @@ export function QuoteEditor({
   const action = saveQuoteDraft.bind(null, weddingId, quoteId);
   const [state, formAction, pending] = useActionState(action, {});
   const [lines, setLines] = useState<QuoteLineInput[]>(initial?.lines?.length ? initial.lines : [emptyLine()]);
-  const total = useMemo(() => quoteLinesSubtotalCents(lines.filter((line) => line.title.trim())), [lines]);
+  const [discountKind, setDiscountKind] = useState<"percent" | "amount">(initial?.discountKind ?? "percent");
+  const [discountValue, setDiscountValue] = useState(initial?.discountKind === "amount" ? (initial.discountValue / 100).toFixed(2) : String(initial?.discountValue ?? 0));
+  const totals = useMemo(
+    () =>
+      quoteTotals(lines.filter((line) => line.title.trim()), {
+        kind: discountKind,
+        value: discountKind === "amount" ? Math.round((Number(discountValue.replace(",", ".")) || 0) * 100) : Number(discountValue.replace(",", ".")) || 0,
+      }),
+    [lines, discountKind, discountValue],
+  );
 
   function update(index: number, patch: Partial<QuoteLineInput>) {
     setLines((current) => current.map((line, i) => (i === index ? { ...line, ...patch } : line)));
@@ -93,6 +105,15 @@ export function QuoteEditor({
                   <TextInput name="line_discount" inputMode="decimal" value={String(line.discountPercent)} onChange={(event) => update(index, { discountPercent: Number(event.target.value.replace(",", ".")) || 0 })} />
                 </Field>
               </div>
+              <Field label="Remise (€)">
+                <TextInput
+                  name="line_discount_amount"
+                  inputMode="decimal"
+                  value={String((line.discountCents ?? 0) / 100)}
+                  onChange={(event) => update(index, { discountCents: Math.round((Number(event.target.value.replace(",", ".")) || 0) * 100) })}
+                />
+              </Field>
+              <p className="text-sm text-muted">{formatQuoteLineAmount(line, formatEuros)}</p>
               <input type="hidden" name="line_optional" value={line.optional || line.kind === "option" ? "1" : "0"} />
               <input type="hidden" name="line_catalog" value={line.catalogItemId ?? ""} />
               <label className="flex items-center gap-2 text-sm">
@@ -118,6 +139,7 @@ export function QuoteEditor({
                     quantity: Number(item.default_quantity) || 1,
                     unitPriceCents: item.unit_price_cents,
                     discountPercent: 0,
+                    discountCents: 0,
                     optional: item.kind === "option",
                     selected: item.kind !== "option",
                     catalogItemId: item.id,
@@ -138,7 +160,20 @@ export function QuoteEditor({
         <Button type="button" variant="secondary" onClick={() => setLines((current) => [...current, emptyLine()])}>
           Ajouter une ligne
         </Button>
-        <p className="text-sm">Sous-total retenu : {formatEuros(total)}</p>
+        <p className="text-sm">Sous-total retenu : {formatEuros(totals.afterLinesCents)}</p>
+        <p className="text-sm">Remise : {formatEuros(totals.discountCents)}</p>
+        <p className="text-sm">Total : {formatEuros(totals.totalCents)}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Field label="Remise globale">
+            <SelectInput name="discount_kind" value={discountKind} onChange={(event) => setDiscountKind(event.target.value === "amount" ? "amount" : "percent")}>
+              <option value="percent">Pourcentage</option>
+              <option value="amount">Montant</option>
+            </SelectInput>
+          </Field>
+          <Field label="Valeur de la remise globale">
+            <TextInput name="discount_value" value={discountValue} onChange={(event) => setDiscountValue(event.target.value)} />
+          </Field>
+        </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Acompte">
             <SelectInput name="deposit_kind" defaultValue={initial?.depositKind ?? "percent"}>

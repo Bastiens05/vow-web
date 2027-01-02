@@ -638,6 +638,8 @@ export type Database = {
           legal_mentions: string;
           deposit_kind: string;
           deposit_value: number;
+          discount_kind: string;
+          discount_value: number;
           vat_exempt: boolean;
           vat_rate: number;
           source_quote_id: string | null;
@@ -657,6 +659,8 @@ export type Database = {
           legal_mentions?: string;
           deposit_kind?: string;
           deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
           vat_exempt?: boolean;
           vat_rate?: number;
           source_quote_id?: string | null;
@@ -671,6 +675,8 @@ export type Database = {
           legal_mentions?: string;
           deposit_kind?: string;
           deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
           vat_exempt?: boolean;
           vat_rate?: number;
           title?: string;
@@ -1573,6 +1579,8 @@ export type Database = {
           legal_mentions: string;
           deposit_kind: string;
           deposit_value: number;
+          discount_kind: string;
+          discount_value: number;
           validity_days: number;
           created_at: string;
         },
@@ -1584,6 +1592,8 @@ export type Database = {
           legal_mentions?: string;
           deposit_kind?: string;
           deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
           validity_days?: number;
         },
         {
@@ -1592,6 +1602,8 @@ export type Database = {
           legal_mentions?: string;
           deposit_kind?: string;
           deposit_value?: number;
+          discount_kind?: string;
+          discount_value?: number;
           validity_days?: number;
         }
       >;
@@ -1606,6 +1618,7 @@ export type Database = {
           quantity: number;
           unit_price_cents: number;
           discount_percent: number;
+          discount_cents: number;
           optional: boolean;
           sort_order: number;
         },
@@ -1619,6 +1632,7 @@ export type Database = {
           quantity?: number;
           unit_price_cents?: number;
           discount_percent?: number;
+          discount_cents?: number;
           optional?: boolean;
           sort_order?: number;
         },
@@ -1635,6 +1649,7 @@ export type Database = {
           quantity: number;
           unit_price_cents: number;
           discount_percent: number;
+          discount_cents: number;
           optional: boolean;
           selected: boolean;
           sort_order: number;
@@ -1650,6 +1665,7 @@ export type Database = {
           quantity?: number;
           unit_price_cents?: number;
           discount_percent?: number;
+          discount_cents?: number;
           optional?: boolean;
           selected?: boolean;
           sort_order?: number;

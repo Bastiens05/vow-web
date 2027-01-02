@@ -10,7 +10,7 @@ import {
   depositCentsFromQuote,
   legacyQuoteLine,
   parseQuoteLinesFromForm,
-  quoteLinesSubtotalCents,
+  quoteTotals,
   validityDate,
 } from "@/lib/domain/quote-lines";
 import { quoteLegalMentions } from "@/lib/domain/quote-legal";
@@ -96,7 +96,15 @@ export async function saveQuoteDraft(weddingId: string, quoteId: string | null, 
   const lines = parseQuoteLinesFromForm(formData);
   const amountRaw = String(formData.get("amount") ?? "");
   const fallback = amountRaw ? Math.round(Number(amountRaw.replace(",", ".")) * 100) : 0;
-  const total = lines.length ? quoteLinesSubtotalCents(lines) : fallback;
+  const discountKind = formData.get("discount_kind") === "amount" ? "amount" : "percent";
+  const discountValue =
+    discountKind === "amount"
+      ? Math.round(Number(String(formData.get("discount_value") ?? "0").replace(",", ".")) * 100)
+      : Number(formData.get("discount_value") ?? 0);
+  const totals = lines.length
+    ? quoteTotals(lines, { kind: discountKind, value: Number.isFinite(discountValue) ? discountValue : 0 })
+    : null;
+  const total = totals ? totals.totalCents : fallback;
   if (!Number.isFinite(total) || total < 0) return { error: "Indiquez un montant en euros." };
   const depositKind = formData.get("deposit_kind") === "amount" ? "amount" : "percent";
   const depositValue =
@@ -123,6 +131,8 @@ export async function saveQuoteDraft(weddingId: string, quoteId: string | null, 
         notes,
         deposit_kind: depositKind,
         deposit_value: Number.isFinite(depositValue) ? depositValue : 30,
+        discount_kind: discountKind,
+        discount_value: Number.isFinite(discountValue) ? discountValue : 0,
         vat_exempt: settings.vatFranchise,
         vat_rate: settings.vatFranchise ? 0 : 20,
       })
@@ -146,6 +156,8 @@ export async function saveQuoteDraft(weddingId: string, quoteId: string | null, 
         notes,
         deposit_kind: depositKind,
         deposit_value: Number.isFinite(depositValue) ? depositValue : 30,
+        discount_kind: discountKind,
+        discount_value: Number.isFinite(discountValue) ? discountValue : 0,
         vat_exempt: settings.vatFranchise,
         vat_rate: settings.vatFranchise ? 0 : 20,
       })
@@ -199,6 +211,8 @@ export async function duplicateQuote(formData: FormData) {
       legal_mentions: quote.legal_mentions,
       deposit_kind: quote.deposit_kind,
       deposit_value: quote.deposit_value,
+      discount_kind: quote.discount_kind,
+      discount_value: quote.discount_value,
       vat_exempt: quote.vat_exempt,
       vat_rate: quote.vat_rate,
       source_quote_id: quote.id,
@@ -228,6 +242,8 @@ export async function saveQuoteAsTemplate(formData: FormData) {
       legal_mentions: quote.legal_mentions ?? "",
       deposit_kind: quote.deposit_kind ?? "percent",
       deposit_value: quote.deposit_value ?? 30,
+      discount_kind: quote.discount_kind ?? "percent",
+      discount_value: quote.discount_value ?? 0,
     })
     .select("id")
     .maybeSingle();
@@ -244,6 +260,7 @@ export async function saveQuoteAsTemplate(formData: FormData) {
         quantity: line.quantity,
         unit_price_cents: line.unitPriceCents,
         discount_percent: line.discountPercent,
+        discount_cents: line.discountCents ?? 0,
         optional: line.optional,
         sort_order: index,
       })),
@@ -268,11 +285,17 @@ export async function createQuoteFromTemplate(formData: FormData) {
     quantity: Number(line.quantity),
     unitPriceCents: line.unit_price_cents,
     discountPercent: Number(line.discount_percent),
+    discountCents: Number(line.discount_cents ?? 0),
     optional: line.optional,
     selected: !line.optional,
     catalogItemId: line.catalog_item_id,
   }));
-  const total = mapped.length ? quoteLinesSubtotalCents(mapped) : 0;
+  const total = mapped.length
+    ? quoteTotals(mapped, {
+        kind: template.discount_kind === "amount" ? "amount" : "percent",
+        value: template.discount_value ?? 0,
+      }).totalCents
+    : 0;
   const inserted = await supabase
     .from("quotes")
     .insert({
@@ -285,6 +308,8 @@ export async function createQuoteFromTemplate(formData: FormData) {
       legal_mentions: template.legal_mentions,
       deposit_kind: template.deposit_kind,
       deposit_value: template.deposit_value,
+      discount_kind: template.discount_kind ?? "percent",
+      discount_value: template.discount_value ?? 0,
       template_id: template.id,
       valid_until: validityDate(new Date().toISOString().slice(0, 10), template.validity_days),
     })
@@ -533,8 +558,16 @@ export async function prepareDepositAfterSignature(formData: FormData) {
   if (!contract || contract.vendor_id !== session.vendor.id || contract.status !== "signed") return;
   const { data: quote } = await supabase.from("quotes").select("*").eq("id", contract.quote_id).maybeSingle();
   if (!quote) return;
+  const { loadQuoteLines, quoteDiscountFromRow } = await import("@/server/quote-cycle");
+  const { quoteTotals } = await import("@/lib/domain/quote-lines");
+  const lines = await loadQuoteLines(quote.id);
+  const totals = lines.length ? quoteTotals(lines, quoteDiscountFromRow(quote)) : null;
+  const totalCents = totals ? totals.totalCents : quote.amount_cents;
+  if (totals && totals.totalCents !== quote.amount_cents) {
+    await supabase.from("quotes").update({ amount_cents: totals.totalCents }).eq("id", quote.id);
+  }
   const deposit = depositCentsFromQuote({
-    totalCents: quote.amount_cents,
+    totalCents,
     depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
     depositValue: quote.deposit_value ?? 30,
   });

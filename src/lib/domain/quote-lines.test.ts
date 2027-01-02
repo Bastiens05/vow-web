@@ -3,11 +3,14 @@ import {
   balanceDueOn,
   defaultQuoteSchedule,
   depositCentsFromQuote,
+  formatQuoteLineAmount,
   lineNetCents,
   parseQuoteLinesFromForm,
   quoteLinesSubtotalCents,
+  quoteTotals,
   vatMentionForRegime,
 } from "./quote-lines";
+import { formatEuros } from "./money";
 
 describe("lignes de devis", () => {
   it("calcule le net après remise et ignore une option non retenue", () => {
@@ -93,5 +96,58 @@ describe("lignes de devis", () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]?.kind).toBe("generic");
     expect(quoteLinesSubtotalCents(lines)).toBe(180000);
+  });
+
+  it("garde le prix unitaire distinct du total quand la quantité dépasse 1", () => {
+    const line = {
+      kind: "service" as const,
+      title: "Heures",
+      description: "",
+      quantity: 2,
+      unitPriceCents: 10000,
+      discountPercent: 0,
+      discountCents: 0,
+      optional: false,
+      selected: true,
+    };
+    expect(formatQuoteLineAmount(line, formatEuros)).toBe(`2 × ${formatEuros(10000)} = ${formatEuros(20000)}`);
+    expect(formatQuoteLineAmount(line, formatEuros)).not.toContain("2 × 200");
+  });
+
+  it("additionne les remises de ligne en % et en €, puis la remise globale", () => {
+    const lines = [
+      {
+        kind: "service" as const,
+        title: "Heures",
+        description: "",
+        quantity: 2,
+        unitPriceCents: 10000,
+        discountPercent: 10,
+        discountCents: 0,
+        optional: false,
+        selected: true,
+      },
+      {
+        kind: "service" as const,
+        title: "Déplacement",
+        description: "",
+        quantity: 1,
+        unitPriceCents: 5000,
+        discountPercent: 0,
+        discountCents: 1000,
+        optional: false,
+        selected: true,
+      },
+    ];
+    const percent = quoteTotals(lines, { kind: "percent", value: 10 });
+    expect(percent.lineDiscountCents).toBe(3000);
+    expect(percent.afterLinesCents).toBe(22000);
+    expect(percent.globalDiscountCents).toBe(2200);
+    expect(percent.discountCents).toBe(5200);
+    expect(percent.totalCents).toBe(19800);
+    const amount = quoteTotals(lines, { kind: "amount", value: 2000 });
+    expect(amount.discountCents).toBe(5000);
+    expect(amount.totalCents).toBe(20000);
+    expect(depositCentsFromQuote({ totalCents: amount.totalCents, depositKind: "percent", depositValue: 30 })).toBe(6000);
   });
 });

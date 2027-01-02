@@ -28,9 +28,17 @@ describe("fusion du contrat", () => {
   it("ne reprend que les prestations retenues", () => {
     expect(
       formatPrestations([
-        { title: "Reportage", quantity: 1, amountLabel: "1 800 €", selected: true, optional: false },
-        { title: "Album", quantity: 1, amountLabel: "400 €", selected: false, optional: true },
+        { title: "Reportage", quantity: 1, unitPriceLabel: "1 800 €", lineTotalLabel: "1 800 €", selected: true, optional: false },
+        { title: "Album", quantity: 1, unitPriceLabel: "400 €", lineTotalLabel: "400 €", selected: false, optional: true },
       ]),
-    ).toBe("- Reportage · 1 × 1 800 €");
+    ).toBe("- Reportage · 1 × 1 800 € = 1 800 €");
+  });
+
+  it("affiche quantité × prix unitaire = total de ligne", () => {
+    expect(
+      formatPrestations([
+        { title: "Heures", quantity: 2, unitPriceLabel: "100,00 €", lineTotalLabel: "200,00 €", selected: true, optional: false },
+      ]),
+    ).toBe("- Heures · 2 × 100,00 € = 200,00 €");
   });
 });

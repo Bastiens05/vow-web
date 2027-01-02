@@ -305,6 +305,10 @@ describe("migration", () => {
     expect(proofs).toContain("signature_proofs");
     expect(proofs).toContain("withdrawal_waiver");
     expect(proofs).toContain("pdf_sha256");
+    const discounts = readFileSync("supabase/migrations/20270102230500_quote_discounts.sql", "utf8");
+    expect(discounts).toContain("discount_cents");
+    expect(discounts).toContain("discount_kind");
+    expect(discounts).toContain("quote_line_net_cents");
   });
 
   it("does not embed a shared access code", () => {

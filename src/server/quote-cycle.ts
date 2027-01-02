@@ -11,8 +11,9 @@ import {
   depositCentsFromQuote,
   legacyQuoteLine,
   lineNetCents,
-  quoteLinesSubtotalCents,
+  quoteTotals,
   validityDate,
+  type QuoteDiscount,
   type QuoteLineInput,
 } from "@/lib/domain/quote-lines";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
@@ -29,7 +30,7 @@ export async function loadQuoteLines(quoteId: string): Promise<QuoteLineInput[]>
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("quote_lines")
-    .select("id, kind, title, description, quantity, unit_price_cents, discount_percent, optional, selected, catalog_item_id, sort_order")
+    .select("id, kind, title, description, quantity, unit_price_cents, discount_percent, discount_cents, optional, selected, catalog_item_id, sort_order")
     .eq("quote_id", quoteId)
     .order("sort_order");
   if (error || !data) return [];
@@ -41,6 +42,7 @@ export async function loadQuoteLines(quoteId: string): Promise<QuoteLineInput[]>
     quantity: Number(row.quantity),
     unitPriceCents: row.unit_price_cents,
     discountPercent: Number(row.discount_percent),
+    discountCents: Number(row.discount_cents ?? 0),
     optional: row.optional,
     selected: row.selected,
     catalogItemId: row.catalog_item_id,
@@ -62,6 +64,7 @@ export async function replaceQuoteLines(quoteId: string, lines: QuoteLineInput[]
       quantity: line.quantity,
       unit_price_cents: line.unitPriceCents,
       discount_percent: line.discountPercent,
+      discount_cents: line.discountCents ?? 0,
       optional: line.optional || line.kind === "option",
       selected: line.kind === "option" ? false : line.selected,
       sort_order: index,
@@ -72,7 +75,7 @@ export async function replaceQuoteLines(quoteId: string, lines: QuoteLineInput[]
 
 export async function syncQuoteAmount(quoteId: string, fallbackCents: number): Promise<number> {
   const lines = await loadQuoteLines(quoteId);
-  const total = lines.length ? quoteLinesSubtotalCents(lines) : fallbackCents;
+  const total = lines.length ? quoteTotals(lines).totalCents : fallbackCents;
   const supabase = await createClient();
   await supabase.from("quotes").update({ amount_cents: total }).eq("id", quoteId);
   return total;
@@ -127,8 +130,14 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
       (coupleFullNames(wedding.partner_one_name, wedding.partner_one_last_name, wedding.partner_two_name, wedding.partner_two_last_name) ||
         weddingTitle(wedding.partner_one_name, wedding.partner_two_name))) ||
     "Couple";
+  const sourceLines = lines.length ? lines : [legacyQuoteLine(quote.title, quote.amount_cents)];
+  const totals = quoteTotals(sourceLines, {
+    kind: quote.discount_kind === "amount" ? "amount" : "percent",
+    value: quote.discount_value ?? 0,
+  });
+  const totalCents = lines.length ? totals.totalCents : quote.amount_cents;
   const deposit = depositCentsFromQuote({
-    totalCents: quote.amount_cents,
+    totalCents,
     depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
     depositValue: quote.deposit_value ?? 30,
   });
@@ -137,17 +146,18 @@ export async function generateContractDraft(quoteId: string): Promise<string | n
     date: wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer",
     lieu: [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer",
     prestations: formatPrestations(
-      (lines.length ? lines : [legacyQuoteLine(quote.title, quote.amount_cents)]).map((line) => ({
+      sourceLines.map((line) => ({
         title: line.title,
         quantity: line.quantity,
-        amountLabel: formatEuros(lineNetCents(line)),
+        unitPriceLabel: formatEuros(line.unitPriceCents),
+        lineTotalLabel: formatEuros(lineNetCents(line)),
         selected: line.selected,
         optional: line.optional || line.kind === "option",
       })),
     ),
-    montant: formatEuros(quote.amount_cents),
+    montant: formatEuros(totalCents),
     acompte: formatEuros(deposit),
-    solde: formatEuros(Math.max(0, quote.amount_cents - deposit)),
+    solde: formatEuros(Math.max(0, totalCents - deposit)),
     prestataire: vendor?.business_name || "Prestataire",
     devis: String(quote.number),
     annulation: CANCELLATION_CLAUSE,
@@ -190,3 +200,11 @@ export async function contractPdfBytes(contractId: string): Promise<{ bytes: Uin
 export function defaultValidUntil(createdAt: string): string {
   return validityDate(createdAt, 31);
 }
+
+export function quoteDiscountFromRow(quote: { discount_kind?: string | null; discount_value?: number | null }): QuoteDiscount {
+  return {
+    kind: quote.discount_kind === "amount" ? "amount" : "percent",
+    value: quote.discount_value ?? 0,
+  };
+}
+

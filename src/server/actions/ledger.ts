@@ -328,9 +328,12 @@ export async function issueQuoteDocument(formData: FormData) {
     revalidatePath("/tresorerie");
     return;
   }
-  const { depositCentsFromQuote } = await import("@/lib/domain/quote-lines");
+  const { depositCentsFromQuote, quoteTotals } = await import("@/lib/domain/quote-lines");
+  const { loadQuoteLines, quoteDiscountFromRow } = await import("@/server/quote-cycle");
+  const quoteLines = await loadQuoteLines(quote.id);
+  const totalCents = quoteLines.length ? quoteTotals(quoteLines, quoteDiscountFromRow(quote)).totalCents : quote.amount_cents;
   const deposit = depositCentsFromQuote({
-    totalCents: quote.amount_cents,
+    totalCents,
     depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
     depositValue: quote.deposit_value ?? 30,
   });

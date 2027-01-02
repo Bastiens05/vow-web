@@ -9,6 +9,7 @@ export type QuoteLineInput = {
   quantity: number;
   unitPriceCents: number;
   discountPercent: number;
+  discountCents?: number;
   optional: boolean;
   selected: boolean;
   catalogItemId?: string | null;
@@ -35,13 +36,19 @@ export function lineGrossCents(line: Pick<QuoteLineInput, "quantity" | "unitPric
   return Math.max(0, Math.round(quantity * unit));
 }
 
-export function lineDiscountCents(line: Pick<QuoteLineInput, "quantity" | "unitPriceCents" | "discountPercent">): number {
+export function lineDiscountCents(
+  line: Pick<QuoteLineInput, "quantity" | "unitPriceCents" | "discountPercent"> & { discountCents?: number },
+): number {
   const gross = lineGrossCents(line);
   const percent = Math.min(100, Math.max(0, line.discountPercent || 0));
-  return Math.round(gross * (percent / 100));
+  const percentOff = Math.round(gross * (percent / 100));
+  const amountOff = Math.max(0, Math.round(line.discountCents || 0));
+  return Math.min(gross, percentOff + amountOff);
 }
 
-export function lineNetCents(line: Pick<QuoteLineInput, "quantity" | "unitPriceCents" | "discountPercent">): number {
+export function lineNetCents(
+  line: Pick<QuoteLineInput, "quantity" | "unitPriceCents" | "discountPercent"> & { discountCents?: number },
+): number {
   return Math.max(0, lineGrossCents(line) - lineDiscountCents(line));
 }
 
@@ -56,6 +63,48 @@ export function quoteLinesSubtotalCents(lines: readonly QuoteLineInput[]): numbe
 
 export function quoteLinesDiscountCents(lines: readonly QuoteLineInput[]): number {
   return lines.filter(lineCountsTowardTotal).reduce((sum, line) => sum + lineDiscountCents(line), 0);
+}
+
+export type QuoteDiscount = {
+  kind: DepositKind;
+  value: number;
+};
+
+export type QuoteTotals = {
+  linesGrossCents: number;
+  lineDiscountCents: number;
+  afterLinesCents: number;
+  globalDiscountCents: number;
+  discountCents: number;
+  totalCents: number;
+};
+
+export function globalDiscountCents(afterLinesCents: number, discount: QuoteDiscount | null | undefined): number {
+  if (!discount || afterLinesCents <= 0) return 0;
+  if (discount.kind === "amount") return Math.min(afterLinesCents, Math.max(0, Math.round(discount.value)));
+  const percent = Math.min(100, Math.max(0, discount.value));
+  return Math.round(afterLinesCents * (percent / 100));
+}
+
+/** Source unique des montants : écran, PDF du devis, contrat et facture d'acompte. */
+export function quoteTotals(lines: readonly QuoteLineInput[], discount?: QuoteDiscount | null): QuoteTotals {
+  const counted = lines.filter(lineCountsTowardTotal);
+  const linesGrossCents = counted.reduce((sum, line) => sum + lineGrossCents(line), 0);
+  const linesDiscountCents = counted.reduce((sum, line) => sum + lineDiscountCents(line), 0);
+  const afterLinesCents = counted.reduce((sum, line) => sum + lineNetCents(line), 0);
+  const global = globalDiscountCents(afterLinesCents, discount);
+  return {
+    linesGrossCents,
+    lineDiscountCents: linesDiscountCents,
+    afterLinesCents,
+    globalDiscountCents: global,
+    discountCents: linesDiscountCents + global,
+    totalCents: Math.max(0, afterLinesCents - global),
+  };
+}
+
+export function formatQuoteLineAmount(line: QuoteLineInput, format: (cents: number) => string): string {
+  return `${line.quantity} × ${format(line.unitPriceCents)} = ${format(lineNetCents(line))}`;
 }
 
 export type DepositKind = "percent" | "amount";
@@ -128,6 +177,7 @@ export function parseQuoteLinesFromForm(form: FormData): QuoteLineInput[] {
   const quantities = form.getAll("line_quantity").map(String);
   const prices = form.getAll("line_price").map(String);
   const discounts = form.getAll("line_discount").map(String);
+  const discountAmounts = form.getAll("line_discount_amount").map(String);
   const kinds = form.getAll("line_kind").map(String);
   const optionals = form.getAll("line_optional").map(String);
   const catalogs = form.getAll("line_catalog").map(String);
@@ -138,6 +188,7 @@ export function parseQuoteLinesFromForm(form: FormData): QuoteLineInput[] {
     const quantity = Number((quantities[index] ?? "1").replace(",", "."));
     const price = Number((prices[index] ?? "0").replace(",", "."));
     const discount = Number((discounts[index] ?? "0").replace(",", "."));
+    const discountAmount = Number((discountAmounts[index] ?? "0").replace(",", "."));
     const kindRaw = kinds[index] ?? "service";
     const kind = isQuoteLineKind(kindRaw) ? kindRaw : "generic";
     lines.push({
@@ -147,6 +198,7 @@ export function parseQuoteLinesFromForm(form: FormData): QuoteLineInput[] {
       quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
       unitPriceCents: Number.isFinite(price) ? Math.max(0, Math.round(price * 100)) : 0,
       discountPercent: Number.isFinite(discount) ? Math.min(100, Math.max(0, discount)) : 0,
+      discountCents: Number.isFinite(discountAmount) ? Math.max(0, Math.round(discountAmount * 100)) : 0,
       optional: optionals[index] === "1" || kind === "option",
       selected: kind !== "option",
       catalogItemId: catalogs[index] || null,
@@ -163,6 +215,7 @@ export function legacyQuoteLine(title: string, amountCents: number): QuoteLineIn
     quantity: 1,
     unitPriceCents: amountCents,
     discountPercent: 0,
+    discountCents: 0,
     optional: false,
     selected: true,
   };

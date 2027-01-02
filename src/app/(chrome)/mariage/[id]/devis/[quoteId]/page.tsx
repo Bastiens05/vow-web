@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { QuoteEditor } from "@/components/wedding/quote-editor";
 import { contractStatusLabel } from "@/lib/domain/contract-sign";
 import { formatEuros } from "@/lib/domain/money";
+import { formatQuoteLineAmount, quoteTotals } from "@/lib/domain/quote-lines";
 import { quoteStatusLabel } from "@/lib/domain/quotes";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
@@ -40,6 +41,8 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             notes: quote.notes ?? "",
             depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
             depositValue: quote.deposit_value ?? 30,
+            discountKind: quote.discount_kind === "amount" ? "amount" : "percent",
+            discountValue: quote.discount_value ?? 0,
             validUntil: quote.valid_until ?? "",
             lines,
           }}
@@ -50,11 +53,16 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
           <ul className="mt-3 grid gap-2 text-sm">
             {lines.map((line) => (
               <li key={line.id ?? line.title}>
-                {line.title} · {formatEuros(line.unitPriceCents)}
+                {line.title} · {formatQuoteLineAmount(line, formatEuros)}
                 {line.optional ? " · option" : ""}
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-sm">
+            Remise : {formatEuros(quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 }).discountCents)}
+            {" · "}
+            Total : {formatEuros(quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 }).totalCents)}
+          </p>
         </section>
       )}
       <div className="flex flex-wrap gap-2">

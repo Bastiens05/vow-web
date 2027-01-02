@@ -26,6 +26,8 @@ export default async function CyclePreviewPage({ params }: { params: Promise<{ s
             notes: "",
             depositKind: "percent",
             depositValue: 30,
+            discountKind: "percent",
+            discountValue: 0,
             validUntil: "2027-02-02",
             lines: [
               {
@@ -35,6 +37,7 @@ export default async function CyclePreviewPage({ params }: { params: Promise<{ s
                 quantity: 1,
                 unitPriceCents: 180000,
                 discountPercent: 0,
+                discountCents: 0,
                 optional: false,
                 selected: true,
               },
@@ -45,6 +48,7 @@ export default async function CyclePreviewPage({ params }: { params: Promise<{ s
                 quantity: 1,
                 unitPriceCents: 0,
                 discountPercent: 0,
+                discountCents: 0,
                 optional: false,
                 selected: true,
               },

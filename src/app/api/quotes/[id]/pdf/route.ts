@@ -5,7 +5,7 @@ import {
   longFr,
   shortFr,
 } from "@/lib/domain/document-pdf";
-import { depositCentsFromQuote, lineNetCents, quoteLinesSubtotalCents } from "@/lib/domain/quote-lines";
+import { depositCentsFromQuote, formatQuoteLineAmount, lineNetCents, quoteTotals } from "@/lib/domain/quote-lines";
 import { copyrightAssignmentQuoteLine, quoteLegalMentions } from "@/lib/domain/quote-legal";
 import { loadQuoteLines } from "@/server/quote-cycle";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
@@ -51,7 +51,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { publicPostalAddress } = await import("@/server/legal-address");
   const address = publicPostalAddress(identity?.legal_address || vendor?.city || "");
   const lines = await loadQuoteLines(quote.id);
-  const amount = lines.length ? quoteLinesSubtotalCents(lines) : quote.amount_cents;
+  const totals = lines.length
+    ? quoteTotals(lines, { kind: quote.discount_kind === "amount" ? "amount" : "percent", value: quote.discount_value ?? 0 })
+    : null;
+  const amount = totals ? totals.totalCents : quote.amount_cents;
+  const discountTotal = totals ? totals.discountCents : 0;
   const deposit = depositCentsFromQuote({
     totalCents: amount,
     depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
@@ -77,7 +81,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       ? lines.map((line) => ({
           title: line.title,
           amount: formatPdfEuros(lineNetCents(line)),
-          detail: `${line.quantity} × ${formatPdfEuros(line.unitPriceCents)}${line.discountPercent ? ` · remise ${line.discountPercent} %` : ""}${line.description ? ` · ${line.description}` : ""}${line.optional ? " · option" : ""}`,
+          detail: `${formatQuoteLineAmount(line, formatPdfEuros)}${line.discountPercent ? ` · remise ${line.discountPercent} %` : ""}${line.discountCents ? ` · remise ${formatPdfEuros(line.discountCents)}` : ""}${line.description ? ` · ${line.description}` : ""}${line.optional ? " · option" : ""}`,
         }))
       : [{ title: quote.title, amount: formatPdfEuros(amount), detail: `1 × ${formatPdfEuros(amount)} · ${quote.title}` }]),
     ...(copyright ? [{ title: copyright.title, amount: "Incluse", detail: copyright.detail }] : []),
@@ -113,7 +117,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       {
         title: "Prestation et livraison",
         paragraphs: [
-          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(0)}.`,
+          `Prestation : ${quote.title}. Lieu : ${venue}. Date du mariage : ${weddingDate}. Prix fermes, en euros. Déplacement inclus : ${formatPdfEuros(0)}. Remise : ${formatPdfEuros(discountTotal)}.`,
         ],
       },
       {

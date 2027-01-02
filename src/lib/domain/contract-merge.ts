@@ -52,9 +52,16 @@ export function mergeContractTemplate(template: string, fields: ContractMergeFie
 }
 
 export function formatPrestations(
-  lines: readonly { title: string; quantity: number; amountLabel: string; selected: boolean; optional: boolean }[],
+  lines: readonly {
+    title: string;
+    quantity: number;
+    unitPriceLabel: string;
+    lineTotalLabel: string;
+    selected: boolean;
+    optional: boolean;
+  }[],
 ): string {
   const kept = lines.filter((line) => !line.optional || line.selected);
   if (kept.length === 0) return "Prestations du devis accepté.";
-  return kept.map((line) => `- ${line.title} · ${line.quantity} × ${line.amountLabel}`).join("\n");
+  return kept.map((line) => `- ${line.title} · ${line.quantity} × ${line.unitPriceLabel} = ${line.lineTotalLabel}`).join("\n");
 }
