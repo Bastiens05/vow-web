@@ -62,6 +62,7 @@ export function VendorSignupImmersive({
   testerToken,
   testerLifetime = false,
   testerInviteError,
+  foundersOpen = false,
 }: {
   nextPath: string;
   initialEmail?: string;
@@ -73,6 +74,7 @@ export function VendorSignupImmersive({
   testerToken?: string;
   testerLifetime?: boolean;
   testerInviteError?: string;
+  foundersOpen?: boolean;
 }) {
   const storageKey = testerToken ? TESTER_STORAGE_KEY : STORAGE_KEY;
   const stored = useSyncExternalStore(
@@ -302,7 +304,7 @@ export function VendorSignupImmersive({
                     <span className="mi-plan-price">
                       {item.price} <small>par mois</small>
                     </span>
-                    <span className="mi-plan-founder">Fondateurs : {item.founder} par mois</span>
+                    {foundersOpen ? <span className="mi-plan-founder">Fondateurs : {item.founder} par mois</span> : null}
                     <span className="mi-plan-limits">
                       Mariages illimités · {item.storage} de stockage galerie · {item.users}
                     </span>
@@ -310,11 +312,15 @@ export function VendorSignupImmersive({
                 ))}
               </div>
               <FieldError message={errors.plan} />
-              <label className="mi-check">
-                <input type="checkbox" checked={draft.founder} onChange={(event) => patch({ founder: event.target.checked })} />
-                <span>Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</span>
-              </label>
-              <p className="mi-help">L’essai ne réserve pas une place fondateur. La remise s’applique au premier paiement, tant que l’abonnement reste actif.</p>
+              {foundersOpen ? (
+                <>
+                  <label className="mi-check">
+                    <input type="checkbox" checked={draft.founder} onChange={(event) => patch({ founder: event.target.checked })} />
+                    <span>Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</span>
+                  </label>
+                  <p className="mi-help">L’essai ne réserve pas une place fondateur. La remise s’applique au premier paiement, tant que l’abonnement reste actif.</p>
+                </>
+              ) : null}
             </section>
           ) : null}
 

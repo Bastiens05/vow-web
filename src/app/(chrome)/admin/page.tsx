@@ -12,6 +12,7 @@ import type { VendorCategory } from "@/lib/domain/categories";
 import { vendorAccess } from "@/lib/domain/billing";
 import { effectiveVendorPlan, isVendorPlan, planLabel } from "@/lib/domain/plans";
 import { FOUNDERS_LIMIT } from "@/lib/domain/founders";
+import { loadFoundersOffer } from "@/server/founders";
 import {
   countSubscriberKpis,
   payingGoalLabel,
@@ -63,6 +64,8 @@ export default async function AdminPage({
     };
   });
   const kpis = countSubscriberKpis(kpiRows);
+  const founders = await loadFoundersOffer();
+  const founderPlaces = founders?.taken ?? 0;
   const offeredAccounts = (vendors ?? []).filter((_, index) => subscriberKpiBucket(kpiRows[index] ?? {}) === "offered");
   const testerAccounts = (vendors ?? []).filter((_, index) => subscriberKpiBucket(kpiRows[index] ?? {}) === "tester");
   const recent = (profiles ?? []).slice(0, 12);
@@ -85,7 +88,7 @@ export default async function AdminPage({
         </Card>
         <Card>
           <p className="text-xs font-medium text-gold-deep">Places fondateurs</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight">{kpis.paying} / {FOUNDERS_LIMIT}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight">{founderPlaces} / {FOUNDERS_LIMIT}</p>
           <p className="mt-1 text-sm text-muted">Uniquement les abonnements payants.</p>
         </Card>
         <Card>

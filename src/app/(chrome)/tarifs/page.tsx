@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PLAN_OFFERS, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
-import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPlacesLabel, foundersPriceCents } from "@/lib/domain/founders";
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
@@ -27,7 +27,8 @@ export default async function TarifsPage({
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
   const stripeReady = stripeEnabled();
-  const open = Boolean(founders?.open) && !forfeited;
+  const open = stripeReady && Boolean(founders?.open) && !forfeited;
+  const placesLabel = open && founders ? foundersPlacesLabel(founders.remaining) : null;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12">
@@ -54,17 +55,19 @@ export default async function TarifsPage({
       ) : null}
       {!stripeReady ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>
-      ) : founders ? (
+      ) : placesLabel ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">
-          {open
-            ? `Offre fondateurs : −30 % à vie pour les 20 premiers prestataires payants, tant que l'abonnement continue. ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
-            : "L'offre fondateurs est close. Les 20 places sont prises."}
+          Offre fondateurs : −30 % à vie pour les 20 premiers prestataires payants, tant que l&apos;abonnement continue. {placesLabel}.
         </p>
-      ) : (
+      ) : founders && !founders.open ? null : (
         <p className="mt-6 max-w-2xl text-sm leading-6 text-muted">Le compteur des places fondateurs s&apos;affiche dès que le décompte serveur est disponible.</p>
       )}
-      <p className="mt-3 max-w-2xl text-sm leading-6">Vous perdez la remise fondateurs de −30 % si vous résiliez.</p>
-      <p className="mt-3 max-w-2xl text-sm leading-6">{FOUNDERS_OPENING_NOTE}.</p>
+      {open ? (
+        <>
+          <p className="mt-3 max-w-2xl text-sm leading-6">Vous perdez la remise fondateurs de −30 % si vous résiliez.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6">{FOUNDERS_OPENING_NOTE}.</p>
+        </>
+      ) : null}
       {referral ? (
         <p className="mt-3 max-w-2xl text-sm leading-6">Parrainage : code {referral}. Un mois est offert au parrain dès votre premier abonnement.</p>
       ) : (
@@ -88,10 +91,12 @@ export default async function TarifsPage({
                 {formatPriceEuros(list)}
                 <span className="text-base text-muted">{yearly ? " / an" : " / mois"}</span>
               </p>
-              <p className="mt-2 text-sm text-muted">
-                Tarif fondateur {formatPriceEuros(foundersPriceCents(list, true))}
-                {yearly ? " / an" : " / mois"}.
-              </p>
+              {open ? (
+                <p className="mt-2 text-sm text-muted">
+                  Tarif fondateur {formatPriceEuros(foundersPriceCents(list, true))}
+                  {yearly ? " / an" : " / mois"}.
+                </p>
+              ) : null}
               <ul className="mt-4 space-y-1 text-sm leading-6">
                 {planCardFeatures(plan.id).map((item) => (
                   <li key={item}>{item}</li>

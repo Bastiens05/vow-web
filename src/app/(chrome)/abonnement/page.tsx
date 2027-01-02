@@ -9,6 +9,7 @@ import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
 import { stripeEnabled, stripeTestMode } from "@/server/stripe";
+import { foundersPlacesLabel } from "@/lib/domain/founders";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
 import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
@@ -46,9 +47,11 @@ export default async function SubscriptionPage({
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
         {stripeEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
-        {stripeEnabled() && founders?.open
-          ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
-          : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
+        {stripeEnabled() && founders?.open && foundersPlacesLabel(founders.remaining)
+          ? `Offre fondateurs : −30 % à vie. ${foundersPlacesLabel(founders.remaining)}.`
+          : stripeEnabled() && founders && !founders.open
+            ? ""
+            : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
       <div className="mt-8">
         <PlanPicker

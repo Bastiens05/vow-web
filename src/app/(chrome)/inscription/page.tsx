@@ -7,6 +7,8 @@ import { isVendorPlan } from "@/lib/domain/plans";
 import { safeNextPath } from "@/lib/domain/paths";
 import { hasPublicSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { loadFoundersOffer } from "@/server/founders";
+import { stripeEnabled } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Inscription" };
 
@@ -26,9 +28,11 @@ export default async function SignupPage({
   const trade = testerOk ? tester?.trade : invite?.trade;
   const category = trade && isVendorCategory(trade) ? trade : undefined;
   const requestedPlan = params.plan ?? params.formule;
+  const founders = await loadFoundersOffer();
   if (lockedRole === "vendor" || params.role === "vendor") {
     return (
       <VendorSignupImmersive
+        foundersOpen={stripeEnabled() && Boolean(founders?.open)}
         nextPath={nextPath}
         initialEmail={(testerOk ? tester?.email : invite?.email) ?? params.email ?? ""}
         initialCategory={category}

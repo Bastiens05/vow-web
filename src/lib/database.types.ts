@@ -1123,6 +1123,7 @@ export type Database = {
           referral_credit_cents: number;
           intended_plan: "essentiel" | "pro" | "studio" | null;
           founder_forfeited: boolean;
+          founder_unpaid_since: string | null;
           beta_tester?: boolean;
           beta_tester_started_at?: string | null;
           updated_at: string;
@@ -1139,6 +1140,7 @@ export type Database = {
           referral_credit_cents?: number;
           intended_plan?: "essentiel" | "pro" | "studio" | null;
           founder_forfeited?: boolean;
+          founder_unpaid_since?: string | null;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         },
@@ -1153,6 +1155,7 @@ export type Database = {
           referral_credit_cents?: number;
           intended_plan?: "essentiel" | "pro" | "studio" | null;
           founder_forfeited?: boolean;
+          founder_unpaid_since?: string | null;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
         }

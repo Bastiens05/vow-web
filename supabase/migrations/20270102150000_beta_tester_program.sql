@@ -398,7 +398,7 @@ begin
             status = 'tester',
             tester_until = until_at,
             free_until = until_at,
-            discount_percent = 30,
+            discount_percent = null,
             comped = false,
             beta_tester = true,
             beta_tester_started_at = now()

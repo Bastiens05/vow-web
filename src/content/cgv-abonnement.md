@@ -78,9 +78,9 @@ Les **20 premiers prestataires** qui souscrivent un abonnement payant bénéfici
 | Studio | 48,30 € |
 
 Règles de l'offre :
-- les 20 places sont réservées aux prestataires du programme testeurs ; un testeur qui souscrit bénéficie toujours du tarif fondateur, sans que la limite de 20 places lui soit opposée ;
-- tant que ces places sont réservées, elles ne sont pas ouvertes aux autres prestataires ;
-- pour les autres prestataires, les places éventuellement restantes sont réservées au premier paiement, dans l'ordre de ces paiements ; l'essai gratuit ne réserve aucune place ;
+- les 20 places se comptent uniquement sur les abonnements payants ; les essais, les accès offerts et les testeurs pendant leurs 90 jours gratuits n'occupent aucune place ;
+- les places sont attribuées au premier paiement, dans l'ordre de ces paiements ; l'essai gratuit ne réserve aucune place ;
+- le 21e abonné payant passe automatiquement au tarif plein ;
 - la réduction s'applique tant que l'abonnement reste actif, y compris si vous changez de formule ;
 - la réduction est **perdue en cas de résiliation** de votre abonnement, ou en cas d'impayé non régularisé sous 30 jours. Si vous vous réabonnez plus tard, le tarif normal s'applique ;
 - la réduction est personnelle et ne peut pas être cédée.

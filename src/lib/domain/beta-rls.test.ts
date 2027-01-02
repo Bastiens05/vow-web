@@ -39,4 +39,11 @@ describe("RLS programme testeurs", () => {
     expect(paying).toContain("from public.admin_emails");
     expect(paying).toContain("b.status = 'tester'");
   });
+
+  it("attribue les places fondateurs de façon atomique au paiement", () => {
+    const seats = readFileSync("supabase/migrations/20270102180000_founder_seats.sql", "utf8");
+    expect(seats).toContain("pg_advisory_xact_lock(87201420)");
+    expect(seats).toContain("select public.founder_paying_count()");
+    expect(seats).toContain("enable row level security");
+  });
 });

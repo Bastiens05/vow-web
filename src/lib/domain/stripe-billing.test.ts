@@ -131,7 +131,7 @@ describe("Stripe billing", () => {
       false,
     );
     expect(paid).toMatchObject({ status: "active", stripe_subscription_id: "sub_1" });
-    expect(billingPatchFromEvent("invoice.payment_failed", { customer: "cus_1", amount_paid: 0 }, false)).toBeNull();
+    expect(billingPatchFromEvent("invoice.payment_failed", { customer: "cus_1", amount_paid: 0 }, false)?.founder_unpaid_since).toBeTruthy();
     const ended = billingPatchFromEvent("customer.subscription.deleted", { customer: "cus_1" }, false);
     expect(ended?.status).toBe("expired");
   });

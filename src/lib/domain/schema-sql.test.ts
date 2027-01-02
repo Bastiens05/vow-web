@@ -152,6 +152,7 @@ describe("migration", () => {
       "tester_applications",
       "tester_application_notices",
       "tester_application_notice_reads",
+      "founder_seats",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -320,6 +321,14 @@ describe("migration", () => {
     expect(paying).toContain("ne pas appliquer");
     const payingRollback = readFileSync("supabase/rollbacks/20270102170000_paying_subscriber_count.sql", "utf8");
     expect(payingRollback).toContain("drop function if exists public.subscriber_kpi_counts");
+    const seats = readFileSync("supabase/migrations/20270102180000_founder_seats.sql", "utf8");
+    expect(seats).toContain("claim_founder_seat");
+    expect(seats).toContain("pg_advisory_xact_lock");
+    expect(seats).toContain("founder_paying_count() >= 20");
+    expect(seats).toContain("interval '30 days'");
+    expect(seats).toContain("ne pas appliquer");
+    const seatsRollback = readFileSync("supabase/rollbacks/20270102180000_founder_seats.sql", "utf8");
+    expect(seatsRollback).toContain("drop table if exists public.founder_seats");
   });
 
   it("does not embed a shared access code", () => {

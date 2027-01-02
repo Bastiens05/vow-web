@@ -16,8 +16,8 @@ export const TESTER_CGV_VERSION = "2027-01-01";
 export const TESTER_HOSTING_LINE = "Données hébergées dans l'Union européenne (Paris)";
 export const TESTER_QUESTIONNAIRE_PLACEHOLDER = "";
 
-/** Bastien : les 20 places fondateurs sont réservées aux 20 testeurs. Un testeur qui souscrit a toujours −30 % à vie. */
-export const TESTER_FOUNDERS_RESERVED = true;
+/** Les 20 places fondateurs se prennent au premier paiement, testeurs compris. */
+export const TESTER_FOUNDERS_RESERVED = false;
 
 export const TESTER_CHARTER_CHECKBOX =
   "J'accepte la charte du programme testeurs";
@@ -29,7 +29,7 @@ export const TESTER_CONSENT_ERROR =
   "Pour activer votre accès testeur, acceptez la charte du programme testeurs et l'accord de traitement des données.";
 
 export const TESTER_FOUNDERS_CLAUSE =
-  "Jusqu'à 30 jours après la fin, vous pouvez souscrire volontairement un abonnement au tarif fondateur : 30 % de réduction, soit 48,30 € par mois pour Studio (TVA non applicable), selon l'article 7.2 des CGV d'abonnement, sans que la limite de 20 places vous soit opposée.";
+  "Jusqu'à 30 jours après la fin, vous pouvez souscrire volontairement un abonnement. Le tarif fondateur (−30 %, soit 48,30 € par mois pour Studio, TVA non applicable) s'applique seulement s'il reste une place fondateur au moment du paiement, selon l'article 7.2 des CGV d'abonnement.";
 
 export type BetaInviteStatus = "created" | "used" | "revoked";
 export type BetaInviteDisplayStatus = "creee" | "utilisee" | "expiree" | "revoquee";

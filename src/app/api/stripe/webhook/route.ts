@@ -6,7 +6,7 @@ import {
 } from "@/lib/domain/stripe-billing";
 import { applyPendingReferralCredit, creditReferrerIfNeeded } from "@/server/referral";
 import { serviceClient } from "@/server/service";
-import { liveWebhookBlocked } from "@/server/stripe";
+import { liveWebhookBlocked, removeFoundersCoupon } from "@/server/stripe";
 import { verifyStripeSignature } from "@/server/stripe-signature";
 
 export const runtime = "nodejs";
@@ -42,18 +42,20 @@ export async function POST(request: Request) {
     discount_percent: number | null;
     status: string;
     founder_forfeited?: boolean | null;
+    founder_unpaid_since?: string | null;
+    stripe_subscription_id?: string | null;
   } | null = null;
   if (vendorId) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id")
       .eq("vendor_id", vendorId)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "vendor_id", vendorId));
   } else if (customer) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id")
       .eq("stripe_customer_id", customer)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "stripe_customer_id", customer));
@@ -63,28 +65,33 @@ export async function POST(request: Request) {
   const patch: BillingPatch | null = billingPatchFromEvent(type, object, current.comped);
   if (!patch) return Response.json({ received: true });
 
+  if (type === "invoice.payment_failed" && current.founder_unpaid_since) {
+    delete patch.founder_unpaid_since;
+  }
+
   const forfeited = Boolean(current.founder_forfeited) || (patch.status === "expired" && current.discount_percent === 30);
   if (patch.status === "expired" && current.discount_percent === 30) {
     patch.discount_percent = null;
     patch.founder_forfeited = true;
   }
 
-  if (patch.status === "active" && !current.comped && !forfeited) {
-    const counted = await admin.rpc("founder_paying_count");
-    const { data: self } = await admin
-      .from("vendor_billing")
-      .select("status, discount_percent")
-      .eq("vendor_id", current.vendor_id)
-      .maybeSingle();
-    const alreadyPaying = self?.status === "active";
-    const taken = typeof counted.data === "number" ? counted.data : 20;
-    const seatsOpen = alreadyPaying ? self?.discount_percent === 30 : taken < 20;
-    if (seatsOpen || self?.discount_percent === 30) {
-      patch.discount_percent = 30;
-    }
+  await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+
+  if (patch.status === "expired" && !current.comped) {
+    await admin.rpc("release_founder_seat" as never, { p_vendor_id: current.vendor_id } as never);
   }
 
-  await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+  if (patch.status === "active" && !current.comped && !forfeited) {
+    const claimed = (await admin.rpc("claim_founder_seat" as never, { p_vendor_id: current.vendor_id } as never)) as {
+      data: boolean | null;
+      error: { message?: string } | null;
+    };
+    if (!claimed.error && claimed.data !== true) {
+      await admin.from("vendor_billing").update({ discount_percent: null }).eq("vendor_id", current.vendor_id);
+      const subscriptionId = patch.stripe_subscription_id ?? current.stripe_subscription_id;
+      if (subscriptionId) await removeFoundersCoupon(subscriptionId);
+    }
+  }
 
   if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
   if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);
@@ -97,6 +104,10 @@ async function fallbackBilling(
   column: "vendor_id" | "stripe_customer_id",
   value: string,
 ) {
-  const { data } = await admin.from("vendor_billing").select("vendor_id, comped, discount_percent, status").eq(column, value).maybeSingle();
+  const { data } = await admin
+    .from("vendor_billing")
+    .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id")
+    .eq(column, value)
+    .maybeSingle();
   return data;
 }

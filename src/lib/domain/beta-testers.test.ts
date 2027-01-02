@@ -88,8 +88,8 @@ describe("programme testeurs", () => {
     expect(testerReminderDue("2027-03-01T12:00:00.000Z", now)).toBe(false);
   });
 
-  it("réserve les 20 places fondateurs aux testeurs", () => {
-    expect(TESTER_FOUNDERS_RESERVED).toBe(true);
+  it("n'attribue une place fondateur qu'au paiement, dans la limite de 20", () => {
+    expect(TESTER_FOUNDERS_RESERVED).toBe(false);
   });
 
   it("ferme les candidatures à 0 place et purge les non retenues 6 mois après la fin", () => {

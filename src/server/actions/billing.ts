@@ -86,9 +86,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
     discountPercent: session.billing?.discount_percent ?? null,
     foundersOpen:
       !forfeited &&
-      (Boolean(founders?.open) ||
-        session.billing?.discount_percent === 30 ||
-        Boolean(session.billing && "beta_tester" in session.billing && session.billing.beta_tester)),
+      (Boolean(founders?.open) || session.billing?.discount_percent === 30),
     founderForfeited: forfeited,
     interval,
     subscribe: true,

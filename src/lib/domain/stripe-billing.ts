@@ -96,6 +96,7 @@ export type BillingPatch = {
   plan?: VendorPlan;
   discount_percent?: number | null;
   founder_forfeited?: boolean;
+  founder_unpaid_since?: string | null;
 };
 
 type StripeObject = Record<string, unknown>;
@@ -176,10 +177,16 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
     if (customer) patch.stripe_customer_id = customer;
     const subscription = text(object.subscription);
     if (subscription) patch.stripe_subscription_id = subscription;
-    if (!comped && typeof object.amount_paid === "number" && object.amount_paid > 0) patch.status = "active";
+    if (!comped && typeof object.amount_paid === "number" && object.amount_paid > 0) {
+      patch.status = "active";
+      patch.founder_unpaid_since = null;
+    }
     return Object.keys(patch).length > 0 ? patch : null;
   }
-  if (type === "invoice.payment_failed") return null;
+  if (type === "invoice.payment_failed") {
+    if (comped) return null;
+    return { founder_unpaid_since: new Date().toISOString() };
+  }
   return null;
 }
 

@@ -167,6 +167,14 @@ export async function ensureReferralCoupon(): Promise<string | null> {
   return created?.id ?? REFERRAL_COUPON_ID;
 }
 
+export async function removeFoundersCoupon(subscriptionId: string): Promise<void> {
+  if (!stripeEnabled() || !subscriptionId) return;
+  await stripeRequest(
+    `subscriptions/${encodeURIComponent(subscriptionId)}`,
+    new URLSearchParams({ "discounts": "" }),
+  );
+}
+
 export async function createBillingPortal(input: { customerId: string; returnUrl: string }): Promise<{ url: string | null }> {
   if (!stripeEnabled()) return { url: null };
   const payload = (await stripeRequest(
