@@ -165,6 +165,11 @@ export async function saveNotifyPrefsState(_prev: ActionState, formData: FormDat
   return { success: "Enregistré" };
 }
 
+export async function saveOfferState(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await saveOffer(formData);
+  return { success: "Enregistré" };
+}
+
 export async function saveOffer(formData: FormData): Promise<void> {
   const session = await requireSession();
   if (!session.vendor) return;
@@ -180,6 +185,11 @@ export async function saveOffer(formData: FormData): Promise<void> {
     price_cents: cents,
   });
   refresh();
+}
+
+export async function saveFormulesState(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await saveFormules(formData);
+  return { success: "Enregistré" };
 }
 
 export async function saveFormules(formData: FormData): Promise<void> {
@@ -227,6 +237,11 @@ export async function saveOfferVat(formData: FormData): Promise<void> {
     { onConflict: "vendor_id" },
   );
   refresh();
+}
+
+export async function savePaymentPrefsState(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await savePaymentPrefs(formData);
+  return { success: "Enregistré" };
 }
 
 export async function savePaymentPrefs(formData: FormData): Promise<void> {

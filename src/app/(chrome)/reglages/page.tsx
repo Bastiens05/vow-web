@@ -199,27 +199,10 @@ export default async function SettingsPage({
     } else if (view === "agent" && session.vendor) {
       const assistants = await loadAgentNames(session.vendor.id);
       const { data: ai } = await supabase.from("vendor_ai_settings" as never).select("enabled").eq("vendor_id", session.vendor.id).maybeSingle();
-      const { saveAiSettings } = await import("@/server/actions/ai-settings");
+      const { AiSettingsForm } = await import("@/components/settings/ai-settings-form");
       body = (
         <>
-          <form action={saveAiSettings} className="form">
-            <h2>Agent IA</h2>
-            <p>Décidez si vous souhaitez utiliser l&apos;assistant d&apos;intelligence artificielle de Ringlink.</p>
-            <label className="row">
-              <span className="grow">Activer l&apos;agent IA</span>
-              <input type="checkbox" name="enabled" defaultChecked={Boolean((ai as { enabled?: boolean } | null)?.enabled)} />
-            </label>
-            <p>Vos données ne servent pas à entraîner l&apos;IA</p>
-            <p className="fine">Ringlink demande la non-conservation des données. Aucune promesse plus large n&apos;est faite ici.</p>
-            <p>
-              <a href="/confidentialite">Politique de confidentialité</a>
-              {" · "}
-              <a href="/sous-traitance">Contrat de sous-traitance</a>
-            </p>
-            <button className="btn primary" type="submit">
-              Enregistrer
-            </button>
-          </form>
+          <AiSettingsForm enabled={Boolean((ai as { enabled?: boolean } | null)?.enabled)} />
           <AgentRename names={assistants.names} ready={assistants.ready} />
         </>
       );
@@ -332,7 +315,7 @@ export default async function SettingsPage({
             </div>
             <div className="row">
               <div className="grow">
-                Vercel AI Gateway et Google<small>Agent · données non conservées par la passerelle</small>
+                Vercel AI Gateway et Google<small>Agent · Ringlink demande la non-conservation des données</small>
               </div>
               <span className="end">États-Unis</span>
             </div>
@@ -474,7 +457,7 @@ export default async function SettingsPage({
           ) : null}
           <div className="group">
             <div className="gl">
-              <form action={signOut}>
+              <form action={signOut} data-allow-readonly="">
                 <button className="row" type="submit" style={{ justifyContent: "center" }}>
                   Se déconnecter
                 </button>

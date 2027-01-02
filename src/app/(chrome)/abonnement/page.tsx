@@ -32,6 +32,7 @@ export default async function SubscriptionPage({
     status: session.billing?.status ?? null,
     trialEndsAt: session.billing?.trial_ends_at ?? null,
     testerUntil: session.billing?.tester_until ?? null,
+    trialStartedAt: session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null,
   });
   const plan = access.reason === "trial" ? "pro" : storedPlan;
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;

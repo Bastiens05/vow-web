@@ -10,14 +10,20 @@ export type AccessInput = {
   status: BillingStatus | null;
   trialEndsAt: string | null;
   testerUntil: string | null;
+  trialStartedAt?: string | null;
   now?: Date;
 };
 
 export type AccessDecision = {
   allowed: boolean;
-  reason: "couple" | "admin" | "trial" | "active" | "tester" | "readonly" | "expired";
+  reason: "couple" | "admin" | "trial" | "active" | "tester" | "readonly" | "expired" | "legacy";
   daysLeft: number | null;
 };
+
+/** La lecture seule après essai ne s'applique qu'aux essais ouverts avec les règles de 2027. */
+export function trialReadOnlyApplies(trialStartedAt: string | null | undefined): boolean {
+  return Boolean(trialStartedAt);
+}
 
 function daysUntil(iso: string, now: Date): number {
   const end = new Date(iso).getTime();
@@ -41,6 +47,9 @@ export function vendorAccess(input: AccessInput): AccessDecision {
   if (input.status === "trialing" && input.trialEndsAt) {
     const daysLeft = daysUntil(input.trialEndsAt, now);
     if (daysLeft > 0) return { allowed: true, reason: "trial", daysLeft };
+  }
+  if (!trialReadOnlyApplies(input.trialStartedAt)) {
+    return { allowed: true, reason: "legacy", daysLeft: 0 };
   }
   if (input.trialEndsAt) {
     const until = new Date(input.trialEndsAt).getTime() + 30 * 86_400_000;

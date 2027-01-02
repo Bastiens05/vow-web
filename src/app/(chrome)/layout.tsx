@@ -17,7 +17,7 @@ import { VaultButton, VaultLink } from "@/components/layout/vault-button";
 import { VaultBoard } from "@/components/wedding/vault-board";
 import { VAULT_CHECKLIST } from "@/lib/domain/vault";
 import { createClient } from "@/lib/supabase/server";
-import { latestUnreadAlert, listMyWeddings } from "@/server/data";
+import { countUnreadAlerts, latestUnreadAlert, listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
 
 export default async function ChromeLayout({ children }: { children: React.ReactNode }) {
@@ -74,6 +74,13 @@ export default async function ChromeLayout({ children }: { children: React.React
           >
             {children}
           </ChromeFrame>
+          {session && mockupChrome && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
+            <div className="rl-notify-slot">
+              <Suspense fallback={null}>
+                <AlertSlot />
+              </Suspense>
+            </div>
+          ) : null}
           {session && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
             <footer className="help-foot">
               <HelpContactLink />
@@ -94,6 +101,7 @@ async function AlertSlot() {
   const session = await getSession();
   if (!session) return null;
   const latest = await latestUnreadAlert(session.userId);
+  const unread = await countUnreadAlerts(session.userId);
   const vault = await coupleVault(session.userId);
   const showCoupleVault = Boolean(vault && (session.profile.role === "couple" || vault.onCouplePage));
   const showVendorVault = session.profile.role === "vendor" && Boolean(session.vendor) && !showCoupleVault;
@@ -118,7 +126,7 @@ async function AlertSlot() {
           inApp={session.profile.notify_in_app}
           initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
           initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}
-          initialUnread={latest ? 1 : 0}
+          initialUnread={unread}
         />
       </div>
     </div>

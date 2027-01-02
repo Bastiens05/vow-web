@@ -43,7 +43,7 @@ export function DeskTop({
           <BellIcon />
           {unread > 0 ? <span className="mqv-badge">{unread > 9 ? "9+" : unread}</span> : null}
         </Link>
-        <form action={signOut}>
+        <form action={signOut} data-allow-readonly="">
           <button className="mqv-logout" type="submit">
             Se déconnecter
           </button>

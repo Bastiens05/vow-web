@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { AGENT_DOMAINS, assistantInitial, type AgentAssistantNames } from "@/lib/domain/agent-assistants";
-import { renameAgentAssistant } from "@/server/actions/agent-names";
+import { renameAgentAssistantState } from "@/server/actions/agent-names";
 
 export function AgentRename({ names, ready }: { names: AgentAssistantNames; ready: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [state, action, pending] = useActionState(renameAgentAssistantState, {});
   return (
     <div className="rename-list">
       {AGENT_DOMAINS.map((domain) => (
@@ -26,12 +27,14 @@ export function AgentRename({ names, ready }: { names: AgentAssistantNames; read
             </button>
           )}
           {ready && open === domain.id ? (
-            <form action={renameAgentAssistant} className="rename-form">
+            <form action={action} className="rename-form">
               <input type="hidden" name="domain" value={domain.id} />
               <input name="name" maxLength={20} defaultValue={names[domain.id]} aria-label={`Prénom de l’assistante ${domain.domain}`} />
-              <button className="btn small primary" type="submit">
+              <button className="btn small primary" type="submit" disabled={pending}>
                 Enregistrer
               </button>
+              {state.success ? <p role="status">{state.success}</p> : null}
+              {state.error ? <p role="alert">{state.error}</p> : null}
             </form>
           ) : null}
         </div>

@@ -11,9 +11,9 @@ import {
   saveCompanyProfile,
   saveDocumentPrefs,
   saveNotifyPrefsState,
-  saveOffer,
-  saveFormules,
-  savePaymentPrefs,
+  saveOfferState,
+  saveFormulesState,
+  savePaymentPrefsState,
 } from "@/server/actions/settings";
 import { planLabel, type VendorPlan } from "@/lib/domain/plans";
 import type { DocumentSettings } from "@/lib/domain/document-settings";
@@ -545,6 +545,8 @@ export function OffersPanel({
   const [editingFormula, setEditingFormula] = useState<string | null>(null);
   const [rows, setRows] = useState(options);
   const [editingOption, setEditingOption] = useState<number | null>(null);
+  const [formulaState, formulaAction, formulaPending] = useActionState(saveFormulesState, {});
+  const [offerState, offerAction, offerPending] = useActionState(saveOfferState, {});
   return (
     <div className="form">
       {kind === "formules" ? (
@@ -555,7 +557,7 @@ export function OffersPanel({
         </div>
       ) : null}
       {kind === "formules" ? (
-        <form action={saveFormules}>
+        <form action={formulaAction}>
           <input type="hidden" name="vat" value={vat} />
           <input type="hidden" name="vat_mention" value={vatMention} />
           <input type="hidden" name="option_count" value={rows.length} />
@@ -712,13 +714,15 @@ export function OffersPanel({
             </div>
           </div>
           <div className="savebar formules-save">
-            <button className="btn primary" type="submit">
+            <button className="btn primary" type="submit" disabled={formulaPending}>
               Enregistrer
             </button>
             <a className="lnk" href="/premier-rdv">
               Voir dans le rendez-vous
             </a>
           </div>
+          {formulaState.success ? <p role="status">{formulaState.success}</p> : null}
+          {formulaState.error ? <p role="alert">{formulaState.error}</p> : null}
           <p className="fine legal-foot">
             Album et tirages : vente de marchandises, comptée dans le plafond vente. Rétractation 14 jours, sauf album personnalisé.
           </p>
@@ -735,13 +739,14 @@ export function OffersPanel({
             </div>
           ))}
           {adding ? (
-            <form action={saveOffer} className="savebar offer-add">
+            <form action={offerAction} className="savebar offer-add">
               <input name="title" placeholder="Nouveau produit" />
               <input name="description" placeholder="Description" />
               <input name="price" placeholder="Prix €" inputMode="decimal" />
-              <button className="btn primary" type="submit">
+              <button className="btn primary" type="submit" disabled={offerPending}>
                 Ajouter un produit
               </button>
+              {offerState.success ? <p role="status">{offerState.success}</p> : null}
             </form>
           ) : (
             <div className="savebar">
@@ -753,7 +758,7 @@ export function OffersPanel({
         </>
       )}
       {kind === "formules" && adding ? (
-        <form id="offer-add" action={saveOffer} className="savebar offer-add">
+        <form id="offer-add" action={offerAction} className="savebar offer-add">
           <input name="title" placeholder="Nouvelle formule" />
           <input name="description" placeholder="Description" />
           <input name="price" placeholder="Prix €" inputMode="decimal" />
@@ -767,8 +772,9 @@ export function OffersPanel({
 }
 
 export function PaymentsForm({ stripe, depositPercent, terms }: { stripe: boolean; depositPercent: number; terms: string }) {
+  const [state, action, pending] = useActionState(savePaymentPrefsState, {});
   return (
-    <form className="form" action={savePaymentPrefs}>
+    <form className="form" action={action}>
       <div className="row">
         <div className="grow">
           Compte Stripe<small>Les paiements arrivent directement sur votre compte</small>
@@ -790,10 +796,12 @@ export function PaymentsForm({ stripe, depositPercent, terms }: { stripe: boolea
         <input id="payment_terms" name="payment_terms" defaultValue={terms || "30 jours avant le mariage"} />
       </div>
       <div className="savebar">
-        <button className="btn primary" type="submit">
+        <button className="btn primary" type="submit" disabled={pending}>
           Enregistrer
         </button>
       </div>
+      {state.success ? <p role="status">{state.success}</p> : null}
+      {state.error ? <p role="alert">{state.error}</p> : null}
     </form>
   );
 }

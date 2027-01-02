@@ -123,7 +123,7 @@ function MoreTab({
                     <NavLink key={item.href + item.label} {...item} active={isActive(path, item.href)} variant="side" unread={messageUnread && item.label === "Messages"} />
                   ))}
                   {showSignOut ? (
-                    <form action={signOut}>
+                    <form action={signOut} data-allow-readonly="">
                       <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-muted">
                         <LineIcon name="logout" />
                         Déconnexion

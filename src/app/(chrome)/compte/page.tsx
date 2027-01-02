@@ -24,7 +24,7 @@ export default async function AccountPage() {
             Modifier la vitrine
           </ButtonLink>
         ) : null}
-        <form action={signOut}>
+        <form action={signOut} data-allow-readonly="">
           <button type="submit" className="min-h-11 text-sm text-muted underline">
             Se déconnecter
           </button>
