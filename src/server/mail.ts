@@ -22,6 +22,7 @@ export async function sendEmailResult(message: OutboundMail): Promise<EmailSendR
   const key = process.env.RESEND_API_KEY;
   const from = parseEmailFrom(process.env.EMAIL_FROM);
   if (!key || !from) return { ok: false, id: null };
+  if (process.env.VERCEL_ENV === "preview") return { ok: false, id: null };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return { ok: false, id: null };
   const buttonUrl = absoluteUrl(message.buttonUrl);
   const rendered = renderEmail({ ...message, buttonUrl });
@@ -67,6 +68,7 @@ export async function sendProductEmail(message: { to: string; subject: string; t
   const key = process.env.RESEND_API_KEY;
   const from = parseEmailFrom(process.env.EMAIL_FROM);
   if (!key || !from) return false;
+  if (process.env.VERCEL_ENV === "preview") return false;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {

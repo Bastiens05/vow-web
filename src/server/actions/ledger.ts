@@ -86,6 +86,10 @@ export async function createQuote(weddingId: string, _prev: ActionState, formDat
       weddingLabel: wedding ? `leur mariage de ${wedding.partner_one_name} & ${wedding.partner_two_name}` : "ce mariage",
     });
   }
+  {
+    const { ensureLegacyLine } = await import("@/server/quote-cycle");
+    await ensureLegacyLine(created.id, title, amount);
+  }
   revalidatePath(`/mariage/${weddingId}/devis`);
   revalidatePath("/dossiers");
   return { success: "Devis créé." };
@@ -218,7 +222,20 @@ export async function respondToQuote(formData: FormData) {
       await acceptQuoteAssignments(id, session.userId);
     }
   }
-  await supabase.rpc("respond_to_quote", { p_id: id, p_accept: accept, p_reason: reason });
+  const selected = formData.getAll("option_id").map(String).filter(Boolean);
+  const withOptions = await supabase.rpc("respond_to_quote_with_options", {
+    p_id: id,
+    p_accept: accept,
+    p_reason: reason,
+    p_selected: selected,
+  });
+  if (withOptions.error) {
+    await supabase.rpc("respond_to_quote", { p_id: id, p_accept: accept, p_reason: reason });
+  }
+  if (accept) {
+    const { generateContractDraft } = await import("@/server/quote-cycle");
+    await generateContractDraft(id);
+  }
   const { data: quote } = await supabase.from("quotes").select("vendor_id, number, wedding_id").eq("id", id).maybeSingle();
   if (quote) {
     const { data: vendor } = await supabase.from("vendor_profiles").select("user_id, business_name").eq("id", quote.vendor_id).maybeSingle();
@@ -362,7 +379,15 @@ export async function issueQuoteDocument(formData: FormData) {
     revalidatePath("/tresorerie");
     return;
   }
-  const deposit = Math.round(quote.amount_cents * 0.3);
+  const { depositCentsFromQuote, quoteTotals } = await import("@/lib/domain/quote-lines");
+  const { loadQuoteLines, quoteDiscountFromRow } = await import("@/server/quote-cycle");
+  const quoteLines = await loadQuoteLines(quote.id);
+  const totalCents = quoteLines.length ? quoteTotals(quoteLines, quoteDiscountFromRow(quote)).totalCents : quote.amount_cents;
+  const deposit = depositCentsFromQuote({
+    totalCents,
+    depositKind: quote.deposit_kind === "amount" ? "amount" : "percent",
+    depositValue: quote.deposit_value ?? 30,
+  });
   const amount = kind === "avoir" ? quote.amount_cents : deposit;
   const title = kind === "avoir" ? `Avoir · ${quote.title}` : `Acompte · ${quote.title}`;
   const due = new Date();

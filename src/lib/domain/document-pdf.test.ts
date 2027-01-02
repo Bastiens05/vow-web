@@ -20,7 +20,7 @@ const sample = {
   ],
   footerLines: ["Devis gratuit, valable jusqu’au 15/02/2027 · Rétractation sous 14 jours à distance"],
   legalSections: [
-    { title: "Paiement", paragraphs: ["L’acompte de 30 % est dû à la signature. Il ne s’agit pas d’arrhes."] },
+    { title: "Paiement", paragraphs: ["L’acompte de 30 % est dû à la signature. Il engage les deux parties."] },
     { title: "Formulaire de rétractation", paragraphs: ["À compléter et renvoyer uniquement si vous souhaitez vous rétracter du contrat."] },
   ],
   showWarranty: true,
