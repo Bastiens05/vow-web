@@ -48,3 +48,27 @@ export function invitationFollowPath(nextPath: string, weddingId: string): strin
 export function emailAlreadyDelivered(status: string | null | undefined): boolean {
   return status === "sent" || status === "delivered" || status === "pending";
 }
+
+export const MESSAGE_EMAIL_DEBOUNCE_MS = 15 * 60 * 1000;
+
+export function coupleQuoteHref(weddingId: string): string {
+  return `/mariage/${weddingId}/documents`;
+}
+
+export function coupleMessageHref(weddingId: string, vendorUserId: string): string {
+  return `/mariage/${weddingId}/messages?avec=${encodeURIComponent(vendorUserId)}&fil=${encodeURIComponent(vendorUserId)}`;
+}
+
+export function coupleMailIdempotencyKey(eventType: string, eventKey: string, email: string): string {
+  return `${eventType}:${eventKey}:${email.trim().toLowerCase()}`;
+}
+
+export function messageThreadDebounceKey(weddingId: string, vendorUserId: string, email: string): string {
+  return `thread:${weddingId}:${vendorUserId}:${email.trim().toLowerCase()}`;
+}
+
+export function messageEmailDebounced(lastSentAt: string | null | undefined, now = Date.now()): boolean {
+  if (!lastSentAt) return false;
+  const then = new Date(lastSentAt).getTime();
+  return Number.isFinite(then) && now - then < MESSAGE_EMAIL_DEBOUNCE_MS;
+}

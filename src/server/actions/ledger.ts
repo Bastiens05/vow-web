@@ -103,7 +103,7 @@ export async function setQuoteStatus(formData: FormData) {
     vendor: session.vendor.business_name || "Votre prestataire",
     number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
   });
-  // Un seul e-mail : notifyUser dès que la clé service est là, y compris pour un couple invité pas encore membre.
+  // Un seul e-mail : outbox + notification_deliveries dès que la clé service est là.
   if (!serviceClient()) {
     const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
     await sendCoupleMail(supabase, weddingId, {
@@ -113,30 +113,6 @@ export async function setQuoteStatus(formData: FormData) {
       buttonLabel: "Voir le devis",
       path: `/mariage/${weddingId}/documents`,
     });
-    const { data: coupleMembersNow } = await supabase
-      .from("wedding_members")
-      .select("user_id")
-      .eq("wedding_id", weddingId)
-      .eq("member_role", "couple");
-    if ((coupleMembersNow ?? []).length === 0) {
-      const { data: invites } = await supabase
-        .from("invitations")
-        .select("email, token")
-        .eq("wedding_id", weddingId)
-        .eq("invited_role", "couple")
-        .is("accepted_at", null);
-      const { sendEmail } = await import("@/server/mail");
-      const { invitationThenPath } = await import("@/lib/domain/couple-notify");
-      await Promise.all(
-        (invites ?? []).map((invite) =>
-          sendEmail({
-            to: invite.email,
-            ...mail,
-            buttonUrl: invitationThenPath(invite.token, `/mariage/${weddingId}/documents`),
-          }),
-        ),
-      );
-    }
   }
   await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
   const { notifyCoupleEvent } = await import("@/server/couple-notify");
@@ -148,6 +124,7 @@ export async function setQuoteStatus(formData: FormData) {
     eventKey: `${id}:sent`,
     mail,
     memberHref: `/mariage/${weddingId}/documents`,
+    vendorUserId: session.userId,
   });
   revalidateQuotePaths(weddingId);
 }

@@ -23,7 +23,8 @@ describe("envoi du devis", () => {
     expect(action).toContain("notifyCoupleEvent");
     expect(action).toContain('eventType: "quote_sent"');
     const helper = readFileSync("src/server/couple-notify.ts", "utf8");
-    expect(helper).toContain("notifyUser");
+    expect(helper).toContain("mail_outbox");
+    expect(helper).toContain("idempotency_key");
     expect(helper).toContain("invited_role");
     const space = readFileSync("src/server/actions/space.ts", "utf8");
     expect(space).toContain("notifyCoupleEvent");

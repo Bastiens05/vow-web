@@ -289,6 +289,10 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const invited = readFileSync("supabase/migrations/20270102150000_invited_couple_mail.sql", "utf8");
+    expect(invited).toContain("idempotency_key");
+    expect(invited).toContain("recipient_email");
+    expect(invited).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

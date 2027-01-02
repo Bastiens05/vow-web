@@ -46,8 +46,10 @@ export async function sendMessage(
   const { notifyUser } = await import("@/server/notify");
   const { notificationEmails } = await import("@/lib/domain/notification-emails");
   const { notifyCoupleEvent } = await import("@/server/couple-notify");
+  const { coupleMessageHref } = await import("@/lib/domain/couple-notify");
   const mail = notificationEmails.newMessage({ firstName: "Bonjour", sender: session.profile.full_name || "Ringlink" });
   const eventKey = `${weddingId}:${inserted.data?.id ?? `${session.userId}:${Date.now()}`}`;
+  const coupleHref = coupleMessageHref(weddingId, vendorUserId);
   for (const member of members ?? []) {
     if (member.member_role === "couple") continue;
     await notifyUser({
@@ -56,7 +58,7 @@ export async function sendMessage(
       eventType: "new_message",
       eventKey,
       body: mail.heading,
-      href: `/mariage/${weddingId}/messages`,
+      href: coupleHref,
       email: { to: "", ...mail },
     });
   }
@@ -67,8 +69,9 @@ export async function sendMessage(
     eventType: "new_message",
     eventKey,
     mail,
-    memberHref: `/mariage/${weddingId}/messages`,
+    memberHref: coupleHref,
     memberIds: (members ?? []).filter((member) => member.member_role === "couple").map((member) => member.user_id),
+    vendorUserId,
   });
   revalidatePath(`/mariage/${weddingId}/messages`);
   revalidatePath("/messages");

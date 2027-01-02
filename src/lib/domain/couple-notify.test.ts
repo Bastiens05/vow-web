@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  coupleMailIdempotencyKey,
+  coupleMessageHref,
   coupleNotifyPlan,
   emailAlreadyDelivered,
   invitationFollowPath,
   invitationThenPath,
   invitationTokenFromNext,
+  messageEmailDebounced,
 } from "./couple-notify";
 
 const token = "a".repeat(64);
@@ -40,6 +43,12 @@ describe("notifications couple invité", () => {
     expect(invitationFollowPath(`/invitation/${token}?next=${encodeURIComponent("/mariage/w1/messages")}`, "w1")).toBe(
       "/mariage/w1/messages",
     );
+    expect(
+      invitationFollowPath(
+        `/invitation/${token}?next=${encodeURIComponent(coupleMessageHref("w1", "vendor-1"))}`,
+        "w1",
+      ),
+    ).toBe("/mariage/w1/messages?avec=vendor-1&fil=vendor-1");
     expect(invitationFollowPath(`/invitation/${token}?next=${encodeURIComponent("https://evil.example")}`, "w1")).toBe(
       "/mariage/w1",
     );
@@ -51,5 +60,12 @@ describe("notifications couple invité", () => {
     expect(emailAlreadyDelivered("pending")).toBe(true);
     expect(emailAlreadyDelivered("logged")).toBe(false);
     expect(emailAlreadyDelivered(null)).toBe(false);
+  });
+
+  it("déduplique par événement et destinataire, et espace les e-mails de fil", () => {
+    expect(coupleMailIdempotencyKey("quote_sent", "q1:sent", "Lea@Example.com")).toBe("quote_sent:q1:sent:lea@example.com");
+    expect(coupleMessageHref("w1", "vendor-1")).toBe("/mariage/w1/messages?avec=vendor-1&fil=vendor-1");
+    expect(messageEmailDebounced(new Date(Date.now() - 60_000).toISOString())).toBe(true);
+    expect(messageEmailDebounced(new Date(Date.now() - 16 * 60_000).toISOString())).toBe(false);
   });
 });

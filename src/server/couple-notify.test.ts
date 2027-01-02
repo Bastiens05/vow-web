@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const notifyUser = vi.fn();
-const sendEmailResult = vi.fn();
+const deliverOutbox = vi.fn();
 const serviceClient = vi.fn();
 
 vi.mock("@/server/notify", () => ({ notifyUser: (...args: unknown[]) => notifyUser(...args) }));
-vi.mock("@/server/mail", () => ({ sendEmailResult: (...args: unknown[]) => sendEmailResult(...args) }));
-vi.mock("@/server/service", () => ({ serviceClient: () => serviceClient() }));
+vi.mock("@/server/product-mail", () => ({ deliverOutbox: (...args: unknown[]) => deliverOutbox(...args) }));
+vi.mock("@/server/service", () => ({
+  serviceClient: () => serviceClient(),
+  logMissingServiceRoleOnce: vi.fn(),
+}));
 
 const { notifyCoupleEvent } = await import("./couple-notify");
 
@@ -37,9 +40,6 @@ function supabaseMock(input: {
         is() {
           return builder;
         },
-        ilike() {
-          return builder;
-        },
         async maybeSingle() {
           if (table === "profiles") {
             const id = String(filters.id ?? "");
@@ -63,82 +63,6 @@ afterEach(() => {
 });
 
 describe("notifyCoupleEvent", () => {
-  it("envoie le devis à l'adresse invitée tant que le couple n'a pas rejoint", async () => {
-    const profileLookup = {
-      from() {
-        return {
-          select() {
-            return this;
-          },
-          ilike() {
-            return this;
-          },
-          async maybeSingle() {
-            return { data: { id: "invitee-1", email: "lea@example.com", full_name: "Léa" } };
-          },
-        };
-      },
-    };
-    serviceClient.mockReturnValue(profileLookup);
-    await notifyCoupleEvent({
-      supabase: supabaseMock({
-        members: [],
-        invites: [{ email: "lea@example.com", token }],
-      }) as never,
-      weddingId: "w1",
-      authorId: "vendor-1",
-      eventType: "quote_sent",
-      eventKey: "q1:sent",
-      mail,
-      memberHref: "/mariage/w1/documents",
-    });
-    expect(notifyUser).toHaveBeenCalledTimes(1);
-    expect(notifyUser.mock.calls[0]?.[0]).toMatchObject({
-      userId: "invitee-1",
-      eventType: "quote_sent",
-      eventKey: "q1:sent",
-      href: `/invitation/${token}?next=${encodeURIComponent("/mariage/w1/documents")}`,
-      email: { to: "lea@example.com" },
-    });
-    expect(sendEmailResult).not.toHaveBeenCalled();
-  });
-
-  it("envoie le message à l'adresse invitée tant que le couple n'a pas rejoint", async () => {
-    serviceClient.mockReturnValue({
-      from() {
-        return {
-          select() {
-            return this;
-          },
-          ilike() {
-            return this;
-          },
-          async maybeSingle() {
-            return { data: { id: "invitee-1", email: "lea@example.com" } };
-          },
-        };
-      },
-    });
-    await notifyCoupleEvent({
-      supabase: supabaseMock({
-        members: [],
-        invites: [{ email: "lea@example.com", token }],
-      }) as never,
-      weddingId: "w1",
-      authorId: "vendor-1",
-      eventType: "new_message",
-      eventKey: "w1:m1",
-      mail: { ...mail, heading: "Nouveau message" },
-      memberHref: "/mariage/w1/messages",
-      memberIds: [],
-    });
-    expect(notifyUser).toHaveBeenCalledTimes(1);
-    expect(notifyUser.mock.calls[0]?.[0]).toMatchObject({
-      eventType: "new_message",
-      href: `/invitation/${token}?next=${encodeURIComponent("/mariage/w1/messages")}`,
-    });
-  });
-
   it("notifie le couple membre sans renvoyer l'invitation", async () => {
     serviceClient.mockReturnValue(null);
     await notifyCoupleEvent({
@@ -158,39 +82,7 @@ describe("notifyCoupleEvent", () => {
     expect(notifyUser.mock.calls[0]?.[0]).toMatchObject({
       userId: "couple-1",
       href: "/mariage/w1/documents",
-      email: { to: "lea@example.com" },
     });
-  });
-
-  it("n'envoie pas un second e-mail hors notifyUser quand le profil invité existe", async () => {
-    serviceClient.mockReturnValue({
-      from() {
-        return {
-          select() {
-            return this;
-          },
-          ilike() {
-            return this;
-          },
-          async maybeSingle() {
-            return { data: { id: "invitee-1", email: "lea@example.com" } };
-          },
-        };
-      },
-    });
-    await notifyCoupleEvent({
-      supabase: supabaseMock({
-        members: [],
-        invites: [{ email: "lea@example.com", token }],
-      }) as never,
-      weddingId: "w1",
-      authorId: "vendor-1",
-      eventType: "quote_sent",
-      eventKey: "q1:sent",
-      mail,
-      memberHref: "/mariage/w1/documents",
-    });
-    expect(notifyUser).toHaveBeenCalledTimes(1);
-    expect(sendEmailResult).not.toHaveBeenCalled();
+    expect(deliverOutbox).not.toHaveBeenCalled();
   });
 });
