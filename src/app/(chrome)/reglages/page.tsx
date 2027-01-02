@@ -26,6 +26,7 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
+import { stripeBillingEnabled } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -218,7 +219,8 @@ export default async function SettingsPage({
           <SubscriptionPanel
             plan={plan}
             price={`${((offer?.cents ?? 0) / 100).toLocaleString("fr-FR")} € / mois`}
-            portalReady={Boolean(process.env.STRIPE_SECRET_KEY && session.billing?.stripe_customer_id)}
+            portalReady={stripeBillingEnabled() && Boolean(session.billing?.stripe_customer_id)}
+            billingOpen={stripeBillingEnabled()}
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>

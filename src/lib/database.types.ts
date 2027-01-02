@@ -1115,6 +1115,8 @@ export type Database = {
           tester_until: string | null;
           stripe_customer_id: string | null;
           stripe_subscription_id: string | null;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
           plan: "essentiel" | "pro" | "studio";
           comped: boolean;
           free_until: string | null;
@@ -1138,6 +1140,8 @@ export type Database = {
           founder_forfeited?: boolean;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
         },
         {
           status?: "trialing" | "active" | "expired" | "tester";
@@ -1152,6 +1156,8 @@ export type Database = {
           founder_forfeited?: boolean;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
         }
       >;
       tester_grants: Table<

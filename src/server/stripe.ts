@@ -22,6 +22,13 @@ export function stripeEnabled(): boolean {
   return stripeCallsAllowed();
 }
 
+/** Abonnements prestataire : drapeau explicite, mode test, jamais en production. */
+export function stripeBillingEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  if (env.STRIPE_BILLING_ENABLED !== "true") return false;
+  if (env.VERCEL_ENV === "production") return false;
+  return stripeCallsAllowed(env) && env.STRIPE_MODE === "test" && isStripeTestKey(env.STRIPE_SECRET_KEY ?? "");
+}
+
 export function stripeTestMode(): boolean {
   return stripeCallsAllowed() && (stripeMode() === "test" || isStripeTestKey(process.env.STRIPE_SECRET_KEY ?? ""));
 }
@@ -74,6 +81,7 @@ export async function ensureFoundersCoupon(): Promise<string | null> {
       id: FOUNDERS_COUPON_ID,
       percent_off: "30",
       duration: "forever",
+      max_redemptions: "20",
       name: "Fondateurs -30 % à vie",
     }),
   )) as { id?: string } | null;

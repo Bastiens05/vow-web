@@ -96,6 +96,8 @@ export type BillingPatch = {
   plan?: VendorPlan;
   discount_percent?: number | null;
   founder_forfeited?: boolean;
+  current_period_end?: string | null;
+  cancel_at_period_end?: boolean;
 };
 
 type StripeObject = Record<string, unknown>;
@@ -123,6 +125,17 @@ function subscriptionStatus(value: unknown): BillingStatus | null {
   if (value === "trialing") return "trialing";
   if (value === "active" || value === "past_due") return "active";
   if (value === "canceled" || value === "unpaid" || value === "incomplete_expired") return "expired";
+  return null;
+}
+
+function periodEndIso(object: StripeObject): string | null {
+  const direct = object.current_period_end;
+  if (typeof direct === "number" && direct > 0) return new Date(direct * 1000).toISOString();
+  const items = asObject(object.items);
+  const data = Array.isArray(items?.data) ? items.data : [];
+  const first = asObject(data[0]);
+  const nested = first?.current_period_end;
+  if (typeof nested === "number" && nested > 0) return new Date(nested * 1000).toISOString();
   return null;
 }
 
@@ -160,6 +173,9 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
       const plan = planFromSubscription(object);
       if (plan) patch.plan = plan;
     }
+    const periodEnd = periodEndIso(object);
+    if (periodEnd) patch.current_period_end = periodEnd;
+    if (typeof object.cancel_at_period_end === "boolean") patch.cancel_at_period_end = object.cancel_at_period_end;
     return Object.keys(patch).length > 0 ? patch : null;
   }
   if (type === "customer.subscription.deleted") {

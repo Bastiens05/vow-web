@@ -145,7 +145,11 @@ async function main() {
     await ensurePrice(plan.plan, plan.name, true);
   }
   await ensureCoupon(TESTER_COUPON_ID, { percent_off: "40", duration: "forever", name: "Testeur RINGLINK −40 %" }, "40 % à vie");
-  await ensureCoupon(FOUNDERS_COUPON_ID, { percent_off: "30", duration: "forever", name: "Fondateurs RINGLINK −30 %" }, "30 % à vie");
+  await ensureCoupon(
+    FOUNDERS_COUPON_ID,
+    { percent_off: "30", duration: "forever", max_redemptions: "20", name: "Fondateurs RINGLINK −30 %" },
+    "30 % à vie, 20 utilisations",
+  );
   await ensureCoupon(REFERRAL_COUPON_ID, { percent_off: "100", duration: "once", name: "Parrainage : un mois offert" }, "100 % une fois");
   await ensurePortal(products);
 }

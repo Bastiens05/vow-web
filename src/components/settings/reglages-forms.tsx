@@ -471,10 +471,12 @@ export function SubscriptionPanel({
   plan,
   price,
   portalReady,
+  billingOpen = false,
 }: {
   plan: VendorPlan;
   price: string;
   portalReady: boolean;
+  billingOpen?: boolean;
 }) {
   return (
     <div className="form">
@@ -501,6 +503,13 @@ export function SubscriptionPanel({
                 Résilier
               </button>
             </form>
+          </>
+        ) : billingOpen ? (
+          <>
+            <a className="btn" href="/abonnement">
+              Souscrire
+            </a>
+            <p className="fine">Le portail s&apos;ouvre après le premier abonnement. Mode test : aucun prélèvement réel.</p>
           </>
         ) : (
           <>

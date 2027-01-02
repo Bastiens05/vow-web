@@ -8,7 +8,7 @@ import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/p
 import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
-import { stripeEnabled, stripeTestMode } from "@/server/stripe";
+import { stripeBillingEnabled, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
 import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
@@ -45,8 +45,8 @@ export default async function SubscriptionPage({
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
         29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {stripeEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
-        {stripeEnabled() && founders?.open
+        {stripeBillingEnabled() ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
+        {stripeBillingEnabled() && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
           : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
@@ -98,12 +98,12 @@ export default async function SubscriptionPage({
         {query.regle === "1" ? <p className="mt-3 text-sm">Moyen de paiement enregistré.</p> : null}
         <div className="mt-6">
           <BillingControls
-            enabled={stripeEnabled()}
-            testMode={stripeTestMode()}
+            enabled={stripeBillingEnabled()}
+            testMode={stripeTestMode() && stripeBillingEnabled()}
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
-        {stripeEnabled() && !comped ? (
+        {stripeBillingEnabled() && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
             <input type="hidden" name="interval" value="month" />

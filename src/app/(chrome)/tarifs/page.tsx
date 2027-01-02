@@ -5,7 +5,7 @@ import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/l
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
 import { loadFoundersOffer } from "@/server/founders";
 import { getSession } from "@/server/session";
-import { stripeEnabled, stripeTestMode } from "@/server/stripe";
+import { stripeBillingEnabled, stripeTestMode } from "@/server/stripe";
 import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/billing";
 import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 
@@ -26,7 +26,7 @@ export default async function TarifsPage({
   const session = await getSession().catch(() => null);
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
-  const stripeReady = stripeEnabled();
+  const stripeReady = stripeBillingEnabled();
   const open = Boolean(founders?.open) && !forfeited;
 
   return (
@@ -121,7 +121,7 @@ export default async function TarifsPage({
           );
         })}
       </ul>
-      {vendor?.billing?.stripe_customer_id ? (
+      {stripeReady && vendor?.billing?.stripe_customer_id ? (
         <form action={openBillingPortal} className="mt-8">
           <button type="submit" className="rounded-full border border-[#6b7f62] px-5 py-3 text-sm text-[#6b7f62]">
             Résilier ou gérer l&apos;abonnement

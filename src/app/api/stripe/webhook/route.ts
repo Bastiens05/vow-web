@@ -84,7 +84,13 @@ export async function POST(request: Request) {
     }
   }
 
-  await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+  const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
+  if (saved.error && /current_period_end|cancel_at_period_end/.test(saved.error.message)) {
+    const rest = { ...patch };
+    delete rest.current_period_end;
+    delete rest.cancel_at_period_end;
+    await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
+  }
 
   if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
   if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);

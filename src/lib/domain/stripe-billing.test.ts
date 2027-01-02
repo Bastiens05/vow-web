@@ -121,6 +121,28 @@ describe("Stripe billing", () => {
     expect(patch?.status).toBeUndefined();
     expect(patch?.plan).toBeUndefined();
     expect(patch?.stripe_customer_id).toBe("cus_1");
+    expect(patch?.current_period_end).toBeUndefined();
+  });
+
+  it("enregistre la fin de période et la résiliation en fin de période", () => {
+    const patch = billingPatchFromEvent(
+      "customer.subscription.updated",
+      {
+        id: "sub_1",
+        customer: "cus_1",
+        status: "active",
+        cancel_at_period_end: true,
+        current_period_end: 1800000000,
+        items: { data: [{ price: { lookup_key: "vow_pro" } }] },
+      },
+      false,
+    );
+    expect(patch).toMatchObject({
+      status: "active",
+      plan: "pro",
+      cancel_at_period_end: true,
+      current_period_end: new Date(1800000000 * 1000).toISOString(),
+    });
   });
 
   it("activates the paid plan and ignores a failed invoice", () => {
