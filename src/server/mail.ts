@@ -22,6 +22,7 @@ export async function sendEmailResult(message: OutboundMail): Promise<EmailSendR
   const key = process.env.RESEND_API_KEY;
   const from = parseEmailFrom(process.env.EMAIL_FROM);
   if (!key || !from) return { ok: false, id: null };
+  const fromHeader = `Ringlink <${from.email}>`;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return { ok: false, id: null };
   const buttonUrl = absoluteUrl(message.buttonUrl);
   const rendered = renderEmail({ ...message, buttonUrl });
@@ -33,7 +34,7 @@ export async function sendEmailResult(message: OutboundMail): Promise<EmailSendR
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: from.formatted,
+        from: fromHeader,
         to: [message.to],
         subject: message.subject,
         html: rendered.html,
@@ -67,13 +68,14 @@ export async function sendProductEmail(message: { to: string; subject: string; t
   const key = process.env.RESEND_API_KEY;
   const from = parseEmailFrom(process.env.EMAIL_FROM);
   if (!key || !from) return false;
+  const fromHeader = `Ringlink <${from.email}>`;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: from.formatted,
+        from: fromHeader,
         to: [message.to],
         subject: message.subject,
         reply_to: CONTACT_EMAIL,

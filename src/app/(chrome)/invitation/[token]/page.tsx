@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/page-header";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { invitationPath, safeNextPath } from "@/lib/domain/paths";
-import { acceptInvitation } from "@/server/actions/weddings";
+import { acceptInvitation, resendInvitationAccess } from "@/server/actions/weddings";
 import { previewInvitation } from "@/server/data";
 import { getSession } from "@/server/session";
 
@@ -89,17 +89,26 @@ export default async function InvitationPage({
                 Vous êtes connecté avec une autre adresse. Ouvrez cette invitation avec {preview.email}.
               </p>
             ) : (
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <ButtonLink href={`/connexion?next=${encodeURIComponent(next)}`}>
-                  J&apos;ai déjà un compte
-                </ButtonLink>
-                <ButtonLink
-                  href={`/inscription?next=${encodeURIComponent(next)}&email=${encodeURIComponent(preview.email)}&role=${preview.role}`}
-                  variant="secondary"
-                >
-                  Créer un compte
-                </ButtonLink>
-              </div>
+              <>
+                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                  <ButtonLink href={`/connexion?next=${encodeURIComponent(next)}`}>
+                    J&apos;ai déjà un compte
+                  </ButtonLink>
+                  <ButtonLink
+                    href={`/inscription?next=${encodeURIComponent(next)}&email=${encodeURIComponent(preview.email)}&role=${preview.role}`}
+                    variant="secondary"
+                  >
+                    Créer un compte
+                  </ButtonLink>
+                </div>
+                <form action={resendInvitationAccess} className="mt-4">
+                  <input type="hidden" name="token" value={token} />
+                  {followPath ? <input type="hidden" name="next" value={followPath} /> : null}
+                  <Button type="submit" variant="secondary">
+                    Renvoyer le lien d&apos;accès
+                  </Button>
+                </form>
+              </>
             )}
           </>
         ) : null}

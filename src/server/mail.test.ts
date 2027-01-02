@@ -75,7 +75,7 @@ describe("envoi Resend", () => {
       }),
     ).resolves.toEqual({ ok: true, id: "msg_123" });
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
-    expect(body.from).toBe("RINGLINK <bonjour@ringlink.fr>");
+    expect(body.from).toBe("Ringlink <bonjour@ringlink.fr>");
   });
 
   it("journalise aussi un refus sur le courrier produit", async () => {

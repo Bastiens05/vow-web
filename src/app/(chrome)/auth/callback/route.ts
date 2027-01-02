@@ -1,12 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { Database } from "@/lib/database.types";
+import { isAuthOtpType, type AuthOtpType } from "@/lib/domain/auth-confirm";
 import { safeNextPath } from "@/lib/domain/paths";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { landingPath } from "@/server/auth-landing";
-
-const OTP_TYPES = ["signup", "invite", "magiclink", "recovery", "email_change", "email"] as const;
-type OtpType = (typeof OTP_TYPES)[number];
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,8 +13,9 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
   const next = safeNextPath(url.searchParams.get("next") || readCookie(request, "vow-auth-next"), "/espace");
   const origin = requestOrigin(request, url.origin);
-  const failure = NextResponse.redirect(new URL("/connexion?error=lien", origin));
-  if (!code && !(tokenHash && type && OTP_TYPES.includes(type as OtpType))) return failure;
+  if (!code && !(tokenHash && isAuthOtpType(type))) {
+    return fragmentFallback(origin, next);
+  }
 
   const { url: supabaseUrl, key } = getPublicSupabaseEnv();
   const success = NextResponse.redirect(new URL("/espace", origin));
@@ -34,13 +33,47 @@ export async function GET(request: Request) {
 
   const { error } = code
     ? await supabase.auth.exchangeCodeForSession(code)
-    : await supabase.auth.verifyOtp({ type: type as OtpType, token_hash: tokenHash ?? "" });
-  if (error) return failure;
+    : await supabase.auth.verifyOtp({ type: type as AuthOtpType, token_hash: tokenHash ?? "" });
+  if (error) return NextResponse.redirect(new URL("/connexion?error=lien", origin));
 
   const destination = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
   success.headers.set("location", new URL(destination, origin).toString());
   success.cookies.set("vow-auth-next", "", { path: "/", maxAge: 0 });
   return success;
+}
+
+function fragmentFallback(origin: string, next: string) {
+  const destination = JSON.stringify(next);
+  const html = `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ouverture du lien</title></head>
+<body>
+<p>Connexion en cours…</p>
+<script>
+(function () {
+  var hash = window.location.hash ? window.location.hash.slice(1) : "";
+  var params = new URLSearchParams(hash);
+  var access = params.get("access_token");
+  var refresh = params.get("refresh_token");
+  if (!access || !refresh) {
+    window.location.replace("/connexion?error=lien");
+    return;
+  }
+  fetch("/auth/session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ access_token: access, refresh_token: refresh, next: ${destination} })
+  }).then(function (response) { return response.json(); }).then(function (payload) {
+    window.location.replace(payload.next || "/espace");
+  }).catch(function () {
+    window.location.replace("/connexion?error=lien");
+  });
+})();
+</script>
+</body></html>`;
+  return new NextResponse(html, {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
 }
 
 function parseCookies(request: Request) {

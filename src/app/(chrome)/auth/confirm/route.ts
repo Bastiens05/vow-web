@@ -1,12 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { Database } from "@/lib/database.types";
+import { isAuthOtpType, type AuthOtpType } from "@/lib/domain/auth-confirm";
 import { safeNextPath } from "@/lib/domain/paths";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { landingPath } from "@/server/auth-landing";
-
-const OTP_TYPES = ["signup", "invite", "magiclink", "recovery", "email_change", "email"] as const;
-type OtpType = (typeof OTP_TYPES)[number];
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,7 +13,7 @@ export async function GET(request: Request) {
   const next = safeNextPath(url.searchParams.get("next") || readCookie(request, "vow-auth-next"), "/espace");
   const origin = requestOrigin(request, url.origin);
   const failure = NextResponse.redirect(new URL("/connexion?error=lien", origin));
-  if (!tokenHash || !type || !OTP_TYPES.includes(type as OtpType)) return failure;
+  if (!tokenHash || !isAuthOtpType(type)) return failure;
 
   const { url: supabaseUrl, key } = getPublicSupabaseEnv();
   const pending: Array<{ name: string; value: string; options?: Parameters<NextResponse["cookies"]["set"]>[2] }> = [];
@@ -31,11 +29,15 @@ export async function GET(request: Request) {
   });
 
   const { error } = await supabase.auth.verifyOtp({
-    type: type as OtpType,
+    type: type as AuthOtpType,
     token_hash: tokenHash,
   });
   if (error) return failure;
-  const destination = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
+  const landed = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
+  const destination =
+    (type === "signup" || type === "invite") && !landed.startsWith("/mariage/") && !landed.startsWith("/invitation/")
+      ? "/mot-de-passe"
+      : landed;
   const success = NextResponse.redirect(new URL(destination, origin));
   pending.forEach(({ name, value, options }) => success.cookies.set(name, value, options));
   success.cookies.set("vow-auth-next", "", { path: "/", maxAge: 0 });

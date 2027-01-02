@@ -129,6 +129,12 @@ export async function addWeddingDocumentRequest(_prev: ActionState, formData: Fo
   if (error) return { error: "La demande n'a pas pu être ajoutée." };
   const { notificationEmails } = await import("@/lib/domain/notification-emails");
   const { notifyCoupleEvent } = await import("@/server/couple-notify");
+  const { coupleGreetingName } = await import("@/lib/domain/auth-confirm");
+  const { data: weddingNames } = await supabase
+    .from("weddings")
+    .select("partner_one_name, partner_two_name")
+    .eq("id", weddingId)
+    .maybeSingle();
   await notifyCoupleEvent({
     supabase,
     weddingId,
@@ -136,7 +142,7 @@ export async function addWeddingDocumentRequest(_prev: ActionState, formData: Fo
     eventType: "document_requested",
     eventKey: `${weddingId}:${requestId ?? title}`,
     mail: notificationEmails.documentRequested({
-      firstName: "Bonjour",
+      firstName: coupleGreetingName(weddingNames?.partner_one_name, weddingNames?.partner_two_name),
       vendor: session.vendor.business_name || "Votre prestataire",
       document: title,
     }),

@@ -94,6 +94,13 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   });
   if (error) {
     const message = messageFromError(error);
+    if (message.includes("existe déjà") || error.message.toLowerCase().includes("already")) {
+      const { recoverUnconfirmedAccount } = await import("@/server/invitation-link");
+      const recovered = await recoverUnconfirmedAccount(email, destination);
+      if (recovered) {
+        return { success: "Un compte non confirmé existe déjà. Un nouveau lien vient d'être envoyé pour terminer l'inscription." };
+      }
+    }
     if (role === "vendor" && message.includes("existe déjà")) return { error: "E-mail déjà utilisé." };
     return { error: message };
   }
