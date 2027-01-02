@@ -286,6 +286,10 @@ describe("migration", () => {
     const proof = readFileSync("supabase/migrations/20270102130000_trial_purge_email_proof.sql", "utf8");
     expect(proof).toContain("provider_message_id");
     expect(proof).toContain("notification_deliveries");
+    const logos = readFileSync("supabase/migrations/20270102150000_wedding_vendor_logos.sql", "utf8");
+    expect(logos).toContain("function public.wedding_vendor_logos");
+    expect(logos).toContain("security definer");
+    expect(logos).toContain("is_wedding_member");
     const webhook = readFileSync("supabase/migrations/20270102140000_notification_delivery_webhook.sql", "utf8");
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { categoryLabel, isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
+import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 
 export type VendorBubblePerson = {
   userId: string;
@@ -17,7 +18,7 @@ export function VendorBubbles({ weddingId, people }: { weddingId: string; people
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
       {people.map((person) => {
         const trade = person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire";
-        const name = person.businessName || person.fullName || "Prestataire";
+        const name = vendorAvatarName(person.businessName, person.fullName);
         const space = `/mariage/${weddingId}/bulle/${person.userId}`;
         return (
           <li key={person.userId} className="min-w-0 text-center">
@@ -27,7 +28,7 @@ export function VendorBubbles({ weddingId, people }: { weddingId: string; people
                   <img src={person.logoUrl} alt="" className="h-20 w-20 rounded-full border border-line object-cover" />
                 ) : (
                   <span className="flex h-20 w-20 items-center justify-center rounded-full border border-line bg-mist text-lg font-semibold tracking-tight">
-                    {initials(name)}
+                    {vendorInitials(name)}
                   </span>
                 )}
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-paper text-ink">
@@ -81,11 +82,6 @@ function RoundAction({ href, label, children }: { href: string; label: string; c
       {children}
     </Link>
   );
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "·";
 }
 
 function TradeMark({ category }: { category: string | null }) {

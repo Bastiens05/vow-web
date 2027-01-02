@@ -10,7 +10,7 @@ import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { partitionWeddings } from "@/lib/domain/access";
 import { trialPhase } from "@/lib/domain/trial-lifecycle";
 import { createClient } from "@/lib/supabase/server";
-import { listMyWeddings } from "@/server/data";
+import { countUnreadAlerts, listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
 import { loadVendorDeskHome } from "@/server/vendor-desk";
 
@@ -46,6 +46,7 @@ export default async function DashboardPage() {
         weddingDate={primary.wedding_date}
         venueName={primary.venue_name}
         pendingQuotes={pendingQuotes}
+        unread={await countUnreadAlerts(session.userId)}
       />
     );
   }
@@ -65,6 +66,8 @@ export default async function DashboardPage() {
         category={category}
         trial={desk.trial}
         unread={desk.unread}
+        messagesUnread={desk.messagesUnread}
+        dossiersPending={desk.dossiersPending}
         photoSrc={desk.photoSrc}
         photoAlt={desk.photoAlt}
         vendorId={session.vendor?.id ?? null}
@@ -78,6 +81,7 @@ export default async function DashboardPage() {
             : false
         }
         brief={desk.brief}
+        briefEmpty={desk.briefEmpty}
         deliveryInfo={desk.deliveryDetail}
         comptaInfo={desk.comptaDetail}
         marketingInfo={desk.marketingDetail}

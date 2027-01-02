@@ -62,10 +62,10 @@ export function parseDocumentSettings(raw: string | null | undefined): DocumentS
   }
 }
 
-export function sellerIdentityLine(personName: string, brand: string, showEi: boolean): string {
+export function sellerIdentityLine(personName: string, brand: string, showEi: boolean, legalLabel = ""): string {
   const person = personName.trim();
   const company = brand.trim() || "Prestataire";
-  const ei = showEi ? ", EI" : "";
-  if (!person || person === company) return `${company}${ei}`;
-  return `${person}${ei} — ${company}`;
+  const suffix = legalLabel && legalLabel !== "EI micro-entrepreneur" && legalLabel !== "EI au réel" ? `, ${legalLabel}` : showEi ? ", EI" : "";
+  if (!person || person === company) return `${company}${suffix}`;
+  return `${person}${suffix} — ${company}`;
 }

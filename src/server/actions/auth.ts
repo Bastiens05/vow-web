@@ -60,11 +60,15 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return { error: "Indiquez un e-mail valide." };
   }
-  if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  if (password.length < 8) {
+    return { error: role === "vendor" ? "Mot de passe trop court." : "Le mot de passe doit contenir au moins 8 caractères." };
+  }
   if (!role) return { error: "Choisissez un type de compte : prestataire ou couple." };
-  if (!signupTermsAccepted(formData)) return { error: signupTermsError(role) };
-  if (role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le statut, la catégorie de cotisations, la TVA, l'expert-comptable, le nom de l'activité et la ville." };
+  if (!signupTermsAccepted(formData)) {
+    return { error: role === "vendor" ? "Acceptez les CGV et les CGU." : signupTermsError(role) };
+  }
+  if (role === "vendor" && !vendorIntentReady(intent)) {
+    return { error: "Indiquez le métier, l'identité, le statut, un SIRET valide, la TVA et le médiateur." };
   }
   if (role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
     return { error: "Indiquez le prénom, le nom et la date du mariage." };
@@ -88,7 +92,11 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
       },
     },
   });
-  if (error) return { error: messageFromError(error) };
+  if (error) {
+    const message = messageFromError(error);
+    if (role === "vendor" && message.includes("existe déjà")) return { error: "E-mail déjà utilisé." };
+    return { error: message };
+  }
   if (!data.session || !data.user) {
     return {
       error: "Le compte est créé, mais Supabase attend encore une confirmation par e-mail. Coupez « Confirm email » pour entrer tout de suite.",
@@ -98,6 +106,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) {
     redirect(destination);
   }
+  if (role === "vendor") redirect("/inscription/bienvenue");
   redirect(await landingPath(supabase, destination, true));
 }
 
@@ -127,7 +136,7 @@ export async function requestEmailCode(_prev: ActionState, formData: FormData): 
   const create = formData.get("create") === "1";
   if (!isValidEmail(email)) return { error: "Indiquez un e-mail valide." };
   if (create && role === "vendor" && (intent.businessName || intent.category) && !vendorIntentReady(intent)) {
-    return { error: "Indiquez le métier, le statut, la catégorie de cotisations, la TVA, l'expert-comptable, le nom de l'activité et la ville." };
+    return { error: "Indiquez le métier, l'identité, le statut, un SIRET valide, la TVA et le médiateur." };
   }
   if (create && role === "couple" && (intent.partnerOne || intent.partnerTwo || intent.weddingDate) && !coupleIntentReady(intent)) {
     return { error: "Indiquez le prénom, le nom et la date du mariage." };

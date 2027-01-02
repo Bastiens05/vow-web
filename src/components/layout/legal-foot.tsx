@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieManageButton } from "@/components/consent/cookie-consent";
 
 export function LegalFoot() {
   return (
@@ -8,6 +9,7 @@ export function LegalFoot() {
       <Link href="/confidentialite">Confidentialité</Link>
       <Link href="/mentions-legales">Mentions légales</Link>
       <Link href="/contact">Contact</Link>
+      <CookieManageButton />
     </nav>
   );
 }

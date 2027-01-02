@@ -9,7 +9,7 @@ export function normalizeReferralCode(value: string | null | undefined): string 
 
 export function referralSignupHref(code: string, plan?: string): string {
   const params = new URLSearchParams({ role: "vendor", [REFERRAL_QUERY]: code });
-  if (plan) params.set("plan", plan);
+  if (plan) params.set("formule", plan);
   return `/inscription?${params.toString()}`;
 }
 

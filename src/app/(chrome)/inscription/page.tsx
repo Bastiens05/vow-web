@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthFlow } from "@/components/auth/auth-flow";
+import { VendorSignupImmersive } from "@/components/auth/vendor-signup-immersive";
 import { isVendorCategory } from "@/lib/domain/categories";
 import { isVendorPlan } from "@/lib/domain/plans";
 import { safeNextPath } from "@/lib/domain/paths";
@@ -22,6 +23,18 @@ export default async function SignupPage({
   const fullName = [invite?.first_name, invite?.last_name].filter(Boolean).join(" ").trim();
   const category = invite?.trade && isVendorCategory(invite.trade) ? invite.trade : undefined;
   const requestedPlan = params.plan ?? params.formule;
+  if (lockedRole === "vendor" || params.role === "vendor") {
+    return (
+      <VendorSignupImmersive
+        nextPath={nextPath}
+        initialEmail={invite?.email ?? params.email ?? ""}
+        initialCategory={category}
+        initialPlan={requestedPlan && isVendorPlan(requestedPlan) ? requestedPlan : invite?.plan && isVendorPlan(invite.plan) ? invite.plan : undefined}
+        initialReferral={params.parrain}
+        inviteToken={params.invite}
+      />
+    );
+  }
   return (
     <AuthFlow
       mode="signup"

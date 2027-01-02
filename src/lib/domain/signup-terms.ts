@@ -7,7 +7,7 @@ export function signupTermsVersion(role: "vendor" | "couple"): string {
 
 export function signupTermsError(role: "vendor" | "couple"): string {
   return role === "vendor"
-    ? "Acceptez les CGV et le contrat de sous-traitance des données."
+    ? "Acceptez les CGV et les CGU."
     : "Acceptez les conditions générales d'utilisation.";
 }
 

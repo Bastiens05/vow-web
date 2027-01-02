@@ -276,6 +276,6 @@ export function testerInviteHref(email: string, token: string): string {
 }
 
 export function vendorSignupHref(plan: VendorPlan): string {
-  return `/inscription?role=vendor&plan=${plan}`;
+  return `/inscription?role=vendor&formule=${plan}`;
 }
 
