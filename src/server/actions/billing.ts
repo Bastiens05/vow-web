@@ -111,6 +111,7 @@ export async function openBillingPortal(): Promise<void> {
   const synced = await syncVendorBillingFromStripe({
     vendorId: session.vendor.id,
     customerId: session.billing?.stripe_customer_id ?? null,
+    email: session.email ?? session.profile.email,
   });
   const customerId = synced.customerId ?? session.billing?.stripe_customer_id;
   if (!customerId) redirect("/reglages?v=abonnement&portail=erreur");

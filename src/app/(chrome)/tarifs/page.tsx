@@ -17,13 +17,22 @@ const SAGE_BUTTON = "mt-6 inline-flex min-h-12 w-full items-center justify-cente
 export default async function TarifsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ periode?: string; parrain?: string; paiement?: string; cgv?: string; regle?: string }>;
+  searchParams: Promise<{ periode?: string; parrain?: string; paiement?: string; cgv?: string; regle?: string; session_id?: string }>;
 }) {
   const query = await searchParams;
   const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const referral = normalizeReferralCode(query.parrain);
   const founders = await loadFoundersOffer();
   const session = await getSession().catch(() => null);
+  if (session?.vendor && query.session_id && stripeBillingEnabled()) {
+    const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
+    await syncVendorBillingFromStripe({
+      vendorId: session.vendor.id,
+      customerId: session.billing?.stripe_customer_id ?? null,
+      sessionId: query.session_id,
+      email: session.email ?? session.profile.email,
+    });
+  }
   const vendor = session?.profile.role === "vendor" ? session : null;
   const forfeited = Boolean(vendor?.billing && "founder_forfeited" in vendor.billing && vendor.billing.founder_forfeited);
   const stripeReady = stripeBillingEnabled();

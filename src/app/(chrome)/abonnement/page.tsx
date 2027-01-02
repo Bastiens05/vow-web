@@ -29,6 +29,7 @@ export default async function SubscriptionPage({
       vendorId: session.vendor.id,
       customerId: session.billing?.stripe_customer_id ?? null,
       sessionId: query.session_id ?? null,
+      email: session.email ?? session.profile.email,
     });
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
@@ -46,7 +47,7 @@ export default async function SubscriptionPage({
     testerUntil: session.billing?.tester_until ?? null,
     trialStartedAt: session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null,
   });
-  const plan = access.reason === "trial" ? "pro" : storedPlan;
+  const plan = access.reason === "trial" && !session.billing?.stripe_subscription_id ? "pro" : storedPlan;
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
 

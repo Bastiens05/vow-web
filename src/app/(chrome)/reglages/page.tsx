@@ -70,6 +70,7 @@ export default async function SettingsPage({
       vendorId: session.vendor.id,
       customerId: session.billing?.stripe_customer_id ?? null,
       sessionId: query.session_id ?? null,
+      email: session.email ?? session.profile.email,
     });
     cancelAt = synced.cancelAt;
     const client = await createClient();
