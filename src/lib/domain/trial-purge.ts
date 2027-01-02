@@ -1,3 +1,5 @@
+import { parseEmailFrom } from "./email-from";
+import { warningDeliveryCountsAsSent } from "./resend-delivery";
 import { READONLY_DAYS, trialPurgeEnabled } from "./trial-lifecycle";
 
 /** Date de mise en production de la règle. Un essai commencé avant n'est jamais purgé. */
@@ -44,7 +46,7 @@ export function purgeJobEnabled(env: Record<string, string | undefined> = proces
 }
 
 export function purgeMailConfigured(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean(env.RESEND_API_KEY?.trim() && env.EMAIL_FROM?.trim());
+  return Boolean(env.RESEND_API_KEY?.trim() && parseEmailFrom(env.EMAIL_FROM));
 }
 
 export type PurgeWarningProof = {
@@ -54,13 +56,16 @@ export type PurgeWarningProof = {
 };
 
 export function warningActuallySent(proof: PurgeWarningProof | undefined): boolean {
-  return proof?.status === "sent" && Boolean(proof.providerMessageId?.trim());
+  return warningDeliveryCountsAsSent(proof?.status, proof?.providerMessageId);
 }
 
-/** Purge only when both warning emails were accepted by the provider, not merely logged. */
+/** Purge only when both warning emails were accepted or delivered, never bounced. */
 export function purgeWarningsDelivered(proofs: PurgeWarningProof[]): PurgeDecision {
   const j7 = proofs.find((proof) => proof.kind === "purge_j7");
   const j1 = proofs.find((proof) => proof.kind === "purge_j1");
+  if (j7?.status === "bounced" || j1?.status === "bounced") {
+    return { ok: false, reason: j7?.status === "bounced" ? "purge_j7_bounced" : "purge_j1_bounced" };
+  }
   if (!warningActuallySent(j7)) return { ok: false, reason: "purge_j7_not_sent" };
   if (!warningActuallySent(j1)) return { ok: false, reason: "purge_j1_not_sent" };
   return { ok: true };

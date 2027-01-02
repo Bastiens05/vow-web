@@ -5,6 +5,7 @@ import { subscriptionGate, trialReadOnlyApplies, vendorAccess } from "@/lib/doma
 import { formatLongDate } from "@/lib/domain/format";
 import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
 import { ReadOnlyGuard } from "@/components/layout/read-only-guard";
+import { TrialChromeOffset } from "@/components/layout/trial-chrome-offset";
 import { vendorCanWrite } from "@/lib/domain/read-only";
 import { getSession } from "@/server/session";
 import { Suspense } from "react";
@@ -32,7 +33,7 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   const exportUntil = session.billing?.trial_ends_at ? formatLongDate(readonlyUntil(session.billing.trial_ends_at).toISOString().slice(0, 10)) : "";
   const banner = trialBannerText({ phase, daysLeft, endsOn, exportUntil });
   const showReadOnly = trialReadOnlyApplies(started);
-  const desk = path === "/espace" || path.startsWith("/mariage/");
+  const desk = path === "/espace" || path.startsWith("/mariage/") || path === "/inscription/bienvenue";
   const notice =
     !desk && banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
       <p className="rl-trial px-5 py-2 text-center text-sm text-muted">
@@ -54,6 +55,7 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {notice}
+      <TrialChromeOffset />
       <Suspense fallback={null}>
         <ReadOnlyGuard enabled={showReadOnly && !vendorCanWrite(access.reason)} />
       </Suspense>

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { publicObjectUrl } from "@/lib/storage";
 import { logoSrcWithVersion } from "@/lib/images/logo-src";
+import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
@@ -32,6 +33,7 @@ export function CompanyForm(props: {
   siren: string;
   siret: string;
   vatFranchise: boolean;
+  vatNumber?: string;
   address: string;
   email: string;
   phone: string;
@@ -97,7 +99,7 @@ export function CompanyForm(props: {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 14 }} />
           ) : (
-            props.fullName.slice(0, 2).toUpperCase() || "RL"
+            vendorInitials(vendorAvatarName(props.businessName, props.fullName))
           )}
         </span>
         <div>
@@ -174,6 +176,12 @@ export function CompanyForm(props: {
             <p className="fine" style={{ marginTop: 8 }}>
               En franchise : « TVA non applicable, art. L.233-3 du CIBS ».
             </p>
+            {vat === "assujetti" ? (
+              <div className="field" style={{ marginTop: 12 }}>
+                <label htmlFor="vat_number">Numéro de TVA intracommunautaire</label>
+                <input id="vat_number" name="vat_number" defaultValue={props.vatNumber ?? ""} placeholder="FR + 11 caractères" />
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="group">

@@ -15,6 +15,7 @@ import { formatPriceEuros } from "@/lib/domain/founders";
 import { SIGNUP_VENDOR_CATEGORIES, categoryLabel, type VendorCategory } from "@/lib/domain/categories";
 import { WEDDING_VOLUMES, type WeddingVolume } from "@/lib/domain/volume";
 import { signUp, type ActionState } from "@/server/actions/auth";
+import { VendorSignupImmersive } from "@/components/auth/vendor-signup-immersive";
 
 type Step = "choose" | "vendor" | "couple" | "invite";
 
@@ -102,6 +103,19 @@ export function AuthFlow({
           : step === "couple"
             ? "Les prénoms, les noms et la date. Le mot de passe ouvre l'espace tout de suite."
             : "Un e-mail et un mot de passe. L'espace s'ouvre sans message à confirmer.";
+
+  if (mode === "signup" && step === "vendor") {
+    return (
+      <VendorSignupImmersive
+        nextPath={nextPath}
+        initialEmail={email}
+        initialCategory={category ?? undefined}
+        initialPlan={initialPlan}
+        initialReferral={initialReferral}
+        inviteToken={inviteToken}
+      />
+    );
+  }
 
   return (
     <RinglinkAuthShell>

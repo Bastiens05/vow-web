@@ -95,14 +95,19 @@ export async function setQuoteStatus(formData: FormData) {
   if (updated.error || !updated.data) {
     redirect(`/dossiers?mariage=${weddingId}&envoi=erreur`);
   }
-  const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
-  await sendCoupleMail(supabase, weddingId, {
-    subject: `Devis · ${quote.title}`,
-    heading: "Votre devis",
-    body: `${quote.title}, ${euros} €. Il vous attend dans Documents, où vous pouvez l'accepter.`,
-    buttonLabel: "Voir le devis",
-    path: `/mariage/${weddingId}/documents`,
-  });
+  const { serviceClient } = await import("@/server/service");
+  // Un seul e-mail : le chemin notifyUser enregistre la livraison dès que la clé service est là.
+  // Sans cette clé, sendCoupleMail reste le seul envoi possible.
+  if (!serviceClient()) {
+    const euros = (quote.amount_cents / 100).toLocaleString("fr-FR");
+    await sendCoupleMail(supabase, weddingId, {
+      subject: `Devis · ${quote.title}`,
+      heading: "Votre devis",
+      body: `${quote.title}, ${euros} €. Il vous attend dans Documents, où vous pouvez l'accepter.`,
+      buttonLabel: "Voir le devis",
+      path: `/mariage/${weddingId}/documents`,
+    });
+  }
   await supabase.rpc("notify_couple_quote", { p_wedding_id: weddingId, p_quote_id: id });
   const { notifyUser } = await import("@/server/notify");
   const { notificationEmails } = await import("@/lib/domain/notification-emails");

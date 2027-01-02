@@ -10,6 +10,7 @@ import {
 import { invoiceDueCents, invoiceSettled, paidDepositCents } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
+import { legalFormLabel, mediatorMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
@@ -150,10 +151,11 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     numberLabel,
     issuedLong: longFr(invoice.created_at),
     sellerLines: [
-      sellerIdentityLine(legalName, brand, settings.showEi),
+      sellerIdentityLine(legalName, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(siret),
-      [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
+      vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      sellerContactLine(vendor?.contact_email ?? "", vendor?.contact_phone ?? "", address),
     ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,
@@ -174,7 +176,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           ]
         : [
             `${invoice.payment_terms || identity?.payment_terms || "Virement ou carte bancaire"} · Escompte : néant · Retard : intérêt légal dès le lendemain de l’échéance.`,
-            settings.mediator ? `Médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
+            settings.mediator || settings.mediatorWebsite ? `Médiateur de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Médiateur de la consommation : coordonnées communiquées sur demande.",
           ],
     legalSections: [
       { title: "Nature de l’opération", paragraphs: [`${invoice.title} : prestation de services${/album/i.test(invoice.title) ? " et fourniture d’un album" : ""}.`] },
@@ -206,7 +208,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
           "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
         ],
       },
-      { title: "Médiation de la consommation", paragraphs: [settings.mediator ? `Le client peut recourir au médiateur de la consommation : ${settings.mediator}${settings.mediatorWebsite ? ` · ${settings.mediatorWebsite}` : ""}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
+      { title: "Médiation de la consommation", paragraphs: [settings.mediator || settings.mediatorWebsite ? `Le client peut recourir au médiateur de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
       {
         title: "Rétractation",
         paragraphs: [
