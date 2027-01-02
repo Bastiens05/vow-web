@@ -1,0 +1,137 @@
+import type { TradeConfig, TradeQuestion } from "./types";
+
+export const PHOTOGRAPHER_SHOTS = [
+  "Famille de la mariée",
+  "Famille du marié",
+  "Les témoins",
+  "Les grands-parents",
+  "Tous les invités",
+];
+
+export const PHOTOGRAPHER_QUESTIONS: TradeQuestion[] = [
+  { theme: "Les mariés", title: "Comment s'appellent les mariés ?", fields: ["Prénom 1", "Prénom 2"] },
+  { theme: "Les mariés", title: "Comment les contacter ?", fields: ["E-mail", "Téléphone"] },
+  { theme: "Les mariés", title: "Comment vous ont-ils connu ?", choices: ["Recommandation", "Réseaux sociaux", "Site internet", "Salon du mariage"] },
+  { theme: "Date et lieux", title: "Quand se marient-ils ?", fields: ["Date du mariage"], date: true },
+  { theme: "Date et lieux", title: "Où aura lieu la cérémonie ?", fields: ["Commune ou lieu"] },
+  { theme: "Date et lieux", title: "Où aura lieu la réception ?", fields: ["Commune ou lieu"] },
+  { theme: "Invités", title: "Combien d'invités attendent-ils ?", choices: ["Moins de 50", "50 à 100", "100 à 150", "Plus de 150"] },
+  { theme: "Déroulé", title: "Quels moments sont prévus ?", choices: ["Préparatifs", "Cérémonie", "Vin d'honneur", "Dîner"], multiple: true },
+  { theme: "Style et envies", title: "Quelle ambiance souhaitent-ils ?", choices: ["Naturelle et spontanée", "Élégante", "Intimiste", "Festive"] },
+  { theme: "Budget", title: "Quel budget prévoient-ils pour les photos ?", choices: ["Moins de 1 500 €", "1 500 à 2 500 €", "2 500 à 3 500 €", "Plus de 3 500 €"] },
+  { theme: "Autres prestataires", title: "Quels prestataires ont-ils déjà choisis ?", choices: ["Vidéaste", "Wedding planner", "Traiteur", "Aucun pour le moment"], multiple: true },
+  { theme: "Photographie", title: "Quelle durée de prise de vue souhaitez-vous ?", choices: ["4 heures", "8 heures", "10 heures", "12 heures ou plus"] },
+  { theme: "Photographie", title: "Faut-il photographier les préparatifs ?", choices: ["Oui, les deux mariés", "Un seul des mariés", "Non"] },
+  { theme: "Photographie", title: "Souhaitez-vous une séance couple avant le mariage ?", choices: ["Oui", "Non"] },
+  { theme: "Photographie", title: "Quelle cérémonie est prévue ?", choices: ["Cérémonie laïque", "Cérémonie religieuse", "Les deux", "Mairie uniquement"] },
+  { theme: "Photographie", title: "Le lieu impose-t-il des contraintes pour les photos ?", choices: ["Pas de flash", "Déplacements limités", "Aucune contrainte"] },
+  { theme: "Photographie", title: "Souhaitez-vous un album photo ?", choices: ["Oui, un album", "Plusieurs albums", "Des tirages seulement", "Non"] },
+  { theme: "Photographie", title: "Souhaitez-vous un second photographe ?", choices: ["Oui, toute la journée", "Oui, quelques heures", "Non"] },
+  { theme: "Photographie", title: "Quel style de photos aimez-vous ?", choices: ["Reportage spontané", "Portraits posés", "Noir et blanc", "Couleurs douces"], multiple: true },
+  { theme: "Photographie", title: "Qu'aimeriez-vous éviter sur les photos ?", choices: ["Poses trop mises en scène", "Flash trop présent", "Rien en particulier"] },
+  { theme: "Formule envisagée", title: "Quelle formule choisir ?", formula: true },
+];
+
+export const PHOTOGRAPHER_TABS = [
+  { id: "apercu", label: "Aperçu", suffix: "" },
+  { id: "devis", label: "Devis & factures", suffix: "/devis" },
+  { id: "documents", label: "Documents", suffix: "/documents" },
+  { id: "planning", label: "Planning du jour J", suffix: "/jour" },
+  { id: "reperage", label: "Repérage", suffix: "/reperage" },
+  { id: "galerie", label: "Galerie & livraison", suffix: "/galerie" },
+  { id: "messages", label: "Messages", suffix: "/messages" },
+  { id: "equipe", label: "Équipe", suffix: "/equipe" },
+] as const;
+
+export const photographerTrade: TradeConfig = {
+  id: "photographer",
+  photoModules: true,
+  labels: {
+    crewMember: "Second shooter",
+    crewSection: "Second shooter",
+    crewFallbackRole: "Second shooter",
+    subcontractLine: "Sous-traitance · photographe indépendante",
+    crewRights: "Contre-cadre de la mission, mission et droits sur les photos",
+    productsDetail: "Albums, tirages, coffrets",
+    teamDetail: "Équipe et second shooter",
+    importDetail: "Pixieset, CSV, zip, Google Drive",
+    albumCost: "Album",
+    labCost: "Labo",
+    costHint: "Album, assistant, labo, emballage, envoi, déplacements.",
+    deliveryRow: "Livraison",
+    deliveryEmpty: "Aucune galerie en cours",
+    deliveryOne: "1 galerie en cours",
+    deliveryMany: "galeries en cours",
+    publicationAuth: "Autorisation de publication des photos",
+    scoutStep: "Confirmer le repérage",
+    scoutStepVenue: (venue) => `Confirmer le repérage à ${venue}`,
+    crewBrief: (name) => `Brief du second shooter, ${name}`,
+    teamBrief: "Brief de l'équipe",
+  },
+  home: {
+    shortcuts: [
+      { href: "/mariages", label: "Mariages", icon: "calendar", primary: true },
+      { href: "/dossiers", label: "Devis & factures", icon: "invoice" },
+      { href: "/messages", label: "Messages", icon: "message" },
+      { href: "/espace/rendez-vous", label: "Agenda", icon: "clock" },
+      { href: "/galerie", label: "Galerie", icon: "image" },
+    ],
+    deliveryHref: "/livraisons",
+  },
+  wedding: {
+    tabs: [...PHOTOGRAPHER_TABS],
+    deliverHref: (weddingId) => `/mariage/${weddingId}/galerie`,
+    deliverLabel: "Livrer",
+    showDeliver: true,
+    showScout: true,
+    showGallery: true,
+    showPublicationAuth: true,
+  },
+  day: {
+    goldenHour: true,
+    shotList: PHOTOGRAPHER_SHOTS,
+    shotHeading: "Photos à prendre",
+    coupleShotNote: "La liste est tenue avec le photographe.",
+    scoutLink: true,
+    crewSection: true,
+  },
+  quotes: {
+    defaultOptions: [
+      { title: "Album 30 × 30 supplémentaire", description: "Ajouté à une formule ou commandé après la livraison", priceCents: 65000 },
+      { title: "Page d’album en plus", description: "Option proposée avec la formule", priceCents: 2400 },
+      { title: "Coffret de tirages", description: "Option proposée avec la formule", priceCents: 32000 },
+    ],
+    sampleTitle: "Reportage photo du mariage",
+    quoteRights:
+      "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
+    invoiceRights:
+      "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
+    albumSupply: true,
+  },
+  firstMeeting: {
+    questions: PHOTOGRAPHER_QUESTIONS,
+    shortThemes: {
+      "Les mariés": "Mariés",
+      "Date et lieux": "Lieux",
+      Invités: "Invités",
+      Déroulé: "Déroulé",
+      "Style et envies": "Style",
+      Budget: "Budget",
+      "Autres prestataires": "Prestataires",
+      Photographie: "Photo",
+      "Formule envisagée": "Formule",
+    },
+  },
+  ai: {
+    leadDraftIntro: "Tu prépares un brouillon pour un photographe.",
+    vocabulary: ["galerie", "album", "repérage", "second shooter", "heure dorée"],
+  },
+  delivery: {
+    photoBoard: true,
+    heading: "Livraisons",
+    prepareLabel: "Préparer la livraison",
+    galleryHint: (couple) => `Préparer la galerie de ${couple}`,
+    footerPrimary: "Droit à l'image : accord du couple, des invités et des parents",
+    footerSecondary: "Galerie conservée 12 mois · Ventes et rétractation 14 jours · RGPD",
+  },
+};
