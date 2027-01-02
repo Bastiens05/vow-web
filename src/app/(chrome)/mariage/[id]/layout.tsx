@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { WeddingNavRole } from "@/components/layout/back-nav";
 import { VendorWeddingFiche, weddingTabId } from "@/components/wedding/vendor-wedding-fiche";
 import { daysUntil } from "@/lib/domain/next-actions";
-import { formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
+import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -56,7 +56,14 @@ export default async function WeddingLayout({
       <WeddingNavRole actingAsCouple={space.actingAsCouple} />
       <VendorWeddingFiche
         weddingId={id}
-        title={weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)}
+        title={
+          coupleFullNames(
+            space.wedding.partner_one_name,
+            space.wedding.partner_one_last_name,
+            space.wedding.partner_two_name,
+            space.wedding.partner_two_last_name,
+          ) || weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)
+        }
         meta={meta}
         status={`${signed ? "Signé" : "En cours"} · ${when} · ${vendorName}`}
         trial={trialBanner(session)}

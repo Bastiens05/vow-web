@@ -18,7 +18,7 @@ export function VendorWeddingOverview({ weddingId, overview }: { weddingId: stri
             <p>
               <small>Reste</small>
               <strong>{formatEuros(overview.remainingCents)}</strong>
-              <small>{overview.remainingCents > 0 ? "À régler" : "Réglé"}</small>
+              <small>{overview.billedCents === 0 ? "Aucun solde" : overview.remainingCents > 0 ? "À régler" : "Réglé"}</small>
             </p>
           </div>
           <div className="mqv-bar" aria-hidden="true">

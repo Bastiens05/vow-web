@@ -74,12 +74,12 @@ export default async function ChromeLayout({ children }: { children: React.React
           >
             {children}
           </ChromeFrame>
-          {session && !isPublicPath(path) ? (
+          {session && !isPublicPath(path) && !(session.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? (
             <footer className="help-foot">
               <HelpContactLink />
             </footer>
           ) : null}
-          <LegalFoot />
+          {session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/")) ? null : <LegalFoot />}
         </BillingGate>
       </BackNavProvider>
     </UnsavedChangesProvider>

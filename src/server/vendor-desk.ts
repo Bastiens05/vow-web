@@ -1,7 +1,7 @@
 import { vendorAccess } from "@/lib/domain/billing";
 import { daysUntil } from "@/lib/domain/next-actions";
 import { documentNumber, formatEuros } from "@/lib/domain/money";
-import { formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
+import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
@@ -112,7 +112,10 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
   if (next) {
     const when = days === null ? "date à fixer" : days === 0 ? "aujourd'hui" : days === 1 ? "dans 1 jour" : `dans ${days} jours`;
     const place = next.venue_name ? ` · ${next.venue_name}` : "";
-    brief.push(`${weddingTitle(next.partner_one_name, next.partner_two_name)} · ${when}${place}.`);
+    const couple =
+      coupleFullNames(next.partner_one_name, next.partner_one_last_name, next.partner_two_name, next.partner_two_last_name) ||
+      weddingTitle(next.partner_one_name, next.partner_two_name);
+    brief.push(`${couple} · ${when}${place}.`);
     if (depositPaid > 0 || remaining > 0 || billed > 0) {
       const depositBit = depositPaid > 0 ? `Acompte ${formatEuros(depositPaid)} reçu.` : "Acompte en attente.";
       const restBit = remaining > 0 ? ` Reste ${formatEuros(remaining)}.` : billed > 0 ? " Solde réglé." : "";
