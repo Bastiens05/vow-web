@@ -144,13 +144,13 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "stripe_webhook_events",
       "vendor_client_imports",
       "vendor_client_import_rows",
       "vendor_followup_settings",
       "vendor_followup_sends",
       "gallery_activity",
       "copyright_assignments",
-      "stripe_webhook_events",
       "switch_offers",
     ]);
     for (const table of tables) {
