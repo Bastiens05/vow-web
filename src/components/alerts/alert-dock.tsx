@@ -11,6 +11,7 @@ export function AlertDock({
   initialToastHref = null,
   initialUnread = 0,
   inApp = true,
+  calm = false,
 }: {
   initialToast?: string | null;
   initialToastHref?: string | null;
@@ -220,7 +221,7 @@ export function AlertDock({
 
   return (
     <>
-      <NotificationBell initialUnread={unread} variant="dock" />
+      <NotificationBell initialUnread={unread} variant="dock" calm={calm} />
       {toast ? (
         <div
           role="status"

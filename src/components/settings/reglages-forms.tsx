@@ -31,6 +31,7 @@ export function CompanyForm(props: {
   siren: string;
   siret: string;
   vatFranchise: boolean;
+  vatNumber?: string;
   address: string;
   email: string;
   phone: string;
@@ -165,6 +166,12 @@ export function CompanyForm(props: {
             <p className="fine" style={{ marginTop: 8 }}>
               En franchise : « TVA non applicable, art. L.233-3 du CIBS ».
             </p>
+            {vat === "assujetti" ? (
+              <div className="field" style={{ marginTop: 12 }}>
+                <label htmlFor="vat_number">Numéro de TVA intracommunautaire</label>
+                <input id="vat_number" name="vat_number" defaultValue={props.vatNumber ?? ""} placeholder="FR + 11 caractères" />
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="group">

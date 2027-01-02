@@ -105,5 +105,26 @@ describe("purge guards", () => {
         { kind: "purge_j1", status: "sent", providerMessageId: "msg_j1" },
       ]),
     ).toEqual({ ok: true });
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "delivered", providerMessageId: "msg_j7" },
+        { kind: "purge_j1", status: "delivered", providerMessageId: "msg_j1" },
+      ]),
+    ).toEqual({ ok: true });
+  });
+
+  it("refuse une purge si un avertissement a rebondi", () => {
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "bounced", providerMessageId: "msg_j7" },
+        { kind: "purge_j1", status: "delivered", providerMessageId: "msg_j1" },
+      ]),
+    ).toMatchObject({ reason: "purge_j7_bounced" });
+    expect(
+      purgeWarningsDelivered([
+        { kind: "purge_j7", status: "delivered", providerMessageId: "msg_j7" },
+        { kind: "purge_j1", status: "bounced", providerMessageId: "msg_j1" },
+      ]),
+    ).toMatchObject({ reason: "purge_j1_bounced" });
   });
 });

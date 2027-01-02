@@ -89,7 +89,7 @@ export default async function ChromeLayout({ children }: { children: React.React
               <HelpContactLink />
             </footer>
           ) : null}
-          {session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/")) ? null : <LegalFoot />}
+          {path === "/inscription" || path === "/inscription/bienvenue" || (session?.profile.role === "vendor" && (path === "/espace" || path.startsWith("/mariage/"))) ? null : <LegalFoot />}
         </BillingGate>
       </BackNavProvider>
     </UnsavedChangesProvider>
@@ -132,6 +132,7 @@ async function AlertSlot() {
           ]}
         />
         <AlertDock
+          calm
           inApp={session.profile.notify_in_app}
           initialToast={session.profile.notify_in_app ? (latest?.body ?? null) : null}
           initialToastHref={session.profile.notify_in_app ? (latest?.href ?? null) : null}

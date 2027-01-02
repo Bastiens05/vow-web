@@ -19,9 +19,11 @@ type Variant = "desk" | "dock" | "couple";
 export function NotificationBell({
   initialUnread = 0,
   variant = "desk",
+  calm = false,
 }: {
   initialUnread?: number;
   variant?: Variant;
+  calm?: boolean;
 }) {
   const router = useRouter();
   const panelId = useId();
@@ -187,7 +189,13 @@ export function NotificationBell({
     };
   }, [open]);
 
-  const bellLabel = unread > 0 ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications";
+  const bellLabel = calm
+    ? unread > 0
+      ? `Nouveautés, ${unread} nouvelle${unread > 1 ? "s" : ""}`
+      : "Nouveautés"
+    : unread > 0
+      ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}`
+      : "Notifications";
 
   async function openItem(item: NotificationPanelItem) {
     if (item.kind === "note" && item.unread) {

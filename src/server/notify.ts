@@ -2,7 +2,7 @@ import { emailFooter, EMAIL_TEMPLATE_VERSION } from "@/lib/domain/notification-e
 import { isNotificationEvent, type NotificationEventId } from "@/lib/domain/notifications";
 import { siteUrl } from "@/lib/env";
 import { sendEmailResult } from "@/server/mail";
-import { serviceClient } from "@/server/service";
+import { logMissingServiceRoleOnce, serviceClient } from "@/server/service";
 
 export async function notifyUser(input: {
   userId: string;
@@ -15,7 +15,11 @@ export async function notifyUser(input: {
   email?: { to: string; subject: string; heading: string; body: string; buttonLabel: string };
 }): Promise<void> {
   const admin = serviceClient();
-  if (!admin || !isNotificationEvent(input.eventType)) return;
+  if (!admin) {
+    logMissingServiceRoleOnce("notify");
+    return;
+  }
+  if (!isNotificationEvent(input.eventType)) return;
 
   const [{ data: profile }, { data: pref }] = await Promise.all([
     admin.from("profiles").select("notify_in_app, notify_email, email").eq("id", input.userId).maybeSingle(),
