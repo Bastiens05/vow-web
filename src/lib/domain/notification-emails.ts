@@ -1,3 +1,5 @@
+import { greetingLine } from "@/lib/domain/auth-confirm";
+
 export const EMAIL_TEMPLATE_VERSION = "emails-2027-01-01";
 
 export function emailFooter(settingsUrl: string): string {
@@ -13,7 +15,7 @@ export const notificationEmails = {
   quoteSent: (input: { firstName: string; vendor: string; number: string }) => ({
     subject: `${input.vendor} vous a envoyé un devis`,
     heading: `${input.vendor} vous a envoyé un devis`,
-    body: `Bonjour ${input.firstName},\n${input.vendor} vous a envoyé le devis ${input.number}. Vous pouvez en consulter le détail et l'accepter dans votre espace Ringlink, gratuit pour les couples.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.vendor} vous a envoyé le devis ${input.number}. Vous pouvez en consulter le détail et l'accepter dans votre espace Ringlink, gratuit pour les couples.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Consulter le devis",
   }),
   quoteAccepted: (input: { firstName: string; couple: string; number: string; date: string }) => ({
@@ -43,13 +45,13 @@ export const notificationEmails = {
   newMessage: (input: { firstName: string; sender: string }) => ({
     subject: `Nouveau message de ${input.sender}`,
     heading: `Nouveau message de ${input.sender}`,
-    body: `Bonjour ${input.firstName},\n${input.sender} vous a envoyé un message dans Ringlink.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.sender} vous a envoyé un message dans Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Lire le message",
   }),
   documentRequested: (input: { firstName: string; vendor: string; document: string }) => ({
     subject: `${input.vendor} vous demande un document`,
     heading: `${input.vendor} vous demande un document`,
-    body: `Bonjour ${input.firstName},\n${input.vendor} vous demande de lui transmettre le document suivant : ${input.document}. Vous pouvez le déposer dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
+    body: `${greetingLine(input.firstName)}\n${input.vendor} vous demande de lui transmettre le document suivant : ${input.document}. Vous pouvez le déposer dans votre espace Ringlink.\nÀ bientôt,\nRinglink`,
     buttonLabel: "Déposer le document",
   }),
   galleryAvailable: (input: { firstName: string; vendor: string; gallery: string }) => ({

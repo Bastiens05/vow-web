@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { lifecycleNotificationMail, notificationEmails } from "./notification-emails";
 
+describe("salutations", () => {
+  it("n'écrit pas Bonjour Bonjour et accepte un prénom de couple", () => {
+    const anonymous = notificationEmails.newMessage({ firstName: "", sender: "Studio" });
+    const named = notificationEmails.newMessage({ firstName: "Léa et Tom", sender: "Studio" });
+    expect(anonymous.body.startsWith("Bonjour,")).toBe(true);
+    expect(anonymous.body).not.toContain("Bonjour Bonjour");
+    expect(named.body.startsWith("Bonjour Léa et Tom,")).toBe(true);
+  });
+});
+
 describe("modèles d'essai", () => {
   it("annonce J-1 avec le vouvoiement, sans reprendre le texte des 3 jours", () => {
     const mail = notificationEmails.trialJ1({ firstName: "Camille", date: "16 janvier 2027" });

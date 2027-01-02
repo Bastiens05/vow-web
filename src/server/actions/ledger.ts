@@ -148,8 +148,14 @@ export async function setQuoteStatus(formData: FormData) {
   const { serviceClient } = await import("@/server/service");
   const { notificationEmails } = await import("@/lib/domain/notification-emails");
   const { documentNumber } = await import("@/lib/domain/money");
+  const { data: weddingNames } = await supabase
+    .from("weddings")
+    .select("partner_one_name, partner_two_name")
+    .eq("id", weddingId)
+    .maybeSingle();
+  const { coupleGreetingName } = await import("@/lib/domain/auth-confirm");
   const mail = notificationEmails.quoteSent({
-    firstName: "Bonjour",
+    firstName: coupleGreetingName(weddingNames?.partner_one_name, weddingNames?.partner_two_name),
     vendor: session.vendor.business_name || "Votre prestataire",
     number: documentNumber("D", new Date().getFullYear(), quote.number ?? 0),
   });

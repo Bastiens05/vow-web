@@ -161,6 +161,33 @@ export async function resendInvitation(formData: FormData) {
   await createInvitation({}, formData);
 }
 
+export async function resendInvitationAccess(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const next = String(formData.get("next") ?? "");
+  if (!/^[0-9a-f]{64}$/.test(token)) return;
+  const { previewInvitation } = await import("@/server/data");
+  const preview = await previewInvitation(token);
+  if (preview.status !== "pending") return;
+  const { recoverUnconfirmedAccount, buildInvitationConfirmUrl } = await import("@/server/invitation-link");
+  const follow = next.startsWith("/") ? next : `/invitation/${token}`;
+  const recovered = await recoverUnconfirmedAccount(preview.email, follow);
+  if (recovered) return;
+  const url = await buildInvitationConfirmUrl({
+    email: preview.email,
+    role: preview.role === "vendor" ? "vendor" : "couple",
+    token,
+    next: follow,
+  });
+  if (!url) return;
+  const { sendInvitationEmail } = await import("@/server/product-mail");
+  await sendInvitationEmail({
+    to: preview.email,
+    title: "Votre mariage",
+    url,
+    role: preview.role === "vendor" ? "vendor" : "couple",
+  });
+}
+
 export async function acceptInvitation(formData: FormData) {
   await requireSession();
   const token = String(formData.get("token") ?? "");

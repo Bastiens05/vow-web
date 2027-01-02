@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { siteUrl } from "@/lib/env";
 import { parseEmailFrom } from "@/lib/domain/email-from";
-import { sendEmail } from "@/server/mail";
+import { sendEmail, sendEmailResult } from "@/server/mail";
+import { buildInvitationConfirmUrl } from "@/server/invitation-link";
 import { logMissingServiceRoleOnce, serviceClient } from "@/server/service";
 
 type Client = SupabaseClient<Database>;
@@ -17,23 +18,27 @@ export async function deliverOutbox(): Promise<number> {
   await admin.rpc("enqueue_product_mail", { p_site: siteUrl() });
   const { data } = await admin.rpc("claim_mail_outbox");
   const rows = data ?? [];
-  await Promise.all(rows.map((row) => sendOutbox(row)));
+  await Promise.all(rows.map((row) => sendOutbox(admin, row)));
   return rows.length;
 }
 
-async function sendOutbox(row: {
-  to_email: string;
-  subject: string;
-  heading: string;
-  body: string;
-  button_label: string;
-  button_url: string;
-  unsubscribe_token: string | null;
-}) {
+async function sendOutbox(
+  admin: NonNullable<ReturnType<typeof serviceClient>>,
+  row: {
+    id: string;
+    to_email: string;
+    subject: string;
+    heading: string;
+    body: string;
+    button_label: string;
+    button_url: string;
+    unsubscribe_token: string | null;
+  },
+) {
   const unsubscribeUrl = row.unsubscribe_token
     ? `${siteUrl()}/desabonnement/${row.unsubscribe_token}`
     : undefined;
-  await sendEmail({
+  const sent = await sendEmailResult({
     to: row.to_email,
     subject: row.subject,
     heading: row.heading,
@@ -42,6 +47,30 @@ async function sendOutbox(row: {
     buttonUrl: row.button_url,
     unsubscribeUrl,
   });
+  const accepted = Boolean(sent.ok && sent.id);
+  if (accepted) {
+    await admin.from("mail_outbox").update({ sent_at: new Date().toISOString() }).eq("id", row.id);
+  } else {
+    await admin.from("mail_outbox").update({ sent_at: null }).eq("id", row.id);
+  }
+  const pending = await admin
+    .from("notification_deliveries" as never)
+    .select("id")
+    .eq("recipient_email", row.to_email.trim().toLowerCase())
+    .eq("channel", "email")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  const deliveryId = (pending.data as { id?: string } | null)?.id;
+  if (!deliveryId) return;
+  await admin
+    .from("notification_deliveries" as never)
+    .update({
+      status: accepted ? "sent" : "failed",
+      provider_message_id: accepted ? sent.id : null,
+    } as never)
+    .eq("id", deliveryId);
 }
 
 export async function sendInvitationEmail(input: {
@@ -69,18 +98,13 @@ export async function magicInvitationUrl(input: {
   token: string;
   fallback: string;
 }): Promise<string> {
-  const admin = serviceClient();
-  if (!admin || !process.env.RESEND_API_KEY) return input.fallback;
-  const { data, error } = await admin.auth.admin.generateLink({
-    type: "magiclink",
+  const built = await buildInvitationConfirmUrl({
     email: input.email,
-    options: {
-      redirectTo: `${siteUrl()}/auth/callback`,
-      data: { role: input.role, invitation_token: input.token },
-    },
+    role: input.role,
+    token: input.token,
+    next: `/invitation/${input.token}`,
   });
-  if (error || !data.properties?.action_link) return input.fallback;
-  return data.properties.action_link;
+  return built ?? input.fallback;
 }
 
 export async function sendCoupleMail(

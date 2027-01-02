@@ -106,7 +106,7 @@ export async function notifyUser(input: {
     const recorded = await admin
       .from("notification_deliveries" as never)
       .update({
-        status: delivered ? "sent" : "logged",
+        status: delivered ? "sent" : "failed",
         provider_message_id: delivered ? sent.id : null,
       } as never)
       .eq("user_id", input.userId)
@@ -116,7 +116,7 @@ export async function notifyUser(input: {
     if (recorded.error) {
       await admin
         .from("notification_deliveries" as never)
-        .update({ status: delivered ? "sent" : "logged" } as never)
+        .update({ status: delivered ? "sent" : "failed" } as never)
         .eq("user_id", input.userId)
         .eq("event_type", input.eventType)
         .eq("event_key", input.eventKey)

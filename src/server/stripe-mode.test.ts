@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { liveWebhookBlocked, paymentsOpenFor, stripeCallsAllowed } from "./stripe";
+import { liveWebhookBlocked, paymentsOpenFor, stripeBillingEnabled, stripeCallsAllowed, tarifsPaymentsOpen } from "./stripe";
 
 describe("Stripe hors production", () => {
   it("n'ouvre Stripe qu'avec STRIPE_MODE=test et une clé sk_test_", () => {
@@ -45,6 +46,24 @@ describe("Stripe hors production", () => {
     const productionTest = { ...preview, VERCEL_ENV: "production", PAYMENTS_ENABLED: "true" };
     expect(paymentsOpenFor({ email: "client@example.com" }, productionTest)).toBe(false);
     expect(paymentsOpenFor({ email: "vow-test+1@bastiensellier.com" }, productionTest)).toBe(true);
+  });
+
+  it("ouvre le paiement sur /tarifs pour un visiteur déconnecté quand le live est activé", () => {
+    const live = {
+      VERCEL_ENV: "production",
+      STRIPE_MODE: "live",
+      STRIPE_SECRET_KEY: "sk_live_ok",
+      PAYMENTS_ENABLED: "true",
+    };
+    expect(stripeBillingEnabled(live)).toBe(true);
+    expect(tarifsPaymentsOpen(null, live)).toBe(true);
+    expect(tarifsPaymentsOpen({ email: "client@example.com" }, live)).toBe(true);
+    expect(tarifsPaymentsOpen(null, { ...live, PAYMENTS_ENABLED: "false" })).toBe(false);
+    expect(tarifsPaymentsOpen(null, { ...live, STRIPE_MODE: "test", STRIPE_SECRET_KEY: "sk_test_ok" })).toBe(false);
+    const page = readFileSync("src/app/(chrome)/tarifs/page.tsx", "utf8");
+    expect(page).toContain("tarifsPaymentsOpen");
+    expect(page).toContain("vendorSignupHref");
+    expect(page).not.toContain("Boolean(session && paymentsOpenFor");
   });
 
   it("refuse un événement livemode hors production", () => {

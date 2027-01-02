@@ -47,7 +47,16 @@ export async function sendMessage(
   const { notificationEmails } = await import("@/lib/domain/notification-emails");
   const { notifyCoupleEvent } = await import("@/server/couple-notify");
   const { coupleMessageHref } = await import("@/lib/domain/couple-notify");
-  const mail = notificationEmails.newMessage({ firstName: "Bonjour", sender: session.profile.full_name || "Ringlink" });
+  const { data: wedding } = await supabase
+    .from("weddings")
+    .select("partner_one_name, partner_two_name")
+    .eq("id", weddingId)
+    .maybeSingle();
+  const { coupleGreetingName } = await import("@/lib/domain/auth-confirm");
+  const mail = notificationEmails.newMessage({
+    firstName: coupleGreetingName(wedding?.partner_one_name, wedding?.partner_two_name),
+    sender: session.profile.full_name || "Ringlink",
+  });
   const eventKey = `${weddingId}:${inserted.data?.id ?? `${session.userId}:${Date.now()}`}`;
   const coupleHref = coupleMessageHref(weddingId, vendorUserId);
   for (const member of members ?? []) {

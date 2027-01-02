@@ -42,9 +42,18 @@ export function paymentsOpenFor(
   return true;
 }
 
-/** @deprecated Utiliser paymentsOpenFor. Conservé pour les appels sans session : fermé. */
+/** Paiement ouvert pour un visiteur sans session : même règle serveur que le checkout, sans liste autorisée. */
 export function stripeBillingEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return paymentsOpenFor({}, env);
+}
+
+/** Sur /tarifs, un visiteur déconnecté voit le paiement ouvert dès que stripeBillingEnabled() l'est. */
+export function tarifsPaymentsOpen(
+  session: { email?: string | null; isAdmin?: boolean } | null,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (!session) return stripeBillingEnabled(env);
+  return paymentsOpenFor(session, env);
 }
 
 export function stripeTestMode(): boolean {
