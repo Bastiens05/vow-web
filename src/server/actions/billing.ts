@@ -128,7 +128,7 @@ export async function openBillingPortal(): Promise<void> {
   if (!customerId) redirect("/reglages?v=abonnement&portail=erreur");
   const portal = await createBillingPortal({
     customerId,
-    returnUrl: `${checkoutOrigin()}/reglages?v=abonnement`,
+    returnUrl: `${checkoutOrigin()}/abonnement?portail=1`,
   });
   if (!portal.url) redirect("/reglages?v=abonnement&portail=erreur");
   redirect(portal.url);

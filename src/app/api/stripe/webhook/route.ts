@@ -79,13 +79,17 @@ export async function POST(request: Request) {
   }
 
   const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", current.vendor_id);
-  if (saved.error && /current_period_end|cancel_at_period_end|cancel_at/.test(saved.error.message)) {
+  if (saved.error && /current_period_end|cancel_at_period_end|cancel_at|billing_interval/.test(saved.error.message)) {
     const rest = { ...patch };
     delete rest.current_period_end;
     delete rest.cancel_at_period_end;
     delete rest.cancel_at;
+    delete rest.billing_interval;
     await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
   }
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath("/abonnement");
+  revalidatePath("/reglages");
 
   if (customer) await applyPendingReferralCredit(current.vendor_id, customer);
   if (patch.status === "active") await creditReferrerIfNeeded(current.vendor_id);

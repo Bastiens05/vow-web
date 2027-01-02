@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/layout/account-nav";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { BillingControls, PlanPicker } from "@/app/(chrome)/abonnement/offer";
 import { vendorAccess } from "@/lib/domain/billing";
-import { effectiveVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { displayedVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { subscriptionSummary } from "@/lib/domain/subscription-summary";
 import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
@@ -15,31 +17,42 @@ import { SwitchOfferForm } from "@/components/settings/switch-offer-form";
 import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Abonnement" };
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 export default async function SubscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string; periode?: string }>;
+  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string; periode?: string; portail?: string }>;
 }) {
   const query = await searchParams;
   const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
+  let syncedInterval: "month" | "year" | null = null;
   if (session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
     const { syncVendorBillingFromStripe } = await import("@/server/stripe-sync");
-    await syncVendorBillingFromStripe({
+    const synced = await syncVendorBillingFromStripe({
       vendorId: session.vendor.id,
       customerId: session.billing?.stripe_customer_id ?? null,
       sessionId: query.session_id ?? null,
       email: session.email ?? session.profile.email,
     });
+    syncedInterval = synced.interval;
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
     const refreshed = await supabase.from("vendor_billing").select("*").eq("vendor_id", session.vendor.id).maybeSingle();
     if (refreshed.data) session.billing = refreshed.data;
+    if (query.portail === "1" || query.session_id || query.regle === "1") {
+      revalidatePath("/abonnement");
+      revalidatePath("/reglages");
+    }
   }
-  const intended = session.billing && "intended_plan" in session.billing ? session.billing.intended_plan : null;
-  const storedPlan = effectiveVendorPlan(typeof intended === "string" && intended ? intended : session.billing?.plan);
+  const storedInterval = session.billing && "billing_interval" in session.billing ? session.billing.billing_interval : null;
+  const summary = subscriptionSummary({
+    ...session.billing,
+    billing_interval: storedInterval ?? syncedInterval,
+  });
   const comped = Boolean(session.billing?.comped);
   const access = vendorAccess({
     role: "vendor",
@@ -49,9 +62,10 @@ export default async function SubscriptionPage({
     testerUntil: session.billing?.tester_until ?? null,
     trialStartedAt: session.billing && "trial_started_at" in session.billing ? session.billing.trial_started_at : null,
   });
-  const plan = access.reason === "trial" && !session.billing?.stripe_subscription_id ? "pro" : storedPlan;
+  const plan = access.reason === "trial" && !session.billing?.stripe_subscription_id ? "pro" : displayedVendorPlan(session.billing);
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
+  const founderDiscount = !comped && session.billing?.discount_percent != null && session.billing.discount_percent > 0 ? session.billing.discount_percent : null;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
@@ -80,7 +94,7 @@ export default async function SubscriptionPage({
           current={plan}
           yearly={yearly}
           comped={comped}
-          discountPercent={session.billing?.free_until && session.billing.discount_percent != null && !comped ? session.billing.discount_percent : null}
+          discountPercent={founderDiscount}
         />
       </div>
       <section className="mt-4 rounded-3xl border border-line bg-paper p-6">
@@ -91,6 +105,31 @@ export default async function SubscriptionPage({
         <p className="mt-3 text-lg font-semibold">
           Votre formule : {access.reason === "trial" && !session.billing?.stripe_subscription_id ? "Pro (essai d'un mois)" : planLabel(plan, comped && !session.billing?.tester_until)}
         </p>
+        {session.billing?.stripe_subscription_id ? (
+          <dl className="mt-3 grid gap-1 text-sm leading-6">
+            {summary.intervalLabel ? (
+              <div>
+                <dt className="inline text-muted">Période : </dt>
+                <dd className="inline">{summary.intervalLabel}</dd>
+              </div>
+            ) : null}
+            {summary.nextDueLabel ? (
+              <div>
+                <dt className="inline text-muted">{session.billing.cancel_at || session.billing.cancel_at_period_end ? "Fin de période : " : "Prochaine échéance : "}</dt>
+                <dd className="inline">{summary.nextDueLabel}</dd>
+              </div>
+            ) : null}
+            {!comped ? (
+              <div>
+                <dt className="inline text-muted">Prix : </dt>
+                <dd className="inline">
+                  {summary.priceLabel}
+                  {founderDiscount === 30 ? " (−30 % fondateurs)" : founderDiscount ? ` (−${founderDiscount} %)` : ""}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>
         ) : session.billing?.free_until && session.billing.discount_percent != null && !comped ? (
@@ -122,6 +161,7 @@ export default async function SubscriptionPage({
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>
         ) : null}
         {query.regle === "1" ? <p className="mt-3 text-sm">Moyen de paiement enregistré.</p> : null}
+        {query.portail === "1" ? <p className="mt-3 text-sm">Abonnement mis à jour.</p> : null}
         {query.paiement === "offre" ? (
           <p className="mt-3 text-sm">Pendant les 3 mois offerts, aucun paiement n&apos;est prélevé. Vous choisirez une formule à la fin.</p>
         ) : null}

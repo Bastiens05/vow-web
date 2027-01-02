@@ -20,11 +20,12 @@ async function savePatch(vendorId: string, patch: BillingPatch) {
   if (!admin) return;
   const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", vendorId);
   if (!saved.error) return;
-  if (!/current_period_end|cancel_at_period_end|cancel_at/.test(saved.error.message)) return;
+  if (!/current_period_end|cancel_at_period_end|cancel_at|billing_interval/.test(saved.error.message)) return;
   const rest = { ...patch };
   delete rest.current_period_end;
   delete rest.cancel_at_period_end;
   delete rest.cancel_at;
+  delete rest.billing_interval;
   await admin.from("vendor_billing").update(rest).eq("vendor_id", vendorId);
 }
 
@@ -43,8 +44,8 @@ export async function syncVendorBillingFromStripe(input: {
   customerId?: string | null;
   sessionId?: string | null;
   email?: string | null;
-}): Promise<{ customerId: string | null; cancelAt: string | null }> {
-  if (!stripeCallsAllowed()) return { customerId: input.customerId ?? null, cancelAt: null };
+}): Promise<{ customerId: string | null; cancelAt: string | null; interval: "month" | "year" | null }> {
+  if (!stripeCallsAllowed()) return { customerId: input.customerId ?? null, cancelAt: null, interval: null };
   let customerId = input.customerId ?? null;
   let subscriptionId: string | null = null;
 
@@ -61,7 +62,7 @@ export async function syncVendorBillingFromStripe(input: {
       const patch = billingPatchFromEvent("checkout.session.completed", session, false);
       if (patch) await savePatch(input.vendorId, patch);
     } else if (input.sessionId) {
-      return { customerId: input.customerId ?? null, cancelAt: null };
+      return { customerId: input.customerId ?? null, cancelAt: null, interval: null };
     }
   }
 
@@ -86,7 +87,7 @@ export async function syncVendorBillingFromStripe(input: {
     if (match && typeof match === "object") customerId = (match as StripeObject).id as string;
   }
 
-  if (!customerId) return { customerId: null, cancelAt: null };
+  if (!customerId) return { customerId: null, cancelAt: null, interval: null };
 
   const subscription = subscriptionId
     ? await stripeGet(`subscriptions/${encodeURIComponent(subscriptionId)}`)
@@ -102,9 +103,9 @@ export async function syncVendorBillingFromStripe(input: {
       typeof subscription.cancel_at === "number" && subscription.cancel_at > 0
         ? new Date(subscription.cancel_at * 1000).toISOString()
         : null;
-    return { customerId, cancelAt };
+    return { customerId, cancelAt, interval: patch?.billing_interval ?? null };
   }
 
   await savePatch(input.vendorId, { stripe_customer_id: customerId });
-  return { customerId, cancelAt: null };
+  return { customerId, cancelAt: null, interval: null };
 }

@@ -142,7 +142,22 @@ describe("Stripe billing", () => {
       plan: "pro",
       cancel_at_period_end: true,
       current_period_end: new Date(1800000000 * 1000).toISOString(),
+      billing_interval: "month",
     });
+  });
+
+  it("enregistre la période annuelle depuis le prix Stripe", () => {
+    const patch = billingPatchFromEvent(
+      "customer.subscription.updated",
+      {
+        id: "sub_1",
+        customer: "cus_1",
+        status: "active",
+        items: { data: [{ price: { lookup_key: "vow_studio_yearly", recurring: { interval: "year" } } }] },
+      },
+      false,
+    );
+    expect(patch).toMatchObject({ plan: "studio", billing_interval: "year" });
   });
 
   it("lit cancel_at quand Stripe planifie la résiliation", () => {

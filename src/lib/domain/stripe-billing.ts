@@ -99,6 +99,7 @@ export type BillingPatch = {
   current_period_end?: string | null;
   cancel_at_period_end?: boolean;
   cancel_at?: string | null;
+  billing_interval?: "month" | "year" | null;
   trial_ends_at?: string;
 };
 
@@ -149,6 +150,20 @@ function planFromSubscription(object: StripeObject): VendorPlan | null {
   return planFromLookup(text(price?.lookup_key));
 }
 
+function intervalFromSubscription(object: StripeObject): "month" | "year" | null {
+  const items = asObject(object.items);
+  const data = Array.isArray(items?.data) ? items.data : [];
+  const first = asObject(data[0]);
+  const price = asObject(first?.price);
+  const recurring = asObject(price?.recurring);
+  const interval = text(recurring?.interval) ?? text(price?.recurring);
+  if (interval === "year" || interval === "month") return interval;
+  const lookup = text(price?.lookup_key);
+  if (lookup?.endsWith("_yearly")) return "year";
+  if (lookup) return "month";
+  return null;
+}
+
 /** What a verified Stripe event may write. A gifted account never loses its free plan. */
 export function billingPatchFromEvent(type: string, object: StripeObject, comped: boolean): BillingPatch | null {
   const customer = customerIdFrom(object);
@@ -175,6 +190,8 @@ export function billingPatchFromEvent(type: string, object: StripeObject, comped
       const plan = planFromSubscription(object);
       if (plan) patch.plan = plan;
     }
+    const interval = intervalFromSubscription(object);
+    if (interval) patch.billing_interval = interval;
     const periodEnd = periodEndIso(object);
     if (periodEnd) patch.current_period_end = periodEnd;
     if (typeof object.cancel_at_period_end === "boolean") patch.cancel_at_period_end = object.cancel_at_period_end;

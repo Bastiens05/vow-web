@@ -325,6 +325,12 @@ describe("migration", () => {
     expect(billingPeriod).not.toContain("tester_until");
     expect(billingPeriod).not.toContain("free_until");
     expect(billingPeriod).not.toContain("comped");
+    const billingInterval = readFileSync("supabase/migrations/20270102222000_billing_interval.sql", "utf8");
+    expect(billingInterval).toContain("billing_interval");
+    expect(billingInterval).toContain("ne pas appliquer");
+    expect(billingInterval).toContain("supabase/rollbacks/20270102222000_billing_interval.sql");
+    const intervalRollback = readFileSync("supabase/rollbacks/20270102222000_billing_interval.sql", "utf8");
+    expect(intervalRollback).toContain("drop column if exists billing_interval");
     const billingPolicies = [...sql.matchAll(/create policy (\w+) on public\.vendor_billing\b([\s\S]*?);/g)];
     expect(billingPolicies.map((match) => match[1])).toEqual(["vendor_billing_select"]);
     expect(billingPolicies[0]?.[2]).toMatch(/for select/i);

@@ -1118,6 +1118,7 @@ export type Database = {
           current_period_end: string | null;
           cancel_at_period_end: boolean;
           cancel_at: string | null;
+          billing_interval: "month" | "year" | null;
           plan: "essentiel" | "pro" | "studio";
           comped: boolean;
           free_until: string | null;
@@ -1146,6 +1147,7 @@ export type Database = {
           current_period_end?: string | null;
           cancel_at_period_end?: boolean;
           cancel_at?: string | null;
+          billing_interval?: "month" | "year" | null;
         },
         {
           status?: "trialing" | "active" | "expired" | "tester";
@@ -1165,6 +1167,7 @@ export type Database = {
           current_period_end?: string | null;
           cancel_at_period_end?: boolean;
           cancel_at?: string | null;
+          billing_interval?: "month" | "year" | null;
         }
       >;
       stripe_webhook_events: Table<
