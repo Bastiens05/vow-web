@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { publicObjectUrl } from "@/lib/storage";
+import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 import { prepareLogoFile } from "@/lib/images/prepare-logo";
 import { safeFileName, validateUpload } from "@/lib/domain/uploads";
 import { createClient } from "@/lib/supabase/client";
@@ -88,7 +89,7 @@ export function CompanyForm(props: {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 14 }} />
           ) : (
-            props.fullName.slice(0, 2).toUpperCase() || "RL"
+            vendorInitials(vendorAvatarName(props.businessName, props.fullName))
           )}
         </span>
         <div>

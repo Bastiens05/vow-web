@@ -6,6 +6,7 @@ import { formatLongDate } from "@/lib/domain/format";
 import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
 import { TESTER_FOUNDERS_CLAUSE, testerReminderDue } from "@/lib/domain/beta-testers";
 import { ReadOnlyGuard } from "@/components/layout/read-only-guard";
+import { TrialChromeOffset } from "@/components/layout/trial-chrome-offset";
 import { vendorCanWrite } from "@/lib/domain/read-only";
 import { getSession } from "@/server/session";
 import { Suspense } from "react";
@@ -61,6 +62,7 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {notice}
+      <TrialChromeOffset />
       <Suspense fallback={null}>
         <ReadOnlyGuard enabled={showReadOnly && !vendorCanWrite(access.reason)} />
       </Suspense>

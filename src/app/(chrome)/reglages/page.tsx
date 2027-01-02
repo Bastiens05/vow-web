@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
 import { requireSession } from "@/server/session";
+import { VendorAvatar } from "@/components/vendor/vendor-avatar";
+import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { testerBadgeText } from "@/lib/domain/beta-testers";
@@ -69,12 +71,6 @@ export default async function SettingsPage({
   const stripeConnected = Boolean(session.vendor?.stripe_account_id);
   const agendaActive = Boolean(feed?.token && !feed.revoked_at);
   const vendor = session.profile.role === "vendor";
-  const initials = (session.profile.full_name || "R")
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   if (view) {
     const title = ROWS.find((row) => row.href.endsWith(`v=${view}`))?.label || "Réglages";
@@ -413,7 +409,11 @@ export default async function SettingsPage({
           <MqBack href="/espace" label="Réglages" />
         </header>
         <div className="profile">
-          <span className="logo">{initials}</span>
+          <VendorAvatar
+            className="logo"
+            logoPath={vendor ? session.vendor?.logo_path : null}
+            name={vendor ? vendorAvatarName(session.vendor?.business_name, session.profile.full_name) : session.profile.full_name || "Votre compte"}
+          />
           <div>
             <h1>{session.profile.full_name || "Votre compte"}</h1>
             <p>{vendor ? session.vendor?.business_name || "Prestataire" : "Mariés"}</p>

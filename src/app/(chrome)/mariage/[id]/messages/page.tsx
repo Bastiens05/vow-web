@@ -5,8 +5,10 @@ import { InboxSidebar } from "@/components/messages/inbox-sidebar";
 import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
+import { vendorAvatarName, vendorInitials } from "@/lib/domain/vendor-avatar";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace, listMessages, type InboxThread } from "@/server/data";
+import { loadVendorLogos } from "@/server/vendor-logos";
 
 export const metadata: Metadata = { title: "Messages" };
 
@@ -24,11 +26,15 @@ export default async function MessagesPage({
   const supabase = await createClient();
   const { data: directory } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const vendors = (directory ?? []).filter((person) => person.member_role === "vendor");
+  const logos = await loadVendorLogos(
+    vendors.map((person) => person.user_id),
+    id,
+  );
   const team = query.vue === "equipe" || query.fil === "equipe";
   const requestedVendor = query.avec || (query.fil && query.fil !== "equipe" ? query.fil : "");
   const host = vendors.find((person) => person.user_id === requestedVendor) ?? vendors[0] ?? null;
   const vendorUserId = couple ? requestedVendor || host?.user_id || "" : space.session.userId;
-  const vendorName = host?.full_name || host?.business_name || "Prestataire";
+  const vendorName = vendorAvatarName(host?.business_name, host?.full_name);
   const trade = host?.category && isVendorCategory(host.category) ? categoryLabel(host.category) : "Prestataire";
   const messages = vendorUserId ? await listMessages(id, space.session.userId, vendorUserId, team ? "team" : "couple") : [];
   const title = couple ? (team ? "Équipe du mariage" : vendorName) : space.title;
@@ -39,12 +45,12 @@ export default async function MessagesPage({
     ? [
         ...vendors.map((person) => ({
           weddingId: person.user_id,
-          title: person.business_name || person.full_name || "Prestataire",
+          title: vendorAvatarName(person.business_name, person.full_name),
           body: person.category && isVendorCategory(person.category) ? categoryLabel(person.category) : "Prestataire",
           createdAt: new Date().toISOString(),
           unread: false,
-          photo: null,
-          initials: (person.business_name || person.full_name || "P").slice(0, 2).toUpperCase(),
+          photo: logos.get(person.user_id) ?? null,
+          initials: vendorInitials(vendorAvatarName(person.business_name, person.full_name)),
           dateLabel: "",
           place: "",
           prospect: false,
@@ -104,9 +110,14 @@ export default async function MessagesPage({
                     className="convrow"
                     href={`/mariage/${id}/messages?fil=${person.user_id}&avec=${person.user_id}`}
                   >
-                    <span className="avatar">{(person.business_name || person.full_name || "P").slice(0, 2).toUpperCase()}</span>
+                    {logos.get(person.user_id) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="avatar" src={logos.get(person.user_id) ?? ""} alt="" />
+                    ) : (
+                      <span className="avatar">{vendorInitials(vendorAvatarName(person.business_name, person.full_name))}</span>
+                    )}
                     <span className="content">
-                      <span className="name">{person.business_name || person.full_name || "Prestataire"}</span>
+                      <span className="name">{vendorAvatarName(person.business_name, person.full_name)}</span>
                     </span>
                   </Link>
                 ))}
@@ -122,7 +133,16 @@ export default async function MessagesPage({
               <span>Messages</span>
             </Link>
             <div className="person">
-              {couple ? null : <span className="avatar">{space.title.slice(0, 1)}</span>}
+              {couple && host && !team ? (
+                logos.get(host.user_id) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="avatar" src={logos.get(host.user_id) ?? ""} alt="" />
+                ) : (
+                  <span className="avatar">{vendorInitials(vendorAvatarName(host.business_name, host.full_name))}</span>
+                )
+              ) : couple ? null : (
+                <span className="avatar">{space.title.slice(0, 1)}</span>
+              )}
               <span className="grow">
                 <h1>{title}</h1>
                 {couple ? null : <span className="subtitle">{trade}</span>}
@@ -159,6 +179,7 @@ export default async function MessagesPage({
               placeholder={placeholder}
               showAuthors={team}
               channel={team ? "team" : "couple"}
+              avatars={Object.fromEntries(logos)}
             />
           ) : (
             <p className="empty">Aucune conversation pour l&apos;instant.</p>
