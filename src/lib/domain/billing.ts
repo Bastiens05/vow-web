@@ -11,6 +11,7 @@ export type AccessInput = {
   trialEndsAt: string | null;
   testerUntil: string | null;
   trialStartedAt?: string | null;
+  switchOfferUntil?: string | null;
   now?: Date;
 };
 
@@ -43,6 +44,9 @@ export function vendorAccess(input: AccessInput): AccessDecision {
       return { allowed: true, reason: "tester", daysLeft: null };
     }
     return { allowed: false, reason: "expired", daysLeft: 0 };
+  }
+  if (input.switchOfferUntil && new Date(input.switchOfferUntil).getTime() > now.getTime()) {
+    return { allowed: true, reason: "trial", daysLeft: daysUntil(input.switchOfferUntil, now) };
   }
   if (input.status === "trialing" && input.trialEndsAt) {
     const daysLeft = daysUntil(input.trialEndsAt, now);

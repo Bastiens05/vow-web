@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foundersOffer, foundersPriceCents } from "./founders";
+import { founderCheckoutEligible, foundersOffer, foundersPriceCents } from "./founders";
 import { checkoutDecision } from "./stripe-billing";
 import { priceIdFromEnv } from "@/server/stripe";
 
@@ -73,6 +73,13 @@ describe("founders offer", () => {
       now: new Date("2027-01-01"),
     });
     expect(kept.coupon).toBeNull();
+  });
+
+  it("réserve une nouvelle place fondateur aux testeurs", () => {
+    expect(founderCheckoutEligible({ betaTester: false, discountPercent: null, seatsOpen: true })).toBe(false);
+    expect(founderCheckoutEligible({ betaTester: true, discountPercent: null, seatsOpen: true })).toBe(true);
+    expect(founderCheckoutEligible({ betaTester: false, discountPercent: 30, seatsOpen: false })).toBe(true);
+    expect(founderCheckoutEligible({ betaTester: true, discountPercent: 30, forfeited: true, seatsOpen: true })).toBe(false);
   });
 
   it("reads live or test price ids from variables", () => {

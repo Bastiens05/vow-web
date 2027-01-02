@@ -11,6 +11,7 @@ import { requireSession } from "@/server/session";
 import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
+import { SwitchOfferForm } from "@/components/settings/switch-offer-form";
 import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Abonnement" };
@@ -121,6 +122,12 @@ export default async function SubscriptionPage({
           <p className="mt-3 text-sm">Ajoutez d&apos;abord un moyen de paiement.</p>
         ) : null}
         {query.regle === "1" ? <p className="mt-3 text-sm">Moyen de paiement enregistré.</p> : null}
+        {query.paiement === "offre" ? (
+          <p className="mt-3 text-sm">Pendant les 3 mois offerts, aucun paiement n&apos;est prélevé. Vous choisirez une formule à la fin.</p>
+        ) : null}
+        {session.billing?.status === "trialing" && !session.billing.stripe_subscription_id && !session.billing.beta_tester ? (
+          <SwitchOfferForm />
+        ) : null}
         <div className="mt-6">
           <BillingControls
             enabled={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}

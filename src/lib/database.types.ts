@@ -1125,6 +1125,8 @@ export type Database = {
           referral_credit_cents: number;
           intended_plan: "essentiel" | "pro" | "studio" | null;
           founder_forfeited: boolean;
+          beta_tester: boolean;
+          switch_offer_until: string | null;
           updated_at: string;
         },
         {
@@ -1156,6 +1158,8 @@ export type Database = {
           referral_credit_cents?: number;
           intended_plan?: "essentiel" | "pro" | "studio" | null;
           founder_forfeited?: boolean;
+          beta_tester?: boolean;
+          switch_offer_until?: string | null;
           stripe_customer_id?: string | null;
           stripe_subscription_id?: string | null;
           current_period_end?: string | null;
@@ -1167,6 +1171,31 @@ export type Database = {
         { id: string; received_at: string },
         { id: string; received_at?: string },
         { id?: string; received_at?: string }
+      >;
+      switch_offers: Table<
+        {
+          id: string;
+          vendor_id: string;
+          siren: string;
+          plan: "essentiel" | "pro" | "studio";
+          proof_note: string;
+          status: "pending" | "approved" | "rejected";
+          decided_at: string | null;
+          created_at: string;
+        },
+        {
+          vendor_id: string;
+          siren: string;
+          plan: "essentiel" | "pro" | "studio";
+          proof_note: string;
+          status?: "pending" | "approved" | "rejected";
+          decided_at?: string | null;
+        },
+        {
+          status?: "pending" | "approved" | "rejected";
+          decided_at?: string | null;
+          proof_note?: string;
+        }
       >;
       tester_grants: Table<
         {
@@ -1738,6 +1767,7 @@ export type Database = {
       };
       choose_vendor_plan: { Args: { p_plan: string }; Returns: string };
       founder_paying_count: { Args: Record<string, never>; Returns: number };
+      claim_founder_seat: { Args: { p_vendor_id: string }; Returns: boolean };
       ensure_vendor_referral_code: { Args: Record<string, never>; Returns: string };
       lookup_referral_code: { Args: { p_code: string }; Returns: boolean };
       claim_referral_code: { Args: { p_code: string }; Returns: string };

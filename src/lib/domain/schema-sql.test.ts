@@ -144,6 +144,7 @@ describe("migration", () => {
       "admin_purge_log",
       "trial_lifecycle_sends",
       "stripe_webhook_events",
+      "switch_offers",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -294,11 +295,17 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
-    const trialMonth = readFileSync("supabase/migrations/20270102190000_trial_one_month.sql", "utf8");
+    const trialMonth = readFileSync("supabase/migrations/20270102200000_trial_one_month.sql", "utf8");
     expect(trialMonth).toContain("interval '1 month'");
     expect(trialMonth).toContain("on conflict (vendor_id) do nothing");
-    expect(trialMonth).not.toContain("update public.vendor_billing");
+    expect(trialMonth).toContain("trial_started_at + interval '1 month'");
+    expect(trialMonth).toContain("trial_ends_at > now()");
     expect(trialMonth).toContain("ne pas appliquer");
+    const founderSwitch = readFileSync("supabase/migrations/20270102210000_founder_testers_switch_offer.sql", "utf8");
+    expect(founderSwitch).toContain("claim_founder_seat");
+    expect(founderSwitch).toContain("beta_tester");
+    expect(founderSwitch).toContain("switch_offers");
+    expect(founderSwitch).toContain("ne pas appliquer");
     const billingPeriod = readFileSync("supabase/migrations/20270102180000_vendor_billing_period.sql", "utf8");
     expect(billingPeriod).toContain("drop function if exists public.sync_own_vendor_billing(jsonb)");
     expect(billingPeriod).not.toContain("create or replace function public.sync_own_vendor_billing");

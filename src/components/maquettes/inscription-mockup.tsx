@@ -211,7 +211,7 @@ export function InscriptionMockup({ initialStep }: { initialStep: number }) {
             </div>
             <label className="mi-check">
               <input type="checkbox" checked={founder} onChange={(event) => setFounder(event.target.checked)} />
-              <span>Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</span>
+              <span>Offre fondateurs : −30 % à vie pour les 20 testeurs du programme.</span>
             </label>
             <p className="mi-help">L’essai ne réserve pas une place fondateur. La remise s’applique au premier paiement, tant que l’abonnement reste actif.</p>
           </section>

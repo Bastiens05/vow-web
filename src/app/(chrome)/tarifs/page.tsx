@@ -66,7 +66,7 @@ export default async function TarifsPage({
       ) : founders ? (
         <p className="mt-6 max-w-2xl text-sm leading-6">
           {open
-            ? `Offre fondateurs : −30 % à vie pour les 20 premiers prestataires payants, tant que l'abonnement continue. ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
+            ? `Offre fondateurs : −30 % à vie pour les 20 testeurs du programme, tant que l'abonnement continue. ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
             : "L'offre fondateurs est close. Les 20 places sont prises."}
         </p>
       ) : (
@@ -83,6 +83,7 @@ export default async function TarifsPage({
       )}
       {query.cgv === "1" ? <p className="mt-3 text-sm">Acceptez les CGV avant le paiement.</p> : null}
       {query.paiement === "indisponible" || query.paiement === "bientot" ? <p className="mt-3 text-sm">Paiement bientôt disponible.</p> : null}
+      {query.paiement === "offre" ? <p className="mt-3 text-sm">Pendant les 3 mois offerts, aucun paiement n&apos;est prélevé. Vous choisirez une formule à la fin.</p> : null}
       {query.regle === "1" ? <p className="mt-3 text-sm">Abonnement enregistré.</p> : null}
       {!stripeReady ? (
         <p className="mt-4 max-w-2xl text-sm leading-6">Paiement bientôt disponible. Aucun paiement n&apos;est prélevé. L&apos;offre fondateurs reste fermée tant que le paiement n&apos;est pas ouvert.</p>

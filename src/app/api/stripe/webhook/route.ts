@@ -42,18 +42,19 @@ export async function POST(request: Request) {
     discount_percent: number | null;
     status: string;
     founder_forfeited?: boolean | null;
+    beta_tester?: boolean | null;
   } | null = null;
   if (vendorId) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, beta_tester")
       .eq("vendor_id", vendorId)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "vendor_id", vendorId));
   } else if (customer) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, beta_tester")
       .eq("stripe_customer_id", customer)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "stripe_customer_id", customer));
@@ -70,17 +71,10 @@ export async function POST(request: Request) {
   }
 
   if (patch.status === "active" && !current.comped && !forfeited) {
-    const counted = await admin.rpc("founder_paying_count");
-    const { data: self } = await admin
-      .from("vendor_billing")
-      .select("status, discount_percent")
-      .eq("vendor_id", current.vendor_id)
-      .maybeSingle();
-    const alreadyPaying = self?.status === "active";
-    const taken = typeof counted.data === "number" ? counted.data : 20;
-    const seatsOpen = alreadyPaying ? self?.discount_percent === 30 : taken < 20;
-    if (seatsOpen || self?.discount_percent === 30) {
-      patch.discount_percent = 30;
+    const eligible = current.discount_percent === 30 || Boolean(current.beta_tester);
+    if (eligible) {
+      const claimed = await admin.rpc("claim_founder_seat", { p_vendor_id: current.vendor_id });
+      if (claimed.data === true || current.discount_percent === 30) patch.discount_percent = 30;
     }
   }
 
@@ -104,6 +98,6 @@ async function fallbackBilling(
   column: "vendor_id" | "stripe_customer_id",
   value: string,
 ) {
-  const { data } = await admin.from("vendor_billing").select("vendor_id, comped, discount_percent, status").eq(column, value).maybeSingle();
+  const { data } = await admin.from("vendor_billing").select("vendor_id, comped, discount_percent, status, beta_tester").eq(column, value).maybeSingle();
   return data;
 }

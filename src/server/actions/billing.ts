@@ -74,9 +74,15 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
   const requested = String(formData.get("plan") ?? intended ?? session.billing?.plan ?? "pro");
   const interval = checkoutInterval(String(formData.get("interval") ?? "month"));
   const plan = isVendorPlan(requested) ? requested : effectiveVendorPlan(typeof intended === "string" ? intended : session.billing?.plan);
+  const switchUntil = session.billing && "switch_offer_until" in session.billing ? session.billing.switch_offer_until : null;
+  if (typeof switchUntil === "string" && new Date(switchUntil).getTime() > Date.now()) {
+    redirect(`${returnTo}?paiement=offre`);
+  }
   const forfeited = Boolean(session.billing && "founder_forfeited" in session.billing && session.billing.founder_forfeited);
   const { loadFoundersOffer } = await import("@/server/founders");
+  const { founderCheckoutEligible } = await import("@/lib/domain/founders");
   const founders = await loadFoundersOffer();
+  const betaTester = Boolean(session.billing && "beta_tester" in session.billing && session.billing.beta_tester);
   const decision = checkoutDecision({
     plan,
     comped: Boolean(session.billing?.comped),
@@ -84,7 +90,12 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<voi
     freeUntil: session.billing?.free_until ?? null,
     testerUntil: session.billing?.tester_until ?? null,
     discountPercent: session.billing?.discount_percent ?? null,
-    foundersOpen: !forfeited && (Boolean(founders?.open) || session.billing?.discount_percent === 30),
+    foundersOpen: founderCheckoutEligible({
+      betaTester,
+      discountPercent: session.billing?.discount_percent ?? null,
+      forfeited,
+      seatsOpen: Boolean(founders?.open),
+    }),
     founderForfeited: forfeited,
     interval,
     subscribe: true,
