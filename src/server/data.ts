@@ -503,8 +503,8 @@ export const countUnreadAlerts = cache(async (userId: string) => {
   ]);
   const others = (notes ?? []).filter(
     (note) =>
-      note.author_id !== userId &&
-      (note.recipient_user_id === userId || (note.recipient_user_id == null && note.kind !== "message")),
+      note.recipient_user_id === userId ||
+      (note.recipient_user_id == null && note.author_id !== userId && note.kind !== "message"),
   );
   const ids = others.map((note) => note.id);
   const { data: reads } = ids.length
@@ -557,8 +557,8 @@ export const latestUnreadAlert = cache(async (userId: string) => {
     .limit(20);
   const others = (notes ?? []).filter(
     (note) =>
-      note.author_id !== userId &&
-      (note.recipient_user_id === userId || (note.recipient_user_id == null && note.kind !== "message")),
+      note.recipient_user_id === userId ||
+      (note.recipient_user_id == null && note.author_id !== userId && note.kind !== "message"),
   );
   if (others.length === 0) return null;
   const ids = others.map((note) => note.id);

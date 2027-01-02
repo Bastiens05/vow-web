@@ -84,8 +84,8 @@ export function AlertDock({
       const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id));
       const others = (notes ?? []).filter(
         (note) =>
-          note.author_id !== currentUserId &&
-          (note.recipient_user_id === currentUserId || (note.recipient_user_id == null && note.kind !== "message")),
+          note.recipient_user_id === currentUserId ||
+          (note.recipient_user_id == null && note.author_id !== currentUserId && note.kind !== "message"),
       );
       const ids = others.map((note) => note.id);
       const { data: reads } = ids.length
@@ -150,11 +150,29 @@ export function AlertDock({
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "wedding_notifications" },
           (payload) => {
-            const row = payload.new as { body?: string; author_id?: string; wedding_id?: string; kind?: string };
-            if (!inApp || !row.body || row.author_id === me.current) return;
-            const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
-            showToast(publicNoticeBody(row.body), href);
-            setUnread((count) => count + 1);
+            const row = payload.new as {
+              body?: string;
+              author_id?: string;
+              wedding_id?: string;
+              kind?: string;
+              recipient_user_id?: string | null;
+            };
+            const forMe =
+              row.recipient_user_id === me.current ||
+              (row.recipient_user_id == null && row.author_id !== me.current && row.kind !== "message");
+            if (!forMe || !row.body) return;
+            if (inApp) {
+              const href = row.kind === "message" && row.wedding_id ? `/mariage/${row.wedding_id}/messages?avec=${row.author_id ?? ""}` : null;
+              showToast(publicNoticeBody(row.body), href);
+            }
+            void load(false);
+          },
+        )
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages" },
+          () => {
+            void load(false);
           },
         )
         .on(
@@ -205,8 +223,13 @@ export function AlertDock({
       await load(true);
     })();
 
+    const poll = window.setInterval(() => {
+      void load(false);
+    }, 8000);
+
     return () => {
       active = false;
+      window.clearInterval(poll);
       void supabase.removeChannel(channel);
     };
   }, [inApp]);
