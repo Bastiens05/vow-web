@@ -3,7 +3,7 @@
 
 alter table public.mail_outbox drop constraint if exists mail_outbox_kind;
 alter table public.mail_outbox
-  add constraint mail_outbox_kind check (kind in ('lead', 'reminder', 'deposit', 'appointment', 'followup'));
+  add constraint mail_outbox_kind check (kind in ('lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation', 'followup'));
 
 create table if not exists public.vendor_followup_settings (
   vendor_id uuid not null references public.vendor_profiles (id) on delete cascade,

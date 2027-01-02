@@ -307,6 +307,7 @@ describe("migration", () => {
     expect(followups).toContain("run_vendor_followups");
     expect(followups).toContain("confirmed_at is not null");
     expect(followups).toContain("'followup'");
+    expect(followups).toContain("'lead', 'reminder', 'deposit', 'appointment', 'quote', 'message', 'document', 'invitation', 'followup'");
     const album = readFileSync("supabase/migrations/20270102212000_gallery_album_activity.sql", "utf8");
     expect(album).toContain("gallery_activity");
     expect(album).toContain("album_favorite_limit");
