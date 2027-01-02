@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { slugify } from "@/lib/domain/slug";
+import { composeLegalAddress, documentSettingsFromSignup } from "@/lib/domain/company-profile";
+import { DOCUMENT_SETTINGS_TITLE } from "@/lib/domain/document-settings";
 import { coupleIntentReady, vendorIntentReady, type SignupIntent } from "@/lib/domain/signup-intent";
 
 type Client = SupabaseClient<Database>;
@@ -38,10 +40,13 @@ export async function materializeSignup(supabase: Client, userId: string, intent
           vat_franchise: intent.activity.vatFranchise,
           has_accountant: intent.activity.hasAccountant,
         });
+        const address = composeLegalAddress(intent.street, intent.postcode, intent.city);
+        await supabase.from("vendor_profiles").update({ city: intent.city }).eq("id", vendor.id);
         await supabase.from("vendor_billing_identity").upsert(
           {
             vendor_id: vendor.id,
             siret: intent.siret,
+            legal_address: address,
             vat_exempt: intent.activity.vatFranchise,
             legal_name: intent.fullName,
             mediator_name: intent.mediatorName,
@@ -49,6 +54,30 @@ export async function materializeSignup(supabase: Client, userId: string, intent
           } as never,
           { onConflict: "vendor_id" },
         );
+        const settings = documentSettingsFromSignup({
+          legalStatus: intent.activity.legalStatus,
+          vatFranchise: intent.activity.vatFranchise,
+          mediatorName: intent.mediatorName,
+          mediatorWebsite: intent.mediatorWebsite,
+        });
+        const note = JSON.stringify(settings);
+        const { data: existingSettings } = await supabase
+          .from("vendor_document_templates")
+          .select("id")
+          .eq("vendor_id", vendor.id)
+          .eq("title", DOCUMENT_SETTINGS_TITLE)
+          .maybeSingle();
+        if (existingSettings?.id) {
+          await supabase.from("vendor_document_templates").update({ note }).eq("id", existingSettings.id);
+        } else {
+          await supabase.from("vendor_document_templates").insert({
+            vendor_id: vendor.id,
+            title: DOCUMENT_SETTINGS_TITLE,
+            note,
+            required: false,
+            position: 9999,
+          });
+        }
       }
     }
   }

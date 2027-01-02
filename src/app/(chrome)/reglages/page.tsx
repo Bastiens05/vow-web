@@ -7,6 +7,7 @@ import { CoupleShareSettings } from "@/components/wedding/couple-share-settings"
 import { displayedVendorPlan, planLabel, PLAN_OFFERS } from "@/lib/domain/plans";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
+import { legalFormLabel } from "@/lib/domain/company-profile";
 import { loadDocumentSettings } from "@/server/document-settings";
 import { loadVendorCatalog } from "@/server/offer-catalog";
 import { isOfferOption } from "@/lib/domain/offer-options";
@@ -136,7 +137,7 @@ export default async function SettingsPage({
             nextInvoice={`F-${year}-${String(nextDocumentSequence((invoices ?? []).map((row) => row.number))).padStart(3, "0")}`}
             nextQuote={`D-${year}-${String((quotes?.[0]?.number ?? 0) + 1).padStart(3, "0")}`}
             nextAvoir={`A-${year}-${String(nextDocumentSequence((invoices ?? []).map((row) => row.number))).padStart(3, "0")}`}
-            statusLabel={settings.legalForm === "societe" ? "Société" : settings.legalForm === "ei" ? "EI · entrepreneur individuel" : "EI · micro-entreprise"}
+            statusLabel={legalFormLabel(settings.legalForm)}
           />
         );
       } else if (view === "formules" || view === "produits") {

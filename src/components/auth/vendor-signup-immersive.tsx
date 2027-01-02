@@ -32,6 +32,9 @@ const EMPTY: Draft = {
   vatFranchise: "",
   mediatorName: "",
   mediatorWebsite: "",
+  street: "",
+  postcode: "",
+  city: "",
   plan: "pro",
   founder: true,
   legalAccepted: false,
@@ -120,11 +123,12 @@ export function VendorSignupImmersive({
               return;
             }
             const nextErrors = validateVendorSignupStep(6, fields);
-            if (password.length < 8) nextErrors.password = "Mot de passe trop court.";
+            if (password.length < 8) {
+              nextErrors.password = "Saisissez à nouveau votre mot de passe pour terminer l’inscription.";
+            }
             if (Object.keys(nextErrors).length > 0) {
               event.preventDefault();
               setErrors(nextErrors);
-              if (password.length < 8) go(3);
             } else {
               sessionStorage.removeItem(STORAGE_KEY);
             }
@@ -149,6 +153,9 @@ export function VendorSignupImmersive({
           <input type="hidden" name="vat_franchise" value={draft.vatFranchise} />
           <input type="hidden" name="mediator_name" value={draft.mediatorName} />
           <input type="hidden" name="mediator_website" value={draft.mediatorWebsite} />
+          <input type="hidden" name="street" value={draft.street} />
+          <input type="hidden" name="postcode" value={draft.postcode} />
+          <input type="hidden" name="city" value={draft.city} />
           <input type="hidden" name="plan" value={draft.plan} />
           <input type="hidden" name="urssaf_nature" value={category ? defaultUrssafNature(category) : "liberal"} />
           <input type="hidden" name="has_accountant" value="non" />
@@ -208,6 +215,9 @@ export function VendorSignupImmersive({
                 ))}
               </div>
               <FieldError message={errors.legalStatus} />
+              <Field label="Adresse professionnelle" value={draft.street} error={errors.street} autoComplete="street-address" onChange={(street) => patch({ street })} />
+              <Field label="Code postal" value={draft.postcode} error={errors.postcode} inputMode="numeric" autoComplete="postal-code" onChange={(postcode) => patch({ postcode })} />
+              <Field label="Ville" value={draft.city} error={errors.city} autoComplete="address-level2" onChange={(city) => patch({ city })} />
               <Field label="SIRET" value={draft.siret} error={errors.siret} inputMode="numeric" onChange={(siret) => patch({ siret })} />
               <p className="mi-help">14 chiffres. Le numéro est contrôlé par la clé de Luhn.</p>
               <p className="mi-question">Bénéficiez-vous de la franchise en base de TVA ?</p>
@@ -269,7 +279,23 @@ export function VendorSignupImmersive({
                 <p>
                   Médiateur : {draft.mediatorName} · {draft.mediatorWebsite}
                 </p>
+                <p>
+                  {draft.street}, {draft.postcode} {draft.city}
+                </p>
               </div>
+              {password.length < 8 ? (
+                <>
+                  <p className="mi-help">Votre session a été rechargée. Le mot de passe n’est pas conservé.</p>
+                  <Field
+                    label="Mot de passe"
+                    type="password"
+                    value={password}
+                    error={errors.password}
+                    autoComplete="new-password"
+                    onChange={setPassword}
+                  />
+                </>
+              ) : null}
               <label className="mi-check">
                 <input type="checkbox" checked={draft.legalAccepted} onChange={(event) => patch({ legalAccepted: event.target.checked })} />
                 <span>Je confirme ces mentions légales. Elles figureront sur mes devis et factures.</span>

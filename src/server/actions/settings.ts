@@ -6,6 +6,7 @@ import type { DocumentSettings } from "@/lib/domain/document-settings";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
+import { mediatorNameOnly, showEiFor } from "@/lib/domain/company-profile";
 import { saveDocumentSettings, loadDocumentSettings } from "@/server/document-settings";
 import { chooseVendorPlan } from "@/server/actions/billing";
 import { requireSession } from "@/server/session";
@@ -90,8 +91,12 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
         ? legalForm
         : "micro",
     vatFranchise: vatExempt,
-    showEi: legalForm !== "societe",
-    mediator: mediatorWebsite ? `${mediator} · ${mediatorWebsite}` : mediator,
+    showEi: showEiFor(
+      legalForm === "ei" || legalForm === "societe" || legalForm === "eurl" || legalForm === "sasu" || legalForm === "sarl" || legalForm === "sas"
+        ? legalForm
+        : "micro",
+    ),
+    mediator: mediatorNameOnly(mediator, mediatorWebsite),
     mediatorWebsite,
   });
   refresh();

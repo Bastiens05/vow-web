@@ -36,6 +36,9 @@ export type VendorSignupFields = {
   vatFranchise: string;
   mediatorName: string;
   mediatorWebsite: string;
+  street: string;
+  postcode: string;
+  city: string;
   plan: string;
   legalAccepted: boolean;
   termsAccepted: boolean;
@@ -71,6 +74,9 @@ export function validateVendorSignupStep(step: number, fields: VendorSignupField
     }
     if (!fields.mediatorName.trim()) errors.mediatorName = "Le médiateur de la consommation est obligatoire.";
     if (!fields.mediatorWebsite.trim()) errors.mediatorWebsite = "Indiquez le site du médiateur.";
+    if (fields.street.trim().length < 3) errors.street = "Indiquez la rue de l’adresse professionnelle.";
+    if (!/^\d{5}$/.test(fields.postcode.trim())) errors.postcode = "Indiquez un code postal à 5 chiffres.";
+    if (fields.city.trim().length < 2) errors.city = "Indiquez la ville.";
   }
   if (step === 5 && !isVendorPlan(fields.plan)) errors.plan = "Choisissez une formule.";
   if (step === 6) {

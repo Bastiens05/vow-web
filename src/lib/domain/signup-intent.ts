@@ -27,6 +27,8 @@ export type SignupIntent = {
   siret: string;
   mediatorName: string;
   mediatorWebsite: string;
+  street: string;
+  postcode: string;
 };
 
 function planFrom(value: string): VendorPlan | null {
@@ -61,6 +63,8 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     siret: text(form, "siret", 20).replace(/\s/g, ""),
     mediatorName: text(form, "mediator_name", 240),
     mediatorWebsite: text(form, "mediator_website", 240),
+    street: text(form, "street", 160),
+    postcode: text(form, "postcode", 12),
   };
 }
 
@@ -80,7 +84,10 @@ export function vendorIntentReady(intent: SignupIntent): boolean {
       intent.activity &&
       siretOk &&
       intent.mediatorName.length >= 2 &&
-      intent.mediatorWebsite.length >= 4,
+      intent.mediatorWebsite.length >= 4 &&
+      intent.street.length >= 3 &&
+      /^\d{5}$/.test(intent.postcode) &&
+      intent.city.length >= 2,
   );
 }
 
@@ -118,6 +125,8 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
       data.siret = intent.siret;
       data.mediator_name = intent.mediatorName;
       data.mediator_website = intent.mediatorWebsite;
+      data.street = intent.street;
+      data.postcode = intent.postcode;
     }
     if (!data.full_name) data.full_name = intent.businessName;
   }
@@ -162,6 +171,8 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "siret",
     "mediator_name",
     "mediator_website",
+    "street",
+    "postcode",
   ]) {
     const value = source[key];
     if (typeof value === "string") form.set(key, value);
