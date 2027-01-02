@@ -264,7 +264,15 @@ export function NotificationBell({
             </div>
             <div className="rl-bell-panel-list">
               {loading && items.length === 0 ? <p className="rl-bell-empty">Chargement…</p> : null}
-              {!loading && items.length === 0 ? <p className="rl-bell-empty">Aucune notification</p> : null}
+              {!loading && items.length === 0 ? (
+                <p className="rl-bell-empty">
+                  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                    <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7" />
+                    <path d="M10 19a2 2 0 0 0 4 0" />
+                  </svg>
+                  Aucune notification
+                </p>
+              ) : null}
               {items.length > 0 ? (
                 <ul>
                   {items.map((item) => (
@@ -276,8 +284,11 @@ export function NotificationBell({
                           void openItem(item);
                         }}
                       >
-                        <span className="rl-bell-item-body">{item.body}</span>
-                        <span className="rl-bell-item-time">{formatDateTime(item.createdAt)}</span>
+                        <span className="rl-bell-dot" aria-hidden="true" />
+                        <span className="rl-bell-item-copy">
+                          <span className="rl-bell-item-body">{item.body}</span>
+                          <span className="rl-bell-item-time">{formatDateTime(item.createdAt)}</span>
+                        </span>
                       </button>
                     </li>
                   ))}

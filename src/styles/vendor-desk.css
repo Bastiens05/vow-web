@@ -324,9 +324,9 @@ body:has(.mqv) .cookie-banner {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(107, 127, 98, 0.12);
-  border: 1px solid rgba(107, 127, 98, 0.28);
-  color: #1f2a22;
+  background: #6b7f62;
+  border: 1px solid #6b7f62;
+  color: #ffffff;
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -335,7 +335,7 @@ body:has(.mqv) .cookie-banner {
   height: 24px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -365,13 +365,15 @@ body:has(.mqv) .cookie-banner {
 .mqv-shortcut:hover .mqv-shortcut-icon,
 .mqv-shortcut:focus-visible .mqv-shortcut-icon {
   transform: translateY(-2px);
-  background: rgba(107, 127, 98, 0.22);
-  box-shadow: 0 6px 14px rgba(31, 42, 34, 0.1);
+  background: #4f6148;
+  border-color: #4f6148;
+  box-shadow: 0 8px 16px rgba(31, 42, 34, 0.16);
 }
 
 .mqv-shortcut:active .mqv-shortcut-icon {
   transform: translateY(0);
-  background: rgba(107, 127, 98, 0.28);
+  background: #3f4f47;
+  border-color: #3f4f47;
 }
 
 .mqv-shortcut:focus-visible {
@@ -740,7 +742,7 @@ body:has(.mqv) .cookie-banner {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 20px;
+    padding-bottom: 32px;
   }
 
   .mqv-home .mqv-hello {
@@ -762,8 +764,12 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-photo {
     flex: 1 1 auto;
     height: auto;
-    min-height: 0;
-    max-height: 280px;
+    min-height: 220px;
+    max-height: none;
+  }
+
+  .mqv-home .mqv-photo img {
+    object-fit: cover;
   }
 
   .mqv-home .mqv-shortcuts {
@@ -774,7 +780,7 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 18px;
   }
 
@@ -783,9 +789,9 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-side {
-    flex: none;
+    flex: 1;
     min-height: 0;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .mqv-home .mqv-row {
@@ -867,7 +873,8 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    max-height: 220px;
+    min-height: 220px;
+    max-height: none;
   }
 
   .mqv-home .mqv-shortcuts {
@@ -1095,25 +1102,43 @@ body:has(.mqv) .cookie-banner {
 
 @media (max-width: 899px) {
   .mqv-home {
-    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
   .mqv-home .mqv-shell {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 16px;
+    padding-bottom: 32px;
   }
 
   .mqv-home .mqv-main {
     flex: 1;
-    align-content: start;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-content: stretch;
+  }
+
+  .mqv-home .mqv-hero {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   .mqv-home .mqv-photo {
-    height: 112px;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 160px;
+  }
+
+  .mqv-home .mqv-photo img {
+    object-fit: cover;
   }
 }
 
@@ -1124,7 +1149,7 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    height: 104px;
+    min-height: 140px;
   }
 }
 
