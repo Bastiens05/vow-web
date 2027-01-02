@@ -18,7 +18,7 @@ const PLANS = [
 const STORAGE_KEY = "ringlink-vendor-signup";
 const STEP_COUNT = 6;
 
-type Draft = Omit<VendorSignupFields, "password"> & { step: number };
+type Draft = Omit<VendorSignupFields, "password"> & { step: number; founder: boolean };
 
 const EMPTY: Draft = {
   step: 1,
@@ -33,6 +33,7 @@ const EMPTY: Draft = {
   mediatorName: "",
   mediatorWebsite: "",
   plan: "pro",
+  founder: true,
   legalAccepted: false,
   termsAccepted: false,
 };
@@ -96,9 +97,9 @@ export function VendorSignupImmersive({
             ←
           </button>
         ) : (
-          <Link className="mi-back" href="/inscription" aria-label="Retour">
+          <span className="mi-back is-hidden" aria-hidden="true">
             ←
-          </Link>
+          </span>
         )}
         <p className="mi-brand">RINGLINK</p>
         <p className="mi-progress" aria-live="polite">
@@ -248,7 +249,10 @@ export function VendorSignupImmersive({
                 ))}
               </div>
               <FieldError message={errors.plan} />
-              <p className="mi-help">Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</p>
+              <label className="mi-check">
+                <input type="checkbox" checked={draft.founder} onChange={(event) => patch({ founder: event.target.checked })} />
+                <span>Offre fondateurs : −30 % à vie pour les 20 premiers prestataires qui souscrivent.</span>
+              </label>
               <p className="mi-help">L’essai ne réserve pas une place fondateur. La remise s’applique au premier paiement, tant que l’abonnement reste actif.</p>
             </section>
           ) : null}
