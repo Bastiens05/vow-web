@@ -10,7 +10,7 @@ import {
 import { invoiceDueCents, invoiceSettled, paidDepositCents } from "@/lib/domain/finance";
 import { coupleFullNames, formatLongDate, weddingTitle } from "@/lib/domain/format";
 import { documentNumber } from "@/lib/domain/money";
-import { legalFormLabel, mediatorMention } from "@/lib/domain/company-profile";
+import { legalFormLabel, mediatorMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
@@ -154,7 +154,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       sellerIdentityLine(legalName, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(siret),
-      [vendor?.contact_email, vendor?.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
+      vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      sellerContactLine(vendor?.contact_email ?? "", vendor?.contact_phone ?? "", address),
     ].filter((line) => line.trim().length > 0),
     clientLines: [names, "Coordonnées dans l’espace Ringlink"],
     weddingLine: `Mariage de ${wedding ? weddingTitle(wedding.partner_one_name, wedding.partner_two_name) : names} · ${weddingDate} · ${wedding?.venue_name || "Lieu à confirmer"}`,

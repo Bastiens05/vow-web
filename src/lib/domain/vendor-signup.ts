@@ -1,6 +1,7 @@
 import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { isLegalStatus, type LegalStatus } from "@/lib/domain/activity-profile";
 import { isVendorPlan, type VendorPlan } from "@/lib/domain/plans";
+import { frenchVatNumberError } from "@/lib/domain/company-profile";
 import { luhnOk, normalizeCompanyNumber } from "@/lib/domain/siren";
 
 export const SIGNUP_METIERS: readonly { id: VendorCategory; label: string }[] = [
@@ -34,6 +35,7 @@ export type VendorSignupFields = {
   legalStatus: string;
   siret: string;
   vatFranchise: string;
+  vatNumber: string;
   mediatorName: string;
   mediatorWebsite: string;
   street: string;
@@ -72,6 +74,10 @@ export function validateVendorSignupStep(step: number, fields: VendorSignupField
     if (fields.vatFranchise !== "oui" && fields.vatFranchise !== "non") {
       errors.vatFranchise = "Indiquez si vous bénéficiez de la franchise en base de TVA.";
     }
+    if (fields.vatFranchise === "non") {
+      const vatError = frenchVatNumberError(fields.vatNumber, fields.siret);
+      if (vatError) errors.vatNumber = vatError;
+    }
     if (!fields.mediatorName.trim()) errors.mediatorName = "Le médiateur de la consommation est obligatoire.";
     if (!fields.mediatorWebsite.trim()) errors.mediatorWebsite = "Indiquez le site du médiateur.";
     if (fields.street.trim().length < 3) errors.street = "Indiquez la rue de l’adresse professionnelle.";
@@ -84,6 +90,11 @@ export function validateVendorSignupStep(step: number, fields: VendorSignupField
     if (!fields.termsAccepted) errors.termsAccepted = "Acceptez les CGV et les CGU.";
   }
   return errors;
+}
+
+export function passwordPromptStaysVisible(askAgain: boolean, passwordLength: number): boolean {
+  void passwordLength;
+  return askAgain;
 }
 
 export function vendorSignupReady(fields: VendorSignupFields): boolean {

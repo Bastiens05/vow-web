@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { addDaysIso, buildDocumentPdf, depositCents, formatPdfEuros, longFr, shortFr } from "@/lib/domain/document-pdf";
-import { legalFormLabel, mediatorMention, quoteVatMention } from "@/lib/domain/company-profile";
+import { legalFormLabel, mediatorMention, quoteVatMention, sellerContactLine, vatNumberLine } from "@/lib/domain/company-profile";
 import { SAMPLE_QUOTE } from "@/lib/domain/quote-preview";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
@@ -31,8 +31,9 @@ export async function GET() {
       sellerIdentityLine(session.profile.full_name || brand, brand, settings.showEi, legalFormLabel(settings.legalForm)),
       address,
       documentRegistrationLine(identity?.siret ?? ""),
-      [session.vendor.contact_email, session.vendor.contact_phone].filter(Boolean).join(" · ") || "Coordonnées à compléter",
-    ],
+      vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? ""),
+      sellerContactLine(session.vendor.contact_email ?? "", session.vendor.contact_phone ?? "", address),
+    ].filter((line) => line.trim().length > 0),
     clientLines: [SAMPLE_QUOTE.client, "Coordonnées dans l’espace Ringlink"],
     weddingLine: SAMPLE_QUOTE.wedding,
     datesLine: SAMPLE_QUOTE.title,

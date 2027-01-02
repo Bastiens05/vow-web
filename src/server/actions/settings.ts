@@ -42,6 +42,12 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const mediator = String(formData.get("mediator") ?? "").trim().slice(0, 240);
   const mediatorWebsite = String(formData.get("mediator_website") ?? "").trim().slice(0, 240);
   const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
+  const { frenchVatNumberError, normalizeVatNumber } = await import("@/lib/domain/company-profile");
+  const vatNumber = vatExempt ? "" : normalizeVatNumber(String(formData.get("vat_number") ?? ""));
+  if (!vatExempt) {
+    const vatError = frenchVatNumberError(vatNumber, siret);
+    if (vatError) return { error: vatError };
+  }
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
   if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
@@ -61,6 +67,7 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
       siret,
       legal_address: address,
       vat_exempt: vatExempt,
+      vat_number: vatNumber,
       payment_terms: "Paiement à réception",
       legal_name: fullName,
     } as never,

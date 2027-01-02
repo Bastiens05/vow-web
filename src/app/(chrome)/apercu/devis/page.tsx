@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { legalFormLabel, mediatorMention, quoteVatMention } from "@/lib/domain/company-profile";
+import { legalFormLabel, mediatorMention, quoteVatMention, vatNumberLine } from "@/lib/domain/company-profile";
 import { SAMPLE_QUOTE } from "@/lib/domain/quote-preview";
 import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
@@ -32,6 +32,9 @@ export default async function QuotePreviewPage() {
         <p>{seller}</p>
         {address ? <p>{address}</p> : null}
         <p>{documentRegistrationLine(siret)}</p>
+        {vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? "") ? (
+          <p>{vatNumberLine(vatExempt, (identity as { vat_number?: string } | null)?.vat_number ?? "")}</p>
+        ) : null}
         <p>{session.vendor.contact_email || session.profile.email}</p>
         <hr style={{ borderColor: "#6b7f62", margin: "16px 0" }} />
         <p>

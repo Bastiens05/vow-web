@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, useSyncExternalStore } from "react";
-import { SIGNUP_METIERS, SIGNUP_STATUTS, defaultUrssafNature, validateVendorSignupStep, type VendorSignupErrors, type VendorSignupFields } from "@/lib/domain/vendor-signup";
+import { SIGNUP_METIERS, SIGNUP_STATUTS, defaultUrssafNature, passwordPromptStaysVisible, validateVendorSignupStep, type VendorSignupErrors, type VendorSignupFields } from "@/lib/domain/vendor-signup";
 import type { VendorCategory } from "@/lib/domain/categories";
 import type { LegalStatus } from "@/lib/domain/activity-profile";
 import type { VendorPlan } from "@/lib/domain/plans";
@@ -30,6 +30,7 @@ const EMPTY: Draft = {
   legalStatus: "",
   siret: "",
   vatFranchise: "",
+  vatNumber: "",
   mediatorName: "",
   mediatorWebsite: "",
   street: "",
@@ -64,11 +65,13 @@ export function VendorSignupImmersive({
   const [edited, setEdited] = useState<Draft | null>(null);
   const draft = edited ?? restoreDraft(stored, initialEmail, initialCategory, initialPlan);
   const [password, setPassword] = useState("");
+  const [askPassword, setAskPassword] = useState(false);
   const [errors, setErrors] = useState<VendorSignupErrors>({});
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
 
   const fields: VendorSignupFields = { ...draft, password };
   const step = draft.step;
+  const showPasswordAgain = passwordPromptStaysVisible(askPassword || (step === 6 && password.length === 0), password.length);
 
   function patch(update: Partial<Draft>) {
     const next = { ...draft, ...update };
@@ -151,6 +154,7 @@ export function VendorSignupImmersive({
           <input type="hidden" name="legal_status" value={draft.legalStatus} />
           <input type="hidden" name="siret" value={draft.siret} />
           <input type="hidden" name="vat_franchise" value={draft.vatFranchise} />
+          <input type="hidden" name="vat_number" value={draft.vatFranchise === "non" ? draft.vatNumber : ""} />
           <input type="hidden" name="mediator_name" value={draft.mediatorName} />
           <input type="hidden" name="mediator_website" value={draft.mediatorWebsite} />
           <input type="hidden" name="street" value={draft.street} />
@@ -231,6 +235,9 @@ export function VendorSignupImmersive({
               </div>
               <FieldError message={errors.vatFranchise} />
               <p className="mi-help">Si oui, vos devis et factures porteront « TVA non applicable, art. L.233-3 du CIBS ».</p>
+              {draft.vatFranchise === "non" ? (
+                <Field label="Numéro de TVA intracommunautaire" value={draft.vatNumber} error={errors.vatNumber} onChange={(vatNumber) => patch({ vatNumber })} />
+              ) : null}
               <Field label="Médiateur de la consommation" value={draft.mediatorName} error={errors.mediatorName} onChange={(mediatorName) => patch({ mediatorName })} />
               <Field label="Site du médiateur" value={draft.mediatorWebsite} error={errors.mediatorWebsite} onChange={(mediatorWebsite) => patch({ mediatorWebsite })} />
               <p className="mi-help">
@@ -283,7 +290,7 @@ export function VendorSignupImmersive({
                   {draft.street}, {draft.postcode} {draft.city}
                 </p>
               </div>
-              {password.length < 8 ? (
+              {showPasswordAgain ? (
                 <>
                   <p className="mi-help">Votre session a été rechargée. Le mot de passe n’est pas conservé.</p>
                   <Field
@@ -292,7 +299,10 @@ export function VendorSignupImmersive({
                     value={password}
                     error={errors.password}
                     autoComplete="new-password"
-                    onChange={setPassword}
+                    onChange={(value) => {
+                      setAskPassword(true);
+                      setPassword(value);
+                    }}
                   />
                 </>
               ) : null}
@@ -324,9 +334,15 @@ export function VendorSignupImmersive({
             </p>
           ) : null}
 
-          <button className="mi-next" type="submit" disabled={pending}>
-            {pending ? "Création…" : "Continuer"}
-          </button>
+          {step < 6 ? (
+            <button className="mi-next" type="button" onClick={continueStep}>
+              Continuer
+            </button>
+          ) : (
+            <button className="mi-next" type="submit" disabled={pending}>
+              {pending ? "Création…" : "Continuer"}
+            </button>
+          )}
         </form>
       </main>
     </div>

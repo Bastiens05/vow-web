@@ -1,4 +1,5 @@
 import { readActivityProfile, type ActivityProfile } from "@/lib/domain/activity-profile";
+import { frenchVatNumberError } from "@/lib/domain/company-profile";
 import { siretSignupError } from "@/lib/domain/vendor-signup";
 import { isVendorCategory, type VendorCategory } from "@/lib/domain/categories";
 import { frenchDateToIso } from "@/lib/domain/french-date";
@@ -29,6 +30,7 @@ export type SignupIntent = {
   mediatorWebsite: string;
   street: string;
   postcode: string;
+  vatNumber: string;
 };
 
 function planFrom(value: string): VendorPlan | null {
@@ -65,6 +67,7 @@ export function readSignupIntent(form: FormData, role: "vendor" | "couple" | nul
     mediatorWebsite: text(form, "mediator_website", 240),
     street: text(form, "street", 160),
     postcode: text(form, "postcode", 12),
+    vatNumber: text(form, "vat_number", 20).replace(/\s/g, "").toUpperCase(),
   };
 }
 
@@ -87,7 +90,8 @@ export function vendorIntentReady(intent: SignupIntent): boolean {
       intent.mediatorWebsite.length >= 4 &&
       intent.street.length >= 3 &&
       /^\d{5}$/.test(intent.postcode) &&
-      intent.city.length >= 2,
+      intent.city.length >= 2 &&
+      (intent.activity?.vatFranchise !== false || frenchVatNumberError(intent.vatNumber, intent.siret) === null),
   );
 }
 
@@ -127,6 +131,7 @@ export function intentMetadata(intent: SignupIntent): Record<string, string> {
       data.mediator_website = intent.mediatorWebsite;
       data.street = intent.street;
       data.postcode = intent.postcode;
+      data.vat_number = intent.vatNumber;
     }
     if (!data.full_name) data.full_name = intent.businessName;
   }
@@ -173,6 +178,7 @@ export function intentFromMetadata(metadata: Record<string, unknown> | null | un
     "mediator_website",
     "street",
     "postcode",
+    "vat_number",
   ]) {
     const value = source[key];
     if (typeof value === "string") form.set(key, value);

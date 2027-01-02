@@ -122,6 +122,7 @@ export default async function SettingsPage({
             siren={siret.replace(/\s/g, "").slice(0, 9)}
             siret={siret}
             vatFranchise={identity?.vat_exempt !== false}
+            vatNumber={(identity as { vat_number?: string } | null)?.vat_number ?? ""}
             address={identity?.legal_address ?? ""}
             email={session.vendor.contact_email ?? session.profile.email}
             phone={session.vendor.contact_phone ?? ""}

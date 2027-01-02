@@ -56,6 +56,35 @@ export function quoteVatMention(vatExempt: boolean): string {
   return vatExempt ? "TVA non applicable, art. L.233-3 du CIBS" : "TVA 20 % incluse dans le total TTC.";
 }
 
+export function normalizeVatNumber(value: string): string {
+  return value.replace(/\s/g, "").toUpperCase();
+}
+
+export function frenchVatNumberError(value: string, siret = ""): string | null {
+  const vat = normalizeVatNumber(value);
+  if (!vat) return "Indiquez le numéro de TVA intracommunautaire.";
+  if (!/^FR[0-9A-Z]{11}$/.test(vat)) return "Le numéro de TVA doit commencer par FR et contenir 11 caractères.";
+  const siren = siret.replace(/\s/g, "").slice(0, 9);
+  if (/^\d{9}$/.test(siren) && /^\d{11}$/.test(vat.slice(2))) {
+    const key = String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, "0");
+    if (vat !== `FR${key}${siren}`) return "Le numéro de TVA ne correspond pas au SIRET.";
+  }
+  return null;
+}
+
+export function sellerContactLine(email: string, phone: string, address: string): string {
+  const contact = [email, phone].map((part) => part.trim()).filter(Boolean).join(" · ");
+  if (contact) return contact;
+  if (address.trim()) return "";
+  return "Coordonnées à compléter";
+}
+
+export function vatNumberLine(vatExempt: boolean, vatNumber: string): string {
+  if (vatExempt) return "";
+  const vat = normalizeVatNumber(vatNumber);
+  return vat ? `TVA ${vat}` : "";
+}
+
 export function documentSettingsFromSignup(input: {
   legalStatus: string;
   vatFranchise: boolean;

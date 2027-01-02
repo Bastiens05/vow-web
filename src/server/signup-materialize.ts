@@ -51,6 +51,7 @@ export async function materializeSignup(supabase: Client, userId: string, intent
             legal_name: intent.fullName,
             mediator_name: intent.mediatorName,
             mediator_website: intent.mediatorWebsite,
+            vat_number: intent.activity.vatFranchise ? "" : intent.vatNumber,
           } as never,
           { onConflict: "vendor_id" },
         );

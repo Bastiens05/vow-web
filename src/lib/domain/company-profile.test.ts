@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   composeLegalAddress,
   documentSettingsFromSignup,
+  frenchVatNumberError,
   legalFormFromStatus,
   legalFormLabel,
   legalStatusFromForm,
   mediatorMention,
   quoteVatMention,
+  sellerContactLine,
   showEiFor,
+  vatNumberLine,
 } from "./company-profile";
 import { VAT_CIBS } from "./document-pdf";
 
@@ -52,5 +55,13 @@ describe("signup company mapping", () => {
     });
     expect(registered.vatFranchise).toBe(false);
     expect(JSON.stringify(registered).length).toBeLessThanOrEqual(500);
+  });
+
+  it("valide le numéro de TVA et retire la ligne de coordonnées si l’adresse est complète", () => {
+    expect(frenchVatNumberError("FR44732829320", "73282932000074")).toBeNull();
+    expect(frenchVatNumberError("FR00123456789", "73282932000074")).toMatch(/TVA/);
+    expect(vatNumberLine(false, "FR44732829320")).toBe("TVA FR44732829320");
+    expect(sellerContactLine("", "", "12 rue des Lilas, 75011 Paris")).toBe("");
+    expect(sellerContactLine("", "", "")).toBe("Coordonnées à compléter");
   });
 });
