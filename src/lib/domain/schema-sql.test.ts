@@ -290,6 +290,34 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const billingPeriod = readFileSync("supabase/migrations/20270102180000_vendor_billing_period.sql", "utf8");
+    expect(billingPeriod).toContain("drop function if exists public.sync_own_vendor_billing(jsonb)");
+    expect(billingPeriod).not.toContain("create or replace function public.sync_own_vendor_billing");
+    expect(billingPeriod).not.toContain("grant execute on function public.sync_own_vendor_billing");
+    expect(billingPeriod).toContain("revoke insert, update, delete on public.vendor_billing from anon, authenticated");
+    expect(billingPeriod).not.toContain("founder_paying_count");
+    expect(billingPeriod).not.toContain("tester_until");
+    expect(billingPeriod).not.toContain("free_until");
+    expect(billingPeriod).not.toContain("comped");
+    const billingPolicies = [...sql.matchAll(/create policy (\w+) on public\.vendor_billing\b([\s\S]*?);/g)];
+    expect(billingPolicies.map((match) => match[1])).toEqual(["vendor_billing_select"]);
+    expect(billingPolicies[0]?.[2]).toMatch(/for select/i);
+    expect(billingPolicies[0]?.[2]).not.toMatch(/for (update|insert|delete|all)/i);
+    expect(sql).toContain("grant select on public.vendor_billing to authenticated");
+    expect(sql).not.toMatch(/grant\s+(insert|update|delete|all)[^;]*on public\.vendor_billing to (anon|authenticated)/i);
+  });
+
+  it("keeps vendor billing writes on the service role", () => {
+    const sync = readFileSync("src/server/stripe-sync.ts", "utf8");
+    const webhook = readFileSync("src/app/api/stripe/webhook/route.ts", "utf8");
+    expect(sync).toContain("serviceClient()");
+    expect(sync).not.toContain("sync_own_vendor_billing");
+    expect(sync).not.toContain("@/lib/supabase/server");
+    expect(sync).toContain("vendor === input.vendorId");
+    expect(sync).toContain("sessionCustomer === input.customerId");
+    expect(webhook).toContain("serviceClient()");
+    expect(webhook).toContain('admin.from("vendor_billing").update');
+    expect(sql).not.toContain("sync_own_vendor_billing(p_patch");
   });
 
   it("does not embed a shared access code", () => {

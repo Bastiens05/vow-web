@@ -17,13 +17,7 @@ async function stripeGet(path: string): Promise<StripeObject | null> {
 
 async function savePatch(vendorId: string, patch: BillingPatch) {
   const admin = serviceClient();
-  if (!admin) {
-    const { createClient } = await import("@/lib/supabase/server");
-    const supabase = await createClient();
-    const rpc = await supabase.rpc("sync_own_vendor_billing" as never, { p_patch: patch } as never);
-    if (!rpc.error) return;
-    return;
-  }
+  if (!admin) return;
   const saved = await admin.from("vendor_billing").update(patch).eq("vendor_id", vendorId);
   if (!saved.error) return;
   if (!/current_period_end|cancel_at_period_end|cancel_at/.test(saved.error.message)) return;
@@ -59,11 +53,15 @@ export async function syncVendorBillingFromStripe(input: {
     const owner = typeof session?.client_reference_id === "string" ? session.client_reference_id : null;
     const metadata = session?.metadata && typeof session.metadata === "object" ? (session.metadata as StripeObject) : null;
     const vendor = owner ?? (typeof metadata?.vendor_id === "string" ? metadata.vendor_id : null);
-    if (session && vendor === input.vendorId) {
-      if (typeof session.customer === "string") customerId = session.customer;
+    const sessionCustomer = typeof session?.customer === "string" ? session.customer : null;
+    const sameCustomer = !input.customerId || !sessionCustomer || sessionCustomer === input.customerId;
+    if (session && vendor === input.vendorId && sameCustomer) {
+      if (sessionCustomer) customerId = sessionCustomer;
       if (typeof session.subscription === "string") subscriptionId = session.subscription;
       const patch = billingPatchFromEvent("checkout.session.completed", session, false);
       if (patch) await savePatch(input.vendorId, patch);
+    } else if (input.sessionId) {
+      return { customerId: input.customerId ?? null, cancelAt: null };
     }
   }
 
@@ -79,7 +77,12 @@ export async function syncVendorBillingFromStripe(input: {
   if (!customerId && input.email) {
     const listed = await stripeGet(`customers?email=${encodeURIComponent(input.email)}&limit=5`);
     const rows = Array.isArray(listed?.data) ? listed.data : [];
-    const match = rows.find((row) => row && typeof row === "object" && typeof (row as StripeObject).id === "string");
+    const match = rows.find((row) => {
+      if (!row || typeof row !== "object") return false;
+      const customer = row as StripeObject;
+      const metadata = customer.metadata && typeof customer.metadata === "object" ? (customer.metadata as StripeObject) : null;
+      return metadata?.vendor_id === input.vendorId && typeof customer.id === "string";
+    });
     if (match && typeof match === "object") customerId = (match as StripeObject).id as string;
   }
 
