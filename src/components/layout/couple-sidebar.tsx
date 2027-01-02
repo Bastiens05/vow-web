@@ -9,6 +9,7 @@ import { LineIcon } from "@/components/ui/line-icon";
 import type { IconName } from "@/components/ui/nav-link";
 import { navigationItems, vendorSpaceMenuLabels, vendorWeddingSection } from "@/components/layout/navigation-items";
 import type { VendorCategory } from "@/lib/domain/categories";
+import { vendorInitials } from "@/lib/domain/vendor-avatar";
 
 type Item = { href: string; label: string; icon: IconName };
 
@@ -240,6 +241,5 @@ function isActive(path: string, href: string) {
 }
 
 function monogram(name: string) {
-  const parts = name.replace(/^Mariage de\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "V";
+  return vendorInitials(name.replace(/^Mariage de\s+/i, ""));
 }

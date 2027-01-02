@@ -7,7 +7,7 @@ export type CalEvent = {
 };
 
 function fold(value: string): string {
-  return value.replaceAll(/\r?\n/g, " ").replaceAll(",", "\\,").replaceAll(";", "\\;");
+  return value.replaceAll(/\r?\n/g, " ").replaceAll("\\", "\\\\").replaceAll(",", "\\,").replaceAll(";", "\\;");
 }
 
 function stamp(value: string, allDay: boolean): string {
@@ -15,10 +15,41 @@ function stamp(value: string, allDay: boolean): string {
   return value.replaceAll("-", "").replaceAll(":", "");
 }
 
-export function renderIcs(events: CalEvent[]): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RINGLINK//Calendrier//FR", "CALSCALE:GREGORIAN"];
+export function utcDateStamp(date: Date): string {
+  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+}
+
+function foldLine(line: string): string {
+  const encoder = new TextEncoder();
+  if (encoder.encode(line).length <= 75) return line;
+  const chars = [...line];
+  const parts: string[] = [];
+  let current = "";
+  let limit = 75;
+  for (const char of chars) {
+    const next = current + char;
+    if (encoder.encode(next).length > limit) {
+      parts.push(current);
+      current = char;
+      limit = 74;
+    } else {
+      current = next;
+    }
+  }
+  if (current) parts.push(current);
+  return parts.join("\r\n ");
+}
+
+export function renderIcs(events: CalEvent[], now = new Date()): string {
+  const dtstamp = utcDateStamp(now);
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RINGLINK//Calendrier//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   for (const event of events) {
-    lines.push("BEGIN:VEVENT", `UID:${fold(event.uid)}`, `SUMMARY:${fold(event.title)}`);
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${fold(event.uid)}`,
+      `DTSTAMP:${dtstamp}`,
+      `SUMMARY:${fold(event.title)}`,
+    );
     if (event.allDay) {
       lines.push(`DTSTART;VALUE=DATE:${stamp(event.start, true)}`);
     } else {
@@ -28,7 +59,7 @@ export function renderIcs(events: CalEvent[]): string {
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return `${lines.map(foldLine).join("\r\n")}\r\n`;
 }
 
 export function parseEvents(value: unknown): CalEvent[] {

@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
+import { NotificationBell } from "@/components/alerts/notification-bell";
 import { formatLongDate, weddingTitle } from "@/lib/domain/format";
 
 type Shortcut = { href: string; label: string; icon: LucideIcon };
@@ -26,6 +27,7 @@ export function CoupleHomeScreen({
   weddingDate,
   venueName,
   pendingQuotes,
+  unread = 0,
 }: {
   weddingId: string;
   partnerOne: string;
@@ -33,6 +35,7 @@ export function CoupleHomeScreen({
   weddingDate: string | null;
   venueName: string;
   pendingQuotes: number;
+  unread?: number;
 }) {
   const names = weddingTitle(partnerOne, partnerTwo);
   const dateLabel = formatLongDate(weddingDate);
@@ -61,6 +64,7 @@ export function CoupleHomeScreen({
         <Link href="/espace" aria-label="RINGLINK">
           <RinglinkWordmark />
         </Link>
+        <NotificationBell initialUnread={unread} variant="couple" />
       </header>
       <p className="rl-couple-hello">Bonjour {names}</p>
       <div className="rl-couple-main">

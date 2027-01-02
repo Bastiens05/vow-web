@@ -53,7 +53,7 @@ describe("plans", () => {
     expect(studio).toContain("crew");
     expect(planLabel("studio", true)).toBe("Studio (offert)");
     expect(planLabel("pro")).toBe("Pro");
-    expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&plan=studio");
+    expect(vendorSignupHref("studio")).toBe("/inscription?role=vendor&formule=studio");
   });
 
   it("formats the tester offer and invite link", () => {

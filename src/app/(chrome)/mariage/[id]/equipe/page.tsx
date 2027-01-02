@@ -4,9 +4,9 @@ import { AddVendorInvite } from "@/components/wedding/invite-block";
 import { QuoteIntake } from "@/components/wedding/quote-intake";
 import { VendorBubbles, type VendorBubblePerson } from "@/components/wedding/vendor-bubbles";
 import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
-import { publicObjectUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
+import { loadVendorLogos } from "@/server/vendor-logos";
 
 export const metadata: Metadata = { title: "Prestataires" };
 
@@ -17,7 +17,10 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
   const supabase = await createClient();
   const { data } = await supabase.rpc("wedding_directory", { p_wedding_id: id });
   const people = (data ?? []).filter((person) => (couple ? person.member_role === "vendor" : true));
-  const logos = await logoMap(people.map((person) => person.user_id));
+  const logos = await loadVendorLogos(
+    people.map((person) => person.user_id),
+    id,
+  );
 
   if (couple) {
     const bubbles: VendorBubblePerson[] = people.map((person) => ({
@@ -68,17 +71,4 @@ export default async function DirectoryPage({ params }: { params: Promise<{ id: 
       })}
     </div>
   );
-}
-
-async function logoMap(userIds: string[]) {
-  const map = new Map<string, string>();
-  if (userIds.length === 0) return map;
-  const supabase = await createClient();
-  const { data } = await supabase.from("vendor_profiles").select("user_id, logo_path").in("user_id", userIds);
-  for (const row of data ?? []) {
-    if (!row.logo_path) continue;
-    const url = publicObjectUrl("vendor-media", row.logo_path);
-    if (url) map.set(row.user_id, url);
-  }
-  return map;
 }

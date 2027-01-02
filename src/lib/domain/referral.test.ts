@@ -12,5 +12,6 @@ describe("parrainage", () => {
     expect(referralCreditCents(3900, null)).toBe(3900);
     expect(referralCreditCents(3900, 30)).toBe(2730);
     expect(referralSignupHref("AB12CD34", "pro")).toContain("parrain=AB12CD34");
+    expect(referralSignupHref("AB12CD34", "pro")).toContain("formule=pro");
   });
 });

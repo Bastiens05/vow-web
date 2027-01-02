@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { getWeddingSpace } from "@/server/data";
+import { countUnreadAlerts, getWeddingSpace } from "@/server/data";
 import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 import { VendorWeddingOverview } from "@/components/wedding/vendor-wedding-overview";
 import { loadWeddingOverview } from "@/server/vendor-desk";
@@ -26,6 +26,7 @@ export default async function WeddingOverviewPage({
         weddingDate={space.wedding.wedding_date}
         venueName={space.wedding.venue_name}
         pendingQuotes={pendingQuotes}
+        unread={await countUnreadAlerts(space.session.userId)}
       />
     );
   }

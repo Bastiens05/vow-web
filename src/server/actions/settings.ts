@@ -49,8 +49,8 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
     if (vatError) return { error: vatError };
   }
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
-  if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
+  if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   const supabase = await createClient();
   const [{ data: savedProfile, error: profileError }, { error: vendorError }] = await Promise.all([
     supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId).select("full_name").maybeSingle(),
@@ -108,7 +108,8 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   });
   refresh();
   revalidatePath("/espace");
-  return { success: "Profil enregistré." };
+  revalidatePath("/reglages", "page");
+  return { success: "Modifications enregistrées" };
 }
 
 export async function saveDocumentPrefs(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -131,9 +131,13 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
   );
 }
 
-export function CookieManageButton() {
+export function CookieManageButton({ className }: { className?: string }) {
   return (
-    <button type="button" className="cookie-manage" onClick={() => window.dispatchEvent(new Event("ringlink-cookies"))}>
+    <button
+      type="button"
+      className={className ? `cookie-manage ${className}` : "cookie-manage"}
+      onClick={() => window.dispatchEvent(new Event("ringlink-cookies"))}
+    >
       Gérer les cookies
     </button>
   );
