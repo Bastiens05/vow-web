@@ -294,6 +294,11 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const trialMonth = readFileSync("supabase/migrations/20270102190000_trial_one_month.sql", "utf8");
+    expect(trialMonth).toContain("interval '1 month'");
+    expect(trialMonth).toContain("on conflict (vendor_id) do nothing");
+    expect(trialMonth).not.toContain("update public.vendor_billing");
+    expect(trialMonth).toContain("ne pas appliquer");
     const billingPeriod = readFileSync("supabase/migrations/20270102180000_vendor_billing_period.sql", "utf8");
     expect(billingPeriod).toContain("drop function if exists public.sync_own_vendor_billing(jsonb)");
     expect(billingPeriod).not.toContain("create or replace function public.sync_own_vendor_billing");

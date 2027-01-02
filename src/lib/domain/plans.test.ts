@@ -5,6 +5,7 @@ describe("plans", () => {
   it("prices Essentiel, Pro and Studio and keeps couples free", () => {
     expect(coupleIsFree()).toBe(true);
     expect(PLAN_OFFERS.map((plan) => plan.cents)).toEqual([2900, 3900, 6900]);
+    expect(PLAN_OFFERS.map((plan) => plan.yearlyCents)).toEqual([29000, 39000, 69000]);
     expect(PLAN_OFFERS[0]?.price).toBe("29 €/mois");
     expect(PLAN_LIMITS.essentiel.weddingsPerYear).toBeNull();
     expect(PLAN_LIMITS.pro.storageGb).toBe(400);

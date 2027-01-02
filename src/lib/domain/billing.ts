@@ -1,4 +1,4 @@
-export const TRIAL_DAYS = 14;
+export const TRIAL_MONTHS = 1;
 export const PLAN_CENTS = 3900;
 export const PLAN_LABEL = "39 € / mois";
 

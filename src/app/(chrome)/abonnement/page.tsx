@@ -18,9 +18,10 @@ export const metadata: Metadata = { title: "Abonnement" };
 export default async function SubscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string }>;
+  searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string; periode?: string }>;
 }) {
   const query = await searchParams;
+  const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const session = await requireSession();
   if (session.profile.role !== "vendor") redirect("/espace");
   if (session.vendor && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })) {
@@ -57,15 +58,26 @@ export default async function SubscriptionPage({
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
+        {yearly ? "290 / 390 / 690 € par an, deux mois offerts." : "29 / 39 / 69 € par mois."} TVA non applicable, art. L.233-3 du CIBS. Essai Pro d&apos;un mois, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
         {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
         {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && founders?.open
           ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
           : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
       </p>
       <div className="mt-8">
+        {BILLING_YEARLY_ENABLED ? (
+          <div className="mb-4 flex gap-3 text-sm">
+            <Link href="/abonnement" className={!yearly ? "underline underline-offset-4" : "text-muted"}>
+              Mensuel
+            </Link>
+            <Link href="/abonnement?periode=an" className={yearly ? "underline underline-offset-4" : "text-muted"}>
+              Annuel
+            </Link>
+          </div>
+        ) : null}
         <PlanPicker
           current={plan}
+          yearly={yearly}
           comped={comped}
           discountPercent={session.billing?.free_until && session.billing.discount_percent != null && !comped ? session.billing.discount_percent : null}
         />
@@ -76,7 +88,7 @@ export default async function SubscriptionPage({
           {trade ? ` · ${trade}` : ""}
         </p>
         <p className="mt-3 text-lg font-semibold">
-          Votre formule : {access.reason === "trial" && !session.billing?.stripe_subscription_id ? "Pro (essai 14 jours)" : planLabel(plan, comped && !session.billing?.tester_until)}
+          Votre formule : {access.reason === "trial" && !session.billing?.stripe_subscription_id ? "Pro (essai d'un mois)" : planLabel(plan, comped && !session.billing?.tester_until)}
         </p>
         {session.billing?.tester_until && session.billing.discount_percent != null ? (
           <p className="mt-3 text-sm leading-6">{testerOfferLabel(session.billing.tester_until, session.billing.discount_percent)}</p>
@@ -119,7 +131,7 @@ export default async function SubscriptionPage({
         {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
-            <input type="hidden" name="interval" value="month" />
+            <input type="hidden" name="interval" value={yearly ? "year" : "month"} />
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="cgv" value="1" required />
               <span>
@@ -127,14 +139,9 @@ export default async function SubscriptionPage({
               </span>
             </label>
             <div className="flex flex-wrap gap-2">
-              <button type="submit" name="interval" value="month" className="rounded-full border border-line px-4 py-2 text-sm">
-                Souscrire au mois
+              <button type="submit" className="rounded-full border border-line px-4 py-2 text-sm">
+                {yearly ? "Souscrire à l'année" : "Souscrire au mois"}
               </button>
-              {BILLING_YEARLY_ENABLED ? (
-                <button type="submit" name="interval" value="year" className="rounded-full border border-line px-4 py-2 text-sm">
-                  Souscrire à l&apos;année
-                </button>
-              ) : null}
             </div>
           </form>
         ) : null}

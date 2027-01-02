@@ -16,8 +16,8 @@ export const TESTER_COUPON_ID = "vow_tester_40";
 export const FOUNDERS_COUPON_ID = "ringlink_fondateurs_30";
 export const REFERRAL_COUPON_ID = "ringlink_parrain_mois";
 
-/** Yearly prices stay in the catalog. Turn this on when the yearly plan opens. */
-export const BILLING_YEARLY_ENABLED = false;
+/** Paiement annuel par carte, deux mois offerts. */
+export const BILLING_YEARLY_ENABLED = true;
 /** SEPA stays wired in Checkout. Turn this on when prélèvement opens. */
 export const SEPA_ENABLED = false;
 

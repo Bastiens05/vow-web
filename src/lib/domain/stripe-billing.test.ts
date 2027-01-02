@@ -13,10 +13,10 @@ import {
 const now = new Date("2026-11-12T12:00:00.000Z");
 
 describe("Stripe billing", () => {
-  it("keeps checkout monthly unless yearly billing is switched on", () => {
-    expect(checkoutInterval("year")).toBe("month");
-    expect(checkoutInterval("year", true)).toBe("year");
-    expect(checkoutInterval("month", true)).toBe("month");
+  it("ouvre le paiement annuel et garde le mensuel par défaut", () => {
+    expect(checkoutInterval("year")).toBe("year");
+    expect(checkoutInterval("year", false)).toBe("month");
+    expect(checkoutInterval("month")).toBe("month");
   });
 
   it("recognises a test key without treating a live key as a test", () => {

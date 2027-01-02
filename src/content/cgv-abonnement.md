@@ -1,6 +1,6 @@
 # Conditions générales de vente et d'abonnement Ringlink
 
-*Version du 1er janvier 2027.*
+*Version du 2 janvier 2027.*
 
 ## 1. Qui édite Ringlink
 
@@ -46,9 +46,9 @@ Ringlink est un outil. Vous restez seul responsable de vos relations avec vos co
 
 Pour vous abonner, vous créez un compte avec des informations exactes et à jour, et vous les maintenez à jour. Vous gardez vos identifiants confidentiels et vous nous prévenez sans délai à contact@ringlink.fr en cas d'utilisation non autorisée de votre compte.
 
-## 6. Essai Pro de 14 jours
+## 6. Essai Pro d'un mois
 
-Vous pouvez essayer la formule Pro (39 €) pendant **14 jours**, sans engagement et sans carte bancaire. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant **30 jours** pour que vous puissiez vous abonner ou les exporter. À l'issue de ces 30 jours, si vous ne vous êtes pas abonné, vos données sont supprimées dans les conditions de la [politique de confidentialité](politique-confidentialite-final.md), sauf obligation légale de conservation.
+Tout nouveau compte prestataire peut essayer la formule Pro (39 €) pendant **un mois**, sans engagement et sans carte bancaire. Les comptes déjà en essai à la date de cette version conservent leur date de fin. À la fin de l'essai, aucun paiement n'est prélevé sans votre accord exprès ; votre compte passe en accès limité et vos données restent disponibles pendant **30 jours** pour que vous puissiez vous abonner ou les exporter. À l'issue de ces 30 jours, si vous ne vous êtes pas abonné, vos données sont supprimées dans les conditions de la [politique de confidentialité](politique-confidentialite-final.md), sauf obligation légale de conservation.
 
 L'essai est réservé à un essai par prestataire. L'offre fondateurs (article 7.2) peut être souscrite pendant ou après l'essai, dans la limite des 20 places.
 
@@ -56,14 +56,14 @@ L'essai est réservé à un essai par prestataire. L'offre fondateurs (article 7
 
 ### 7.1 Prix des formules
 
-| Formule | Prix mensuel | Mariages | Stockage galerie | Utilisateurs |
-|---|---|---|---|---|
-| Essentiel | 29 € | Illimités | 150 Go | 1 |
-| Pro | 39 € | Illimités | 400 Go | 2 |
-| Studio | 69 € | Illimités | 1 To | 5 |
-| Extension Portrait & famille (bientôt disponible) | 49 €, payée une seule fois | — | — | — |
+| Formule | Prix mensuel | Prix annuel | Mariages | Stockage galerie | Utilisateurs |
+|---|---|---|---|---|---|
+| Essentiel | 29 € | 290 € | Illimités | 150 Go | 1 |
+| Pro | 39 € | 390 € | Illimités | 400 Go | 2 |
+| Studio | 69 € | 690 € | Illimités | 1 To | 5 |
+| Extension Portrait & famille (bientôt disponible) | 49 €, payée une seule fois | — | — | — | — |
 
-TVA non applicable, art. L.233-3 du CIBS. Les prix sont donc nets de TVA.
+Le prix annuel correspond à dix mois : deux mois sont offerts. TVA non applicable, art. L.233-3 du CIBS.
 
 **Stockage.** Chaque formule comprend la quantité de stockage galerie indiquée ci-dessus (1 To = 1 000 Go). Aucune formule ne propose de stockage illimité. Lorsque vous atteignez 80 % de la limite de stockage de votre formule, Ringlink vous envoie une alerte. Aucune photo n'est supprimée en raison de l'atteinte ou du dépassement de cette limite ; Ringlink vous propose de passer à la formule supérieure. La suppression des données après la fin de l'abonnement reste régie par l'article 9.2.
 
@@ -71,15 +71,16 @@ TVA non applicable, art. L.233-3 du CIBS. Les prix sont donc nets de TVA.
 
 Les **20 premiers prestataires** qui souscrivent un abonnement payant bénéficient d'une réduction de **30 % à vie** sur leur formule :
 
-| Formule | Prix fondateur mensuel |
-|---|---|
-| Essentiel | 20,30 € |
-| Pro | 27,30 € |
-| Studio | 48,30 € |
+| Formule | Prix fondateur mensuel | Prix fondateur annuel |
+|---|---|---|
+| Essentiel | 20,30 € | 203 € |
+| Pro | 27,30 € | 273 € |
+| Studio | 48,30 € | 483 € |
 
 Règles de l'offre :
 - les 20 places sont réservées au premier paiement, dans l'ordre de ces paiements ; l'essai gratuit ne réserve aucune place ;
-- la réduction s'applique tant que l'abonnement reste actif, y compris si vous changez de formule ;
+- chaque prestataire n'occupe qu'une place, que l'abonnement soit mensuel ou annuel ; le compteur ne compte qu'une fois par prestataire ;
+- la réduction s'applique tant que l'abonnement reste actif, y compris si vous changez de formule ou passez du mensuel à l'annuel ;
 - la réduction est **perdue en cas de résiliation** de votre abonnement, ou en cas d'impayé non régularisé sous 30 jours. Si vous vous réabonnez plus tard, le tarif normal s'applique ;
 - la réduction est personnelle et ne peut pas être cédée.
 
@@ -97,9 +98,9 @@ Ringlink peut modifier ses prix pour l'avenir. Vous êtes prévenu par e-mail au
 
 ## 8. Souscription, durée et paiement
 
-L'abonnement est mensuel, sans durée minimale d'engagement. Il commence au jour de la souscription et se renouvelle automatiquement chaque mois, à la date anniversaire, jusqu'à sa résiliation.
+L'abonnement est mensuel ou annuel, au choix lors de la souscription, sans durée minimale d'engagement. Il commence au jour de la souscription et se renouvelle automatiquement, chaque mois ou chaque année selon la période choisie, jusqu'à sa résiliation.
 
-Le paiement se fait par carte bancaire, par l'intermédiaire de Stripe. Le montant est prélevé au début de chaque période mensuelle. Une facture est mise à votre disposition dans votre compte après chaque paiement.
+Le paiement se fait par carte bancaire, par l'intermédiaire de Stripe. Le montant est prélevé au début de chaque période, mensuelle ou annuelle. Une facture est mise à votre disposition dans votre compte après chaque paiement. Le remboursement dans les 14 jours suivant la souscription reste celui de l'article 10.
 
 En cas d'échec du paiement, nous vous prévenons par e-mail et vous pouvez mettre à jour votre moyen de paiement. Ringlink effectue jusqu'à **trois nouvelles tentatives** de paiement, accompagnées de relances, pendant les **15 jours** suivant le premier échec. Si l'impayé n'est toujours pas régularisé à l'issue de ces 15 jours, Ringlink peut, après vous en avoir prévenu par e-mail, suspendre l'accès aux fonctions payantes, sans supprimer vos données, jusqu'à régularisation. Pour les abonnés fondateurs, la réduction est perdue seulement si l'impayé n'est pas régularisé dans les **30 jours** suivant le premier échec de paiement (article 7.2). La suspension est levée dès la régularisation de l'impayé.
 
@@ -120,7 +121,7 @@ Vous pouvez aussi résilier par e-mail à contact@ringlink.fr.
 
 ### 9.2 Effets de la résiliation
 
-La résiliation prend effet à la fin du mois déjà payé. Vous gardez l'accès aux fonctions payantes jusqu'à cette date. Aucun remboursement au prorata n'est effectué pour la période en cours, sans préjudice du remboursement prévu à l'article 10, des dispositions légales impératives et d'un manquement de Ringlink.
+La résiliation prend effet à la fin de la période déjà payée, mensuelle ou annuelle. Vous gardez l'accès aux fonctions payantes jusqu'à cette date. Aucun remboursement au prorata n'est effectué pour la période en cours, sans préjudice du remboursement prévu à l'article 10, des dispositions légales impératives et d'un manquement de Ringlink.
 
 Après la fin de l'abonnement :
 - vous pouvez exporter vos données (clients, devis, contrats, factures, messages, documents et photos) pendant **30 jours** à compter de la fin de l'abonnement ;
@@ -212,4 +213,4 @@ Ces conditions sont soumises au **droit français**. En cas de litige avec un ab
 
 Si une clause est jugée nulle, les autres restent applicables. Le fait de ne pas se prévaloir d'une clause ne vaut pas renonciation.
 
-Version en vigueur à compter du 1er janvier 2027.
+Version en vigueur à compter du 2 janvier 2027.

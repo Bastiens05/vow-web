@@ -39,8 +39,11 @@ describe("founders offer", () => {
       now: new Date("2027-01-01"),
     });
     expect(closed.coupon).toBeNull();
-    expect(closed.lookupKey).toBe("vow_pro");
-    expect(closed.interval).toBe("month");
+    expect(closed.lookupKey).toBe("vow_pro_yearly");
+    expect(closed.interval).toBe("year");
+    expect(foundersPriceCents(29000, true)).toBe(20300);
+    expect(foundersPriceCents(39000, true)).toBe(27300);
+    expect(foundersPriceCents(69000, true)).toBe(48300);
   });
 
   it("ne réapplique jamais la remise fondateurs après une résiliation", () => {

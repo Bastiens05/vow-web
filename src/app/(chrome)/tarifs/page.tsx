@@ -43,7 +43,7 @@ export default async function TarifsPage({
       <p className="text-xs font-medium tracking-[0.22em] text-muted">RINGLINK</p>
       <h1 className="mt-3 text-4xl font-light tracking-tight">Tarifs</h1>
       <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-        29 / 39 / 69 €. TVA non applicable, art. L.233-3 du CIBS. Essai Pro 14 jours, sans carte. Les mariés ne paient jamais.
+        {yearly ? "290 / 390 / 690 € par an, deux mois offerts." : "29 / 39 / 69 € par mois."} TVA non applicable, art. L.233-3 du CIBS. Essai Pro d&apos;un mois, sans carte. Les mariés ne paient jamais.
       </p>
       {stripeTestMode() && stripeReady ? (
         <p className="mt-4 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-sm">Mode test</p>
@@ -143,7 +143,7 @@ export default async function TarifsPage({
         </Link>
         {" · "}
         <Link href="/inscription?role=vendor&formule=pro" className="underline underline-offset-4">
-          Essai Pro 14 jours, sans carte
+          Essai Pro d&apos;un mois, sans carte
         </Link>
       </p>
     </div>

@@ -142,7 +142,7 @@ async function main() {
   const products = [];
   for (const plan of PLANS) {
     products.push(await ensurePrice(plan.plan, plan.name));
-    await ensurePrice(plan.plan, plan.name, true);
+    products.push(await ensurePrice(plan.plan, plan.name, true));
   }
   await ensureCoupon(TESTER_COUPON_ID, { percent_off: "40", duration: "forever", name: "Testeur RINGLINK −40 %" }, "40 % à vie");
   await ensureCoupon(

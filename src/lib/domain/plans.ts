@@ -115,7 +115,7 @@ export function galleryQuotaPlan(billing: { plan?: string | null; status?: strin
   return "gratuit";
 }
 
-/** Plan shown on the account. The 14-day trial is Pro, even if an older row still says Essentiel. */
+/** Plan shown on the account. The trial is Pro, even if an older row still says Essentiel. */
 export function displayedVendorPlan(
   billing: { plan?: string | null; status?: string | null; trial_ends_at?: string | null; stripe_subscription_id?: string | null } | null | undefined,
   now = new Date(),
