@@ -1,6 +1,9 @@
 -- Places fondateurs réservées aux testeurs, et offre 3 mois sans prélèvement automatique.
 -- Fichier seulement : ne pas appliquer depuis l'agent.
+-- claim_founder_seat part de la version PR 115 déjà en base, puis réserve une nouvelle place aux testeurs.
+-- vendor_writes_allowed part de la version PR 115 / PR 117, puis ouvre l'écriture pendant l'offre 3 mois.
 -- Les abonnés qui ont déjà discount_percent = 30 conservent leur place.
+-- Réversible : supabase/rollbacks/20270102221000_founder_testers_switch_offer.sql
 
 create or replace function public.claim_founder_seat(p_vendor_id uuid)
 returns boolean
@@ -10,7 +13,6 @@ set search_path = public
 as $$
 declare
   bill public.vendor_billing%rowtype;
-  tester boolean := false;
 begin
   if p_vendor_id is null then
     return false;
@@ -46,15 +48,7 @@ begin
       set claimed_at = now(), released_at = null;
     return true;
   end if;
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'vendor_billing' and column_name = 'beta_tester'
-  ) then
-    execute 'select coalesce(beta_tester, false) from public.vendor_billing where vendor_id = $1'
-      into tester
-      using p_vendor_id;
-  end if;
-  if not tester then
+  if coalesce(bill.beta_tester, false) = false then
     return false;
   end if;
   if public.founder_paying_count() >= 20 then
@@ -126,7 +120,7 @@ declare
   bill public.vendor_billing%rowtype;
 begin
   if uid is null then
-    return false;
+    return current_user in ('postgres', 'service_role', 'supabase_admin');
   end if;
   if exists (select 1 from public.admins where user_id = uid) then
     return true;
@@ -143,7 +137,9 @@ begin
   if bill.vendor_id is null then
     return true;
   end if;
-  if bill.trial_started_at is null then
+  -- Même règle que 20270102190000 : un compte historique sans essai reste
+  -- ouvert, sauf s'il est marqué testeur beta.
+  if bill.trial_started_at is null and coalesce(bill.beta_tester, false) = false then
     return true;
   end if;
   if bill.status = 'active' then
@@ -161,3 +157,6 @@ begin
   return false;
 end;
 $$;
+
+revoke all on function public.vendor_writes_allowed() from public, anon;
+grant execute on function public.vendor_writes_allowed() to authenticated, service_role;

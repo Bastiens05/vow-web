@@ -1,6 +1,8 @@
 -- Essai Pro d'un mois. Fichier seulement : ne pas appliquer depuis l'agent.
 -- Les essais de 14 jours encore en cours passent à un mois à compter de leur début.
 -- Les comptes sans trial_started_at ne sont jamais bloqués.
+-- start_vendor_trial n'est pas redéfini par la PR 115. Seule la durée passe de 14 jours à 1 mois.
+-- Réversible : supabase/rollbacks/20270102220000_trial_one_month.sql
 
 create or replace function public.start_vendor_trial()
 returns trigger
