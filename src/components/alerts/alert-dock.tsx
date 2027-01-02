@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { InviteDecisionCard } from "@/components/alerts/invite-decision-card";
+import { NotificationBell } from "@/components/alerts/notification-bell";
 import { publicNoticeBody } from "@/lib/domain/message-codec";
 import { createClient } from "@/lib/supabase/client";
-import { markAlertsRead } from "@/server/actions/day";
 
 export function AlertDock({
   initialToast = null,
@@ -26,9 +25,6 @@ export function AlertDock({
   const [unread, setUnread] = useState(initialUnread);
   const [toast, setToast] = useState<string | null>(inApp ? initialToast : null);
   const [toastHref, setToastHref] = useState<string | null>(inApp ? initialToastHref : null);
-  const [open, setOpen] = useState(false);
-  const [invites, setInvites] = useState<{ token: string; invited_role: string; title: string }[]>([]);
-  const [notes, setNotes] = useState<{ id: string; body: string; href: string | null }[]>([]);
 
   function showToast(body: string, href: string | null) {
     if (timer.current) window.clearTimeout(timer.current);
@@ -75,7 +71,6 @@ export function AlertDock({
         supabase.from("admin_notices").select("id, body, href").order("created_at", { ascending: false }).limit(10),
         supabase.rpc("my_pending_invitations"),
       ]);
-      setInvites(pendingInvites ?? []);
       const signupIds = (signups ?? []).map((notice) => notice.id);
       const { data: seenSignups } = signupIds.length
         ? await supabase.from("admin_notice_reads").select("notice_id").in("notice_id", signupIds)
@@ -105,18 +100,6 @@ export function AlertDock({
       const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at);
       if (!active) return;
       setUnread(fresh.length + pendingOffers.length + freshSignups.length + (pendingInvites ?? []).length);
-      setNotes(
-        others.slice(0, 8).map((note) => ({
-          id: note.id,
-          body: publicNoticeBody(note.body),
-          href:
-            note.kind === "message" && note.wedding_id
-              ? `/mariage/${note.wedding_id}/messages?avec=${note.author_id ?? ""}`
-              : note.wedding_id
-                ? `/mariage/${note.wedding_id}`
-                : "/nouveautes",
-        })),
-      );
       const latestSignup = freshSignups[0];
       const latestOffer = pendingOffers[0];
       const latestNote = fresh[0];
@@ -238,73 +221,7 @@ export function AlertDock({
 
   return (
     <>
-      <div className="relative">
-        <button
-          type="button"
-          className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition active:scale-95 hover:bg-ink/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          aria-label={
-            calm
-              ? unread > 0
-                ? `Nouveautés, ${unread} nouvelle${unread > 1 ? "s" : ""}`
-                : "Nouveautés"
-              : unread > 0
-                ? `Alertes, ${unread} non lue${unread > 1 ? "s" : ""}`
-                : "Alertes"
-          }
-          aria-expanded={open}
-          onClick={() => {
-            setOpen((value) => {
-              const next = !value;
-              if (next) {
-                void markAlertsRead().then(() => setUnread(0));
-              }
-              return next;
-            });
-          }}
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16Z" />
-            <path d="M10 19a2 2 0 0 0 4 0" />
-          </svg>
-          {unread > 0 ? (
-            <span className="rl-notify-badge" aria-hidden="true">
-              {unread > 9 ? "9+" : unread}
-            </span>
-          ) : null}
-        </button>
-        {open ? (
-          <div className="absolute right-0 top-12 z-50 w-80 rounded-3xl border border-line bg-paper p-4 shadow-lg">
-            <p className="text-sm font-medium">Nouveautés</p>
-            {invites.length > 0 ? (
-              <div className="mt-3 space-y-3">
-                {invites.map((invite) => (
-                  <InviteDecisionCard key={invite.token} token={invite.token} title={invite.title} role={invite.invited_role} />
-                ))}
-              </div>
-            ) : null}
-            {notes.length > 0 ? (
-              <ul className="mt-3 space-y-2">
-                {notes.map((note) => (
-                  <li key={note.id}>
-                    {note.href ? (
-                      <Link href={note.href} className="block text-sm leading-5 text-ink" onClick={() => setOpen(false)}>
-                        {note.body}
-                      </Link>
-                    ) : (
-                      <p className="text-sm leading-5">{note.body}</p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : invites.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">Les invitations et les notifications sont ici.</p>
-            ) : null}
-            <Link href="/nouveautes" className="mt-3 inline-flex min-h-11 items-center text-sm text-accent" onClick={() => setOpen(false)}>
-              Ouvrir les nouveautés
-            </Link>
-          </div>
-        ) : null}
-      </div>
+      <NotificationBell initialUnread={unread} variant="dock" calm={calm} />
       {toast ? (
         <div
           role="status"

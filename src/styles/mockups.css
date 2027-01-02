@@ -2012,7 +2012,8 @@ body.chatmode{overflow:hidden}
 .mq-reglages .groups .group{margin-top:26px}
 .mq-reglages .groups .group:first-child{margin-top:0}
 .mq-reglages .profile{display:flex;align-items:center;gap:18px;max-width:760px;margin:40px auto 0}
-.mq-reglages .profile .logo{width:68px;height:68px;border-radius:50%;font-size:22px}
+.mq-reglages .profile .logo{width:68px;height:68px;border-radius:50%;font-size:22px;overflow:hidden}
+.mq-reglages .profile .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .mq-reglages .profile h1{font-size:30px;font-weight:300;letter-spacing:-.015em}
 .mq-reglages .profile p{font-size:14.5px;color:var(--sub);margin-top:3px}
 .mq-reglages .sub-head{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
@@ -3947,7 +3948,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
 .mq-messages [hidden]{display:none!important}
 .mq-messages :focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 .mq-messages .screen{height:100%;min-height:100dvh;display:grid;grid-template-columns:440px minmax(0,1fr);overflow:hidden;position:relative}
-.mq-messages.coupleview .person .avatar{display:none}
+.mq-messages.coupleview .person .avatar{display:inline-flex}
 .mq-messages.coupleview .innerhead{display:flex}
 .mq-messages .picker{padding:28px 48px}
 .mq-messages .picker h1{font-size:32px;margin-top:18px}
@@ -4127,7 +4128,7 @@ linear-gradient(to bottom,transparent 33.1%,rgba(255,255,255,.22) 33.3%,transpar
  .mq-messages .innovation .msg{gap:3px;max-width:90%}
  .mq-messages .innovation .quick{min-height:28px}
  .mq-messages .innovation .suggestcard .quick{min-height:34px;padding:5px 12px}
- .mq-messages.coupleview .person .avatar,.mq-messages .coupleview .person .avatar{display:none}
+ .mq-messages.coupleview .person .avatar,.mq-messages .coupleview .person .avatar{display:inline-flex}
  .mq-messages.coupleview .innerhead>.back span{display:none}
  .mq-messages.coupleview .innerhead>.icon{display:inline-flex}
  .mq-messages .daynotice{margin-top:12px;padding:12px;font-size:14px}
