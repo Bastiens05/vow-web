@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { subscriptionGate, vendorAccess } from "@/lib/domain/billing";
 import { formatLongDate } from "@/lib/domain/format";
 import { readonlyUntil, trialBannerText, trialDaysLeft, trialPhase } from "@/lib/domain/trial-lifecycle";
+import { ReadOnlyGuard } from "@/components/layout/read-only-guard";
+import { vendorCanWrite } from "@/lib/domain/read-only";
 import { getSession } from "@/server/session";
+import { Suspense } from "react";
 
 export async function BillingGate({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-vow-path") ?? "";
@@ -48,6 +51,9 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {notice}
+      <Suspense fallback={null}>
+        <ReadOnlyGuard enabled={!vendorCanWrite(access.reason)} />
+      </Suspense>
       {children}
     </>
   );

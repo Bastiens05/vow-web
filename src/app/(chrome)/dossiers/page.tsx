@@ -133,7 +133,7 @@ export default async function DossiersPage({
                 <path d="M10 20a2 2 0 0 0 4 0" />
               </svg>
             </Link>
-            <form action={signOut}>
+            <form action={signOut} data-allow-readonly="">
               <button className="logout" type="submit">
                 Se déconnecter
               </button>

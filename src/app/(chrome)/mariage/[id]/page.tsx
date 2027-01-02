@@ -56,8 +56,9 @@ export default async function WeddingOverviewPage({
     <form action={savePhotoPublish} className="px-5 py-3">
       <input type="hidden" name="wedding_id" value={id} />
       <label>
-        <input type="checkbox" name="photo_publish_ok" defaultChecked={Boolean(space.wedding.photo_publish_ok)} /> Autorisation de publication des photos
+        <input type="checkbox" name="photo_publish_ok" defaultChecked={Boolean(space.wedding.photo_publish_ok)} /> Ajouter une autorisation de publication des photos
       </label>
+      <p className="fine">Cette autorisation est présentée séparément au couple. Vous êtes responsable du recueil des autorisations nécessaires pour les personnes photographiées.</p>
       <button className="btn small" type="submit">
         Enregistrer
       </button>

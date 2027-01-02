@@ -272,6 +272,10 @@ describe("migration", () => {
     expect(pricing).toContain("founder_forfeited");
     expect(pricing).toContain("interval '14 days'");
     expect(pricing).toContain("enable row level security");
+    const readonly = readFileSync("supabase/migrations/20270102080000_trial_readonly_writes.sql", "utf8");
+    expect(readonly).toContain("vendor_writes_allowed");
+    expect(readonly).toContain("as restrictive for insert");
+    expect(readonly).toContain("quotes");
   });
 
   it("does not embed a shared access code", () => {

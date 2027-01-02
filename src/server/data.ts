@@ -489,6 +489,39 @@ export async function getDashboardSignals(weddingIds: string[]) {
   };
 }
 
+export const countUnreadAlerts = cache(async (userId: string) => {
+  const supabase = await createClient();
+  const [{ data: notes }, { data: offers }, { data: signups }, { data: invites }] = await Promise.all([
+    supabase
+      .from("wedding_notifications")
+      .select("id, body, author_id, recipient_user_id, kind")
+      .order("created_at", { ascending: false })
+      .limit(40),
+    supabase.from("grant_notices").select("id, seen_at, activated_at").is("activated_at", null),
+    supabase.from("admin_notices").select("id").order("created_at", { ascending: false }).limit(10),
+    supabase.rpc("my_pending_invitations"),
+  ]);
+  const others = (notes ?? []).filter(
+    (note) =>
+      note.author_id !== userId &&
+      (note.recipient_user_id === userId || (note.recipient_user_id == null && note.kind !== "message")),
+  );
+  const ids = others.map((note) => note.id);
+  const { data: reads } = ids.length
+    ? await supabase.from("notification_reads").select("notification_id").in("notification_id", ids)
+    : { data: [] };
+  const seen = new Set((reads ?? []).map((row) => row.notification_id));
+  const unreadNotes = others.filter((note) => !seen.has(note.id)).length;
+  const pendingOffers = (offers ?? []).filter((offer) => !offer.seen_at).length;
+  const signupIds = (signups ?? []).map((notice) => notice.id);
+  const { data: seenSignups } = signupIds.length
+    ? await supabase.from("admin_notice_reads").select("notice_id").in("notice_id", signupIds)
+    : { data: [] };
+  const seenSignupIds = new Set((seenSignups ?? []).map((row) => row.notice_id));
+  const freshSignups = (signups ?? []).filter((notice) => !seenSignupIds.has(notice.id)).length;
+  return unreadNotes + pendingOffers + freshSignups + (invites ?? []).length;
+});
+
 export const latestUnreadAlert = cache(async (userId: string) => {
   const supabase = await createClient();
   const { data: signups } = await supabase

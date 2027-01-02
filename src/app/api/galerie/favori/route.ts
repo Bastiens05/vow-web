@@ -4,6 +4,10 @@ import { loadGalleryCatalog, saveGalleryCatalog } from "@/server/gallery-catalog
 import { getWeddingSpace } from "@/server/data";
 
 export async function POST(request: Request) {
+  const { denyVendorWriteResponse } = await import("@/server/vendor-write");
+  const denied = await denyVendorWriteResponse();
+  if (denied) return denied;
+
   const body = (await request.json()) as { weddingId?: string; id?: string; favorite?: boolean };
   const weddingId = String(body.weddingId ?? "");
   const space = await getWeddingSpace(weddingId);

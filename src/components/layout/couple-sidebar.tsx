@@ -201,7 +201,7 @@ export function CoupleSidebar({
             {admin ? <RailLink item={admin} active={isActive(path, admin.href)} collapsed={collapsed} /> : null}
           </>
         )}
-        <form action={signOut}>
+        <form action={signOut} data-allow-readonly="">
           <button
             type="submit"
             title="Déconnexion"

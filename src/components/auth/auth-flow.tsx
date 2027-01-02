@@ -273,9 +273,26 @@ export function AuthFlow({
               ) : null}
               {vendorStep === 13 ? <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} /> : null}
               {vendorStep === 13 ? (
-                <p className="text-sm">
-                  Essai Pro gratuit 14 jours, sans carte. Ensuite, Essentiel 29 €, Pro 39 € ou Studio 69 € par mois, sans engagement. Rien n&apos;est prélevé automatiquement.
-                </p>
+                <div className="grid gap-2 text-sm leading-6">
+                  <p className="font-medium">Essayez Ringlink Pro pendant 14 jours</p>
+                  <p>Profitez de 14 jours d&apos;essai gratuit de la formule Pro, sans carte bancaire et sans engagement. Rien ne vous sera prélevé sans votre accord.</p>
+                  <ul className="grid gap-1">
+                    <li>Essentiel · 29 € par mois · Mariages illimités · 150 Go de stockage pour les galeries · 1 utilisateur</li>
+                    <li>Pro · 39 € par mois · Mariages illimités · 400 Go de stockage pour les galeries · 2 utilisateurs</li>
+                    <li>Studio · 69 € par mois · Mariages illimités · 1 To de stockage pour les galeries · 5 utilisateurs</li>
+                  </ul>
+                  <p>TVA non applicable, art. L.233-3 du CIBS. Les prix sont nets de TVA. Abonnement mensuel, sans durée minimale d&apos;engagement.</p>
+                  <p>Les couples utilisent Ringlink gratuitement.</p>
+                  <p>
+                    <strong>-30 % avec l&apos;offre fondateurs.</strong> Les 20 premiers prestataires qui souscrivent un abonnement payant bénéficient de 30 % de réduction : Essentiel à 20,30 €, Pro à 27,30 € ou Studio à 48,30 € par mois. Cette réduction s&apos;applique tant que votre abonnement reste actif. Les places sont attribuées dans l&apos;ordre des premiers paiements : l&apos;essai gratuit ne réserve pas de place. La réduction est perdue en cas de résiliation ou d&apos;impayé non régularisé sous 30 jours.
+                  </p>
+                  <p>Si vous n&apos;avez pas choisi de formule, votre compte passe en accès limité. Vous disposez alors de 30 jours pour vous abonner ou exporter vos données. Ensuite, elles sont supprimées, sauf obligation légale de conservation.</p>
+                  <p>Vous bénéficiez d&apos;un remboursement intégral si vous le demandez dans les 14 jours suivant votre souscription, sans motif, à contact@ringlink.fr. Vous pouvez résilier à tout moment depuis votre compte : la résiliation prend effet à la fin du mois déjà payé, puis vous avez 30 jours pour exporter vos données.</p>
+                  <p>
+                    L&apos;essai est limité à un essai par prestataire. Vos données personnelles sont traitées conformément à notre{" "}
+                    <Link href="/confidentialite">politique de confidentialité</Link>.
+                  </p>
+                </div>
               ) : null}
               {vendorStep === 13 ? (
                 <SignupConsent
@@ -311,7 +328,7 @@ export function AuthFlow({
                     firstName.trim().length < 1 || lastName.trim().length < 1
                   }
                 >
-                  {pending ? "Création…" : "Créer mon compte"}
+                  {pending ? "Création…" : "Commencer mon essai gratuit de 14 jours"}
                 </button>
               )}
               {vendorStep > 0 ? (
@@ -364,6 +381,8 @@ export function AuthFlow({
               </label>
               <FieldLike label="E-mail" name="email" value={email} onChange={setEmail} type="email" autoComplete="email" readOnly={Boolean(initialEmail)} />
               <SecretField value={password} onChange={setPassword} shown={shown} onToggle={() => setShown((value) => !value)} />
+              <p className="text-sm font-medium">Créez votre espace couple</p>
+              <p className="text-sm">Ringlink est gratuit pour les couples. Vous n&apos;avez aucun abonnement à souscrire.</p>
               <SignupConsent
                 role="couple"
                 checked={termsAccepted}
@@ -388,7 +407,7 @@ export function AuthFlow({
                   !weddingDate
                 }
               >
-                {pending ? "Création…" : "Créer mon compte"}
+                {pending ? "Création…" : "Créer mon espace gratuit"}
               </button>
               <p className="text-center text-sm text-muted">Vous avez déjà une invitation ? Ouvrez le lien reçu.</p>
             </form>
@@ -624,7 +643,7 @@ function ChosenPlan({ plan }: { plan: VendorPlan }) {
       <p className="text-sm font-medium text-ink">
         {planLabel(plan)} · {formatPriceEuros(offer.cents)} / mois
       </p>
-      <p className="text-xs leading-5 text-muted">Essai gratuit 14 jours, sans carte · −30 % à vie pour les 20 premiers</p>
+      <p className="text-xs leading-5 text-muted">Essai Pro 14 jours, sans carte · −30 % fondateurs tant que l&apos;abonnement reste actif</p>
     </div>
   );
 }
