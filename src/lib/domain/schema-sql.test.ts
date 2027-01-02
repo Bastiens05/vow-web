@@ -309,6 +309,9 @@ describe("migration", () => {
     expect(isolation).toContain("is_wedding_member(public.storage_wedding_id(object_name))");
     expect(isolation).toContain("vendor_media_authenticated_read");
     expect(isolation).toContain("drop policy if exists vendor_media_public_read");
+    expect(isolation).toContain("add column if not exists beta_tester boolean not null default false");
+    expect(isolation).toContain("bill.trial_started_at is null and coalesce(bill.beta_tester, false) = false");
+    expect(isolation).toContain("current_user in ('postgres', 'service_role', 'supabase_admin')");
   });
 });
 

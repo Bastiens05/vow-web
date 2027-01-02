@@ -13,6 +13,11 @@
 --   grant truncate, trigger, references on all tables in schema public to anon, authenticated;
 --   (puis restaurer les définitions précédentes de can_read_wedding_file et des policies delete_own)
 
+-- Colonne déjà ajoutée en production par 20270102190000. Idempotente sur main,
+-- où cette colonne n'existe pas encore. Type et défaut identiques à la PR 115.
+alter table public.vendor_billing
+  add column if not exists beta_tester boolean not null default false;
+
 -- Les crons lisaient ces fonctions avec la clé anon. Un visiteur pouvait donc
 -- lire les e-mails des briefs, déclencher les rappels, ou écrire une alerte
 -- dans n'importe quel mariage.
@@ -81,7 +86,9 @@ begin
   if bill.vendor_id is null then
     return true;
   end if;
-  if bill.trial_started_at is null then
+  -- Même règle que 20270102190000 : un compte historique sans essai reste
+  -- ouvert, sauf s'il est marqué testeur beta.
+  if bill.trial_started_at is null and coalesce(bill.beta_tester, false) = false then
     return true;
   end if;
   if bill.status = 'active' then
