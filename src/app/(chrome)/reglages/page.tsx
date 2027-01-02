@@ -26,8 +26,9 @@ import { TruePriceCalculator } from "@/components/settings/true-price-calculator
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
 import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
-import { calendarFeedUrl } from "@/lib/domain/calendar-feed";
+import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
 import { siteUrl } from "@/lib/env";
+import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Réglages" };
 
@@ -100,7 +101,7 @@ export default async function SettingsPage({
                     : view === "paiements"
                       ? "Encaissement des acomptes et du solde par les couples."
                       : view === "agenda"
-                        ? "Synchroniser avec mon agenda : un lien privé, révocable, qui liste vos mariages, les étapes du jour J et vos rendez-vous."
+                        ? ""
                         : view === "equipe"
                           ? "Un assistant voit les mariages de l’activité. Les devis et les factures restent chez vous."
                           : "";
@@ -366,7 +367,23 @@ export default async function SettingsPage({
       );
     } else if (view === "agenda") {
       const token = feed?.token && !feed.revoked_at ? feed.token : "";
-      body = <CalendarSyncPanel url={token ? calendarFeedUrl(siteUrl(), token) : null} />;
+      body = (
+        <CalendarSyncPanel
+          url={
+            token
+              ? calendarFeedUrl(
+                  publicCalendarOrigin({
+                    requestOrigin: await requestSiteUrl(),
+                    vercelEnv: process.env.VERCEL_ENV,
+                    vercelUrl: process.env.VERCEL_URL,
+                    siteUrl: siteUrl(),
+                  }),
+                  token,
+                )
+              : null
+          }
+        />
+      );
     } else if (view === "equipe") {
       body = (
         <div className="form">

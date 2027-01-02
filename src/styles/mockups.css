@@ -1913,6 +1913,11 @@ body.chatmode{overflow:hidden}
 .mq-reglages .btn svg{width:16px;height:16px}
 .mq-reglages .lnk{font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(31,42,34,.3)}
 .mq-reglages .fine{font-size:13px;line-height:1.6;color:var(--sub)}
+.mq-reglages .agenda-sync{margin-top:22px}
+.mq-reglages .agenda-copy,.mq-reglages .agenda-howto p{font-size:14px;line-height:1.55;color:#3f4f47;margin:0 0 12px}
+.mq-reglages .agenda-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.mq-reglages .agenda-howto{margin-top:18px}
+.mq-reglages .agenda-howto summary{cursor:pointer;font-size:14px;color:#1f2a22;margin-bottom:10px}
 .mq-reglages .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--saged);background:rgba(107,127,98,.12);border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:400}
 .mq-reglages .tag svg{width:13px;height:13px}
 .mq-reglages /* actions */
