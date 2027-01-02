@@ -61,7 +61,7 @@ export default function MaquetteFicheMariagePage() {
             <p className="mqv-kicker">Fiche mariage</p>
             <h1>Camille Roux & Julien Martin</h1>
             <p className="mqv-meta">12 septembre 2027 · Château de Cérons</p>
-            <p className="mqv-status">Signé · J-253 · Thomas Lacoste</p>
+            <p className="mqv-status">Signé · dans 253 jours · Thomas Lacoste</p>
           </div>
           <div className="mqv-quick">
             <span className="mqv-chip is-primary">Écrire au couple</span>
@@ -70,13 +70,26 @@ export default function MaquetteFicheMariagePage() {
           </div>
         </div>
 
-        <nav className="mqv-tabs" aria-label="Fiche mariage">
-          {TABS.map((tab) => (
-            <span key={tab} className={`mqv-tab${tab === "Aperçu" ? " is-active" : ""}`}>
-              {tab}
-            </span>
-          ))}
-        </nav>
+        <div className="mqv-tabs-wrap">
+          <nav className="mqv-tabs" aria-label="Fiche mariage">
+            {TABS.map((tab) => (
+              <span key={tab} className={`mqv-tab${tab === "Aperçu" ? " is-active" : ""}`}>
+                {tab}
+              </span>
+            ))}
+          </nav>
+          <div className="mqv-tabs-fade" aria-hidden="true" />
+          <details className="mqv-tab-more">
+            <summary>Plus</summary>
+            <div className="mqv-tab-menu" id="mqv-tab-overflow">
+              {TABS.map((tab) => (
+                <span key={tab} className={tab === "Aperçu" ? "is-active" : undefined}>
+                  {tab}
+                </span>
+              ))}
+            </div>
+          </details>
+        </div>
 
         <div className="mqv-overview">
           <section className="mqv-block">

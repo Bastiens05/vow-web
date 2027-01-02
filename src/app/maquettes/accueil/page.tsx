@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const SHORTCUTS: ReadonlyArray<{ href: string; label: string; icon: string; primary?: boolean }> = [
   { href: "/maquettes/accueil", label: "Mariages", icon: "calendar", primary: true },
-  { href: "/maquettes/fiche-mariage", label: "Fiche mariage", icon: "folder" },
+  { href: "/maquettes/fiche-mariage", label: "Devis & factures", icon: "invoice" },
   { href: "/maquettes/accueil", label: "Messages", icon: "message" },
   { href: "/maquettes/accueil", label: "Agenda", icon: "clock" },
   { href: "/maquettes/accueil", label: "Galerie", icon: "image" },
@@ -41,17 +41,7 @@ export default function MaquetteAccueilPage() {
         </header>
 
         <p className="mqv-kicker">Photographe</p>
-        <div className="mqv-hello-row">
-          <h1 className="mqv-hello">Bonjour Thomas</h1>
-          <aside className="mqv-brief" aria-label="Point du matin">
-            <p className="mqv-brief-label">Point du matin</p>
-            <p>
-              <span>Camille Roux & Julien Martin · J-253 · Château de Cérons.</span>
-              <span>Acompte 855 € reçu. Reste 1 995 €.</span>
-              <span>2 documents encore attendus du couple.</span>
-            </p>
-          </aside>
-        </div>
+        <h1 className="mqv-hello">Bonjour Thomas</h1>
 
         <div className="mqv-main">
           <section className="mqv-hero">
@@ -77,16 +67,26 @@ export default function MaquetteAccueilPage() {
             </nav>
           </section>
 
-          <nav className="mqv-side" aria-label="Rubriques">
-            {ROWS.map((item) => (
-              <Link key={item.label} className="mqv-row" href={item.href}>
-                <ShortcutIcon name={item.icon} />
-                <span className="mqv-row-title">{item.label}</span>
-                <span className="mqv-row-detail">{item.detail}</span>
-                <ChevronIcon />
-              </Link>
-            ))}
-          </nav>
+          <div className="mqv-col">
+            <aside className="mqv-brief" aria-label="Point du matin">
+              <p className="mqv-brief-label">Point du matin</p>
+              <p>
+                <span>Camille Roux & Julien Martin · dans 253 jours · Château de Cérons.</span>
+                <span>Acompte 855 € reçu. Reste 1 995 €.</span>
+                <span>2 documents encore attendus du couple.</span>
+              </p>
+            </aside>
+            <nav className="mqv-side" aria-label="Rubriques">
+              {ROWS.map((item) => (
+                <Link key={item.label} className="mqv-row" href={item.href}>
+                  <ShortcutIcon name={item.icon} />
+                  <span className="mqv-row-title">{item.label}</span>
+                  <span className="mqv-row-detail">{item.detail}</span>
+                  <ChevronIcon />
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </div>
     </div>
@@ -119,10 +119,11 @@ function ShortcutIcon({ name }: { name: string }) {
       </svg>
     );
   }
-  if (name === "folder") {
+  if (name === "invoice") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M9 12h6M9 16h6" />
       </svg>
     );
   }

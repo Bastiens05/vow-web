@@ -8,16 +8,16 @@ body:has(.mqv) .cookie-banner {
 .mqv {
   --bg: #f5f1e8;
   --ink: #1f2a22;
-  --muted: #5f6e65;
+  --muted: #3f4f47;
   --sage: #6b7f62;
-  --sage-deep: #5c7056;
+  --sage-deep: #3f4f47;
   --line: rgba(31, 42, 34, 0.08);
   --paper: transparent;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-jost), Jost, system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -44,8 +44,9 @@ body:has(.mqv) .cookie-banner {
   margin: 0;
   padding: 7px 16px;
   text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
@@ -114,28 +115,21 @@ body:has(.mqv) .cookie-banner {
 
 .mqv-logout {
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
 }
 
 .mqv-kicker {
-  margin: 22px 0 0;
-  font-size: 10px;
-  font-weight: 300;
+  margin: 18px 0 0;
+  font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.mqv-hello-row {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.1fr);
-  gap: 28px;
-  align-items: end;
-  margin-top: 6px;
-}
-
 .mqv-hello {
-  margin: 0;
+  margin: 6px 0 0;
   font-size: 32px;
   font-weight: 300;
   letter-spacing: -0.03em;
@@ -143,15 +137,15 @@ body:has(.mqv) .cookie-banner {
 }
 
 .mqv-brief {
-  padding: 0 0 0 18px;
-  border-left: 1px solid var(--line);
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
   background: transparent;
 }
 
 .mqv-brief-label {
   margin: 0 0 6px;
-  font-size: 10px;
-  font-weight: 300;
+  font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -160,7 +154,7 @@ body:has(.mqv) .cookie-banner {
 .mqv-brief p {
   margin: 0;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.5;
   color: var(--ink);
 }
@@ -173,8 +167,15 @@ body:has(.mqv) .cookie-banner {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
   gap: 36px;
-  margin-top: 18px;
-  align-items: stretch;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.mqv-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .mqv-hero {
@@ -186,7 +187,7 @@ body:has(.mqv) .cookie-banner {
 .mqv-photo {
   position: relative;
   overflow: hidden;
-  height: 220px;
+  height: 196px;
   border-radius: 4px;
   background: #e7e1d6;
 }
@@ -211,6 +212,7 @@ body:has(.mqv) .cookie-banner {
   min-width: 0;
   text-align: center;
   font-size: 12px;
+  font-weight: 400;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -245,8 +247,6 @@ body:has(.mqv) .cookie-banner {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-top: 4px;
-  border-top: 1px solid var(--line);
 }
 
 .mqv-row {
@@ -275,11 +275,12 @@ body:has(.mqv) .cookie-banner {
 
 .mqv-row-title {
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .mqv-row-detail {
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
   text-align: right;
 }
@@ -287,7 +288,7 @@ body:has(.mqv) .cookie-banner {
 .mqv-chevron {
   width: 14px !important;
   height: 14px !important;
-  color: #879087;
+  color: var(--muted);
 }
 
 .mqv-fiche .mqv-shell {
@@ -300,6 +301,7 @@ body:has(.mqv) .cookie-banner {
   gap: 10px;
   color: var(--muted);
   font-size: 14px;
+  font-weight: 400;
 }
 
 .mqv-back span {
@@ -332,13 +334,14 @@ body:has(.mqv) .cookie-banner {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 15px;
+  font-weight: 400;
 }
 
 .mqv-status {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .mqv-quick {
@@ -358,7 +361,7 @@ body:has(.mqv) .cookie-banner {
   border-bottom: 1px solid transparent;
   background: transparent;
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -368,22 +371,49 @@ body:has(.mqv) .cookie-banner {
   color: var(--ink);
 }
 
+.mqv-tabs-wrap {
+  position: relative;
+  margin-top: 22px;
+}
+
 .mqv-tabs {
   display: flex;
   gap: 4px;
-  margin-top: 22px;
   padding-bottom: 2px;
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+
+.mqv-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mqv-tabs-fade,
+.mqv-tab-more,
+.mqv-tab-menu {
+  display: none;
 }
 
 .mqv-tab {
   flex: none;
+  display: inline-flex;
+  align-items: center;
   padding: 10px 12px 12px;
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
   border-bottom: 1.5px solid transparent;
   white-space: nowrap;
+}
+
+.mqv-tab-more summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.mqv-tab-more summary::-webkit-details-marker {
+  display: none;
 }
 
 .mqv-tab.is-active {
@@ -406,8 +436,8 @@ body:has(.mqv) .cookie-banner {
 
 .mqv-block h2 {
   margin: 0;
-  font-size: 11px;
-  font-weight: 300;
+  font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -428,6 +458,7 @@ body:has(.mqv) .cookie-banner {
 .mqv-pay small {
   display: block;
   font-size: 12px;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -466,6 +497,7 @@ body:has(.mqv) .cookie-banner {
 .mqv-pay-note {
   margin: 8px 0 0;
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -530,6 +562,7 @@ body:has(.mqv) .cookie-banner {
   font-style: normal;
   color: var(--muted);
   font-size: 13px;
+  font-weight: 400;
 }
 
 .mqv-doc-auth {
@@ -549,6 +582,7 @@ body:has(.mqv) .cookie-banner {
   gap: 8px 14px;
   margin-top: 6px;
   font-size: 13px;
+  font-weight: 400;
   color: var(--muted);
   text-decoration: none;
 }
@@ -572,10 +606,14 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    flex: 1;
-    height: auto;
-    min-height: 168px;
-    max-height: 240px;
+    flex: none;
+    height: 188px;
+    min-height: 0;
+    max-height: 188px;
+  }
+
+  .mqv-home .mqv-main {
+    align-items: stretch;
   }
 }
 
@@ -592,20 +630,12 @@ body:has(.mqv) .cookie-banner {
     margin-top: 12px;
   }
 
-  .mqv-hello-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    align-items: stretch;
-  }
-
   .mqv-hello {
     font-size: 28px;
   }
 
   .mqv-brief {
-    padding: 10px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
+    padding: 0 0 10px;
   }
 
   .mqv-brief p {
@@ -616,6 +646,22 @@ body:has(.mqv) .cookie-banner {
     grid-template-columns: 1fr;
     gap: 12px;
     margin-top: 12px;
+  }
+
+  .mqv-col {
+    display: contents;
+  }
+
+  .mqv-brief {
+    order: 1;
+  }
+
+  .mqv-hero {
+    order: 2;
+  }
+
+  .mqv-side {
+    order: 3;
   }
 
   .mqv-photo {
@@ -629,7 +675,8 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-shortcut {
-    font-size: 10.5px;
+    font-size: 11px;
+    font-weight: 400;
     gap: 6px;
   }
 
@@ -650,6 +697,71 @@ body:has(.mqv) .cookie-banner {
 
   .mqv-row-detail {
     font-size: 12px;
+    font-weight: 400;
+  }
+
+  .mqv-tabs-wrap {
+    margin-top: 16px;
+  }
+
+  .mqv-tabs {
+    padding-right: 88px;
+  }
+
+  .mqv-tabs-fade {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 56px;
+    width: 40px;
+    height: calc(100% - 1px);
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(245, 241, 232, 0), #f5f1e8 85%);
+  }
+
+  .mqv-tab-more {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    background: #f5f1e8;
+  }
+
+  .mqv-tab-more summary {
+    display: inline-flex;
+    min-width: 52px;
+    height: 40px;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .mqv-tab-menu {
+    display: grid;
+    position: absolute;
+    top: 44px;
+    right: 0;
+    z-index: 4;
+    min-width: 196px;
+    padding: 6px 0;
+    background: #f5f1e8;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mqv-tab-menu span {
+    padding: 10px 4px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .mqv-tab-menu span.is-active {
+    color: var(--ink);
   }
 
   .mqv-fiche-head {
@@ -678,10 +790,6 @@ body:has(.mqv) .cookie-banner {
   }
 
   .mqv-home .mqv-photo {
-    height: 112px;
-  }
-
-  .mqv-home .mqv-brief p span:nth-child(3) {
-    display: none;
+    height: 104px;
   }
 }
