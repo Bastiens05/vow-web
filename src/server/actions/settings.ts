@@ -6,6 +6,7 @@ import type { DocumentSettings } from "@/lib/domain/document-settings";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/server/actions/auth";
+import { mediatorNameOnly, showEiFor } from "@/lib/domain/company-profile";
 import { saveDocumentSettings, loadDocumentSettings } from "@/server/document-settings";
 import { chooseVendorPlan } from "@/server/actions/billing";
 import { requireSession } from "@/server/session";
@@ -41,9 +42,15 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
   const mediator = String(formData.get("mediator") ?? "").trim().slice(0, 240);
   const mediatorWebsite = String(formData.get("mediator_website") ?? "").trim().slice(0, 240);
   const vatExempt = String(formData.get("vat") ?? "franchise") !== "assujetti";
+  const { frenchVatNumberError, normalizeVatNumber } = await import("@/lib/domain/company-profile");
+  const vatNumber = vatExempt ? "" : normalizeVatNumber(String(formData.get("vat_number") ?? ""));
+  if (!vatExempt) {
+    const vatError = frenchVatNumberError(vatNumber, siret);
+    if (vatError) return { error: vatError };
+  }
   if (businessName.length < 2) return { error: "Indiquez le nom commercial." };
-  if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   if (fullName.length < 2) return { error: "Indiquez le nom et le prénom." };
+  if (firstName.length < 1 || lastName.length < 1) return { error: "Indiquez le prénom et le nom." };
   const supabase = await createClient();
   const [{ data: savedProfile, error: profileError }, { error: vendorError }] = await Promise.all([
     supabase.from("profiles").update({ full_name: fullName }).eq("id", session.userId).select("full_name").maybeSingle(),
@@ -60,6 +67,7 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
       siret,
       legal_address: address,
       vat_exempt: vatExempt,
+      vat_number: vatNumber,
       payment_terms: "Paiement à réception",
       legal_name: fullName,
     } as never,
@@ -90,13 +98,18 @@ export async function saveCompanyProfile(_prev: ActionState, formData: FormData)
         ? legalForm
         : "micro",
     vatFranchise: vatExempt,
-    showEi: legalForm !== "societe",
-    mediator: mediatorWebsite ? `${mediator} · ${mediatorWebsite}` : mediator,
+    showEi: showEiFor(
+      legalForm === "ei" || legalForm === "societe" || legalForm === "eurl" || legalForm === "sasu" || legalForm === "sarl" || legalForm === "sas"
+        ? legalForm
+        : "micro",
+    ),
+    mediator: mediatorNameOnly(mediator, mediatorWebsite),
     mediatorWebsite,
   });
   refresh();
   revalidatePath("/espace");
-  return { success: "Profil enregistré." };
+  revalidatePath("/reglages", "page");
+  return { success: "Modifications enregistrées" };
 }
 
 export async function saveDocumentPrefs(_prev: ActionState, formData: FormData): Promise<ActionState> {

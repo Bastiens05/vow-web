@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InboxSidebar } from "@/components/messages/inbox-sidebar";
+import { MarkThreadRead } from "@/components/wedding/mark-thread-read";
 import { MessageThread } from "@/components/wedding/message-thread";
 import { listInbox, listMessages } from "@/server/data";
 import { requireSession } from "@/server/session";
@@ -75,6 +76,14 @@ export default async function InboxPage({
                     </Link>
                   ) : null}
                 </nav>
+              )}
+              {active.leadId ? null : (
+                <MarkThreadRead
+                  weddingId={active.weddingId}
+                  vendorUserId={session.userId}
+                  cursor={messages.at(-1)?.id ?? ""}
+                  mobileOpen={opened}
+                />
               )}
               <MessageThread
                 weddingId={active.weddingId}

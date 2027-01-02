@@ -1,17 +1,15 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/database.types";
 import { deliverOutbox } from "@/server/product-mail";
-import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
+import { cronAuthorized, cronUnauthorized } from "@/server/cron-auth";
+import { serviceClient } from "@/server/service";
 
 export const dynamic = "force-dynamic";
 
 // Vercel Cron (Hobby) calls this once a day. The work is idempotent:
 // each missing item is reminded once per milestone (J-60, J-30, J-14).
-export async function GET() {
-  const url = publicSupabaseUrl();
-  const key = publicSupabaseKey();
-  if (!url || !key) return Response.json({ ok: false }, { status: 500 });
-  const supabase = createClient<Database>(url, key, { auth: { persistSession: false } });
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronUnauthorized();
+  const supabase = serviceClient();
+  if (!supabase) return Response.json({ ok: false }, { status: 500 });
   const { data, error } = await supabase.rpc("run_due_reminders");
   if (error) return Response.json({ ok: false }, { status: 500 });
   const mailed = await deliverOutbox();

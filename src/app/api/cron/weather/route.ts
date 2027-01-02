@@ -1,19 +1,17 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/database.types";
 import { weatherBreach } from "@/lib/domain/weather";
-import { publicSupabaseKey, publicSupabaseUrl } from "@/lib/env";
 import { sendProductEmail } from "@/server/mail";
 import { notifyWedding } from "@/server/push";
 import { forecastFor, geocodePlace, weatherAlertsEnabled } from "@/server/weather";
+import { cronAuthorized, cronUnauthorized } from "@/server/cron-auth";
+import { serviceClient } from "@/server/service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!cronAuthorized(request)) return cronUnauthorized();
   if (!weatherAlertsEnabled()) return Response.json({ ok: true, skipped: true });
-  const url = publicSupabaseUrl();
-  const key = publicSupabaseKey();
-  if (!url || !key) return Response.json({ ok: false }, { status: 500 });
-  const supabase = createClient<Database>(url, key, { auth: { persistSession: false } });
+  const supabase = serviceClient();
+  if (!supabase) return Response.json({ ok: false }, { status: 500 });
   const { data, error } = await supabase.rpc("due_weather_weddings");
   if (error) return Response.json({ ok: false }, { status: 500 });
 
@@ -42,14 +40,11 @@ export async function GET() {
     await supabase.rpc("record_weather_alert", { p_wedding: row.wedding_id, p_body: body ?? "" });
     if (!body) continue;
     sent += 1;
-    const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!adminKey) continue;
-    const reader = createClient<Database>(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: members } = await reader.from("wedding_members").select("user_id").eq("wedding_id", row.wedding_id);
+    const { data: members } = await supabase.from("wedding_members").select("user_id").eq("wedding_id", row.wedding_id);
     const ids = (members ?? []).map((member) => member.user_id);
     await notifyWedding(ids, { title: "RINGLINK · Météo", body, url: `/mariage/${row.wedding_id}/pluie` });
     const { data: profiles } = ids.length
-      ? await reader.from("profiles").select("email").in("id", ids)
+      ? await supabase.from("profiles").select("email").in("id", ids)
       : { data: [] };
     await Promise.all(
       (profiles ?? [])

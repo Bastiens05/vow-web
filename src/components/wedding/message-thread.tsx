@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { acceptMessageSubmit, enterSendsMessage, hasTouchKeyboard } from "@/lib/domain/composer-key";
 import { formatDateTime } from "@/lib/domain/format";
 import { decodeMessageBody } from "@/lib/domain/message-codec";
+import { vendorInitials } from "@/lib/domain/vendor-avatar";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/server/actions/space";
 import type { MessageView } from "@/server/data";
@@ -368,6 +369,5 @@ function clockLabel(iso: string) {
 }
 
 function initials(name: string) {
-  const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "V";
+  return vendorInitials(name);
 }

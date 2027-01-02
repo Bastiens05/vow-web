@@ -7,6 +7,8 @@ import { daysUntil, weddingCountdownLabel } from "@/lib/domain/next-actions";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
+import { DeskTop } from "@/components/vendor/desk-chrome";
+import { countUnreadAlerts } from "@/server/vendor-desk";
 
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
@@ -77,12 +79,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   return (
     <div className="mqv mqv-agenda">
       <div className="mqv-shell">
-        <header className="mqv-top">
-          <Link className="mqv-back" href="/espace">
-            <span aria-hidden="true">←</span>
-            Accueil
-          </Link>
-        </header>
+        <DeskTop backHref="/espace" backLabel="Accueil" unread={await countUnreadAlerts(session.userId)} />
         <p className="mqv-kicker">Agenda</p>
         <h1 className="mqv-hello">Mariages et rendez-vous</h1>
         <div className="mqv-agenda-nav">
