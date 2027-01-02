@@ -1,0 +1,266 @@
+.mi {
+  min-height: 100dvh;
+  background: #f5f1e8;
+  color: #1f2a22;
+  font-family: var(--font-jost), Jost, sans-serif;
+  font-weight: 400;
+}
+
+.mi-top {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 10px;
+}
+
+.mi-back {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #1f2a22;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.mi-back.is-hidden {
+  visibility: hidden;
+}
+
+.mi-brand {
+  margin: 0;
+  letter-spacing: 0.28em;
+  font-size: 13px;
+}
+
+.mi-progress {
+  margin: 0;
+  color: #3f4f47;
+  font-size: 13px;
+}
+
+.mi-bar {
+  height: 2px;
+  margin: 0 28px;
+  background: rgba(31, 42, 34, 0.08);
+}
+
+.mi-bar span {
+  display: block;
+  height: 100%;
+  background: #6b7f62;
+}
+
+.mi-main {
+  width: min(720px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.mi-kicker {
+  margin: 0 0 12px;
+  color: #3f4f47;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mi h1 {
+  margin: 0 0 28px;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.mi-lead,
+.mi-question {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.mi-question {
+  margin-top: 22px;
+}
+
+.mi-choices {
+  display: grid;
+  gap: 10px;
+}
+
+.mi-choices-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.mi-choices-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mi-choices button,
+.mi-plans button {
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px solid rgba(31, 42, 34, 0.14);
+  border-radius: 16px;
+  background: transparent;
+  color: #1f2a22;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mi-choices button.is-on,
+.mi-plans button.is-on {
+  border-color: #6b7f62;
+  background: rgba(107, 127, 98, 0.12);
+}
+
+.mi label {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: #3f4f47;
+}
+
+.mi input[type="text"],
+.mi input[type="email"],
+.mi input[type="password"],
+.mi input:not([type]),
+body.rl-app .mi input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([type="file"]) {
+  min-height: 52px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(31, 42, 34, 0.2);
+  border-radius: 0;
+  background: #f5f1e8;
+  color: #1f2a22;
+  font: inherit;
+  font-size: 18px;
+}
+
+.mi-help,
+.mi-legal,
+.mi-trial {
+  margin: 10px 0 0;
+  color: #3f4f47;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.mi-plans {
+  display: grid;
+  gap: 12px;
+}
+
+.mi-plans button {
+  display: grid;
+  gap: 4px;
+}
+
+.mi-plan-name {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3f4f47;
+}
+
+.mi-plan-price {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+}
+
+.mi-plan-price small {
+  font-size: 14px;
+  color: #3f4f47;
+}
+
+.mi-plan-founder,
+.mi-plan-limits {
+  color: #3f4f47;
+  font-size: 14px;
+}
+
+.mi label.mi-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  color: #1f2a22;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.mi-check input {
+  margin-top: 3px;
+}
+
+.mi-legal,
+.mi-trial {
+  padding: 16px 0;
+  border-top: 1px solid rgba(31, 42, 34, 0.08);
+}
+
+.mi-legal p,
+.mi-trial p {
+  margin: 0 0 8px;
+}
+
+.mi-error {
+  margin: 16px 0 0;
+  color: #6e3428;
+  font-size: 14px;
+}
+
+.mi-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 28px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #1f2a22;
+  color: #f5f1e8;
+  font: inherit;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mi-welcome p {
+  max-width: 38rem;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .mi-top,
+  .mi-bar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mi-bar {
+    margin: 0 16px;
+  }
+
+  .mi-main {
+    width: min(100% - 32px, 720px);
+    padding-top: 28px;
+  }
+
+  .mi-choices-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .mi-next {
+    width: 100%;
+  }
+}
