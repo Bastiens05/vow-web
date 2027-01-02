@@ -63,6 +63,22 @@ export function coupleMailIdempotencyKey(eventType: string, eventKey: string, em
   return `${eventType}:${eventKey}:${email.trim().toLowerCase()}`;
 }
 
+export function parseCoupleMailIdempotencyKey(key: string | null | undefined): {
+  eventType: string;
+  eventKey: string;
+  email: string;
+} | null {
+  if (!key) return null;
+  const first = key.indexOf(":");
+  const last = key.lastIndexOf(":");
+  if (first <= 0 || last <= first) return null;
+  const eventType = key.slice(0, first);
+  const eventKey = key.slice(first + 1, last);
+  const email = key.slice(last + 1).trim().toLowerCase();
+  if (!eventType || !eventKey || !email.includes("@")) return null;
+  return { eventType, eventKey, email };
+}
+
 export function coupleMailDebouncePrefix(eventType: string, weddingId: string): string {
   return `${eventType}:${weddingId}:`;
 }

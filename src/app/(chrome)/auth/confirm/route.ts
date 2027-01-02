@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const supabase = createServerClient<Database>(supabaseUrl, key, {
     cookies: {
       getAll() {
-        return [];
+        return parseCookies(request);
       },
       setAll(cookiesToSet) {
         pending.splice(0, pending.length, ...cookiesToSet);
@@ -38,7 +38,16 @@ export async function GET(request: Request) {
     type: type as AuthOtpType,
     token_hash: tokenHash,
   });
-  if (error) return failure;
+  if (error) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      const destination = await landingPath(supabase, next, true);
+      const success = NextResponse.redirect(new URL(destination, origin));
+      pending.forEach(({ name, value, options }) => success.cookies.set(name, value, options));
+      return success;
+    }
+    return failure;
+  }
   const landed = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
   const destination =
     (type === "signup" || type === "invite") && !landed.startsWith("/mariage/") && !landed.startsWith("/invitation/")
@@ -50,7 +59,7 @@ export async function GET(request: Request) {
   return success;
 }
 
-function readCookie(request: Request, name: string) {
+function parseCookies(request: Request) {
   return (
     request.headers
       .get("cookie")
@@ -59,9 +68,12 @@ function readCookie(request: Request, name: string) {
         const index = part.indexOf("=");
         if (index === -1) return { name: part.trim(), value: "" };
         return { name: part.slice(0, index).trim(), value: decodeURIComponent(part.slice(index + 1).trim()) };
-      })
-      .find((cookie) => cookie.name === name)?.value ?? ""
+      }) ?? []
   );
+}
+
+function readCookie(request: Request, name: string) {
+  return parseCookies(request).find((cookie) => cookie.name === name)?.value ?? "";
 }
 
 function requestOrigin(request: Request, fallback: string) {

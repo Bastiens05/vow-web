@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { AccountNav } from "@/components/layout/account-nav";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BillingControls, PlanPicker } from "@/app/(chrome)/abonnement/offer";
 import { vendorAccess } from "@/lib/domain/billing";
 import { displayedVendorPlan, planLabel, testerOfferLabel } from "@/lib/domain/plans";
+import { founderCheckoutEligible } from "@/lib/domain/founders";
 import { subscriptionSummary } from "@/lib/domain/subscription-summary";
 import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
@@ -17,6 +19,7 @@ import { BILLING_YEARLY_ENABLED, SEPA_ENABLED } from "@/lib/domain/stripe-billin
 
 export const metadata: Metadata = { title: "Abonnement" };
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const fetchCache = "force-no-store";
 
 export default async function SubscriptionPage({
@@ -24,6 +27,7 @@ export default async function SubscriptionPage({
 }: {
   searchParams: Promise<{ paiement?: string; regle?: string; cgv?: string; session_id?: string; periode?: string; portail?: string }>;
 }) {
+  await connection();
   const query = await searchParams;
   const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const session = await requireSession();
@@ -71,6 +75,16 @@ export default async function SubscriptionPage({
   const trade = session.vendor ? categoryLabel(session.vendor.category) : null;
   const founders = await loadFoundersOffer();
   const founderDiscount = !comped && (syncedDiscount ?? session.billing?.discount_percent) ? (syncedDiscount ?? session.billing?.discount_percent ?? null) : null;
+  const forfeited = Boolean(session.billing && "founder_forfeited" in session.billing && session.billing.founder_forfeited);
+  const betaTester = Boolean(session.billing && "beta_tester" in session.billing && session.billing.beta_tester);
+  const founderEligible = founderCheckoutEligible({
+    betaTester,
+    discountPercent: founderDiscount,
+    forfeited,
+    seatsOpen: Boolean(founders?.open),
+  });
+  const displayDiscount = founderDiscount ?? (founderEligible ? 30 : null);
+  const paymentsOpen = paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin });
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 lg:py-12">
@@ -78,7 +92,7 @@ export default async function SubscriptionPage({
       <p className="text-xs font-medium text-gold-deep">Prestataires</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">Trois formules.</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-muted">
-        {founderDiscount === 30
+        {displayDiscount === 30
           ? yearly
             ? "203 / 273 / 483 € par an, deux mois offerts."
             : "20,30 / 27,30 / 48,30 € par mois."
@@ -86,10 +100,14 @@ export default async function SubscriptionPage({
             ? "290 / 390 / 690 € par an, deux mois offerts."
             : "29 / 39 / 69 € par mois."}{" "}
         TVA non applicable, art. L.233-3 du CIBS. Essai Pro d&apos;un mois, sans carte. Le second shooter est gratuit. Les mariés ne paient jamais.{" "}
-        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}{" "}
-        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && founders?.open
-          ? `Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
-          : "L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."}
+        {paymentsOpen ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}
+        {founderEligible
+          ? paymentsOpen && founders?.open
+            ? ` Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
+            : paymentsOpen
+              ? " L'offre fondateurs est close. Les 20 places sont prises."
+              : " L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."
+          : null}
       </p>
       <div className="mt-8">
         {BILLING_YEARLY_ENABLED ? (
@@ -106,7 +124,7 @@ export default async function SubscriptionPage({
           current={plan}
           yearly={yearly}
           comped={comped}
-          discountPercent={founderDiscount}
+          discountPercent={displayDiscount}
         />
       </div>
       <section className="mt-4 rounded-3xl border border-line bg-paper p-6">
@@ -182,12 +200,12 @@ export default async function SubscriptionPage({
         ) : null}
         <div className="mt-6">
           <BillingControls
-            enabled={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
-            testMode={stripeTestMode() && paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
+            enabled={paymentsOpen}
+            testMode={stripeTestMode() && paymentsOpen}
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
-        {paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && !comped ? (
+        {paymentsOpen && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />
             <input type="hidden" name="interval" value={yearly ? "year" : "month"} />

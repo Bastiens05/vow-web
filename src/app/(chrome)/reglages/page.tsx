@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { signOut } from "@/server/actions/auth";
@@ -28,13 +29,15 @@ import { TeamInviteForm } from "@/app/(chrome)/reglages/extras";
 import { TruePriceCalculator } from "@/components/settings/true-price-calculator";
 import { ReferralPanel } from "@/components/settings/referral-panel";
 import { loadTruePriceInputs } from "@/server/actions/true-price";
-import { paymentsOpenFor } from "@/server/stripe";
+import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
 import { CalendarSyncPanel } from "@/components/settings/calendar-sync-panel";
 import { calendarFeedUrl, publicCalendarOrigin } from "@/lib/domain/calendar-feed";
 import { siteUrl } from "@/lib/env";
 import { requestSiteUrl } from "@/lib/site-origin";
 
 export const metadata: Metadata = { title: "Réglages" };
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const ROWS = [
   { group: "Entreprise", href: "/reglages?v=entreprise", label: "Profil et entreprise", detail: "Statut, SIREN, TVA, adresse, logo" },
@@ -68,6 +71,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ v?: string; focus?: string; session_id?: string; portail?: string }>;
 }) {
+  await connection();
   const session = await requireSession();
   const query = await searchParams;
   let cancelAt: string | null = null;
@@ -250,6 +254,7 @@ export default async function SettingsPage({
             price={settingsPriceLabel(plan, interval, discount, syncedAmount)}
             portalReady={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && Boolean(session.billing?.stripe_customer_id)}
             billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
+            testMode={stripeTestMode()}
             cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
             portalError={query.portail === "erreur"}
             invoices={invoices}

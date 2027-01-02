@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { siteUrl } from "@/lib/env";
 import { parseEmailFrom } from "@/lib/domain/email-from";
+import { parseCoupleMailIdempotencyKey } from "@/lib/domain/couple-notify";
 import { sendEmail, sendEmailResult } from "@/server/mail";
 import { buildInvitationConfirmUrl } from "@/server/invitation-link";
 import { logMissingServiceRoleOnce, serviceClient } from "@/server/service";
@@ -33,6 +34,7 @@ async function sendOutbox(
     button_label: string;
     button_url: string;
     unsubscribe_token: string | null;
+    idempotency_key?: string | null;
   },
 ) {
   const unsubscribeUrl = row.unsubscribe_token
@@ -53,14 +55,24 @@ async function sendOutbox(
   } else {
     await admin.from("mail_outbox").update({ sent_at: null }).eq("id", row.id);
   }
+  const stored = row.idempotency_key
+    ? row.idempotency_key
+    : ((
+        await admin
+          .from("mail_outbox")
+          .select("idempotency_key" as never)
+          .eq("id", row.id)
+          .maybeSingle()
+      ).data as { idempotency_key?: string | null } | null)?.idempotency_key;
+  const parsed = parseCoupleMailIdempotencyKey(stored);
+  if (!parsed) return;
   const pending = await admin
     .from("notification_deliveries" as never)
     .select("id")
-    .eq("recipient_email", row.to_email.trim().toLowerCase())
+    .eq("recipient_email", parsed.email)
+    .eq("event_type", parsed.eventType)
+    .eq("event_key", parsed.eventKey)
     .eq("channel", "email")
-    .eq("status", "pending")
-    .order("created_at", { ascending: true })
-    .limit(1)
     .maybeSingle();
   const deliveryId = (pending.data as { id?: string } | null)?.id;
   if (!deliveryId) return;

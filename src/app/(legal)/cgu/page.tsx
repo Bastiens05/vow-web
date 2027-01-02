@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { LegalScreen } from "@/components/marketing/legal-screen";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 import { PLAN_OFFERS, PLAN_SUMMARIES } from "@/lib/domain/plans";
 import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 import { legalRegistrationLine } from "@/lib/legal-config";
+import { stripeTestMode } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Conditions générales d'utilisation" };
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await connection();
+  const testMode = stripeTestMode();
   return (
     <LegalScreen title="Conditions générales d'utilisation">
       <p>
@@ -99,7 +104,9 @@ export default function TermsPage() {
         invité sur un mariage est gratuit sur toutes les formules et n&apos;occupe pas une place d&apos;utilisateur interne.
       </p>
       <p>
-        Le paiement en ligne reste en mode test tant que l&apos;ouverture des encaissements n&apos;est pas annoncée.
+        {testMode
+          ? "Le paiement en ligne reste en mode test tant que l'ouverture des encaissements n'est pas annoncée. "
+          : ""}
         Aucun tarif nouveau ne s&apos;applique sans information préalable.
       </p>
 

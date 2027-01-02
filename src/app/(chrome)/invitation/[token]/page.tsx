@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,6 +27,11 @@ export default async function InvitationPage({
   const followPath = safeNextPath(query.next, "");
   const follow = followPath ? `?next=${encodeURIComponent(followPath)}` : "";
   const next = `${invitationPath(token)}${follow}`;
+  if (preview.status === "accepted") {
+    const destination = followPath || `/mariage/${preview.weddingId}/messages`;
+    if (session) redirect(destination);
+    redirect(`/connexion?next=${encodeURIComponent(destination)}`);
+  }
 
   return (
     <Container narrow>
@@ -41,18 +47,6 @@ export default async function InvitationPage({
           <>
             <h1 className="mt-2 font-semibold tracking-tight text-4xl">Invitation expirée</h1>
             <p className="mt-3 text-sm text-muted">Demandez un nouveau lien à votre prestataire.</p>
-          </>
-        ) : null}
-        {preview.status === "accepted" ? (
-          <>
-            <h1 className="mt-2 font-semibold tracking-tight text-4xl">Invitation déjà utilisée</h1>
-            {session ? (
-              <div className="mt-4">
-                <ButtonLink href={`/mariage/${preview.weddingId}`}>Ouvrir le mariage</ButtonLink>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-muted">Connectez-vous avec le compte qui a accepté l&apos;invitation.</p>
-            )}
           </>
         ) : null}
         {preview.status === "pending" ? (
