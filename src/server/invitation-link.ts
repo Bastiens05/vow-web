@@ -58,6 +58,33 @@ export async function buildInvitationConfirmUrl(input: {
   return null;
 }
 
+export async function invitationRecord(token: string) {
+  const admin = serviceClient();
+  if (!admin || !/^[0-9a-f]{64}$/.test(token)) return null;
+  const { data } = await admin
+    .from("invitations")
+    .select("email, wedding_id, accepted_at, invited_role")
+    .eq("token", token)
+    .maybeSingle();
+  return data;
+}
+
+/** Pose le mot de passe choisi à l'inscription sur le compte créé par l'invitation. */
+export async function applyInvitedPassword(email: string, password: string, invitationToken: string): Promise<boolean> {
+  if (password.length < 8) return false;
+  const invite = await invitationRecord(invitationToken);
+  if (!invite || invite.email.trim().toLowerCase() !== email.trim().toLowerCase()) return false;
+  const admin = serviceClient();
+  if (!admin) return false;
+  const user = await findAuthUserByEmail(admin, email);
+  if (!user) return false;
+  const updated = await admin.auth.admin.updateUserById(user.id, {
+    password,
+    email_confirm: true,
+  });
+  return !updated.error;
+}
+
 export async function recoverUnconfirmedAccount(
   email: string,
   next: string,

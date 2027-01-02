@@ -14,6 +14,7 @@ import { siteUrl } from "@/lib/env";
 import { supportMessage } from "@/lib/contact";
 import { messageFromError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
+import { invitationTokenFromNext } from "@/lib/domain/couple-notify";
 import { landingPath } from "@/server/auth-landing";
 import { materializeSignup } from "@/server/signup-materialize";
 import { requireSession } from "@/server/session";
@@ -75,9 +76,21 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   }
 
   const destination = requested.startsWith("/invitation/") || requested.startsWith("/equipe/") ? requested : "/espace";
+  const invitationToken = invitationTokenFromNext(destination);
 
   const supabase = await createClient();
   await rememberAuthNext(destination);
+  if (invitationToken) {
+    const finished = await finishInvitedSignup({
+      supabase,
+      email,
+      password,
+      invitationToken,
+      destination,
+      intent: { ...intent, fullName, role },
+    });
+    if (finished) return finished;
+  }
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -114,6 +127,17 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     return { error: message };
   }
   if (!data.session || !data.user) {
+    if (invitationToken) {
+      const finished = await finishInvitedSignup({
+        supabase,
+        email,
+        password,
+        invitationToken,
+        destination,
+        intent: { ...intent, fullName, role },
+      });
+      if (finished) return finished;
+    }
     const { recoverUnconfirmedAccount } = await import("@/server/invitation-link");
     const recovered = await recoverUnconfirmedAccount(email, destination, password);
     if (recovered === "confirmed") {
@@ -129,12 +153,37 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
       error: "Le compte est créé, mais Supabase attend encore une confirmation par e-mail. Coupez « Confirm email » pour entrer tout de suite.",
     };
   }
+  await supabase.auth.updateUser({ password });
   await materializeSignup(supabase, data.user.id, { ...intent, fullName, role });
   if (destination.startsWith("/invitation/") || destination.startsWith("/equipe/")) {
     redirect(destination);
   }
   if (role === "vendor") redirect("/inscription/bienvenue");
   redirect(await landingPath(supabase, destination, true));
+}
+
+async function finishInvitedSignup(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  email: string;
+  password: string;
+  invitationToken: string;
+  destination: string;
+  intent: { fullName: string; role: "vendor" | "couple" } & ReturnType<typeof readSignupIntent>;
+}): Promise<ActionState | null> {
+  const { applyInvitedPassword, findAuthUserByEmail } = await import("@/server/invitation-link");
+  const { serviceClient } = await import("@/server/service");
+  const admin = serviceClient();
+  const existing = admin ? await findAuthUserByEmail(admin, input.email) : null;
+  if (!existing) return null;
+  const saved = await applyInvitedPassword(input.email, input.password, input.invitationToken);
+  if (!saved) return { error: "Le mot de passe n'a pas pu être enregistré. Réessayez." };
+  const signed = await input.supabase.auth.signInWithPassword({ email: input.email, password: input.password });
+  if (signed.error || !signed.data.user) {
+    return { error: "Le compte est confirmé, mais la connexion avec ce mot de passe a échoué. Réessayez." };
+  }
+  await input.supabase.auth.updateUser({ password: input.password });
+  await materializeSignup(input.supabase, signed.data.user.id, input.intent);
+  redirect(input.destination);
 }
 
 export async function sendMagicLink(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -276,7 +325,8 @@ export async function setNewPassword(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: messageFromError(error) };
-  redirect("/espace");
+  const next = safeNextPath(formData.get("next"), "/espace");
+  redirect(next);
 }
 
 export async function preparePhoneFactor(_prev: ActionState, formData: FormData): Promise<ActionState> {

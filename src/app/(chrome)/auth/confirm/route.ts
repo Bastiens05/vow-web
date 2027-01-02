@@ -4,6 +4,7 @@ import type { Database } from "@/lib/database.types";
 import { isAuthOtpType, type AuthOtpType } from "@/lib/domain/auth-confirm";
 import { safeNextPath } from "@/lib/domain/paths";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { invitationTokenFromNext } from "@/lib/domain/couple-notify";
 import { landingPath } from "@/server/auth-landing";
 
 export async function GET(request: Request) {
@@ -12,7 +13,8 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
   const next = safeNextPath(url.searchParams.get("next") || readCookie(request, "vow-auth-next"), "/espace");
   const origin = requestOrigin(request, url.origin);
-  const failure = NextResponse.redirect(new URL("/connexion?error=lien", origin));
+  const recovery = invitationRecoveryUrl(next, origin);
+  const failure = NextResponse.redirect(new URL(recovery ?? "/connexion?error=lien", origin));
   if (!tokenHash || !isAuthOtpType(type)) return failure;
 
   let supabaseUrl = "";
@@ -49,10 +51,13 @@ export async function GET(request: Request) {
     return failure;
   }
   const landed = type === "recovery" || next.startsWith("/mot-de-passe") ? "/mot-de-passe" : await landingPath(supabase, next, true);
+  const invited = Boolean(invitationTokenFromNext(next));
   const destination =
-    (type === "signup" || type === "invite") && !landed.startsWith("/mariage/") && !landed.startsWith("/invitation/")
-      ? "/mot-de-passe"
-      : landed;
+    invited && (type === "signup" || type === "invite" || type === "magiclink")
+      ? `/mot-de-passe?next=${encodeURIComponent(landed)}`
+      : (type === "signup" || type === "invite") && !landed.startsWith("/mariage/") && !landed.startsWith("/invitation/")
+        ? "/mot-de-passe"
+        : landed;
   const success = NextResponse.redirect(new URL(destination, origin));
   pending.forEach(({ name, value, options }) => success.cookies.set(name, value, options));
   success.cookies.set("vow-auth-next", "", { path: "/", maxAge: 0 });
@@ -81,4 +86,10 @@ function requestOrigin(request: Request, fallback: string) {
   if (!host) return fallback;
   const proto = request.headers.get("x-forwarded-proto") ?? "http";
   return `${proto}://${host}`;
+}
+
+function invitationRecoveryUrl(next: string, origin: string): string | null {
+  const token = invitationTokenFromNext(next);
+  if (!token) return null;
+  return new URL(`/invitation/${token}?lien=utilise`, origin).toString();
 }

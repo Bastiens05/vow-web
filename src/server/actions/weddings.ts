@@ -68,7 +68,9 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
       .select("partner_one_name, partner_two_name")
       .eq("id", data)
       .maybeSingle();
-    const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
+    const partnerOne = wedding?.partner_one_name ?? parsed.value.partnerOne;
+    const partnerTwo = wedding?.partner_two_name ?? parsed.value.partnerTwo;
+    const title = partnerOne && partnerTwo ? `${partnerOne} & ${partnerTwo}` : "Votre mariage";
     const fallback = `${await requestSiteUrl()}/invitation/${token}`;
     const url = await magicInvitationUrl({ email: coupleEmail, role: "couple", token, fallback });
     const { recordInvitationMail } = await import("@/server/couple-notify");
@@ -80,8 +82,10 @@ export async function createWedding(_prev: ActionState, formData: FormData): Pro
       weddingId: data,
       token,
       vendorUserId: session.userId,
+      partnerOne,
+      partnerTwo,
     });
-    if (!recorded) await sendInvitationEmail({ to: coupleEmail, title, url, role: "couple" });
+    if (!recorded) await sendInvitationEmail({ to: coupleEmail, title, partnerOne, partnerTwo, url, role: "couple" });
   }
   redirect(`/mariage/${data}`, RedirectType.replace);
 }
@@ -115,7 +119,9 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
     .select("partner_one_name, partner_two_name")
     .eq("id", weddingId)
     .maybeSingle();
-  const title = wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : "Votre mariage";
+  const partnerOne = wedding?.partner_one_name ?? "";
+  const partnerTwo = wedding?.partner_two_name ?? "";
+  const title = partnerOne && partnerTwo ? `${partnerOne} & ${partnerTwo}` : "Votre mariage";
   const fallback = `${await requestSiteUrl()}/invitation/${token}`;
   const url = await magicInvitationUrl({ email, role, token, fallback });
   const { recordInvitationMail } = await import("@/server/couple-notify");
@@ -127,8 +133,10 @@ export async function createInvitation(_prev: ActionState, formData: FormData): 
     weddingId,
     token,
     vendorUserId: session.userId,
+    partnerOne,
+    partnerTwo,
   });
-  if (!recorded) await sendInvitationEmail({ to: email, title, url, role });
+  if (!recorded) await sendInvitationEmail({ to: email, title, partnerOne, partnerTwo, url, role });
   revalidatePath(`/mariage/${weddingId}`, "layout");
   revalidatePath("/espace");
   revalidatePath(`/mariage/${weddingId}/inviter`);
@@ -165,27 +173,47 @@ export async function resendInvitationAccess(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const next = String(formData.get("next") ?? "");
   if (!/^[0-9a-f]{64}$/.test(token)) return;
-  const { previewInvitation } = await import("@/server/data");
-  const preview = await previewInvitation(token);
-  if (preview.status !== "pending") return;
-  const { recoverUnconfirmedAccount, buildInvitationConfirmUrl } = await import("@/server/invitation-link");
+  const { invitationRecord, recoverUnconfirmedAccount, buildInvitationConfirmUrl } = await import("@/server/invitation-link");
+  const invite = await invitationRecord(token);
+  if (!invite) return;
   const follow = next.startsWith("/") ? next : `/invitation/${token}`;
-  const recovered = await recoverUnconfirmedAccount(preview.email, follow);
-  if (recovered === "confirmed" || recovered === "mailed") return;
+  const recovered = await recoverUnconfirmedAccount(invite.email, follow);
+  if (recovered === "confirmed" || recovered === "mailed") {
+    redirect(`/invitation/${token}?lien=envoye`);
+  }
   const url = await buildInvitationConfirmUrl({
-    email: preview.email,
-    role: preview.role === "vendor" ? "vendor" : "couple",
+    email: invite.email,
+    role: invite.invited_role === "vendor" ? "vendor" : "couple",
     token,
     next: follow,
   });
   if (!url) return;
   const { sendInvitationEmail } = await import("@/server/product-mail");
+  const names = await invitationGreetingNames(invite.wedding_id);
   await sendInvitationEmail({
-    to: preview.email,
-    title: "Votre mariage",
+    to: invite.email,
+    title: names.title,
+    partnerOne: names.partnerOne,
+    partnerTwo: names.partnerTwo,
     url,
-    role: preview.role === "vendor" ? "vendor" : "couple",
+    role: invite.invited_role === "vendor" ? "vendor" : "couple",
   });
+  redirect(`/invitation/${token}?lien=envoye`);
+}
+
+async function invitationGreetingNames(weddingId: string) {
+  const { serviceClient } = await import("@/server/service");
+  const admin = serviceClient();
+  const { data } = admin
+    ? await admin.from("weddings").select("partner_one_name, partner_two_name").eq("id", weddingId).maybeSingle()
+    : { data: null };
+  const partnerOne = data?.partner_one_name ?? "";
+  const partnerTwo = data?.partner_two_name ?? "";
+  return {
+    partnerOne,
+    partnerTwo,
+    title: partnerOne && partnerTwo ? `${partnerOne} & ${partnerTwo}` : "Votre mariage",
+  };
 }
 
 export async function acceptInvitation(formData: FormData) {
