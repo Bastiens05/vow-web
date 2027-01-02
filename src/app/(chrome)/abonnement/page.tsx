@@ -12,6 +12,7 @@ import { categoryLabel } from "@/lib/domain/categories";
 import { SUPPORT_EMAIL } from "@/lib/contact";
 import { requireSession } from "@/server/session";
 import { paymentsOpenFor, stripeTestMode } from "@/server/stripe";
+import { foundersPlacesLabel } from "@/lib/domain/founders";
 import { loadFoundersOffer } from "@/server/founders";
 import { startSubscriptionCheckout } from "@/server/actions/billing";
 import { SwitchOfferForm } from "@/components/settings/switch-offer-form";
@@ -103,7 +104,7 @@ export default async function SubscriptionPage({
         {paymentsOpen ? (SEPA_ENABLED ? "Carte et prélèvement SEPA." : "Paiement par carte.") : "Paiement bientôt disponible."}
         {founderEligible
           ? paymentsOpen && founders?.open
-            ? ` Offre fondateurs : −30 % à vie, ${founders.remaining} place${founders.remaining > 1 ? "s" : ""} restante${founders.remaining > 1 ? "s" : ""}.`
+            ? ` Offre fondateurs : −30 % à vie. ${foundersPlacesLabel(founders.remaining)}.`
             : paymentsOpen
               ? " L'offre fondateurs est close. Les 20 places sont prises."
               : " L'offre fondateurs reste fermée tant que le paiement n'est pas ouvert."
@@ -205,6 +206,11 @@ export default async function SubscriptionPage({
             hasCustomer={Boolean(session.billing?.stripe_customer_id)}
           />
         </div>
+        {comped ? (
+          <p className="mt-4 text-sm leading-6">
+            Studio offert à vie. Les options payantes, comme une extension de stockage, restent facturées normalement.
+          </p>
+        ) : null}
         {paymentsOpen && !comped ? (
           <form action={startSubscriptionCheckout} className="mt-4 grid gap-3">
             <input type="hidden" name="plan" value={plan} />

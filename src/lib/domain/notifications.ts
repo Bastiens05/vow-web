@@ -11,7 +11,7 @@ export const NOTIFICATION_EVENTS = [
   { id: "contract_signed", label: "Contrat signé", audience: "both" },
   { id: "trial", label: "Essai et fin d'essai", audience: "vendor", lockedEmail: true },
   { id: "billing", label: "Abonnement et paiement", audience: "vendor", lockedEmail: true },
-  { id: "beta_feedback", label: "Retours bêta", audience: "vendor", lockedEmail: true },
+  { id: "beta_feedback", label: "Avis des testeurs", audience: "vendor", lockedEmail: true },
 ] as const;
 
 export type NotificationEventId = (typeof NOTIFICATION_EVENTS)[number]["id"];

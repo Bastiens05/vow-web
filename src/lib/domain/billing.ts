@@ -41,8 +41,10 @@ export function vendorAccess(input: AccessInput): AccessDecision {
   if (input.status === "active") return { allowed: true, reason: "active", daysLeft: null };
   if (input.status === "tester") {
     if (!input.testerUntil || new Date(input.testerUntil).getTime() > now.getTime()) {
-      return { allowed: true, reason: "tester", daysLeft: null };
+      return { allowed: true, reason: "tester", daysLeft: input.testerUntil ? daysUntil(input.testerUntil, now) : null };
     }
+    const readonlyUntil = new Date(input.testerUntil).getTime() + 30 * 86_400_000;
+    if (now.getTime() < readonlyUntil) return { allowed: true, reason: "readonly", daysLeft: 0 };
     return { allowed: false, reason: "expired", daysLeft: 0 };
   }
   if (input.switchOfferUntil && new Date(input.switchOfferUntil).getTime() > now.getTime()) {
@@ -73,8 +75,11 @@ const OPEN = [
   "/cgu",
   "/cgv",
   "/tarifs",
+  "/devenir-testeur",
   "/confidentialite",
   "/sous-traitance",
+  "/charte-testeurs",
+  "/texte-couples-testeurs",
   "/mentions-legales",
   "/contact",
 ];

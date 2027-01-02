@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RinglinkWordmark } from "@/components/brand/ringlink-wordmark";
 import { CookieManageButton } from "@/components/consent/cookie-consent";
 import { isValidEmail } from "@/lib/domain/auth-routing";
-import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
+import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPlacesLabel, foundersPriceCents } from "@/lib/domain/founders";
 import { PLAN_OFFERS, planCardHighlights, planLimitSummary, vendorSignupHref } from "@/lib/domain/plans";
 import { LANDING_COUPLE_FREE_LINE, LANDING_OPEN_CTA, LANDING_TRIAL_LINE } from "@/lib/domain/landing-copy";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -197,7 +197,9 @@ const SCREENS = [
   },
 ] as const;
 
-export function Landing() {
+export function Landing({ foundersRemaining = 0 }: { foundersRemaining?: number }) {
+  const foundersOpen = foundersRemaining > 0;
+  const placesLabel = foundersPlacesLabel(foundersRemaining);
   const router = useRouter();
   const [selected, setSelected] = useState<Role | null>(null);
   const [emails, setEmails] = useState<Record<Role, string>>({ vendor: "", couple: "" });
@@ -464,13 +466,18 @@ export function Landing() {
             {LANDING_COUPLE_FREE_LINE}.
           </p>
         </div>
-        <div className="rl-founder-intro">
-          <p>
-            <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 testeurs du programme, tant que l&apos;abonnement continue.
-          </p>
-          <p>La remise est perdue en cas de résiliation.</p>
-        </div>
-        <p className="rl-founder-note">{FOUNDERS_OPENING_NOTE}.</p>
+        {foundersOpen ? (
+          <>
+            <div className="rl-founder-intro">
+              <p>
+                <strong>Offre fondateurs : −30 % à vie</strong> pour les 20 testeurs du programme, tant que l&apos;abonnement continue.
+              </p>
+              {placesLabel ? <p>{placesLabel}.</p> : null}
+              <p>La remise est perdue en cas de résiliation.</p>
+            </div>
+            <p className="rl-founder-note">{FOUNDERS_OPENING_NOTE}.</p>
+          </>
+        ) : null}
         <div className="rl-plans">
           {PLAN_OFFERS.map((offer) => (
             <article key={offer.id} className="rl-plan">
@@ -479,10 +486,12 @@ export function Landing() {
                 {formatPriceEuros(offer.cents)}
                 <span> / mois</span>
               </p>
-              <div className="rl-plan-founder">
-                <span>Tarif fondateur</span>
-                <strong>{formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois</strong>
-              </div>
+              {foundersOpen ? (
+                <div className="rl-plan-founder">
+                  <span>Tarif fondateur</span>
+                  <strong>{formatPriceEuros(foundersPriceCents(offer.cents, true))} / mois</strong>
+                </div>
+              ) : null}
               <p className="rl-plan-summary">{planLimitSummary(offer.id)}</p>
               <ul className="rl-benefits rl-plan-benefits">
                 {planCardHighlights(offer.id).map((item) => (
@@ -555,7 +564,9 @@ export function Landing() {
                             ))}
                           </select>
                           <p>
-                            Tarif fondateurs −30 % à vie à l&apos;ouverture du paiement (20 places). TVA non applicable, art. L.233-3 du CIBS.
+                            {foundersOpen
+                              ? "Tarif fondateurs −30 % à vie à l'ouverture du paiement (20 places). TVA non applicable, art. L.233-3 du CIBS."
+                              : "TVA non applicable, art. L.233-3 du CIBS."}
                           </p>
                         </div>
                       ) : null}
@@ -628,6 +639,8 @@ export function Landing() {
         <Link href="/mentions-legales">Mentions légales</Link>
         {" · "}
         <Link href="/contact">Contact</Link>
+        {" · "}
+        <Link href="/devenir-testeur">Devenir testeur · 20 places</Link>
         {" · "}
         <CookieManageButton className="rl-cookie-link" />
         {" · "}

@@ -8,6 +8,7 @@ import { VendorAvatar } from "@/components/vendor/vendor-avatar";
 import { vendorAvatarName } from "@/lib/domain/vendor-avatar";
 import { CoupleShareSettings } from "@/components/wedding/couple-share-settings";
 import { displayedVendorPlan, planLabel } from "@/lib/domain/plans";
+import { testerBadgeText } from "@/lib/domain/beta-testers";
 import { createClient } from "@/lib/supabase/server";
 import { nextDocumentSequence } from "@/lib/domain/finance";
 import { legalFormLabel } from "@/lib/domain/company-profile";
@@ -251,13 +252,21 @@ export default async function SettingsPage({
         <>
           <SubscriptionPanel
             plan={plan}
-            price={settingsPriceLabel(plan, interval, discount, syncedAmount)}
+            price={session.billing?.comped ? "Offert" : settingsPriceLabel(plan, interval, discount, syncedAmount)}
             portalReady={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin }) && Boolean(session.billing?.stripe_customer_id)}
             billingOpen={paymentsOpenFor({ email: session.email ?? session.profile.email, isAdmin: session.isAdmin })}
             testMode={stripeTestMode()}
             cancelAt={cancelAt ?? (session.billing && "cancel_at" in session.billing ? session.billing.cancel_at : null)}
             portalError={query.portail === "erreur"}
             invoices={invoices}
+            planName={session.billing?.comped ? "Studio offert à vie" : undefined}
+            testerNote={
+              session.billing && "beta_tester" in session.billing && session.billing.beta_tester && !session.billing.comped
+                ? testerBadgeText(session.billing.tester_until)
+                : session.billing?.comped
+                  ? "Studio offert à vie. Les options payantes, comme une extension de stockage, restent facturées normalement."
+                  : null
+            }
           />
           {session.vendor ? <ReferralPanel /> : null}
         </>

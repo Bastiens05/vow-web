@@ -9,9 +9,10 @@ export const revalidate = 3600;
 
 export default function TesterCharterPage() {
   const source = readFileSync(join(process.cwd(), "src/content/programme-testeurs.md"), "utf8");
+  const charter = source.split("## 2. Note RGPD")[0] ?? source;
   return (
     <LegalScreen title="Charte du programme testeurs">
-      <LegalMarkdown source={source} />
+      <LegalMarkdown source={charter} />
     </LegalScreen>
   );
 }

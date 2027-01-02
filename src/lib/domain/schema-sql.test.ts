@@ -145,6 +145,16 @@ describe("migration", () => {
       "admin_purge_log",
       "trial_lifecycle_sends",
       "stripe_webhook_events",
+      "beta_tester_settings",
+      "beta_tester_invites",
+      "beta_tester_acceptances",
+      "beta_feedback",
+      "beta_feedback_notices",
+      "beta_feedback_notice_reads",
+      "tester_applications",
+      "tester_application_notices",
+      "tester_application_notice_reads",
+      "founder_seats",
       "vendor_client_imports",
       "vendor_client_import_rows",
       "vendor_followup_settings",
@@ -310,6 +320,37 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const testers = readFileSync("supabase/migrations/20270102190000_beta_tester_program.sql", "utf8");
+    expect(testers).toContain("beta_tester_invites");
+    expect(testers).toContain("beta_feedback");
+    expect(testers).toContain("user_id = (select auth.uid()) or public.is_admin()");
+    expect(testers).toContain("Les 20 places testeurs sont prises");
+    expect(testers).toContain("lifetime_studio");
+    expect(testers).toContain("insert into public.comp_plan_emails (email, plan) values ('arganne.photos@gmail.com','studio') on conflict (email) do update set plan = excluded.plan;");
+    expect(testers).toContain("ne pas appliquer");
+    const rollback = readFileSync("supabase/rollbacks/20270102190000_beta_tester_program.sql", "utf8");
+    expect(rollback).toContain("drop table if exists public.beta_feedback");
+    const applications = readFileSync("supabase/migrations/20270102191000_tester_applications.sql", "utf8");
+    expect(applications).toContain("tester_applications");
+    expect(applications).toContain("purge_tester_applications");
+    expect(applications).toContain("ne pas appliquer");
+    const paying = readFileSync("supabase/migrations/20270102192000_paying_subscriber_count.sql", "utf8");
+    expect(paying).toContain("founder_paying_count");
+    expect(paying).toContain("vendor_account_is_admin");
+    expect(paying).toContain("admin_emails");
+    expect(paying).toContain("subscriber_kpi_counts");
+    expect(paying).toContain("status = 'tester'");
+    expect(paying).toContain("ne pas appliquer");
+    const payingRollback = readFileSync("supabase/rollbacks/20270102192000_paying_subscriber_count.sql", "utf8");
+    expect(payingRollback).toContain("drop function if exists public.subscriber_kpi_counts");
+    const seats = readFileSync("supabase/migrations/20270102193000_founder_seats.sql", "utf8");
+    expect(seats).toContain("claim_founder_seat");
+    expect(seats).toContain("pg_advisory_xact_lock");
+    expect(seats).toContain("founder_paying_count() >= 20");
+    expect(seats).toContain("interval '30 days'");
+    expect(seats).toContain("ne pas appliquer");
+    const seatsRollback = readFileSync("supabase/rollbacks/20270102193000_founder_seats.sql", "utf8");
+    expect(seatsRollback).toContain("drop table if exists public.founder_seats");
     const imports = readFileSync("supabase/migrations/20270102210000_client_import.sql", "utf8");
     expect(imports).toContain("undo_last_client_import");
     expect(imports).toContain("enable row level security");

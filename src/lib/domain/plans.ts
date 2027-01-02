@@ -111,6 +111,7 @@ export function planCardFeatures(plan: VendorPlan): string[] {
 
 export function galleryQuotaPlan(billing: { plan?: string | null; status?: string | null } | null | undefined): VendorPlan | "gratuit" {
   if (billing?.status === "trialing") return "pro";
+  if (billing?.status === "tester") return "studio";
   if (billing?.plan && isVendorPlan(billing.plan)) return billing.plan;
   return "gratuit";
 }
@@ -125,6 +126,7 @@ export function displayedVendorPlan(
     const ends = billing.trial_ends_at ? new Date(billing.trial_ends_at).getTime() : Number.POSITIVE_INFINITY;
     if (ends > now.getTime()) return "pro";
   }
+  if (billing?.status === "tester") return "studio";
   return effectiveVendorPlan(billing?.plan);
 }
 

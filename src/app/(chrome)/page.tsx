@@ -7,6 +7,8 @@ const Landing = dynamic(() => import("@/components/marketing/landing").then((mod
 import { landingFor } from "@/lib/domain/auth-routing";
 import { listMyWeddings } from "@/server/data";
 import { getSession } from "@/server/session";
+import { loadFoundersOffer } from "@/server/founders";
+import { stripeEnabled } from "@/server/stripe";
 
 export const metadata: Metadata = {
   title: { absolute: "RINGLINK" },
@@ -35,5 +37,6 @@ export default async function HomePage() {
       }),
     );
   }
-  return <Landing />;
+  const founders = await loadFoundersOffer();
+  return <Landing foundersRemaining={stripeEnabled() && founders?.open ? founders.remaining : 0} />;
 }

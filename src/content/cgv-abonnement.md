@@ -86,6 +86,7 @@ TVA non applicable, article L.233-3 du CIBS.
 Les **20 prestataires du programme testeurs** bénéficient d'une réduction de **30 % à vie** sur leur formule, en mensuel comme en annuel : Essentiel 20,30 € par mois ou 203 € par an ; Pro 27,30 € par mois ou 273 € par an ; Studio 48,30 € par mois ou 483 € par an. Chaque testeur reçoit d'abord la formule Studio gratuitement pendant 90 jours et peut souscrire au tarif fondateur jusqu'à 30 jours après la fin de cette période, selon la [charte du programme testeurs](programme-testeurs.md). Les accès offerts ne comptent pas dans ces 20 places.
 
 Règles de l'offre :
+- les 20 places se comptent uniquement sur les abonnements payants ; les essais, les accès offerts et les testeurs pendant leurs 90 jours gratuits n'occupent aucune place ;
 - Chaque testeur admis dans le programme, dans la limite de 20, dispose d'une place fondateur.
 - les abonnés qui ont déjà obtenu le tarif fondateur sous la rédaction précédente conservent ce droit tant que leur abonnement reste actif ;
 - chaque prestataire n'occupe qu'une place, que l'abonnement soit mensuel ou annuel ; le compteur ne compte qu'une fois par prestataire ;

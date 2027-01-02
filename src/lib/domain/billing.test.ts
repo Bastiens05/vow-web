@@ -82,13 +82,25 @@ describe("vendorAccess", () => {
     expect(decision).toMatchObject({ allowed: true, reason: "tester" });
   });
 
-  it("gates a tester after the access date", () => {
+  it("passe le testeur en lecture seule pendant 30 jours après la date d'accès", () => {
     const decision = vendorAccess({
       role: "vendor",
       isAdmin: false,
       status: "tester",
       trialEndsAt: past,
       testerUntil: past,
+      now,
+    });
+    expect(decision).toMatchObject({ allowed: true, reason: "readonly" });
+  });
+
+  it("ferme l'accès testeur après les 30 jours de consultation", () => {
+    const decision = vendorAccess({
+      role: "vendor",
+      isAdmin: false,
+      status: "tester",
+      trialEndsAt: past,
+      testerUntil: "2026-09-01T12:00:00.000Z",
       now,
     });
     expect(decision.allowed).toBe(false);

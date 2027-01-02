@@ -32,6 +32,8 @@ export function LegalScreen({
           {" · "}
           <Link href="/sous-traitance">Sous-traitance</Link>
           {" · "}
+          <Link href="/charte-testeurs">Charte testeurs</Link>
+          {" · "}
           <Link href="/mentions-legales">Mentions légales</Link>
           {" · "}
           <Link href="/contact">Contact</Link>

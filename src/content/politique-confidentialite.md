@@ -3,7 +3,7 @@
 *Version du 1er janvier 2027.*
 
 Cette politique explique quelles données personnelles Ringlink traite, pourquoi, combien de temps, avec qui, et quels sont vos droits. Elle s'adresse :
-- aux **prestataires** abonnés ou en essai (photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs) ;
+- aux **prestataires** abonnés, en essai ou **testeurs** du programme testeurs (photographes, vidéastes, DJ et animateurs, fleuristes et décorateurs, traiteurs) ;
 - aux **couples** qui utilisent Ringlink gratuitement, sur invitation de leur prestataire ou de leur propre initiative ;
 - aux **visiteurs** du site ringlink.fr ;
 - aux **invités** et autres personnes qui apparaissent dans les contenus d'un mariage, par exemple sur les photos d'une galerie.
@@ -31,6 +31,7 @@ Ringlink n'a pas désigné de délégué à la protection des données, cette d�
 | Prestataires | Formule, historique d'abonnement, factures Ringlink, données de paiement traitées par Stripe (Ringlink ne conserve pas le numéro complet de carte) | Gérer l'abonnement, encaisser, facturer | Exécution du contrat (art. 6.1.b) ; obligation légale comptable (art. 6.1.c) |
 | Prestataires | Offre fondateurs, parrainages (parrain, filleul, statut d'abonné du filleul) | Appliquer les offres | Exécution du contrat (art. 6.1.b) |
 | Prestataires | Acceptation des CGV, du contrat de sous-traitance et, le cas échéant, de l'accord de responsabilité conjointe (date, version) | Prouver l'acceptation | Intérêt légitime à se ménager une preuve (art. 6.1.f) |
+| Testeurs | Invitation (nom, e-mail facultatif, métier, note), acceptation de la charte et du contrat de sous-traitance (date, version), retours, captures d'écran | Organiser le programme testeurs, corriger et améliorer le service | Exécution du contrat (art. 6.1.b) ; intérêt légitime (art. 6.1.f) |
 | Prestataires | Adresse e-mail | Envoyer des informations sur le service ; proposer des offres Ringlink | Exécution du contrat ; intérêt légitime pour la prospection auprès de professionnels, avec opposition possible à tout moment (art. 6.1.f) |
 | Couples | Identité, coordonnées, date et lieu du mariage, identifiants de connexion | Créer l'espace couple et le relier aux prestataires | Exécution du service demandé par le couple (art. 6.1.b) |
 | Couples et leurs proches, invités | Données saisies ou déposées dans le cadre d'un mariage : demandes, rendez-vous, devis, contrats, signatures, factures, paiements d'acomptes, messages, documents, photos | Permettre au prestataire de gérer sa relation avec le couple | Déterminées par le prestataire, responsable du traitement ; Ringlink agit sur ses instructions |
@@ -59,8 +60,9 @@ Ringlink fait appel aux prestataires techniques suivants. Chacun est lié par un
 | **Google Ireland / Google LLC (Google Analytics 4)** | Mesure d'audience du site, uniquement après consentement | Google Analytics 4, fourni par Google Ireland et Google LLC, est utilisé uniquement après votre consentement et peut entraîner des transferts vers les États-Unis, encadrés, selon les conditions du fournisseur, par le Data Privacy Framework et les clauses contractuelles types de la Commission européenne. |
 | **Google (Gemini 2.5 Flash), via Vercel AI Gateway** | Traitement des demandes envoyées à l'agent IA | L'agent IA utilise Google Gemini 2.5 Flash par l'intermédiaire de Vercel AI Gateway (offre payante), avec un acheminement limité à Google et une demande de non-conservation des données ; ce traitement peut entraîner des transferts vers les États-Unis ou d'autres pays, encadrés, selon les conditions des fournisseurs, par le Data Privacy Framework et les clauses contractuelles types de la Commission européenne ; selon les conditions du fournisseur applicables à l'utilisation payante de Gemini, les données transmises ne sont pas utilisées pour entraîner ses modèles. |
 | **SUPER PDP** | Facturation électronique et transmission des données de facturation | SUPER PDP, société française et plateforme agréée pour la facturation électronique, transmet les factures électroniques et les données de facturation à leurs destinataires et, le cas échéant, à l'administration fiscale ; elle peut agir comme responsable du traitement pour ses propres obligations légales. |
+| **Resend** (Plus Five Five, Inc.) | Envoi des e-mails de service | Resend stocke les données de compte, le contenu des messages et les journaux d'envoi aux États-Unis. Le choix d'une région d'envoi (par exemple Irlande) ne déplace pas ce stockage. Les transferts sont encadrés par le contrat de sous-traitance Resend, les clauses contractuelles types de la Commission européenne et le cadre de protection des données UE–États-Unis. |
 
-Autres destinataires possibles : les prestataires et les couples concernés par un même dossier, chacun pour ce qui le concerne ; les autorités légalement habilitées, sur demande régulière ; les conseils de Ringlink en cas de litige.
+Autres destinataires possibles : les prestataires et les couples concernés par un même dossier, chacun pour ce qui le concerne ; Bastien et les personnes autorisées de Ringlink pour les invitations, retours et captures du programme testeurs ; les autorités légalement habilitées, sur demande régulière ; les conseils de Ringlink en cas de litige.
 
 **Point d'attention.** Héberger des données dans l'Union européenne ne suffit pas à exclure tout transfert : un accès depuis un pays tiers, par exemple pour le support, est déjà un transfert. C'est pourquoi les garanties ci-dessus sont indiquées.
 
@@ -98,6 +100,9 @@ Ringlink propose un agent IA qui aide les prestataires, par exemple à rédiger 
 | Factures émises par Ringlink et pièces comptables | 10 ans (article L. 123-22 du Code de commerce) |
 | Contrats signés et preuves de signature | Durée du contrat concerné, puis 5 ans pour les preuves d'engagement, selon les instructions du prestataire et sauf durée légale plus longue |
 | Preuves d'acceptation des CGV et du contrat de sous-traitance, et preuves de consentement | Durée du contrat, puis 5 ans ; pour les consentements, 5 ans après leur retrait ou la fin du traitement concerné |
+| Retours et réponses au questionnaire des testeurs | Jusqu'à 12 mois après la fin du test ou du dernier échange, le plus tardif |
+| Captures d'écran de retours contenant des données de couples | Supprimées dès que l'anomalie est traitée |
+| Preuves d'acceptation de la charte testeurs | Durée du contrat, puis 5 ans |
 | Données des prospects | 3 ans après le dernier contact |
 | Messages au support | 3 ans après le dernier échange |
 | Demandes d'exercice de droits | Durée du traitement de la demande, puis archivage de la preuve pendant 5 ans |

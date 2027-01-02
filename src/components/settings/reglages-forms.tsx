@@ -493,6 +493,8 @@ export function SubscriptionPanel({
   cancelAt = null,
   portalError = false,
   invoices = [],
+  testerNote,
+  planName,
 }: {
   plan: VendorPlan;
   price: string;
@@ -502,13 +504,15 @@ export function SubscriptionPanel({
   cancelAt?: string | null;
   portalError?: boolean;
   invoices?: { id: string; number: string | null; created: string; amountCents: number; pdfUrl: string | null }[];
+  testerNote?: string | null;
+  planName?: string;
 }) {
   return (
     <div className="form">
       <div className="plan">
         <div>
           <div className="fine">Formule actuelle</div>
-          <div className="n">{planLabel(plan)}</div>
+          <div className="n">{planName ?? planLabel(plan)}</div>
         </div>
         <div className="p">{price}</div>
       </div>
@@ -518,6 +522,11 @@ export function SubscriptionPanel({
         </p>
       ) : null}
       {portalError ? <p className="fine" role="alert">Le portail d&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessayez, ou écrivez à contact@ringlink.fr.</p> : null}
+      {testerNote ? (
+        <p className="fine" style={{ marginTop: 12 }}>
+          <span className="rounded-full border border-line px-2 py-0.5 text-xs">Testeur</span> {testerNote}
+        </p>
+      ) : null}
       <div className="savebar">
         {portalReady ? (
           <>

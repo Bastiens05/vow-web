@@ -16,6 +16,8 @@ function linkNode(label: string, rawHref: string, key: number): ReactNode {
             ? "/programme-testeurs"
           : rawHref === "https://ringlink.fr/dpa" || rawHref === "/dpa"
             ? "/sous-traitance"
+            : rawHref === "programme-testeurs.md" || rawHref.startsWith("programme-testeurs.md#")
+              ? "/charte-testeurs"
             : rawHref;
   const href = mapped.replace("https://ringlink.fr", "");
   if (href.startsWith("/")) {

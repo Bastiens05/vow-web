@@ -47,18 +47,20 @@ export async function POST(request: Request) {
     status: string;
     founder_forfeited?: boolean | null;
     beta_tester?: boolean | null;
+    founder_unpaid_since?: string | null;
+    stripe_subscription_id?: string | null;
   } | null = null;
   if (vendorId) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited, beta_tester")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id, beta_tester")
       .eq("vendor_id", vendorId)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "vendor_id", vendorId));
   } else if (customer) {
     const selected = await admin
       .from("vendor_billing")
-      .select("vendor_id, comped, discount_percent, status, founder_forfeited, beta_tester")
+      .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id, beta_tester")
       .eq("stripe_customer_id", customer)
       .maybeSingle();
     current = selected.data ?? (await fallbackBilling(admin, "stripe_customer_id", customer));
@@ -69,6 +71,10 @@ export async function POST(request: Request) {
   if (!patch) {
     if (duplicate) await repairFounderSeat(current, object);
     return Response.json({ received: true, duplicate });
+  }
+
+  if (type === "invoice.payment_failed" && current.founder_unpaid_since) {
+    delete patch.founder_unpaid_since;
   }
 
   const forfeited = Boolean(current.founder_forfeited) || (patch.status === "expired" && current.discount_percent === 30);
@@ -83,6 +89,10 @@ export async function POST(request: Request) {
       const rest = stripMissingBillingColumns(patch, saved.error.message);
       if (rest) await admin.from("vendor_billing").update(rest).eq("vendor_id", current.vendor_id);
     }
+
+  if (patch.status === "expired" && !current.comped) {
+    await admin.rpc("release_founder_seat" as never, { p_vendor_id: current.vendor_id } as never);
+  }
   }
 
   const refreshed = await admin
@@ -144,6 +154,10 @@ async function fallbackBilling(
   column: "vendor_id" | "stripe_customer_id",
   value: string,
 ) {
-  const { data } = await admin.from("vendor_billing").select("vendor_id, comped, discount_percent, status, beta_tester").eq(column, value).maybeSingle();
+  const { data } = await admin
+    .from("vendor_billing")
+    .select("vendor_id, comped, discount_percent, status, founder_forfeited, founder_unpaid_since, stripe_subscription_id, beta_tester")
+    .eq(column, value)
+    .maybeSingle();
   return data;
 }

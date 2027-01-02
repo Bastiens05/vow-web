@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { founderCheckoutEligible, foundersOffer, foundersPriceCents } from "./founders";
+import {
+  claimFounderSeat,
+  founderCheckoutEligible,
+  checkoutGetsFoundersCoupon,
+  founderDiscountLostAfterUnpaid,
+  founderPlacesTaken,
+  foundersOffer,
+  foundersPlacesLabel,
+  foundersPriceCents,
+  releaseFounderSeat,
+  type FounderSeat,
+} from "./founders";
 import { checkoutDecision } from "./stripe-billing";
 import { priceIdFromEnv } from "@/server/stripe";
 
@@ -80,6 +91,57 @@ describe("founders offer", () => {
     expect(founderCheckoutEligible({ betaTester: true, discountPercent: null, seatsOpen: true })).toBe(true);
     expect(founderCheckoutEligible({ betaTester: false, discountPercent: 30, seatsOpen: false })).toBe(true);
     expect(founderCheckoutEligible({ betaTester: true, discountPercent: 30, forfeited: true, seatsOpen: true })).toBe(false);
+  });
+
+
+  it("passe de 19 à 20 puis refuse le 21e paiement", () => {
+    let seats: FounderSeat[] = Array.from({ length: 19 }, (_, index) => ({ vendorId: `v${index}` }));
+    expect(foundersOffer(founderPlacesTaken(seats)).remaining).toBe(1);
+    expect(foundersPlacesLabel(1)).toBe("Plus que 1 place fondateurs");
+    const twentieth = claimFounderSeat(seats, "v19");
+    expect(twentieth.claimed).toBe(true);
+    seats = twentieth.seats;
+    expect(founderPlacesTaken(seats)).toBe(20);
+    expect(foundersOffer(20).open).toBe(false);
+    expect(foundersPlacesLabel(0)).toBeNull();
+    expect(foundersPriceCents(3900, false)).toBe(3900);
+    const twentyFirst = claimFounderSeat(seats, "v20");
+    expect(twentyFirst.claimed).toBe(false);
+    expect(founderPlacesTaken(twentyFirst.seats)).toBe(20);
+    expect(checkoutGetsFoundersCoupon({ foundersOpen: false, alreadyFounder: false, forfeited: false })).toBe(false);
+    expect(checkoutDecision({
+      plan: "studio",
+      comped: false,
+      status: "tester",
+      freeUntil: null,
+      testerUntil: "2027-04-02T00:00:00.000Z",
+      discountPercent: null,
+      foundersOpen: false,
+      subscribe: true,
+      now: new Date("2027-01-02"),
+    }).coupon).toBeNull();
+  });
+
+  it("sérialise deux paiements simultanés sur la 20e place", () => {
+    const seats: FounderSeat[] = Array.from({ length: 19 }, (_, index) => ({ vendorId: `v${index}` }));
+    const first = claimFounderSeat(seats, "race-a");
+    const second = claimFounderSeat(first.seats, "race-b");
+    expect(first.claimed).toBe(true);
+    expect(second.claimed).toBe(false);
+    expect(founderPlacesTaken(second.seats)).toBe(20);
+    const again = claimFounderSeat(first.seats, "race-a");
+    expect(again.claimed).toBe(true);
+    expect(founderPlacesTaken(again.seats)).toBe(20);
+  });
+
+  it("conserve une place déjà prise et la perd après 30 jours d'impayé", () => {
+    const held = claimFounderSeat([{ vendorId: "founder" }], "founder");
+    expect(held.claimed).toBe(true);
+    expect(checkoutGetsFoundersCoupon({ foundersOpen: false, alreadyFounder: true, forfeited: false })).toBe(true);
+    expect(founderDiscountLostAfterUnpaid("2026-12-01T00:00:00.000Z", new Date("2026-12-31T00:00:00.000Z"))).toBe(true);
+    expect(founderDiscountLostAfterUnpaid("2026-12-10T00:00:00.000Z", new Date("2026-12-31T00:00:00.000Z"))).toBe(false);
+    const released = releaseFounderSeat(held.seats, "founder", "2027-01-02T00:00:00.000Z");
+    expect(founderPlacesTaken(released)).toBe(0);
   });
 
   it("reads live or test price ids from variables", () => {
