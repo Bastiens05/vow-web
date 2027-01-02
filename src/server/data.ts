@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { AppRole, Json, Tables } from "@/lib/database.types";
 import { formatLongDate, sortTimelineSlots, weddingTitle } from "@/lib/domain/format";
 import { decodeMessageBody, publicNoticeBody } from "@/lib/domain/message-codec";
+import { withoutHeroPhotos } from "@/lib/domain/hero-photo";
 import { isOfferOption } from "@/lib/domain/offer-options";
 import { createClient } from "@/lib/supabase/server";
 import { requireSession, type SessionProfile } from "@/server/session";
@@ -433,7 +434,11 @@ export async function getVendorEditor(userId: string) {
     supabase.from("vendor_offers").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
     supabase.from("vendor_photos").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
   ]);
-  return { vendor, offers: (offers ?? []).filter((offer) => !isOfferOption(offer)), photos: photos ?? [] };
+  return {
+    vendor,
+    offers: (offers ?? []).filter((offer) => !isOfferOption(offer)),
+    photos: withoutHeroPhotos(photos ?? []),
+  };
 }
 
 export type PracticalRow = Tables<"wedding_practical">;
@@ -586,7 +591,11 @@ export async function getPublicVendor(slug: string) {
     supabase.from("vendor_offers").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
     supabase.from("vendor_photos").select("*").eq("vendor_id", vendor.id).order("sort_order").order("created_at"),
   ]);
-  return { vendor, offers: (offers ?? []).filter((offer) => !isOfferOption(offer)), photos: photos ?? [] };
+  return {
+    vendor,
+    offers: (offers ?? []).filter((offer) => !isOfferOption(offer)),
+    photos: withoutHeroPhotos(photos ?? []),
+  };
 }
 
 export type InvitationPreview =

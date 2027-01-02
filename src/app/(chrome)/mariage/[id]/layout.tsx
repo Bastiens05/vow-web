@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
 import { WeddingNavRole } from "@/components/layout/back-nav";
+import { VendorWeddingFiche } from "@/components/wedding/vendor-wedding-fiche";
+import { daysUntil } from "@/lib/domain/next-actions";
+import { coupleFullNames, formatLongDate, todayIso, weddingTitle } from "@/lib/domain/format";
 import { createClient } from "@/lib/supabase/server";
 import { getWeddingSpace } from "@/server/data";
 import { requireSession } from "@/server/session";
+import { countUnreadAlerts, trialBanner } from "@/server/vendor-desk";
 
 export default async function WeddingLayout({
   children,
@@ -25,10 +29,46 @@ export default async function WeddingLayout({
     if (!staff) redirect("/mariages");
   }
   const space = await getWeddingSpace(id);
+  const vendorView = session.profile.role === "vendor" && !space.actingAsCouple && space.role !== "couple";
+  if (!vendorView) {
+    return (
+      <>
+        <WeddingNavRole actingAsCouple={space.actingAsCouple} />
+        {children}
+      </>
+    );
+  }
+
+  const [{ data: quotes }, unread] = await Promise.all([
+    supabase.from("quotes").select("status").eq("wedding_id", id),
+    countUnreadAlerts(session.userId),
+  ]);
+  const signed = (quotes ?? []).some((quote) => quote.status === "accepted" || quote.status === "signed" || quote.status === "invoiced");
+  const days = space.wedding.wedding_date ? daysUntil(space.wedding.wedding_date, todayIso()) : null;
+  const when = days === null ? "date à fixer" : days === 0 ? "aujourd'hui" : days < 0 ? "passé" : days === 1 ? "dans 1 jour" : `dans ${days} jours`;
+  const vendorName = session.vendor?.business_name || session.profile.full_name || "Prestataire";
+  const meta = [formatLongDate(space.wedding.wedding_date), space.wedding.venue_name || "Lieu à préciser"].filter(Boolean).join(" · ");
+
   return (
     <>
       <WeddingNavRole actingAsCouple={space.actingAsCouple} />
-      {children}
+      <VendorWeddingFiche
+        weddingId={id}
+        title={
+          coupleFullNames(
+            space.wedding.partner_one_name,
+            space.wedding.partner_one_last_name,
+            space.wedding.partner_two_name,
+            space.wedding.partner_two_last_name,
+          ) || weddingTitle(space.wedding.partner_one_name, space.wedding.partner_two_name)
+        }
+        meta={meta}
+        status={`${signed ? "Signé" : "En cours"} · ${when} · ${vendorName}`}
+        trial={trialBanner(session)}
+        unread={unread}
+      >
+        {children}
+      </VendorWeddingFiche>
     </>
   );
 }

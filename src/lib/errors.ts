@@ -2,6 +2,9 @@ import { supportMessage } from "@/lib/contact";
 
 export function messageFromError(error: { message: string } | null): string {
   const message = error?.message ?? supportMessage("Une erreur est survenue.");
+  if (message.includes("Compte en lecture seule") || message.includes("lecture seule")) {
+    return "Votre essai est terminé : votre compte est en lecture seule.";
+  }
   if (message.toLowerCase().includes("row-level security") || message.toLowerCase().includes("permission denied")) {
     return "Vous n'avez pas accès à cette action.";
   }

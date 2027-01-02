@@ -3,17 +3,16 @@ import { CoupleHomeScreen } from "@/components/wedding/couple-home-screen";
 import { VendorHomeScreen } from "@/components/wedding/vendor-home-screen";
 import { CoupleCreateForm } from "@/components/account/couple-create-form";
 import { daysUntil, heroCountdown } from "@/lib/domain/next-actions";
-import { coupleHeroTitle, formatLongDate, formatWeekday, todayIso } from "@/lib/domain/format";
-import { formatEuros } from "@/lib/domain/money";
-import { urssafContribution, isUrssafNature } from "@/lib/domain/urssaf";
-import { loadActivityProfile } from "@/server/activity-profile";
+import { coupleHeroTitle, formatLongDate, todayIso } from "@/lib/domain/format";
+import { categoryLabel, isVendorCategory } from "@/lib/domain/categories";
 import { vendorGreetingName } from "@/lib/domain/vendor-space";
 import { resolveCoupleWedding } from "@/server/couple-wedding";
 import { partitionWeddings } from "@/lib/domain/access";
+import { trialPhase } from "@/lib/domain/trial-lifecycle";
 import { createClient } from "@/lib/supabase/server";
 import { listMyWeddings } from "@/server/data";
 import { requireSession } from "@/server/session";
-import { loadMorningBrief } from "@/server/morning-brief";
+import { loadVendorDeskHome } from "@/server/vendor-desk";
 
 export const metadata: Metadata = { title: "Accueil" };
 
@@ -52,46 +51,37 @@ export default async function DashboardPage() {
   }
 
   if (isVendor) {
-    const ids = weddings.filter((wedding) => !wedding.is_demo).map((wedding) => wedding.id);
-    const [{ data: quotes }, { data: invoices }, { data: payments }, { data: leads }] = await Promise.all([
-      ids.length ? supabase.from("quotes").select("id, status").in("wedding_id", ids) : Promise.resolve({ data: [] }),
-      ids.length ? supabase.from("invoices").select("id, status").in("wedding_id", ids) : Promise.resolve({ data: [] }),
-      session.vendor
-        ? supabase.from("invoice_payments").select("amount_cents").eq("vendor_id", session.vendor.id)
-        : Promise.resolve({ data: [] }),
-      session.vendor
-        ? supabase.from("leads").select("id, status").eq("vendor_id", session.vendor.id)
-        : Promise.resolve({ data: [] }),
-    ]);
-    const todos =
-      (quotes ?? []).filter((quote) => quote.status === "sent").length +
-      (invoices ?? []).filter((invoice) => invoice.status !== "paid").length;
-    const collected = (payments ?? []).reduce((sum, row) => sum + row.amount_cents, 0);
-    const profile = session.vendor ? await loadActivityProfile(session.vendor.id) : null;
-    const nature = profile && isUrssafNature(profile.urssafNature) ? profile.urssafNature : "liberal";
-    const due = Math.round(urssafContribution(collected / 100, nature).contributionEuros);
-    const pendingContent = (leads ?? []).filter((lead) => lead.status === "nouvelle").length;
-    const weekend =
-      primary && countdown !== null && countdown >= 0 && countdown <= 6
-        ? `Ce week-end · ${primary.partner_one_name} & ${primary.partner_two_name} · ${formatWeekday(primary.wedding_date)}`
-        : primary
-          ? `${primary.partner_one_name} & ${primary.partner_two_name} · ${formatWeekday(primary.wedding_date)}`
-          : undefined;
-    const brief = session.vendor ? await loadMorningBrief(session.userId, session.vendor.id) : [];
+    const category = session.vendor?.category && isVendorCategory(session.vendor.category) ? session.vendor.category : null;
+    const desk = await loadVendorDeskHome(
+      session,
+      vendorGreetingName(session.profile.full_name, session.vendor?.business_name),
+      category ? categoryLabel(category) : "Prestataire",
+    );
     return (
       <VendorHomeScreen
-        name={vendorGreetingName(session.profile.full_name, session.vendor?.business_name)}
+        name={desk.firstName}
         upcomingCount={upcoming.filter((wedding) => !wedding.isDemo).length}
         weddingId={primary?.id ?? null}
-        category={session.vendor?.category ?? null}
-        nextLabel={primary ? `${primary.partner_one_name} & ${primary.partner_two_name}` : undefined}
-        weekendLabel={weekend}
-        seasonInfo={countdown !== null && countdown > 0 ? `J-${countdown} · prochain mariage` : "Calendrier"}
-        dossierInfo={todos > 0 ? `${todos} chose${todos > 1 ? "s" : ""} à faire` : "À jour"}
-        deliveryInfo={`${upcoming.filter((wedding) => !wedding.isDemo).length} en cours`}
-        comptaInfo={due > 0 ? `${formatEuros(due * 100)} à déclarer` : "Rien à déclarer"}
-        marketingInfo={pendingContent > 0 ? `${pendingContent} contenu${pendingContent > 1 ? "s" : ""} à valider` : "Publications et avis"}
-        brief={brief}
+        category={category}
+        trial={desk.trial}
+        unread={desk.unread}
+        photoSrc={desk.photoSrc}
+        photoAlt={desk.photoAlt}
+        vendorId={session.vendor?.id ?? null}
+        userId={session.userId}
+        customHero={desk.customHero}
+        writesLocked={
+          session.billing
+            ? ["readonly", "purged_window"].includes(
+                trialPhase({ status: session.billing.status, trialEndsAt: session.billing.trial_ends_at }),
+              )
+            : false
+        }
+        brief={desk.brief}
+        deliveryInfo={desk.deliveryDetail}
+        comptaInfo={desk.comptaDetail}
+        marketingInfo={desk.marketingDetail}
+        settingsInfo={desk.settingsDetail}
       />
     );
   }

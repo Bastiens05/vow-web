@@ -11,11 +11,17 @@ export function emailChannelEnabled(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+export type EmailSendResult = { ok: boolean; id: string | null };
+
 export async function sendEmail(message: OutboundMail): Promise<boolean> {
+  return (await sendEmailResult(message)).ok;
+}
+
+export async function sendEmailResult(message: OutboundMail): Promise<EmailSendResult> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  if (!key || !from) return false;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return false;
+  if (!key || !from) return { ok: false, id: null };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.to)) return { ok: false, id: null };
   const buttonUrl = absoluteUrl(message.buttonUrl);
   const rendered = renderEmail({ ...message, buttonUrl });
   try {
@@ -37,9 +43,12 @@ export async function sendEmail(message: OutboundMail): Promise<boolean> {
           : undefined,
       }),
     });
-    return response.ok;
+    if (!response.ok) return { ok: false, id: null };
+    const payload = (await response.json().catch(() => null)) as { id?: unknown } | null;
+    const id = typeof payload?.id === "string" && payload.id.trim() ? payload.id.trim() : null;
+    return { ok: Boolean(id), id };
   } catch {
-    return false;
+    return { ok: false, id: null };
   }
 }
 

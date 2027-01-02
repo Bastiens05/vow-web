@@ -145,6 +145,28 @@ export async function deletePhoto(formData: FormData) {
   if (!photo) return;
   await supabase.storage.from("vendor-media").remove([photo.storage_path]);
   await supabase.from("vendor_photos").delete().eq("id", photo.id);
+  revalidatePath("/espace");
   revalidatePath("/espace/profil");
   revalidatePath(`/p/${session.vendor.slug}`);
+}
+
+export async function restoreDefaultHeroPhoto(): Promise<{ error?: string }> {
+  const session = await requireSession();
+  if (!session.vendor) return { error: "Seuls les prestataires peuvent changer cette photo." };
+  const supabase = await createClient();
+  const { data: photos, error } = await supabase
+    .from("vendor_photos")
+    .select("id, storage_path")
+    .eq("vendor_id", session.vendor.id)
+    .eq("caption", "ringlink-hero");
+  if (error) return { error: messageFromError(error) };
+  for (const photo of photos ?? []) {
+    await supabase.storage.from("vendor-media").remove([photo.storage_path]);
+    const removed = await supabase.from("vendor_photos").delete().eq("id", photo.id).eq("vendor_id", session.vendor.id);
+    if (removed.error) return { error: messageFromError(removed.error) };
+  }
+  revalidatePath("/espace");
+  revalidatePath("/espace/profil");
+  revalidatePath(`/p/${session.vendor.slug}`);
+  return {};
 }

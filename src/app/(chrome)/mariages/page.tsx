@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MqBack } from "@/components/studio/mq-back";
 import { todayIso, weddingTitle } from "@/lib/domain/format";
+import { daysUntil } from "@/lib/domain/next-actions";
 import { partitionWeddings } from "@/lib/domain/access";
 import { seasonWeddingLabel, seasonWeddingTone } from "@/lib/domain/season-status";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +13,15 @@ export const metadata: Metadata = { title: "Ma saison" };
 
 const MONTHS = ["", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre"];
 const SHORT = ["", "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct."];
+
+function countdownLabel(weddingDate: string | null): string | null {
+  const days = daysUntil(weddingDate, todayIso());
+  if (days === null) return null;
+  if (days === 0) return "aujourd'hui";
+  if (days < 0) return "passé";
+  if (days === 1) return "dans 1 jour";
+  return `dans ${days} jours`;
+}
 
 function saturdays(year: number, month: number) {
   const days: string[] = [];
@@ -103,7 +113,9 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                 </span>
                 <span className="grow">
                   {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
-                  <small>{wedding.venue_name || "Lieu à préciser"}</small>
+                  <small>
+                    {[wedding.venue_name || "Lieu à préciser", countdownLabel(wedding.wedding_date)].filter(Boolean).join(" · ")}
+                  </small>
                 </span>
                 <span className="end">{label} ›</span>
               </Link>
@@ -189,7 +201,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
                     <Link key={wedding.id} className="row" href={`/mariage/${wedding.id}`}>
                       <span className="grow">
                         {weddingTitle(wedding.partner_one_name, wedding.partner_two_name)}
-                        <small>{wedding.wedding_date}</small>
+                        <small>{[wedding.wedding_date, countdownLabel(wedding.wedding_date)].filter(Boolean).join(" · ")}</small>
                       </span>
                     </Link>
                   ))}

@@ -6,6 +6,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
 import { FrenchDateInput } from "@/components/ui/french-date";
+import Link from "next/link";
+import { READ_ONLY_WRITE_MESSAGE } from "@/lib/domain/read-only";
 import { createWedding } from "@/server/actions/weddings";
 
 export function WeddingForm() {
@@ -27,7 +29,15 @@ export function WeddingForm() {
       </Field>
       {state.error ? (
         <div className="sm:col-span-2">
-          <Alert>{state.error}</Alert>
+          <Alert>
+            {state.error}
+            {state.error === READ_ONLY_WRITE_MESSAGE ? (
+              <>
+                {" "}
+                <Link href="/abonnement">Choisir une formule</Link>
+              </>
+            ) : null}
+          </Alert>
         </div>
       ) : null}
       <Button type="submit" disabled={pending}>

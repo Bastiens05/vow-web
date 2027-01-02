@@ -277,6 +277,14 @@ describe("migration", () => {
     expect(readonly).toContain("as restrictive for insert");
     expect(readonly).toContain("quotes");
     expect(readonly).toContain("trial_started_at is null");
+    const definers = readFileSync("supabase/migrations/20270102120000_readonly_definer_functions.sql", "utf8");
+    expect(definers).toContain("create_wedding");
+    expect(definers).toContain("Compte en lecture seule");
+    expect(definers).toContain("revoke execute on function public.vendor_writes_allowed() from anon");
+    expect(definers).not.toContain("create_couple_wedding");
+    const proof = readFileSync("supabase/migrations/20270102130000_trial_purge_email_proof.sql", "utf8");
+    expect(proof).toContain("provider_message_id");
+    expect(proof).toContain("notification_deliveries");
   });
 
   it("does not embed a shared access code", () => {

@@ -6,6 +6,7 @@ import { RinglinkAppClass } from "@/components/layout/ringlink-app-class";
 import { gaMeasurementId } from "@/lib/analytics";
 import "./globals.css";
 import "@/styles/mockups.css";
+import "@/styles/vendor-desk.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: true });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument", display: "swap", preload: false });

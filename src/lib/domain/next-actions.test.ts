@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownLabel, coupleNextActions, daysUntil } from "./next-actions";
+import { countdownLabel, coupleNextActions, daysUntil, weddingCountdownLabel } from "./next-actions";
 
 describe("daysUntil", () => {
   it("counts whole days until the wedding", () => {
@@ -13,6 +13,12 @@ describe("daysUntil", () => {
     expect(countdownLabel(daysUntil("2026-11-21", "2026-11-11"))).toBe("J-10");
     expect(daysUntil("2026-11-21", "2026-11-12")).toBe(9);
     expect(countdownLabel(daysUntil("2026-11-21", "2026-11-12"))).toBe("J-9");
+  });
+
+  it("écrit le compte à rebours de l'agenda", () => {
+    expect(weddingCountdownLabel(0)).toBe("aujourd'hui");
+    expect(weddingCountdownLabel(1)).toBe("dans 1 jour");
+    expect(weddingCountdownLabel(253)).toBe("dans 253 jours");
   });
 });
 

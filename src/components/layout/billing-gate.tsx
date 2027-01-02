@@ -32,8 +32,9 @@ export async function BillingGate({ children }: { children: React.ReactNode }) {
   const exportUntil = session.billing?.trial_ends_at ? formatLongDate(readonlyUntil(session.billing.trial_ends_at).toISOString().slice(0, 10)) : "";
   const banner = trialBannerText({ phase, daysLeft, endsOn, exportUntil });
   const showReadOnly = trialReadOnlyApplies(started);
+  const desk = path === "/espace" || path.startsWith("/mariage/");
   const notice =
-    banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
+    !desk && banner && access.reason !== "active" && access.reason !== "tester" && (phase === "trial" || showReadOnly) ? (
       <p className="rl-trial px-5 py-2 text-center text-sm text-muted">
         {banner}{" "}
         <Link href="/abonnement" className="text-ink underline">
