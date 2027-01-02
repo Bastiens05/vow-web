@@ -1,0 +1,133 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Maquette · Fiche mariage",
+  robots: { index: false, follow: false, nocache: true },
+};
+
+const TABS = [
+  "Aperçu",
+  "Devis & factures",
+  "Documents",
+  "Planning du jour J",
+  "Repérage",
+  "Galerie & livraison",
+  "Messages",
+  "Équipe",
+] as const;
+
+const STEPS = [
+  { label: "Devis signé et acompte reçu", done: true },
+  { label: "Confirmer le repérage au Château de Cérons", done: false },
+  { label: "Partager le planning du jour J avec le couple", done: false },
+  { label: "Brief du second shooter, Léa Morel", done: false },
+] as const;
+
+const DOCS = [
+  { label: "Pièces d'identité des mariés", status: "Reçu" },
+  { label: "Autorisation de droit à l'image", status: "Demandé" },
+  { label: "Liste des photos de groupe", status: "Demandé" },
+  { label: "Déroulé horaire du château", status: "En attente" },
+] as const;
+
+export default function MaquetteFicheMariagePage() {
+  return (
+    <div className="mqv mqv-fiche">
+      <p className="mqv-trial">Essai Pro · 13 jours restants</p>
+      <div className="mqv-shell">
+        <header className="mqv-top">
+          <Link className="mqv-back" href="/maquettes/accueil">
+            <span aria-hidden="true">←</span>
+            Accueil
+          </Link>
+          <div className="mqv-top-actions">
+            <button className="mqv-bell" type="button" aria-label="Notifications, 3 non lues">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7" />
+                <path d="M10 19a2 2 0 0 0 4 0" />
+              </svg>
+              <span className="mqv-badge">3</span>
+            </button>
+            <span className="mqv-logout">Se déconnecter</span>
+          </div>
+        </header>
+
+        <div className="mqv-fiche-head">
+          <div>
+            <p className="mqv-kicker">Fiche mariage</p>
+            <h1>Camille Roux & Julien Martin</h1>
+            <p className="mqv-meta">12 septembre 2027 · Château de Cérons</p>
+            <div className="mqv-status">
+              <span className="mqv-pill">Signé</span>
+              <span className="mqv-pill is-quiet">J-253</span>
+              <span className="mqv-pill is-quiet">Thomas Lacoste</span>
+            </div>
+          </div>
+          <div className="mqv-quick">
+            <span className="mqv-chip is-primary">Écrire au couple</span>
+            <span className="mqv-chip">Planning</span>
+            <span className="mqv-chip">Livrer</span>
+          </div>
+        </div>
+
+        <nav className="mqv-tabs" aria-label="Fiche mariage">
+          {TABS.map((tab) => (
+            <span key={tab} className={`mqv-tab${tab === "Aperçu" ? " is-active" : ""}`}>
+              {tab}
+            </span>
+          ))}
+        </nav>
+
+        <div className="mqv-venue">
+          <Image src="/hero/venue-golden.jpg" alt="Château de Cérons" fill sizes="100vw" quality={85} />
+        </div>
+
+        <div className="mqv-overview">
+          <section className="mqv-card">
+            <h2>Paiements</h2>
+            <div className="mqv-pay">
+              <div>
+                <small>Acompte</small>
+                <strong>855 €</strong>
+                <small>Payé</small>
+              </div>
+              <div>
+                <small>Reste</small>
+                <strong>1 995 €</strong>
+                <small>À régler</small>
+              </div>
+            </div>
+            <div className="mqv-bar" aria-hidden="true">
+              <span />
+            </div>
+            <p className="mqv-pay-note">Reportage photo · 2 850 € · acompte encaissé le 4 mars 2027.</p>
+          </section>
+
+          <section className="mqv-card">
+            <h2>Prochaines étapes</h2>
+            <ul className="mqv-check">
+              {STEPS.map((step) => (
+                <li key={step.label} className={step.done ? "is-done" : undefined}>
+                  <i aria-hidden="true" />
+                  <span>{step.label}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <section className="mqv-card mqv-docs">
+          <h2>Documents demandés au couple</h2>
+          {DOCS.map((doc) => (
+            <div key={doc.label} className="mqv-doc">
+              <span>{doc.label}</span>
+              <em>{doc.status}</em>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
