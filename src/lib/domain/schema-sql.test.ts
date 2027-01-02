@@ -143,6 +143,12 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "vendor_client_imports",
+      "vendor_client_import_rows",
+      "vendor_followup_settings",
+      "vendor_followup_sends",
+      "gallery_activity",
+      "copyright_assignments",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -293,6 +299,23 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const imports = readFileSync("supabase/migrations/20270102210000_client_import.sql", "utf8");
+    expect(imports).toContain("undo_last_client_import");
+    expect(imports).toContain("enable row level security");
+    expect(imports).toContain("ne pas appliquer");
+    const followups = readFileSync("supabase/migrations/20270102211000_vendor_followups.sql", "utf8");
+    expect(followups).toContain("run_vendor_followups");
+    expect(followups).toContain("confirmed_at is not null");
+    expect(followups).toContain("'followup'");
+    const album = readFileSync("supabase/migrations/20270102212000_gallery_album_activity.sql", "utf8");
+    expect(album).toContain("gallery_activity");
+    expect(album).toContain("album_favorite_limit");
+    expect(album).toContain("validate_album_selection");
+    const rights = readFileSync("supabase/migrations/20270102213000_copyright_assignment.sql", "utf8");
+    expect(rights).toContain("copyright_assignments");
+    expect(rights).toContain("enable row level security");
+    expect(rights).toContain("is_wedding_couple");
+    expect(rights).toContain("ne pas appliquer");
   });
 
   it("does not embed a shared access code", () => {

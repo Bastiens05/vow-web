@@ -15,6 +15,8 @@ import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadInvoiceAssignments } from "@/server/copyright-assignment";
+import { assignmentInvoiceLine } from "@/lib/domain/copyright-assignment";
 
 function invoiceKind(title: string, amountCents: number): DocumentKind {
   if (amountCents < 0 || /avoir/i.test(title)) return "avoir";
@@ -88,6 +90,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     recordedOnDocumentCents: acomptePayment?.amount_cents ?? 0,
   });
 
+  const assignments = await loadInvoiceAssignments(invoice.id, invoice.quote_id);
+  const assignmentItems = assignments.map((row) => ({
+    title: "Cession de droits d'auteur",
+    amount: row.price_mode === "included" ? "Incluse" : formatPdfEuros(row.amount_cents),
+    detail: assignmentInvoiceLine(row.payload, weddingDate, quoteLabel || "devis signé"),
+  }));
   const items =
     kind === "avoir"
       ? [
@@ -104,6 +112,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
               amount: formatPdfEuros(invoice.amount_cents),
               detail: `Acompte · ${quote?.title || invoice.title}`,
             },
+            ...assignmentItems,
           ]
         : [
             {
@@ -111,6 +120,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
               amount: formatPdfEuros(invoice.amount_cents),
               detail: `1 × ${formatPdfEuros(invoice.amount_cents)} · ${invoice.title}`,
             },
+            ...assignmentItems,
           ];
 
   const paymentRows =
@@ -204,9 +214,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Droit à l’image et droits d’usage",
-        paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial.",
-        ],
+        paragraphs:
+          assignments.length > 0
+            ? assignments.map((row) => row.clause_text)
+            : [
+                "Le prestataire reste auteur des photographies. L'usage privé et familial des photos livrées est inclus gratuitement. Toute extension nécessite un écrit distinct.",
+              ],
       },
       { title: "Médiation de la consommation", paragraphs: [settings.mediator || settings.mediatorWebsite ? `Le client peut recourir au médiateur de la consommation : ${mediatorMention(settings.mediator, settings.mediatorWebsite)}.` : "Le client peut recourir à un médiateur de la consommation. Le prestataire communique ses coordonnées sur demande."] },
       {

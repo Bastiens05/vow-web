@@ -44,7 +44,8 @@ const ROWS = [
   { group: "Activité", href: "/reglages?v=agenda", label: "Synchroniser avec mon agenda", detail: "Lien privé pour Google Agenda, Apple Calendrier et Outlook" },
   { group: "Activité", href: "/reglages?v=notifications", label: "Notifications", detail: "E-mails, notifications dans l'application" },
   { group: "Activité", href: "/reglages?v=equipe", label: "Équipe et second shooter", detail: "Assistant, renforts" },
-  { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "Pixieset, CSV, zip, Google Drive" },
+  { group: "Activité", href: "/reglages?v=import", label: "Importer", detail: "CSV clients, devis, galeries par lot" },
+  { group: "Activité", href: "/reglages?v=relances", label: "Relances automatiques", detail: "Acompte, solde, questionnaire, galerie" },
   { group: "Compte", href: "/reglages?v=abonnement", label: "Abonnement et factures", detail: "Formule Ringlink et factures" },
   { group: "Compte", href: "/reglages?v=donnees", label: "Données et RGPD", detail: "Export, suppression, consentements, sous-traitants" },
   { group: "Compte", href: "/reglages?v=securite", label: "Sécurité", detail: "Mot de passe, sessions" },
@@ -361,6 +362,12 @@ export default async function SettingsPage({
       body = (
         <p>
           <Link href="/reglages/import">Ouvrir l&apos;import</Link>
+        </p>
+      );
+    } else if (view === "relances") {
+      body = (
+        <p>
+          <Link href="/reglages/relances">Ouvrir les relances automatiques</Link>
         </p>
       );
     } else if (view === "agenda") {

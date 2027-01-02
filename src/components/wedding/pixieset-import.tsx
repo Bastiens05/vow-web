@@ -20,6 +20,16 @@ type Source = {
   status: "pret" | "envoi" | "ok" | "erreur";
 };
 
+function folderLabel(file: File | undefined): string {
+  const path = (file as File & { webkitRelativePath?: string } | undefined)?.webkitRelativePath || "";
+  return path.split("/").filter(Boolean)[0] || "Dossier";
+}
+
+function matchWedding(label: string, weddings: WeddingOption[]): string {
+  const folded = label.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return weddings.find((wedding) => folded.includes(wedding.title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(" ")[0] ?? ""))?.id ?? "";
+}
+
 async function put(url: string, body: Blob, type: string) {
   const response = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body });
   if (!response.ok) throw new Error("Envoi interrompu.");
@@ -98,7 +108,7 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         next.push({
           id: `${file.name}-${file.size}`,
           label: file.name.replace(/\.zip$/i, ""),
-          weddingId: weddings[0]?.id ?? "",
+          weddingId: matchWedding(file.name.replace(/\.zip$/i, ""), weddings) || weddings[0]?.id || "",
           zip: file,
           expected: entries.length,
           imported: 0,
@@ -111,8 +121,8 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
     if (loose.length > 0) {
       next.push({
         id: `dossier-${loose.length}-${loose[0]?.name ?? "photos"}`,
-        label: "Dossier",
-        weddingId: weddings[0]?.id ?? "",
+        label: folderLabel(loose[0]),
+        weddingId: matchWedding(folderLabel(loose[0]), weddings) || weddings[0]?.id || "",
         files: loose,
         expected: loose.length,
         imported: 0,
@@ -173,8 +183,8 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
         <p className="fine">
           <Link href="/galerie">Galeries</Link>
         </p>
-        <h1>Import</h1>
-        <p className="fine">Source de l’import : Pixieset. L’import se fait par zip, sans connexion à Pixieset.</p>
+        <h1>Import par lot</h1>
+        <p className="fine">Plusieurs dossiers ou fichiers d’un coup, chacun rattaché à un mariage. L’ordre Pixieset est conservé. Aucun e-mail n’est envoyé.</p>
         <ol className="galerie-steps">
           <li className={step === "import" ? "on" : ""}>1. Fichier</li>
           <li className={step === "choix" ? "on" : ""}>2. Choix des galeries</li>
@@ -190,8 +200,8 @@ export function PixiesetImport({ weddings }: { weddings: WeddingOption[] }) {
               void addFiles(event.dataTransfer.files);
             }}
           >
-            <h2>Déposer les exports Pixieset</h2>
-            <p className="fine">Un zip Gallery Download par galerie, ou un dossier. Les dossiers du zip deviennent les sections. L’ordre Pixieset est conservé.</p>
+            <h2>Déposer plusieurs galeries</h2>
+            <p className="fine">Ajoutez plusieurs zip ou dossiers. Chaque lot se rattache ensuite à un mariage. Les dossiers du zip deviennent les sections.</p>
             <label className="galerie-btn">
               Choisir un zip
               <input type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => void addFiles(event.target.files ?? [])} />

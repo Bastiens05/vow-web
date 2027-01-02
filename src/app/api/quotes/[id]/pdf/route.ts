@@ -14,6 +14,8 @@ import { sellerIdentityLine } from "@/lib/domain/document-settings";
 import { documentRegistrationLine } from "@/lib/legal-config";
 import { createClient } from "@/lib/supabase/server";
 import { loadDocumentSettings } from "@/server/document-settings";
+import { loadQuoteAssignments } from "@/server/copyright-assignment";
+import { assignmentInvoiceLine } from "@/lib/domain/copyright-assignment";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -57,6 +59,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const weddingDate = wedding?.wedding_date ? formatLongDate(wedding.wedding_date) : "Date à fixer";
   const venue = [wedding?.venue_name, wedding?.venue_city].filter(Boolean).join(", ") || "Lieu à confirmer";
   const vat = quoteVatMention(identity?.vat_exempt !== false);
+  const assignments = vendor?.category === "photographer" ? await loadQuoteAssignments(quote.id) : [];
+  const assignmentItems = assignments.map((row) => ({
+    title: "Cession de droits d'auteur",
+    amount: row.price_mode === "included" ? "Incluse" : formatPdfEuros(row.amount_cents),
+    detail: assignmentInvoiceLine(row.payload, weddingDate, numberLabel),
+  }));
   const pdf = await buildDocumentPdf({
     kind: "devis",
     brand,
@@ -76,9 +84,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     items: [
       {
         title: quote.title,
-        amount: formatPdfEuros(amount),
-        detail: `1 × ${formatPdfEuros(amount)} · ${quote.title}`,
+        amount: formatPdfEuros(amount - assignments.reduce((sum, row) => sum + (row.price_mode === "separate" ? row.amount_cents + Math.round(row.amount_cents * (row.vat_rate / 100)) : 0), 0)),
+        detail: `1 × ${quote.title}`,
       },
+      ...assignmentItems,
     ],
     totalCaption: "Total TTC",
     totalAmount: formatPdfEuros(amount),
@@ -114,9 +123,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       },
       {
         title: "Droit à l’image et droits d’usage",
-        paragraphs: [
-          "Le prestataire reste auteur des photographies. Après paiement intégral, il cède au couple, à titre non exclusif, les droits de reproduire et représenter les photos livrées pour un usage privé et non commercial, dans le monde entier, sur tous supports, pendant 50 ans. Toute diffusion publique ou commerciale nécessite un accord écrit distinct.",
-        ],
+        paragraphs:
+          assignments.length > 0
+            ? assignments.map((row) => row.clause_text)
+            : [
+                "Le prestataire reste auteur des photographies. L'usage privé et familial des photos livrées est inclus gratuitement, conformément au contrat existant. Toute extension (réseaux sociaux, usage commercial) nécessite un écrit distinct.",
+              ],
       },
       {
         title: "Force majeure",

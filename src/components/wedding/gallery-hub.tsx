@@ -12,6 +12,9 @@ type Row = {
   status: string;
   created: boolean;
   thumb: string | null;
+  opens?: number;
+  views?: number;
+  downloads?: number;
 };
 
 export function GalleryHub({ rows }: { rows: Row[] }) {
@@ -68,6 +71,9 @@ export function GalleryHub({ rows }: { rows: Row[] }) {
             <span>Date</span>
             <span>Photos</span>
             <span>Statut</span>
+            <span>Ouvertures</span>
+            <span>Vues</span>
+            <span>Téléchargements</span>
           </div>
           {rows
             .filter((row) => row.created)
@@ -87,6 +93,9 @@ export function GalleryHub({ rows }: { rows: Row[] }) {
                   {row.count} photo{row.count > 1 ? "s" : ""}
                 </span>
                 <span>{row.status}</span>
+                <span>{row.opens ?? 0}</span>
+                <span>{row.views ?? 0}</span>
+                <span>{row.downloads ?? 0}</span>
               </Link>
             ))}
         </div>

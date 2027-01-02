@@ -60,6 +60,8 @@ export function GalleryStudio({
   share,
   presentation,
   facesEnabled = false,
+  albumLimit = 60,
+  albumValidated = false,
 }: {
   weddingId: string;
   title: string;
@@ -83,6 +85,8 @@ export function GalleryStudio({
   share?: { token: string | null; download: boolean; zip: boolean; favorites: boolean; expiresAt: string | null; hasPassword: boolean };
   presentation?: GalleryPresentation;
   facesEnabled?: boolean;
+  albumLimit?: number;
+  albumValidated?: boolean;
 }) {
   const [queue, setQueue] = useState<Item[]>([]);
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -317,9 +321,11 @@ export function GalleryStudio({
   }
 
   function toggleFavorite(photoId: string) {
+    if (albumValidated) return;
     setFavorites((currentSet) => {
       const next = new Set(currentSet);
       if (next.has(photoId)) next.delete(photoId);
+      else if (albumLimit > 0 && next.size >= albumLimit) return currentSet;
       else next.add(photoId);
       void fetch("/api/galerie/favori", {
         method: "POST",
@@ -661,6 +667,27 @@ export function GalleryStudio({
                 </label>
               </div>
               <div className="share-setting">
+                <label htmlFor="gallery-album-limit">
+                  <h3>Limite de favoris album</h3>
+                  <p>Nombre maximum de photos que le couple peut retenir pour l&apos;album.</p>
+                </label>
+                <input
+                  id="gallery-album-limit"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={albumLimit}
+                  onBlur={(event) => {
+                    const limit = Number(event.target.value);
+                    void fetch("/api/galerie/album-limite", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ weddingId, limit }),
+                    });
+                  }}
+                />
+              </div>
+              <div className="share-setting">
                 <label htmlFor="gallery-fav">
                   <h3>Favoris</h3>
                   <p>Permettre au couple de marquer les photos qu’il préfère.</p>
@@ -799,7 +826,13 @@ export function GalleryStudio({
         {!photographer ? photoSections() : null}
         {!guest && (!photographer || tab === "photos") ? (
           <p>
-            {favorites.size} favori{favorites.size > 1 ? "s" : ""}
+            {favorites.size} / {albumLimit} favori{albumLimit > 1 ? "s" : ""} pour l&apos;album
+            {couple ? (
+              <>
+                {" · "}
+                <Link href={`/mariage/${weddingId}/selection`}>Voir et valider la sélection</Link>
+              </>
+            ) : null}
           </p>
         ) : null}
         {(canDownload || canZip) && (!photographer || tab === "photos") ? (
