@@ -6,6 +6,14 @@ import { SIGNUP_METIERS, SIGNUP_STATUTS, defaultUrssafNature, passwordPromptStay
 import type { VendorCategory } from "@/lib/domain/categories";
 import type { LegalStatus } from "@/lib/domain/activity-profile";
 import type { VendorPlan } from "@/lib/domain/plans";
+import {
+  TESTER_CHARTER_CHECKBOX,
+  TESTER_CONSENT_ERROR,
+  TESTER_CONSENT_UNDER,
+  TESTER_DPA_CHECKBOX,
+  TESTER_HOSTING_LINE,
+  lookupInviteMessage,
+} from "@/lib/domain/beta-testers";
 import { signUp, type ActionState } from "@/server/actions/auth";
 import "@/styles/maquette-inscription.css";
 
@@ -16,6 +24,7 @@ const PLANS = [
 ] as const;
 
 const STORAGE_KEY = "ringlink-vendor-signup";
+const TESTER_STORAGE_KEY = "ringlink-vendor-signup-testeur";
 const STEP_COUNT = 6;
 
 type Draft = Omit<VendorSignupFields, "password"> & { step: number; founder: boolean };
@@ -49,6 +58,10 @@ export function VendorSignupImmersive({
   initialPlan,
   initialReferral,
   inviteToken,
+  initialFullName,
+  testerToken,
+  testerLifetime = false,
+  testerInviteError,
 }: {
   nextPath: string;
   initialEmail?: string;
@@ -56,27 +69,34 @@ export function VendorSignupImmersive({
   initialPlan?: VendorPlan;
   initialReferral?: string;
   inviteToken?: string;
+  initialFullName?: string;
+  testerToken?: string;
+  testerLifetime?: boolean;
+  testerInviteError?: string;
 }) {
+  const storageKey = testerToken ? TESTER_STORAGE_KEY : STORAGE_KEY;
   const stored = useSyncExternalStore(
     () => () => {},
-    () => sessionStorage.getItem(STORAGE_KEY),
+    () => sessionStorage.getItem(storageKey),
     () => null,
   );
   const [edited, setEdited] = useState<Draft | null>(null);
-  const draft = edited ?? restoreDraft(stored, initialEmail, initialCategory, initialPlan);
+  const draft = edited ?? restoreDraft(stored, initialEmail, initialCategory, testerToken ? "studio" : initialPlan, initialFullName);
   const [password, setPassword] = useState("");
   const [askPassword, setAskPassword] = useState(false);
+  const [charterAccepted, setCharterAccepted] = useState(false);
+  const [dpaAccepted, setDpaAccepted] = useState(false);
   const [errors, setErrors] = useState<VendorSignupErrors>({});
   const [state, action, pending] = useActionState(signUp, {} as ActionState);
 
-  const fields: VendorSignupFields = { ...draft, password };
+  const fields: VendorSignupFields = { ...draft, password, plan: testerToken ? "studio" : draft.plan };
   const step = draft.step;
   const showPasswordAgain = passwordPromptStaysVisible(askPassword || (step === 6 && password.length === 0), password.length);
 
   function patch(update: Partial<Draft>) {
-    const next = { ...draft, ...update };
+    const next = { ...draft, ...update, plan: testerToken ? "studio" : (update.plan ?? draft.plan) };
     setEdited(next);
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    sessionStorage.setItem(storageKey, JSON.stringify(next));
     setErrors({});
   }
 
@@ -129,11 +149,14 @@ export function VendorSignupImmersive({
             if (password.length < 8) {
               nextErrors.password = "Saisissez à nouveau votre mot de passe pour terminer l’inscription.";
             }
+            if (testerToken && (!charterAccepted || !dpaAccepted)) {
+              nextErrors.termsAccepted = TESTER_CONSENT_ERROR;
+            }
             if (Object.keys(nextErrors).length > 0) {
               event.preventDefault();
               setErrors(nextErrors);
             } else {
-              sessionStorage.removeItem(STORAGE_KEY);
+              sessionStorage.removeItem(storageKey);
             }
           }}
           onKeyDown={(event) => {
@@ -160,12 +183,20 @@ export function VendorSignupImmersive({
           <input type="hidden" name="street" value={draft.street} />
           <input type="hidden" name="postcode" value={draft.postcode} />
           <input type="hidden" name="city" value={draft.city} />
-          <input type="hidden" name="plan" value={draft.plan} />
+          <input type="hidden" name="plan" value={fields.plan} />
           <input type="hidden" name="urssaf_nature" value={category ? defaultUrssafNature(category) : "liberal"} />
           <input type="hidden" name="has_accountant" value="non" />
           <input type="hidden" name="terms" value={draft.legalAccepted && draft.termsAccepted ? "1" : ""} />
           {inviteToken ? <input type="hidden" name="invite" value={inviteToken} /> : null}
+          {testerToken ? <input type="hidden" name="testeur" value={testerToken} /> : null}
+          {testerToken && charterAccepted ? <input type="hidden" name="charte" value="1" /> : null}
+          {testerToken && dpaAccepted ? <input type="hidden" name="dpa" value="1" /> : null}
           {initialReferral ? <input type="hidden" name="parrain" value={initialReferral} /> : null}
+          {testerInviteError ? (
+            <p className="mi-error" role="alert">
+              {lookupInviteMessage(testerInviteError)}
+            </p>
+          ) : null}
 
           {step === 1 ? (
             <section>
@@ -246,7 +277,20 @@ export function VendorSignupImmersive({
             </section>
           ) : null}
 
-          {step === 5 ? (
+          {step === 5 && testerToken ? (
+            <section>
+              <p className="mi-kicker">Votre accès</p>
+              <h1>{testerLifetime ? "Studio offert à vie" : "Studio gratuit pendant 90 jours"}</h1>
+              <p className="mi-lead">
+                {testerLifetime
+                  ? "Votre accès Studio est offert, sans paiement ni date de fin. Aucune carte bancaire."
+                  : "La formule Studio est gratuite pendant 90 jours, sans paiement ni carte bancaire."}
+              </p>
+              <p className="mi-help">{TESTER_HOSTING_LINE}</p>
+            </section>
+          ) : null}
+
+          {step === 5 && !testerToken ? (
             <section>
               <p className="mi-kicker">Votre formule</p>
               <h1>Choisissez votre offre</h1>
@@ -311,6 +355,24 @@ export function VendorSignupImmersive({
                 <span>Je confirme ces mentions légales. Elles figureront sur mes devis et factures.</span>
               </label>
               <FieldError message={errors.legalAccepted} />
+              {testerToken ? (
+                <>
+                  <label className="mi-check">
+                    <input type="checkbox" checked={charterAccepted} onChange={(event) => setCharterAccepted(event.target.checked)} />
+                    <span>
+                      {TESTER_CHARTER_CHECKBOX}{" "}
+                      <Link href="/charte-testeurs">charte du programme testeurs</Link>
+                    </span>
+                  </label>
+                  <label className="mi-check">
+                    <input type="checkbox" checked={dpaAccepted} onChange={(event) => setDpaAccepted(event.target.checked)} />
+                    <span>
+                      {TESTER_DPA_CHECKBOX}{" "}
+                      <Link href="/sous-traitance">contrat de sous-traitance</Link>
+                    </span>
+                  </label>
+                </>
+              ) : null}
               <label className="mi-check">
                 <input type="checkbox" checked={draft.termsAccepted} onChange={(event) => patch({ termsAccepted: event.target.checked })} />
                 <span>
@@ -318,13 +380,20 @@ export function VendorSignupImmersive({
                 </span>
               </label>
               <FieldError message={errors.termsAccepted} />
-              <div className="mi-trial">
-                <p>Essai Pro de 14 jours, sans carte bancaire. Rien n’est prélevé sans votre accord.</p>
-                <p>
-                  À la fin de l’essai, sans abonnement, le compte passe en lecture seule pendant 30 jours. Vous pouvez alors vous abonner ou exporter vos
-                  données. Ensuite, le compte peut être supprimé.
-                </p>
-              </div>
+              {testerToken ? (
+                <div className="mi-trial">
+                  <p>{TESTER_CONSENT_UNDER}</p>
+                  <p>{TESTER_HOSTING_LINE}</p>
+                </div>
+              ) : (
+                <div className="mi-trial">
+                  <p>Essai Pro de 14 jours, sans carte bancaire. Rien n’est prélevé sans votre accord.</p>
+                  <p>
+                    À la fin de l’essai, sans abonnement, le compte passe en lecture seule pendant 30 jours. Vous pouvez alors vous abonner ou exporter vos
+                    données. Ensuite, le compte peut être supprimé.
+                  </p>
+                </div>
+              )}
             </section>
           ) : null}
 
@@ -340,7 +409,7 @@ export function VendorSignupImmersive({
             </button>
           ) : (
             <button className="mi-next" type="submit" disabled={pending}>
-              {pending ? "Création…" : "Continuer"}
+              {pending ? "Création…" : testerToken ? "Activer mon accès" : "Continuer"}
             </button>
           )}
         </form>
@@ -354,12 +423,16 @@ function restoreDraft(
   initialEmail: string,
   initialCategory: VendorCategory | undefined,
   initialPlan: VendorPlan | undefined,
+  initialFullName?: string,
 ): Draft {
+  const parts = (initialFullName ?? "").trim().split(/\s+/).filter(Boolean);
   const base: Draft = {
     ...EMPTY,
     email: initialEmail,
     category: initialCategory ?? "",
     plan: initialPlan ?? "pro",
+    firstName: parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0] ?? "",
+    lastName: parts.length > 1 ? parts[parts.length - 1] ?? "" : "",
   };
   if (!raw) return base;
   try {
@@ -369,6 +442,8 @@ function restoreDraft(
       ...saved,
       email: saved.email || base.email,
       category: saved.category || base.category,
+      firstName: saved.firstName || base.firstName,
+      lastName: saved.lastName || base.lastName,
       plan: saved.plan || base.plan,
       step: saved.step && saved.step >= 1 && saved.step <= STEP_COUNT ? saved.step : 1,
     };

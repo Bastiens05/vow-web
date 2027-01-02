@@ -30,4 +30,13 @@ describe("RLS programme testeurs", () => {
     const cron = readFileSync("src/app/api/cron/trial/route.ts", "utf8");
     expect(cron).toContain("purgeExpiredTesterApplications");
   });
+
+  it("compte uniquement les abonnements payants dans founder_paying_count", () => {
+    const paying = readFileSync("supabase/migrations/20270102170000_paying_subscriber_count.sql", "utf8");
+    expect(paying).toContain("coalesce(b.comped, false) = false");
+    expect(paying).toContain("vendor_account_is_admin");
+    expect(paying).toContain("from public.admins");
+    expect(paying).toContain("from public.admin_emails");
+    expect(paying).toContain("b.status = 'tester'");
+  });
 });

@@ -126,9 +126,13 @@ export function AuthFlow({
         nextPath={nextPath}
         initialEmail={email}
         initialCategory={category ?? undefined}
-        initialPlan={initialPlan}
+        initialPlan={testerToken ? "studio" : initialPlan}
         initialReferral={initialReferral}
         inviteToken={inviteToken}
+        initialFullName={initialFullName}
+        testerToken={testerToken}
+        testerLifetime={testerLifetime}
+        testerInviteError={testerInviteError}
       />
     );
   }

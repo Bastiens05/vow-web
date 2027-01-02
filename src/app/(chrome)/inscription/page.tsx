@@ -30,11 +30,15 @@ export default async function SignupPage({
     return (
       <VendorSignupImmersive
         nextPath={nextPath}
-        initialEmail={invite?.email ?? params.email ?? ""}
+        initialEmail={(testerOk ? tester?.email : invite?.email) ?? params.email ?? ""}
         initialCategory={category}
-        initialPlan={requestedPlan && isVendorPlan(requestedPlan) ? requestedPlan : invite?.plan && isVendorPlan(invite.plan) ? invite.plan : undefined}
+        initialPlan={testerOk ? "studio" : requestedPlan && isVendorPlan(requestedPlan) ? requestedPlan : invite?.plan && isVendorPlan(invite.plan) ? invite.plan : undefined}
         initialReferral={params.parrain}
         inviteToken={params.invite}
+        initialFullName={fullName || undefined}
+        testerToken={testerOk ? params.testeur : undefined}
+        testerLifetime={Boolean(testerOk && tester?.lifetime_studio)}
+        testerInviteError={params.testeur && !testerOk ? tester?.reason ?? "invalid" : undefined}
       />
     );
   }

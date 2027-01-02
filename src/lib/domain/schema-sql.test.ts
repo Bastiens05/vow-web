@@ -311,6 +311,15 @@ describe("migration", () => {
     expect(applications).toContain("tester_applications");
     expect(applications).toContain("purge_tester_applications");
     expect(applications).toContain("ne pas appliquer");
+    const paying = readFileSync("supabase/migrations/20270102170000_paying_subscriber_count.sql", "utf8");
+    expect(paying).toContain("founder_paying_count");
+    expect(paying).toContain("vendor_account_is_admin");
+    expect(paying).toContain("admin_emails");
+    expect(paying).toContain("subscriber_kpi_counts");
+    expect(paying).toContain("status = 'tester'");
+    expect(paying).toContain("ne pas appliquer");
+    const payingRollback = readFileSync("supabase/rollbacks/20270102170000_paying_subscriber_count.sql", "utf8");
+    expect(payingRollback).toContain("drop function if exists public.subscriber_kpi_counts");
   });
 
   it("does not embed a shared access code", () => {
