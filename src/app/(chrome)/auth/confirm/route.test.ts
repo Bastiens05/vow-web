@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const verifyOtp = vi.fn();
+const getUser = vi.fn();
 const landingPath = vi.fn();
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({
-    auth: { verifyOtp: (...args: unknown[]) => verifyOtp(...args) },
+    auth: {
+      verifyOtp: (...args: unknown[]) => verifyOtp(...args),
+      getUser: (...args: unknown[]) => getUser(...args),
+    },
   }),
 }));
 
@@ -47,7 +51,18 @@ describe("auth/confirm", () => {
 
   it("redirige vers la connexion si verifyOtp échoue", async () => {
     verifyOtp.mockResolvedValue({ error: { message: "expired" } });
+    getUser.mockResolvedValue({ data: { user: null } });
     const response = await GET(new Request("https://ringlink.fr/auth/confirm?token_hash=bad&type=invite"));
     expect(response.headers.get("location")).toContain("/connexion?error=lien");
+  });
+
+  it("renvoie vers le mariage si le lien est déjà consommé mais la session existe", async () => {
+    verifyOtp.mockResolvedValue({ error: { message: "expired" } });
+    getUser.mockResolvedValue({ data: { user: { id: "couple-1" } } });
+    landingPath.mockResolvedValue("/mariage/w1");
+    const response = await GET(
+      new Request("https://ringlink.fr/auth/confirm?token_hash=used&type=invite&next=/invitation/" + "a".repeat(64)),
+    );
+    expect(response.headers.get("location")).toBe("https://ringlink.fr/mariage/w1");
   });
 });

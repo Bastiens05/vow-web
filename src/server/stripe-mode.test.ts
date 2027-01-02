@@ -61,8 +61,14 @@ describe("Stripe hors production", () => {
     expect(tarifsPaymentsOpen(null, { ...live, PAYMENTS_ENABLED: "false" })).toBe(false);
     expect(tarifsPaymentsOpen(null, { ...live, STRIPE_MODE: "test", STRIPE_SECRET_KEY: "sk_test_ok" })).toBe(false);
     const page = readFileSync("src/app/(chrome)/tarifs/page.tsx", "utf8");
+    const invitation = readFileSync("src/app/(chrome)/invitation/[token]/page.tsx", "utf8");
+    expect(invitation).toContain("/connexion?next=");
+    expect(invitation).toContain("preview.status === \"accepted\"");
     expect(page).toContain("tarifsPaymentsOpen");
     expect(page).toContain("vendorSignupHref");
+    expect(page).toContain('export const dynamic = "force-dynamic"');
+    expect(page).toContain("await connection()");
+    expect(page).not.toContain("revalidate = 300");
     expect(page).not.toContain("Boolean(session && paymentsOpenFor");
   });
 

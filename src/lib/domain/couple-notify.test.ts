@@ -3,6 +3,7 @@ import {
   coupleMailDebouncePrefix,
   coupleMailDebouncedEvent,
   coupleMailIdempotencyKey,
+  parseCoupleMailIdempotencyKey,
   coupleMailOutboxKind,
   coupleMessageHref,
   coupleNotifyPlan,
@@ -67,6 +68,11 @@ describe("notifications couple invité", () => {
 
   it("déduplique par événement et destinataire, et espace les e-mails de fil", () => {
     expect(coupleMailIdempotencyKey("quote_sent", "q1:sent", "Lea@Example.com")).toBe("quote_sent:q1:sent:lea@example.com");
+    expect(parseCoupleMailIdempotencyKey("new_message:w1:m2:lea@example.com")).toEqual({
+      eventType: "new_message",
+      eventKey: "w1:m2",
+      email: "lea@example.com",
+    });
     expect(coupleMessageHref("w1", "vendor-1")).toBe("/mariage/w1/messages?avec=vendor-1&fil=vendor-1");
     expect(messageEmailDebounced(new Date(Date.now() - 60_000).toISOString())).toBe(true);
     expect(messageEmailDebounced(new Date(Date.now() - 16 * 60_000).toISOString())).toBe(false);

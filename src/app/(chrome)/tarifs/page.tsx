@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { PLAN_OFFERS, planCardFeatures, vendorSignupHref, type VendorPlan } from "@/lib/domain/plans";
 import { FOUNDERS_OPENING_NOTE, formatPriceEuros, foundersPriceCents } from "@/lib/domain/founders";
 import { normalizeReferralCode, referralSignupHref } from "@/lib/domain/referral";
@@ -10,7 +11,8 @@ import { startSubscriptionCheckout, openBillingPortal } from "@/server/actions/b
 import { BILLING_YEARLY_ENABLED } from "@/lib/domain/stripe-billing";
 
 export const metadata: Metadata = { title: "Tarifs" };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const SAGE_BUTTON = "mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#6b7f62] px-5 text-sm text-white";
 
@@ -19,6 +21,7 @@ export default async function TarifsPage({
 }: {
   searchParams: Promise<{ periode?: string; parrain?: string; paiement?: string; cgv?: string; regle?: string; session_id?: string }>;
 }) {
+  await connection();
   const query = await searchParams;
   const yearly = BILLING_YEARLY_ENABLED && query.periode === "an";
   const referral = normalizeReferralCode(query.parrain);

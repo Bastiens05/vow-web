@@ -58,11 +58,22 @@ export async function buildInvitationConfirmUrl(input: {
   return null;
 }
 
-export async function recoverUnconfirmedAccount(email: string, next: string): Promise<boolean> {
+export async function recoverUnconfirmedAccount(
+  email: string,
+  next: string,
+  password?: string,
+): Promise<"confirmed" | "mailed" | false> {
   const admin = serviceClient();
   if (!admin) return false;
   const user = await findAuthUserByEmail(admin, email);
   if (!user || user.email_confirmed_at) return false;
+  if (password && password.length >= 8) {
+    const updated = await admin.auth.admin.updateUserById(user.id, {
+      password,
+      email_confirm: true,
+    });
+    if (!updated.error) return "confirmed";
+  }
   const url = await buildInvitationConfirmUrl({
     email,
     role: "couple",
@@ -70,7 +81,7 @@ export async function recoverUnconfirmedAccount(email: string, next: string): Pr
     next,
   });
   if (!url) return false;
-  return sendEmail({
+  const mailed = await sendEmail({
     to: email,
     subject: "Terminez votre inscription Ringlink",
     heading: "Votre compte vous attend",
@@ -78,4 +89,5 @@ export async function recoverUnconfirmedAccount(email: string, next: string): Pr
     buttonLabel: "Confirmer mon adresse",
     buttonUrl: url,
   });
+  return mailed ? "mailed" : false;
 }

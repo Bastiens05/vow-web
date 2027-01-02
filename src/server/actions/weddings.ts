@@ -171,7 +171,7 @@ export async function resendInvitationAccess(formData: FormData) {
   const { recoverUnconfirmedAccount, buildInvitationConfirmUrl } = await import("@/server/invitation-link");
   const follow = next.startsWith("/") ? next : `/invitation/${token}`;
   const recovered = await recoverUnconfirmedAccount(preview.email, follow);
-  if (recovered) return;
+  if (recovered === "confirmed" || recovered === "mailed") return;
   const url = await buildInvitationConfirmUrl({
     email: preview.email,
     role: preview.role === "vendor" ? "vendor" : "couple",
