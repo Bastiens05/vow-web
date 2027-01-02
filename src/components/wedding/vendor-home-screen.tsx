@@ -29,6 +29,7 @@ export function VendorHomeScreen({
   customHero = false,
   writesLocked = false,
   brief = [],
+  briefEmpty = false,
   deliveryInfo = "Galeries",
   comptaInfo = "Encaissements",
   marketingInfo = "Publications et avis",
@@ -47,6 +48,7 @@ export function VendorHomeScreen({
   marketingInfo?: string;
   settingsInfo?: string;
   brief?: string[];
+  briefEmpty?: boolean;
   trial?: string | null;
   unread?: number;
   messagesUnread?: number;
@@ -59,6 +61,7 @@ export function VendorHomeScreen({
   writesLocked?: boolean;
 }) {
   const role = category && isVendorCategory(category) ? categoryLabel(category) : "Prestataire";
+  const empty = briefEmpty || brief.length === 0;
   const lines = brief.length > 0 ? brief : ["Aucun mariage à venir pour le moment."];
   const rows = [
     { href: "/livraisons", label: "Livraison", detail: deliveryInfo, icon: "delivery" },
@@ -106,13 +109,18 @@ export function VendorHomeScreen({
             </nav>
           </section>
           <div className="mqv-col">
-            <aside className="mqv-brief" aria-label="Point du matin">
+            <aside className={`mqv-brief${empty ? " is-empty" : ""}`} aria-label="Point du matin">
               <p className="mqv-brief-label">Point du matin</p>
               <p>
                 {lines.map((line) => (
                   <span key={line}>{line}</span>
                 ))}
               </p>
+              {empty ? (
+                <Link className="mqv-brief-action" href="/espace/mariages/nouveau">
+                  Ajoutez votre premier mariage
+                </Link>
+              ) : null}
             </aside>
             <nav className="mqv-side" aria-label="Rubriques">
               {rows.map((item) => (

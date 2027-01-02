@@ -81,6 +81,7 @@ export default async function DashboardPage() {
             : false
         }
         brief={desk.brief}
+        briefEmpty={desk.briefEmpty}
         deliveryInfo={desk.deliveryDetail}
         comptaInfo={desk.comptaDetail}
         marketingInfo={desk.marketingDetail}

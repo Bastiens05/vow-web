@@ -184,6 +184,37 @@ body:has(.mqv) .cookie-banner {
   display: block;
 }
 
+.mqv-brief-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.mqv .mqv-brief-action {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid rgba(107, 127, 98, 0.35);
+  border-radius: 999px;
+  color: #1f2a22;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mqv-brief-action:hover,
+.mqv-brief-action:focus-visible {
+  background: rgba(107, 127, 98, 0.12);
+}
+
+.mqv-brief-action:focus-visible {
+  outline: 2px solid #6b7f62;
+  outline-offset: 2px;
+}
+
 .mqv-main {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
@@ -780,24 +811,29 @@ body:has(.mqv) .cookie-banner {
   .mqv-home .mqv-col {
     height: 100%;
     min-height: 0;
-    justify-content: space-between;
-    gap: 18px;
+    justify-content: flex-start;
+    gap: 16px;
   }
 
   .mqv-home .mqv-brief {
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
   }
 
   .mqv-home .mqv-side {
-    flex: 1;
+    flex: none;
     min-height: 0;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .mqv-home .mqv-row {
     flex: none;
-    min-height: 56px;
-    padding: 8px 0;
+    min-height: 52px;
+    height: 52px;
+    padding: 0;
   }
 
   .mqv-fiche {
@@ -1122,6 +1158,16 @@ body:has(.mqv) .cookie-banner {
     display: flex;
     flex-direction: column;
     align-content: stretch;
+  }
+
+  .mqv-home .mqv-brief,
+  .mqv-home .mqv-side,
+  .mqv-home .mqv-hero,
+  .mqv-home .mqv-photo,
+  .mqv-home .mqv-shortcuts {
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
   }
 
   .mqv-home .mqv-hero {

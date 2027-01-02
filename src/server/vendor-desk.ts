@@ -58,6 +58,7 @@ export type VendorDeskHome = {
   photoAlt: string;
   customHero: boolean;
   brief: string[];
+  briefEmpty: boolean;
   deliveryDetail: string;
   comptaDetail: string;
   marketingDetail: string;
@@ -163,6 +164,7 @@ export async function loadVendorDeskHome(session: SessionProfile, firstName: str
     customHero: Boolean(photoUrl),
     photoAlt: photoUrl ? "Photo d'accueil" : "Photo de mariage par défaut",
     brief,
+    briefEmpty: !next,
     deliveryDetail: openGalleries <= 0 ? "Aucune galerie en cours" : openGalleries === 1 ? "1 galerie en cours" : `${openGalleries} galeries en cours`,
     comptaDetail: collected > 0 ? `${formatEuros(collected)} encaissés` : "Aucun encaissement",
     marketingDetail: pendingContent > 0 ? `${pendingContent} contenu${pendingContent > 1 ? "s" : ""} à valider` : "Publications et avis",
