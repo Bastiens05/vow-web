@@ -54,7 +54,7 @@ export function ReadOnlyGuard({ enabled }: { enabled: boolean }) {
     <div className="rl-readonly-note" role="status">
       <p>
         {note ?? READ_ONLY_WRITE_MESSAGE}{" "}
-        <Link href="/abonnement">Choisir une formule</Link>
+        <Link href="/abonnement">Voir l&apos;abonnement</Link>
         {" · "}
         <Link href="/api/compte/export">Exporter mes données</Link>
       </p>

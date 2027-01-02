@@ -1,5 +1,5 @@
 export const READ_ONLY_WRITE_MESSAGE =
-  "Votre essai est terminé. Votre espace est en lecture seule. Choisissez une formule pour continuer, ou exportez vos données.";
+  "Votre essai est terminé : votre compte est en lecture seule.";
 
 export const READ_ONLY_ALLOWED_TABLES = new Set([
   "notification_reads",
