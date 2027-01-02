@@ -90,14 +90,18 @@ export async function sendInvitationEmail(input: {
   title: string;
   url: string;
   role: "couple" | "vendor";
+  partnerOne?: string;
+  partnerTwo?: string;
 }) {
+  const { coupleGreetingName, greetingLine } = await import("@/lib/domain/auth-confirm");
+  const greeting = greetingLine(coupleGreetingName(input.partnerOne, input.partnerTwo));
   const body = input.role === "vendor"
-    ? "Les mariés vous ouvrent leur espace. Le lien vous y dépose directement."
-    : "Votre espace mariage est prêt. Le lien vous y dépose directement.";
+    ? `${greeting}\nLes mariés vous ouvrent leur espace. Le lien vous y dépose directement.`
+    : `${greeting}\nVotre espace mariage est prêt. Le lien vous y dépose directement.`;
   await sendEmail({
     to: input.to,
     subject: `Invitation · ${input.title}`,
-    heading: input.title,
+    heading: greeting,
     body,
     buttonLabel: "Ouvrir mon espace",
     buttonUrl: input.url,
