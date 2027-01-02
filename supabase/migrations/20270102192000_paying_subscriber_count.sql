@@ -1,7 +1,7 @@
 -- Compteurs d'abonnés réels : uniquement les abonnements payants.
 -- Exclut les accès offerts, les essais, les testeurs 90 jours et les comptes admin.
 -- Fichier de migration seulement : ne pas appliquer depuis cette PR.
--- Réversible : voir supabase/rollbacks/20270102170000_paying_subscriber_count.sql
+-- Réversible : voir supabase/rollbacks/20270102192000_paying_subscriber_count.sql
 
 create or replace function public.vendor_account_is_admin(p_vendor_id uuid)
 returns boolean

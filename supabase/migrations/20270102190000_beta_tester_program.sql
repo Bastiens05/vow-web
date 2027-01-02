@@ -2,7 +2,16 @@
 -- retours in-app. Plafond dur : 20 places. Une invitation révoquée non utilisée
 -- ou expirée non utilisée libère sa place.
 -- Fichier de migration seulement : ne pas appliquer depuis cette PR.
--- Réversible : voir supabase/rollbacks/20270102150000_beta_tester_program.sql
+-- Réversible : voir supabase/rollbacks/20270102190000_beta_tester_program.sql
+
+insert into public.comp_plan_emails (email, plan) values ('arganne.photos@gmail.com','studio') on conflict (email) do update set plan = excluded.plan;
+
+update public.vendor_billing b
+set updated_at = now()
+from public.vendor_profiles v
+join public.profiles p on p.id = v.user_id
+where b.vendor_id = v.id
+  and lower(p.email) = 'arganne.photos@gmail.com';
 
 alter table public.vendor_billing
   add column if not exists beta_tester boolean not null default false,

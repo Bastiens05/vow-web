@@ -1,4 +1,5 @@
 -- Annulation additive du programme testeurs. Ne pas exécuter depuis cette PR.
+delete from public.comp_plan_emails where email = 'arganne.photos@gmail.com';
 -- Remet vendor_writes_allowed à la version lecture seule d'essai.
 
 drop trigger if exists weddings_guard_beta_tester on public.weddings;

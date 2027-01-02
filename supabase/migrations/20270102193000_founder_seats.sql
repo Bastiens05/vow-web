@@ -2,7 +2,7 @@
 -- Attribution atomique au paiement. Une place prise est conservée tant que l'abonnement
 -- reste actif ; elle est perdue après résiliation ou 30 jours d'impayé.
 -- Fichier de migration seulement : ne pas appliquer depuis cette PR.
--- Réversible : voir supabase/rollbacks/20270102180000_founder_seats.sql
+-- Réversible : voir supabase/rollbacks/20270102193000_founder_seats.sql
 
 alter table public.vendor_billing
   add column if not exists founder_unpaid_since timestamptz;

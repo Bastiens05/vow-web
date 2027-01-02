@@ -1,6 +1,6 @@
 -- Candidatures publiques au programme testeurs.
 -- Fichier de migration seulement : ne pas appliquer depuis cette PR.
--- Réversible : voir supabase/rollbacks/20270102160000_tester_applications.sql
+-- Réversible : voir supabase/rollbacks/20270102191000_tester_applications.sql
 
 create table if not exists public.tester_applications (
   id uuid primary key default gen_random_uuid(),

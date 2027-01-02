@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { hasActiveSubscriptionForDirectory } from "./beta-testers";
 import {
@@ -29,6 +30,25 @@ describe("compteurs d'abonnés réels", () => {
     ).toBe("offered");
     expect(subscriberKpiBucket({ status: "active", comped: true, email: "arganne@example.com" })).toBe("offered");
     expect(isPayingSubscriber({ status: "active", comped: true })).toBe(false);
+  });
+
+  it("classe Arganne en accès offert, hors payants, testeurs et fondateurs", () => {
+    const arganne = {
+      status: "active",
+      comped: true,
+      email: "arganne.photos@gmail.com",
+      betaTester: true,
+    };
+    expect(subscriberKpiBucket(arganne)).toBe("offered");
+    expect(isPayingSubscriber(arganne)).toBe(false);
+    expect(countSubscriberKpis([arganne, { status: "active", comped: false }])).toEqual({
+      paying: 1,
+      offered: 1,
+      testers: 0,
+      goal: PAYING_SUBSCRIBER_GOAL,
+    });
+    const migration = readFileSync("supabase/migrations/20270102190000_beta_tester_program.sql", "utf8");
+    expect(migration).toContain("insert into public.comp_plan_emails (email, plan) values ('arganne.photos@gmail.com','studio') on conflict (email) do update set plan = excluded.plan;");
   });
 
   it("exclut les comptes admin_emails et admins même s'ils sont actifs", () => {

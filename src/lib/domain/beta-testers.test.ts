@@ -21,6 +21,7 @@ import {
   applicationPurgeDue,
   TESTER_APPLICATION_NOTICE,
 } from "./beta-testers";
+import { subscriberKpiBucket } from "./subscriber-kpis";
 
 const now = new Date("2027-01-02T12:00:00.000Z");
 
@@ -49,6 +50,13 @@ describe("programme testeurs", () => {
     expect(testerPlacesTaken([lifetime], now)).toBe(0);
     expect(occupiesFoundersPlace(lifetime, now)).toBe(false);
     expect(canCreateTesterInvite(20, true)).toBe(true);
+    expect(
+      subscriberKpiBucket({
+        status: "active",
+        comped: true,
+        email: "arganne.photos@gmail.com",
+      }),
+    ).toBe("offered");
   });
 
   it("limite Studio offert à vie à un seul usage et laisse les add-ons facturables", () => {
