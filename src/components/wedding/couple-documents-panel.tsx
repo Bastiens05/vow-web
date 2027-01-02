@@ -14,10 +14,15 @@ function frenchStatus(status: string): string {
 
 export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string }) {
   const supabase = await createClient();
-  const [{ data: quotes }, { data: invoices }] = await Promise.all([
+  const [{ data: quotes }, { data: invoices }, { data: contracts }] = await Promise.all([
     supabase.from("quotes").select("id, title, amount_cents, status, number").eq("wedding_id", weddingId).neq("status", "draft"),
     supabase.from("invoices").select("id, wedding_id, quote_id, title, amount_cents, status, number, vendor_id, vat_exempt").eq("wedding_id", weddingId),
+    supabase.from("wedding_contracts").select("id, quote_id, title, status").eq("wedding_id", weddingId).neq("status", "draft"),
   ]);
+  const quoteIds = (quotes ?? []).map((quote) => quote.id);
+  const { data: optionLines } = quoteIds.length
+    ? await supabase.from("quote_lines").select("id, quote_id, title, optional, kind").in("quote_id", quoteIds)
+    : { data: [] };
   const invoiceIds = (invoices ?? []).map((invoice) => invoice.id);
   const { data: payments } = invoiceIds.length
     ? await supabase.from("invoice_payments").select("invoice_id, kind, amount_cents").in("invoice_id", invoiceIds)
@@ -39,7 +44,23 @@ export async function CoupleDocumentsPanel({ weddingId }: { weddingId: string })
           <a className="mk-btn-outline" href={`/api/quotes/${quote.id}/pdf`}>
             Télécharger le devis
           </a>
-          {quote.status === "sent" ? <QuoteResponse quoteId={quote.id} weddingId={weddingId} title={quote.title} /> : null}
+          {quote.status === "sent" ? (
+            <QuoteResponse
+              quoteId={quote.id}
+              weddingId={weddingId}
+              title={quote.title}
+              options={(optionLines ?? [])
+                .filter((line) => line.quote_id === quote.id && (line.optional || line.kind === "option"))
+                .map((line) => ({ id: line.id, title: line.title }))}
+            />
+          ) : null}
+          {(contracts ?? [])
+            .filter((contract) => contract.quote_id === quote.id)
+            .map((contract) => (
+              <a key={contract.id} className="mk-btn-outline" href={`/mariage/${weddingId}/contrat/${contract.id}`}>
+                Contrat · {contract.status === "signed" ? "Signé" : "À signer"}
+              </a>
+            ))}
         </article>
       ))}
       {(invoices ?? []).map((invoice) => (

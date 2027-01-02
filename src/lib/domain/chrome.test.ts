@@ -66,6 +66,9 @@ describe("backTarget", () => {
       label: "Documents",
       href: "/mariage/abc/bulles",
     });
+    expect(backTarget("/mariage/abc/devis/q1", "vendor", false)).toEqual({ label: "Devis", href: "/mariage/abc/devis" });
+    expect(backTarget("/mariage/abc/contrat/c1", "vendor", false)).toEqual({ label: "Documents", href: "/mariage/abc/devis" });
+    expect(backTarget("/mariage/abc/contrat/c1", "couple", false)).toEqual({ label: "Documents", href: "/mariage/abc/documents" });
   });
 });
 

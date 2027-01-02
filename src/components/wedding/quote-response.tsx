@@ -5,7 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Field, TextArea } from "@/components/ui/field";
 import { respondToQuote } from "@/server/actions/ledger";
 
-export function QuoteResponse({ quoteId, weddingId, title }: { quoteId: string; weddingId: string; title: string }) {
+export function QuoteResponse({
+  quoteId,
+  weddingId,
+  title,
+  options = [],
+}: {
+  quoteId: string;
+  weddingId: string;
+  title: string;
+  options?: { id: string; title: string }[];
+}) {
   const [mode, setMode] = useState<"accept" | "refuse" | null>(null);
   return (
     <div className="grid gap-3">
@@ -23,6 +33,12 @@ export function QuoteResponse({ quoteId, weddingId, title }: { quoteId: string; 
           <input type="hidden" name="wedding_id" value={weddingId} />
           <input type="hidden" name="accept" value="yes" />
           <p className="text-sm leading-6">Confirmer l&apos;acceptation du devis « {title} » ?</p>
+          {options.map((option) => (
+            <label key={option.id} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="option_id" value={option.id} />
+              {option.title}
+            </label>
+          ))}
           <div className="flex flex-wrap gap-2">
             <Button type="submit">Confirmer l&apos;acceptation</Button>
             <Button type="button" variant="ghost" onClick={() => setMode(null)}>

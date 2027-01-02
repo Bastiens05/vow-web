@@ -143,6 +143,14 @@ describe("migration", () => {
       "venue_scout_notes",
       "admin_purge_log",
       "trial_lifecycle_sends",
+      "quote_catalog_items",
+      "quote_templates",
+      "quote_template_lines",
+      "quote_lines",
+      "vendor_contract_templates",
+      "wedding_contracts",
+      "contract_signers",
+      "signature_proofs",
     ]);
     for (const table of tables) {
       expect(sql).toContain(`alter table public.${table} enable row level security`);
@@ -289,6 +297,14 @@ describe("migration", () => {
     expect(webhook).toContain("notification_deliveries_provider_message_id_idx");
     expect(webhook).toContain("provider_message_id");
     expect(webhook).toContain("ne pas appliquer");
+    const lines = readFileSync("supabase/migrations/20270102230100_quote_lines_catalog.sql", "utf8");
+    expect(lines).toContain("quote_lines");
+    expect(lines).toContain("copyright");
+    expect(lines).toContain("enable row level security");
+    const proofs = readFileSync("supabase/migrations/20270102230400_signature_proofs.sql", "utf8");
+    expect(proofs).toContain("signature_proofs");
+    expect(proofs).toContain("withdrawal_waiver");
+    expect(proofs).toContain("pdf_sha256");
   });
 
   it("does not embed a shared access code", () => {

@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import {
+  balanceDueOn,
+  defaultQuoteSchedule,
+  depositCentsFromQuote,
+  lineNetCents,
+  parseQuoteLinesFromForm,
+  quoteLinesSubtotalCents,
+  vatMentionForRegime,
+} from "./quote-lines";
+
+describe("lignes de devis", () => {
+  it("calcule le net après remise et ignore une option non retenue", () => {
+    expect(lineNetCents({ quantity: 2, unitPriceCents: 10000, discountPercent: 10 })).toBe(18000);
+    const total = quoteLinesSubtotalCents([
+      {
+        kind: "service",
+        title: "Reportage",
+        description: "",
+        quantity: 1,
+        unitPriceCents: 200000,
+        discountPercent: 0,
+        optional: false,
+        selected: true,
+      },
+      {
+        kind: "option",
+        title: "Album",
+        description: "",
+        quantity: 1,
+        unitPriceCents: 40000,
+        discountPercent: 0,
+        optional: true,
+        selected: false,
+      },
+      {
+        kind: "copyright",
+        title: "Cession de droits d'auteur",
+        description: "Usage privé",
+        quantity: 1,
+        unitPriceCents: 0,
+        discountPercent: 0,
+        optional: false,
+        selected: true,
+      },
+    ]);
+    expect(total).toBe(200000);
+  });
+
+  it("calcule l'acompte en pourcentage ou en montant", () => {
+    expect(depositCentsFromQuote({ totalCents: 200000, depositKind: "percent", depositValue: 30 })).toBe(60000);
+    expect(depositCentsFromQuote({ totalCents: 200000, depositKind: "amount", depositValue: 50000 })).toBe(50000);
+  });
+
+  it("place le solde à J-30", () => {
+    expect(balanceDueOn("2027-06-12", "2027-01-02")).toBe("2027-05-13");
+    const schedule = defaultQuoteSchedule({
+      totalCents: 200000,
+      depositKind: "percent",
+      depositValue: 30,
+      weddingDate: "2027-06-12",
+      issuedOn: "2027-01-02",
+    });
+    expect(schedule[0]?.amountCents).toBe(60000);
+    expect(schedule[1]?.dueOn).toBe("2027-05-13");
+    expect(schedule[1]?.amountCents).toBe(140000);
+  });
+
+  it("affiche la mention TVA du régime", () => {
+    expect(vatMentionForRegime({ vatExempt: true, vatRate: 0, mention: "cgi" })).toContain("293 B");
+    expect(vatMentionForRegime({ vatExempt: false, vatRate: 20, mention: "cibs" })).toBe("TVA 20 % incluse");
+  });
+
+  it("lit les lignes d'un formulaire, y compris une ligne générique", () => {
+    const form = new FormData();
+    form.append("line_title", "Reportage");
+    form.append("line_description", "Journée");
+    form.append("line_quantity", "1");
+    form.append("line_price", "1800");
+    form.append("line_discount", "0");
+    form.append("line_kind", "service");
+    form.append("line_optional", "0");
+    form.append("line_catalog", "");
+    form.append("line_title", "Mention libre");
+    form.append("line_description", "");
+    form.append("line_quantity", "1");
+    form.append("line_price", "0");
+    form.append("line_discount", "0");
+    form.append("line_kind", "generic");
+    form.append("line_optional", "0");
+    form.append("line_catalog", "");
+    const lines = parseQuoteLinesFromForm(form);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]?.kind).toBe("generic");
+    expect(quoteLinesSubtotalCents(lines)).toBe(180000);
+  });
+});
